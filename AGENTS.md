@@ -25,6 +25,7 @@ Die Hauptauswertung folgt den **Einsätzen** (wann ein Gerät tatsächlich wo ge
 | V85, Mittel, Einhaltung, Raten eines Standorts, auch nach Tageszeit | `kennzahlen.csv` mit `bereich` = `einsatz` und `messung_id` = Einsatz-ID |
 | eigene Zeitfenster, Verteilungen | `einsaetze-stunden.csv.gz` |
 | Umhängen, Inbetriebnahme (minutengenau) | `bewegungen.csv` |
+| Gegenverkehr (Rückseite des Geräts, sieht die Anzeige nicht) | dieselben Dateien unter `rueckseite/`; nie mit der Vorderseite zusammenzählen |
 
 Die Einsatz-ID steht in der Adresse der Detailseite: `standorte/martinstrasse.html#e-116-martinstrasse-dsd16734-tempo30-8/allgemein`
 gehört zu `einsatz_id` = `e-116-martinstrasse-dsd16734-tempo30-8`. Zeilen mit `bereich` = `messung` oder `abschnitt` und die

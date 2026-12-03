@@ -103,6 +103,45 @@ class Zuordnung(unittest.TestCase):
             self.assertIn("einsatz", {x[0] for x in benutzt})
 
 
+class Rueckseite(unittest.TestCase):
+    """Die Rueckseite eines Einsatzes: dieselben Grenzen, eigene Stunden, getrennt gerechnet."""
+
+    @classmethod
+    def setUpClass(cls):
+        import random
+        x = TB.geraet([(TB.um(0, 0), TB.um(20, 9), TB.A, 0), (TB.um(20, 9, 5), TB.um(30, 10), TB.A, 1),
+                       (TB.um(30, 10, 45), TB.um(60, 23, 59), TB.Bo, 1)], ["m-a", "m-b"])
+        rnd = random.Random(5)
+        r = [(t, v, 0) for t, v in TB.verkehr(TB.um(0, 0), TB.um(30, 9, 30), TB.standort(60, 17, menge=40), rnd)]
+        r += [(t, v, 1) for t, v in TB.verkehr(TB.um(30, 11), TB.um(60, 23, 59), TB.standort(70, 8, menge=30), rnd)]
+        x["r"], x["spannen_r"] = sorted(r), [(r[0][0], TB.um(30, 9, 30)), (TB.um(30, 11), max(r)[0])]
+        B.erkennen([x])
+        # die Grenzen kommen von der Vorderseite: vor ihrem ersten und nach ihrem letzten Fahrzeug liegt kein Aufenthalt
+        cls.r = [f for f in x["r"] if x["s"][0][0] <= f[0] <= x["s"][-1][0]]
+        bew = B._json({"aktionstage": {}, "geraete": [B.geraet_ausgabe(x)]})
+        cls.ein, _, _, cls.teile = E.einsaetze_bilden(bew["geraete"], [messung("m-a"), messung("m-b", brueche=[TB.tag(31)])], {})
+
+    def test_jedes_fahrzeug_der_rueckseite_in_genau_einem_einsatz(self):
+        n = 0
+        for e in self.ein:
+            auftrag = E._auftrag(e, self.teile[e["id"]], None, (51.2, 6.7))
+            self.assertEqual(len(auftrag["rueckseite"]), len(auftrag["abschnitte"]))  # gleiche Abschnitte
+            n += sum(sum(z[4][1::2]) for a in auftrag["rueckseite"] for z in a["zeilen"])
+        self.assertEqual(n, len(self.r))
+
+    def test_getrennt_gerechnet(self):
+        e = [x for x in self.ein if x["messung"] == "m-b"][0]
+        auftrag = E._auftrag(e, self.teile[e["id"]], None, (51.2, 6.7))
+        erg = E.einsatz_rechnen(auftrag)
+        vorne, hinten = erg["kennzahlen"]["bereinigt"], erg["rueckseite"]["kennzahlen"]["bereinigt"]
+        self.assertLess(vorne["geschwindigkeit_kmh"]["mittel"], 40)  # Bo: 30 km/h im Mittel
+        self.assertGreater(hinten["geschwindigkeit_kmh"]["mittel"], 60)  # Rueckseite: 70 km/h, nie gemischt
+        self.assertEqual(erg["rueckseite"]["kennzahlen"]["verhalten"]["geprueft"], False)
+        ohne = E.einsatz_rechnen(dict(auftrag, rueckseite=None))
+        self.assertEqual(ohne["kennzahlen"], erg["kennzahlen"])  # die Vorderseite haengt nicht von der Rueckseite ab
+        self.assertNotIn("rueckseite", ohne)
+
+
 class Teile(unittest.TestCase):
     def test_ortswechsel_ohne_bewegung(self):
         """Kein Umhaengen erkannt, aber ein Bruch im Aufenthalt, nach dem die Daten zur folgenden Messung passen: Schnitt am Bruch, Bruchtag

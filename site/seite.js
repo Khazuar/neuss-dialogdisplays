@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-// Standortseiten: Reiter, Auswahl der Messung und Auswahl des Abschnitts (Gefährdung, Lärm). Ohne JavaScript stehen alle Reiter und
-// Messungen untereinander. Adresse: #<messung> oder #<messung>/<reiter>, etwa #m-47-bonner-strasse-12/analyse.
+// Standortseiten: Reiter, Auswahl der Messung, Auswahl des Abschnitts (Gefährdung, Lärm) und der Seite des Geräts (Vorderseite oder
+// Rückseite, auf allen Reitern dieselbe). Ohne JavaScript stehen alle Reiter, Messungen und Seiten untereinander. Adresse: #<messung> oder
+// #<messung>/<reiter>, etwa #m-47-bonner-strasse-12/analyse; mit der Rückseite #<messung>/<reiter>/rueckseite.
 (function () {
   "use strict";
   var d = document;
@@ -12,12 +13,15 @@
   var messwahl = d.querySelector("select[data-messwahl]");
   var reiter = knoepfe.length ? knoepfe[0].getAttribute("data-ziel") : null;
   var messung = messwahl ? messwahl.value : null;
+  var seitenwahlen = d.querySelectorAll("[data-seitenwahl]");
+  var seite = "vorne";  // Vorderseite (sieht die Anzeige) oder "hinten" (Rückseite, Gegenverkehr)
   var i;
 
   function adresse() {
     var teile = [];
     if (messung && messwahl) { teile.push(messung); }
     if (reiter) { teile.push(reiter); }
+    if (seite === "hinten" && seitenwahlen.length) { teile.push("rueckseite"); }
     var neu = "#" + teile.join("/");
     if (window.history && window.history.replaceState && window.location.hash !== neu) { window.history.replaceState(null, "", neu); }
   }
@@ -45,6 +49,12 @@
       }
       messwahl.value = messung;
     }
+    for (i = 0; i < seitenwahlen.length; i++) {
+      var w = seitenwahlen[i], bloecke = w.parentNode.querySelectorAll(":scope > [data-seite]");
+      w.querySelector("select").value = seite;
+      w.hidden = false;
+      for (var j = 0; j < bloecke.length; j++) { bloecke[j].hidden = bloecke[j].getAttribute("data-seite") !== seite; }
+    }
     adresse();
   }
 
@@ -52,6 +62,7 @@
     var h = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
     if (!h) { return; }
     var teile = h.split("/");
+    seite = teile.indexOf("rueckseite") >= 0 ? "hinten" : "vorne";
     for (var k = 0; k < teile.length; k++) {
       var t = teile[k];
       if (messwahl && messwahl.querySelector('option[value="' + t.replace(/"/g, "") + '"]')) { messung = t; }
@@ -73,6 +84,9 @@
     });
   }
   if (messwahl) { messwahl.addEventListener("change", function () { messung = messwahl.value; zeige(); }); }
+  for (i = 0; i < seitenwahlen.length; i++) {  // eine Wahl gilt für alle Reiter und Einträge
+    seitenwahlen[i].querySelector("select").addEventListener("change", function () { seite = this.value; zeige(); });
+  }
   var verweise = d.querySelectorAll("[data-messung-link]");
   for (i = 0; i < verweise.length; i++) {
     verweise[i].addEventListener("click", function (ev) {

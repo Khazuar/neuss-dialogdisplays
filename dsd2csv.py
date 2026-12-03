@@ -17,7 +17,8 @@ Dateiformat (durch Analyse ermittelt, nicht offiziell dokumentiert):
                                    v = Geschwindigkeit in km/h (1 Byte), Richtung "kommend" (auf das Display zu)
               Typ 0x11  Fahrzeug (9 Byte): 11  v  YY MM DD hh mm ss  crc
                                    wie 0x0F, Richtung "gehend" (Gegenverkehr, nur bei two_directions_on);
-                                   geht nicht in die Kennzahlen ein, steht aber in der CSV (Spalte richtung)
+                                   Rueckseite des Geraets: eigene Kennzahlen (YAML-Block rueckseite), in der CSV
+                                   Spalte richtung; nie mit der Vorderseite (0x0F) zusammengelegt
               Typ 0x33  Status  (9 Byte): 33  YY MM DD hh mm ss  x  crc
               Typ 0x20  Status (10 Byte): 20  YY MM DD hh mm ss  x1 x2 crc  (aeltere Firmware)
             Jahr = 2000 + YY. Abschluss mit 0xFF. Records mit falscher CRC werden
@@ -531,10 +532,98 @@ def bewerte_segmente(segs, veh):
                 s["umstellung_auffaellig"] = [u for u in s["zeitumstellung"] if abs(u["abweichung_min"]) >= UMSTELLUNG_MAX_MIN]
 
 
-def analysiere_uhr(veh, status, mit_spannen=False, mit_utc=False, quelle=None):
+def gehend_einordnen(segs, veh, gehend):
+    """Ordnet die Fahrzeuge der Rueckseite (Richtung gehend, parse(buf, gehend)) den Uhr-Segmenten der Vorderseite zu (nach
+    bewerte_segmente; veraendert segs). Die Rueckseite hat keine eigene Uhr-Pruefung: Beide Richtungen stehen in derselben Datei mit derselben
+    Geraeteuhr, die Position in der Datei sagt, zwischen welchen Fahrzeugen der Vorderseite ein Fahrzeug der Rueckseite liegt.
+
+    Ein Fahrzeug gehoert zum Segment des letzten Fahrzeugs der Vorderseite davor, wenn seine Zeit dazu passt (hoechstens SPRUNG_TOLERANZ
+    vor diesem Fahrzeug und nicht nach dem Ende des Segments), sonst zu dem des naechsten danach (hoechstens SPRUNG_TOLERANZ nach diesem und
+    nicht vor dem Beginn des Segments); passt keins, hat es keine nutzbare Zeit. Je Segment kommt "g_idx" (Indizes in gehend) dazu, bei
+    Segmenten mit Ortszeit (gueltig, auffaellig) auch "g_ortszeit". Gibt die Zahl der Fahrzeuge ohne Segment zurueck."""
+    seg_von = [None] * len(veh)
+    for k, s in enumerate(segs):
+        s["g_idx"] = []
+        for i in s["idx"]:
+            seg_von[i] = k
+    vor, nach = [None] * (len(veh) + 1), [None] * (len(veh) + 1)  # letztes Fahrzeug mit Segment vor Position p, erstes ab p
+    letzt = None
+    for p in range(len(veh) + 1):
+        vor[p] = letzt
+        if p < len(veh) and seg_von[p] is not None:
+            letzt = p
+    letzt = None
+    for p in range(len(veh), -1, -1):
+        if p < len(veh) and seg_von[p] is not None:
+            letzt = p
+        nach[p] = letzt
+    ohne = 0
+    for j, (ts, _v, pos) in enumerate(gehend):
+        a, b = vor[min(pos, len(veh))], nach[min(pos, len(veh))]
+        if a is not None and veh[a][0] - SPRUNG_TOLERANZ <= ts <= segs[seg_von[a]]["ende"] + SPRUNG_TOLERANZ:
+            segs[seg_von[a]]["g_idx"].append(j)
+        elif b is not None and segs[seg_von[b]]["start"] - SPRUNG_TOLERANZ <= ts <= veh[b][0] + SPRUNG_TOLERANZ:
+            segs[seg_von[b]]["g_idx"].append(j)
+        else:
+            ohne += 1
+    for s in segs:
+        if "utc_versatz_h" in s:
+            umrechnen = geraet_zu_ortszeit(s["utc_versatz_h"])
+            s["g_ortszeit"] = [umrechnen(gehend[j][0]) for j in s["g_idx"]]
+    return ohne
+
+
+def spannen_aus_zeiten(zeiten):
+    """Spannen [(erste, letzte Zeit)] aus sortierten Zeiten, getrennt an Luecken ueber LUECKE_MAX (wie die Uhr-Segmente)."""
+    out = []
+    for t in zeiten:
+        if out and t - out[-1][1] <= LUECKE_MAX:
+            out[-1] = (out[-1][0], t)
+        else:
+            out.append((t, t))
+    return out
+
+
+def uhr_rueckseite(segs, gehend, ohne_segment, quelle=None):
+    """Wie analysiere_uhr(..., mit_utc=True) fuer die Rueckseite, nach gehend_einordnen: (uhr, bereinigt, teilzeitraeume, spannen, utc,
+    spannen_utc). Es zaehlen die Segmente, die auch auf der Vorderseite gueltig sind. Die Spannen (aufgezeichnete Zeit) kommen aus den
+    Fahrzeugen der Rueckseite selbst: Die Gegenrichtung laesst sich am Geraet ein- und ausschalten; ist sie laenger als LUECKE_MAX ohne
+    Fahrzeug, gilt sie dort als nicht aufgezeichnet. quelle: {id(Fahrzeug in bereinigt): Index in gehend}."""
+    teil = {k: [] for k in TEILZEITRAEUME}
+    bereinigt, spannen, utc, spannen_utc = [], [], {}, []
+    for s in segs:
+        if s["bewertung"] != "gueltig" or not s.get("g_idx"):
+            continue
+        versatz = dt.timedelta(hours=s["utc_versatz_h"])
+        paare = sorted(zip(s["g_ortszeit"], s["g_idx"]))
+        spannen += spannen_aus_zeiten([c for c, _ in paare])
+        spannen_utc += spannen_aus_zeiten(sorted(gehend[j][0] - versatz for _, j in paare))
+        for c, j in paare:
+            v = gehend[j][1]
+            bereinigt.append((c, v))
+            if quelle is not None:
+                quelle[id(bereinigt[-1])] = j
+            utc[id(bereinigt[-1])] = gehend[j][0] - versatz
+            for name, (_, in_zeitraum) in TEILZEITRAEUME.items():
+                if in_zeitraum(c):
+                    teil[name].append((c, v))
+    gesamt, nutzbar = len(gehend), len(bereinigt)
+    anteil = nutzbar / gesamt if gesamt else 0
+    hinweise = [f"{ohne_segment} Fahrzeuge passen zu keinem Uhr-Segment der Vorderseite"] if ohne_segment else []
+    anders = gesamt - nutzbar - ohne_segment
+    if anders:
+        hinweise.append(f"{anders} Fahrzeuge in Uhr-Segmenten ohne nutzbare Zeit (siehe Uhr der Vorderseite)")
+    uhr = {"zeitmodell": "Uhr der Vorderseite: Jedes Fahrzeug gehört über seine Position in der Datei zu einem Uhr-Segment der Vorderseite",
+           "nutzbarkeit": "nicht_nutzbar" if anteil < 0.5 else "nutzbar" if anteil >= 0.99 else "teilweise_nutzbar",
+           "fahrzeuge_mit_nutzbarer_zeit_prozent": round(100 * anteil, 2) if gesamt else None,
+           "fahrzeuge_ohne_nutzbare_zeit": gesamt - nutzbar, "hinweise": hinweise}
+    return uhr, bereinigt, teil, sorted(spannen), utc, sorted(spannen_utc)
+
+
+def analysiere_uhr(veh, status, mit_spannen=False, mit_utc=False, quelle=None, segs_aus=None):
     """Gibt (uhr, bereinigt, teilzeitraeume) zurueck, mit mit_spannen=True zusaetzlich die Spannen, mit mit_utc=True Spannen, die UTC-Zeit
     je Fahrzeug und die UTC-Spannen: (uhr, bereinigt, teilzeitraeume, spannen, utc, spannen_utc). quelle: ein dict, in das
-    {id(Fahrzeug in bereinigt): Index in veh} kommt.
+    {id(Fahrzeug in bereinigt): Index in veh} kommt; segs_aus: eine Liste, an die die bewerteten Uhr-Segmente kommen.
 
     utc: {id(Fahrzeug in bereinigt): UTC-Zeit (ohne Zeitzone)}, spannen_utc: [(erste, letzte UTC-Zeit)] je Abschnitt. Die Geraeteuhr
     ist UTC plus ein fester Versatz (sie wird nie umgestellt); die UTC-Zeit ist deshalb eindeutig, auch in der Stunde der Zeitumstellung.
@@ -545,6 +634,8 @@ def analysiere_uhr(veh, status, mit_spannen=False, mit_utc=False, quelle=None):
     """
     segs = uhr_segmente(veh, status)
     bewerte_segmente(segs, veh)
+    if segs_aus is not None:
+        segs_aus.extend(segs)
     teil = {k: [] for k in TEILZEITRAEUME}
     bereinigt = []
     spannen = []
@@ -1002,28 +1093,80 @@ def zeitraum_grenzen(br, zeitraeume, tage):
     return neu
 
 
-def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher=None, agg_aus=None, zeitraum=None, anzahl_gehend=0):
+def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher=None, agg_aus=None, zeitraum=None, gehend=None):
     """Alle Kennzahlen einer Datei. Gibt (res, daten) zurueck; daten sind die Zellen fuer die Filter der Detailseite.
 
-    veh: nur Fahrzeuge der Richtung kommend; die Gegenrichtung (anzahl_gehend Fahrzeuge) steht nur als Zahl in res.
+    veh: Fahrzeuge der Vorderseite (Richtung kommend, sehen die Anzeige); gehend: die der Rueckseite (Richtung gehend, parse(buf, gehend)).
+    Beide Seiten werden getrennt ausgewertet und nie zusammengelegt. Die Rueckseite steht in res["rueckseite"] (gleicher Aufbau wie die
+    Kennzahlen der Vorderseite), ihre Zellen in daten["rueckseite"], ihr Aggregat in agg_aus["rueckseite"]. Uhr und Brueche kommen von der
+    Vorderseite (dieselbe Geraeteuhr; ein Umhaengen betrifft beide Seiten), Rauschboden und Regenanteil schaetzt jede Seite selbst.
 
     agg_aus: ein dict, in das das bereinigte Aggregat der Datei kommt (aggregat.bauen); es gehoert nicht in res oder daten.
     zeitraum: Erfassungszeitraeume der Mitteilung (belege/korrekturen.json): Daten ausserhalb bilden eigene Abschnitte und gehen nicht in die
     Kennzahlen der ganzen Messung ein (bleiben aber im Aggregat und je Abschnitt auswaehlbar)."""
+    gehend = gehend or []
     lim, quelle = tempolimit(meta, limit, kor)
-    herkunft = {}
-    uhr, bereinigt, teil, spannen, utc, spannen_utc = analysiere_uhr(veh, status, mit_utc=True, quelle=herkunft)
+    herkunft, segs = {}, []
+    uhr, bereinigt, teil, spannen, utc, spannen_utc = analysiere_uhr(veh, status, mit_utc=True, quelle=herkunft, segs_aus=segs)
     ort = koordinaten(standort)
     regen_f = regenfunktion(ort=ort)
-    anzahl_roh = len(veh)
-    bereinigt_vorher = bereinigt
     # Brueche auf den unkorrigierten Fahrzeugen (docs/einsaetze.md): Rauschboden und Regenanteil haengen vom Ort ab, ein Ortswechsel erzeugt
     # aber auch ohne Korrektur einen Bruch. Die Bruchsuche zaehlt ohnehin erst ab der halben Hoechstgeschwindigkeit.
-    br = bruch.erkenne(bereinigt_vorher, spannen, max(10, int(round(0.5 * lim))) if lim else 15, lim, kalender.besonderer_tag)
+    br = bruch.erkenne(bereinigt, spannen, max(10, int(round(0.5 * lim))) if lim else 15, lim, kalender.besonderer_tag)
     zeitraeume = zeitraeume_der_mitteilung(zeitraum)
-    br = zeitraum_grenzen(br, zeitraeume, {f[0].date() for f in bereinigt_vorher})
+    br = zeitraum_grenzen(br, zeitraeume, {f[0].date() for f in bereinigt})
     drin = im_zeitraum_der_mitteilung(zeitraeume) if any(b.get("grenze_erfassungszeitraum") for b in br.get("brueche") or []) else None
     grenzen = [dt.date.fromisoformat(b["datum"]) for b in br["brueche"]] if br.get("geprueft") else []
+    gemeinsam = dict(br=br, grenzen=grenzen, drin=drin, zeitraeume=zeitraeume, lim=lim, min_kmh=min_kmh, regen_f=regen_f, ort=ort)
+    agg_v = {} if agg_aus is not None else None
+    unter, aussen, block, daten = _seite(veh, uhr, bereinigt, teil, spannen, utc, spannen_utc, herkunft, agg_aus=agg_v, **gemeinsam)
+    res = {
+        "standort": standort,
+        "datei": name,
+        "geraet": meta.get("configuration_number"),
+        "geraetename": meta.get("name") or None,
+        "tempolimit_kmh": lim,
+        "tempolimit_quelle": quelle,
+        **({"tempolimit_dsd_kmh": kor["tempolimit_dsd_kmh"]} if kor and quelle == "mitteilung_verwaltung" else {}),
+        "erfassung_ab_kmh": byte_wert(meta.get("capture_min_speed")),
+        "auswertung_ab_kmh": min_kmh,
+        "fahrzeuge_unter_auswertung_ab": unter,
+        "fahrzeuge_in_datei": len(veh),
+        "fahrzeuge_gehend_in_datei": len(gehend),  # Rueckseite (0x11), Kennzahlen in res["rueckseite"]
+        **({"fahrzeuge_ausserhalb_erfassungszeitraum": aussen,
+            "erfassungszeitraum_verwaltung": [[a.isoformat(), b.isoformat()] for a, b in zeitraeume]} if drin else {}),
+        "warnungen": len(warn),
+        **block,
+    }
+    # Verhaltensgruppen gibt es je Einsatz (einsaetze.py, docs/einsaetze.md), nicht mehr je Messung
+    res["verhalten"] = {"geprueft": False, "grund": "Verhaltensgruppen werden je Einsatz gerechnet (docs/einsaetze.md)"}
+    if agg_aus is not None:
+        agg_aus.update(agg_v)
+    if gehend:
+        ohne = gehend_einordnen(segs, veh, gehend)
+        herkunft_g = {}
+        uhr_g, ber_g, teil_g, sp_g, utc_g, sp_utc_g = uhr_rueckseite(segs, gehend, ohne, herkunft_g)
+        agg_r = {} if agg_aus is not None else None
+        unter_g, aussen_g, block_g, daten_g = _seite([(t, v) for t, v, _p in gehend], uhr_g, ber_g, teil_g, sp_g, utc_g, sp_utc_g, herkunft_g,
+                                                     agg_aus=agg_r, **gemeinsam)
+        res["rueckseite"] = {"beschreibung": "Rückseite des Geräts: Gegenverkehr (Richtung gehend), sieht die Anzeige nicht; getrennt ausgewertet, "
+                                             "Uhr und Abschnitte wie die Vorderseite (docs/dsd-format.md)",
+                             "fahrzeuge_in_datei": len(gehend), "fahrzeuge_unter_auswertung_ab": unter_g,
+                             **({"fahrzeuge_ausserhalb_erfassungszeitraum": aussen_g} if drin else {}), **block_g}
+        if daten is not None and daten_g:
+            daten["rueckseite"] = daten_g
+        if agg_aus is not None:
+            agg_aus["rueckseite"] = agg_r
+    return res, daten
+
+
+def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft, br, grenzen, drin, zeitraeume, lim, min_kmh, regen_f, ort,
+           agg_aus=None):
+    """Kennzahlen einer Seite des Geraets (Vorder- oder Rueckseite, rechnen()) mit den Abschnitten br der Vorderseite.
+
+    veh: alle Fahrzeuge der Seite [(Geraetezeit, v)] (Rohdaten), bereinigt_vorher: die mit nutzbarer Zeit [(Ortszeit, v)], herkunft:
+    {id(Fahrzeug in bereinigt_vorher): Index in veh}. Gibt (Fahrzeuge unter min_kmh, Fahrzeuge ausserhalb des Erfassungszeitraums,
+    Kennzahlen-Block, Zellen) zurueck; agg_aus bekommt das Aggregat."""
     # Rauschboden und Regenanteil je Abschnitt schaetzen und abziehen (nur fuer die Sicht der Messung; die Einsaetze schaetzen neu)
     je_abschnitt = [[] for _ in range(len(grenzen) + 1)]
     for f in bereinigt_vorher:
@@ -1066,24 +1209,8 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
         groesster = max(rbs, key=lambda r: r[2])[0]
         if groesster and groesster["abzug"]:
             veh = rauschen.ohne_rauschen_je_v(veh, groesster["_modell"])
-    res = {
-        "standort": standort,
-        "datei": name,
-        "geraet": meta.get("configuration_number"),
-        "geraetename": meta.get("name") or None,
-        "tempolimit_kmh": lim,
-        "tempolimit_quelle": quelle,
-        **({"tempolimit_dsd_kmh": kor["tempolimit_dsd_kmh"]} if kor and quelle == "mitteilung_verwaltung" else {}),
-        "erfassung_ab_kmh": byte_wert(meta.get("capture_min_speed")),
-        "auswertung_ab_kmh": min_kmh,
-        "fahrzeuge_unter_auswertung_ab": sum(1 for x in veh if x[1] < min_kmh),
-        "fahrzeuge_in_datei": anzahl_roh,
-        "fahrzeuge_gehend_in_datei": anzahl_gehend,  # Gegenrichtung (0x11), in keiner Kennzahl enthalten
-        **({"fahrzeuge_ausserhalb_erfassungszeitraum": aussen,
-            "erfassungszeitraum_verwaltung": [[a.isoformat(), b.isoformat()] for a, b in zeitraeume]} if drin else {}),
-        "warnungen": len(warn),
-    }
-    res.update(stats(veh, lim, min_kmh) or {"anzahl_fahrzeuge": 0})
+    unter = sum(1 for x in veh if x[1] < min_kmh)
+    res = dict(stats(veh, lim, min_kmh) or {"anzahl_fahrzeuge": 0})
 
     def zusatz(vehs, abged=None):
         """Histogramm, Raten, Gefaehrdung und Laerm fuer eine Auswahl von Fahrzeugen (alles ausser dem Histogramm nur mit Tempolimit).
@@ -1117,12 +1244,10 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
         e["rauschen"] = rauschen_block(rb_i, weg, n_i, regen_weg)
     if daten and daten_abschnitte:  # Zellen je Abschnitt fuer die Auswahl auf der Detailseite
         daten["abschnitte"] = daten_abschnitte
-    if agg_aus is not None:  # Fahrzeuge je Tag, Stunde und km/h (DATEN.md); "roh": vor jedem Abzug, Grundlage der Einsaetze (einsaetze.py)
+    if agg_aus is not None:  # Fahrzeuge je Tag, Stunde und km/h (DATEN.md); "roh": vor jedem Abzug
         agg_aus.update(aggregat.bauen(bereinigt, utc, spannen_utc, utc_versatz_h, grenzen, lim, stats, min_kmh, klassen))
         agg_aus["roh"] = aggregat.bauen(bereinigt_vorher, utc, spannen_utc, utc_versatz_h, grenzen, lim, stats, min_kmh, klassen)["stunden"]
-    # Verhaltensgruppen gibt es je Einsatz (einsaetze.py, docs/einsaetze.md), nicht mehr je Messung
-    res["verhalten"] = {"geprueft": False, "grund": "Verhaltensgruppen werden je Einsatz gerechnet (docs/einsaetze.md)"}
-    return res, daten
+    return unter, aussen, res, daten
 
 
 ORT_NEUSS = (51.2042, 6.6879)  # Stadtmitte; fuer Messstellen ohne geschaetzten Standort
@@ -1270,7 +1395,7 @@ def convert(path, outdir, standort, limit, show_meta, write_status, min_kmh=0, k
     else:
         vorher = set(speicher.benutzt) if speicher else set()
         agg = {}
-        res, daten = rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher, agg, zr, anzahl_gehend=len(gehend))
+        res, daten = rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher, agg, zr, gehend=gehend)
         # wie nach dem Zwischenspeicher: nur JSON-Typen (Treffer und neu gerechnet liefern dasselbe)
         gespeichert = json.loads(json.dumps({"res": res, "daten": daten, "aggregat": agg,
                                              "abhaengig": sorted(speicher.benutzt - vorher) if speicher else []}))
@@ -1377,7 +1502,7 @@ def main():
         with open(os.path.join(summe, "auswertung.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump({"standorte": rows}, f, ensure_ascii=False, indent=1)
             f.write("\n")
-        flache = [flach(r) for r in rows]
+        flache = [flach({k: x for k, x in r.items() if k != "rueckseite"}) for r in rows]  # summary.csv: nur die Vorderseite
         keys = list(dict.fromkeys(k for r in flache for k in r))
         with open(os.path.join(summe, "summary.csv"), "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=keys)

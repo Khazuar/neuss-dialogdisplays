@@ -639,6 +639,28 @@ class Histogramme(unittest.TestCase):
         self.assertEqual(s.histogramm_abschnitt(row), "")
 
 
+class Rueckseite(unittest.TestCase):
+    """Vorder- und Rueckseite stehen in Analyse, Einschwingen, Gefaehrdung und Laerm nebeneinander zur Wahl, nie zusammengelegt."""
+
+    def test_seitenwahl_nur_mit_rueckseite(self):
+        vorne = zeile()
+        ohne = s.seite("07_2024_ Einsteinstraße", [vorne], {"messungen": []}, {})
+        self.assertNotIn("data-seitenwahl", ohne)
+        hinten = dict(zeile(n=500), geschwindigkeit_kmh={"mittel": 45.5, "maximal": 99, "v85": 57, "v95": 63, "v99": 70})
+        mit = dict(vorne, fahrzeuge_gehend_in_datei=600, rueckseite={k: v for k, v in hinten.items() if k not in ("standort", "datei", "seite")})
+        h = s.seite("07_2024_ Einsteinstraße", [mit], {"messungen": []}, {})
+        self.assertEqual(h.count("data-seitenwahl"), 4)  # Analyse, Einschwingen, Gefaehrdung, Laerm
+        self.assertEqual(h.count('<div data-seite="hinten">'), 4)
+        self.assertIn(s.RUECKSEITE_TEXT, h)
+        self.assertIn("Rückseite (Gegenverkehr)", h)  # Reiter Daten nennt die Zahl
+        teil = h.split('<div data-seite="hinten">')[1]
+        self.assertIn(">57<", teil)  # V85 der Rueckseite
+        self.assertNotIn(">57<", h.split('<div data-seite="hinten">')[0])
+
+    def test_filterdaten_ohne_rueckseite(self):
+        self.assertNotIn("rueckseite", s.filter_daten({"z": [1], "rueckseite": {"z": [2]}}))
+
+
 class FilterSeite(unittest.TestCase):
     _zerlegung = None
 

@@ -19,6 +19,13 @@ später umgehängt). Für alle Fragen zu einem Standort die **Einsätze** nehmen
 
 Zeilen mit `bereich` = `messung` oder `abschnitt`, `summary.csv` und `auswertung.yaml` sind die Sicht der Verwaltung (je Datei) und nur dafür gedacht.
 
+## Vorderseite und Rückseite
+
+Alle Dateien direkt unter /daten/ zählen die Vorderseite des Geräts: Fahrzeuge, die auf das Display zufahren und die Anzeige sehen. 36 Messungen
+haben auch den Gegenverkehr aufgezeichnet (Rückseite, sieht die Anzeige nicht). Er steht getrennt unter /daten/rueckseite/ mit denselben
+Dateinamen und Spalten (zum Beispiel [rueckseite/kennzahlen.csv](https://khazuar.github.io/neuss-dialogdisplays/daten/rueckseite/kennzahlen.csv)).
+Beide Seiten nie zusammenzählen; Einsätze, Abschnitte und Bewegungen gelten für beide.
+
 ## Datenwörterbuch
 
 - [DATEN.md](https://khazuar.github.io/neuss-dialogdisplays/DATEN.md): Welche Datei für welche Frage, Spalten, Zeiträume, Bereinigung, Berechnung von V85 und Einhaltungsquote, Grenzen

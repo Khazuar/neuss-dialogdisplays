@@ -48,9 +48,32 @@ Konfiguration die Gegenrichtung als ausgeschaltet führt. Warum, ist offen; die 
 51.490 und 53.704). Auch die Höchstwerte je Richtung stimmen überein (z. B. `38_Konrad-Adenauer-Ring`: Vmax kommend 139, gehend 167 km/h). Wo
 die Zahlen weiter auseinanderliegen, fehlen im PDF langsame Fahrzeuge (siehe „Abweichung zu DataCollect“ unten).
 
-**Verwendung.** Alle Kennzahlen, Aggregate und Seiten beruhen nur auf der Richtung kommend; dazu gehören das Tempolimit, die Fahrtrichtung aus
-dem Ordnernamen und der Mitteilung, die Einsätze und der Rauschboden. Die Gegenrichtung steht in der CSV je Datei (Spalte `richtung`) und als
-Zahl in der YAML (`fahrzeuge_gehend_in_datei`). `parse(buf, gehend)` in `dsd2csv.py` liefert sie mit der Position in der Datei.
+**Vorderseite und Rückseite.** Die Richtung kommend ist die **Vorderseite** des Geräts: Diese Fahrzeuge fahren auf die Anzeige zu und sehen
+sie. Die Richtung gehend ist die **Rückseite**: Gegenverkehr, der die Anzeige nicht sieht. Beide Seiten werden getrennt ausgewertet und nie
+zusammengelegt (anders als der „Querschnitt“ der PDFs). Die Vorderseite ist die Hauptauswertung; an ihr hängen die Fahrtrichtung aus dem
+Ordnernamen und der Mitteilung sowie die Übersicht. Für die Rückseite gilt:
+
+- **Uhr:** Die Rückseite hat keine eigene Uhrprüfung. Beide Richtungen stehen in derselben Datei mit derselben Geräteuhr. Jedes Fahrzeug der
+  Rückseite gehört über seine Position in der Datei zum Uhr-Segment der Vorderseite, zwischen deren Fahrzeugen es steht
+  (`dsd2csv.gehend_einordnen`). Passt seine Zeit nicht zu diesem Segment (mehr als 2 Minuten vor dem Fahrzeug davor oder nach dem Ende des
+  Segments), gilt das Segment danach; passt keins, hat es keine nutzbare Zeit. Außer in der Thywissenstraße-Datei mit unbrauchbarer Uhr
+  passen so bis auf 31 Fahrzeuge alle Fahrzeuge der Rückseite zu einem Segment (Stand Dezember 2026).
+- **Aufgezeichnete Zeit:** Die Gegenrichtung lässt sich am Gerät ein- und ausschalten. Die Spannen der Rückseite (Grundlage der Raten und der
+  vollständig aufgezeichneten Stunden) kommen darum aus ihren eigenen Fahrzeugen. Mehr als 3 Tage ohne Fahrzeug der Rückseite gelten als
+  nicht aufgezeichnet (`dsd2csv.spannen_aus_zeiten`, wie die Lücken der Uhr-Segmente). Erstes und letztes Fahrzeug der Rückseite liegen in
+  allen 36 Dateien höchstens 70 Minuten neben denen der Vorderseite, und keine Datei hat eine Lücke der Rückseite über 3 Tage. Kürzere
+  Lücken gibt es, auch tagsüber: `47_Bonner Straße` hat am 27.07.2023 acht Stunden ohne Fahrzeug der Rückseite, in denen die Vorderseite
+  1.266 zählte. Ob die Gegenrichtung dort aus war, ist offen; solche Stunden zählen als aufgezeichnet.
+- **Abschnitte, Bewegungen, Einsätze:** Ein Umhängen oder ein Ortswechsel betrifft beide Seiten zugleich. Brüche und Bewegungen werden darum
+  nur auf der Vorderseite gesucht und gelten für beide ([einsaetze.md](einsaetze.md)).
+- **Eigene Schätzungen:** Rauschboden und Regenanteil schätzt jede Seite selbst (je Abschnitt bzw. Einsatz-Abschnitt). Das Tempolimit ist das
+  der Messung.
+- **Nicht für die Rückseite:** Verhaltensgruppen und die Art der Änderung an einer Grenze (Einschwingen) gibt es nur für die Vorderseite.
+
+Wo sie stehen: in der YAML je Datei als Block `rueckseite` (gleicher Aufbau wie die Kennzahlen der Vorderseite), in `einsaetze.json` je
+Einsatz unter `rueckseite`, in den bereinigten Daten unter `/daten/rueckseite/` ([DATEN.md](../DATEN.md)) und auf den Detailseiten über die
+Auswahl „Seite des Geräts“. In der CSV je Datei steht sie mit `richtung` = `gehend`. `summary.csv` enthält nur die Vorderseite.
+`parse(buf, gehend)` in `dsd2csv.py` liefert die Fahrzeuge der Rückseite mit ihrer Position in der Datei.
 
 **Bis Dezember 2026** kannte der Parser `0x11` nicht. Die Records wurden Byte für Byte übersprungen. Dabei entstanden in den 36 Dateien
 zufällige Treffer mit gültiger CRC: netto 215 Schein-Fahrzeuge (teils mit Zeitstempeln wie 2012 oder 2055 und Geschwindigkeiten bis über

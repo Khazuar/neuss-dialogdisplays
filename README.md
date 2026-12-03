@@ -111,8 +111,8 @@ sinnvoll.
 ### Ausgabe
 
 - `<name>.csv` – ein Fahrzeug pro Zeile in der Reihenfolge der Datei: `zeitstempel` (Gerätezeit), `geschwindigkeit_kmh`, `richtung`
-  (`kommend` = auf das Display zu; `gehend` = Gegenverkehr, nur bei Geräten mit zwei Richtungen; die Auswertung zählt nur `kommend`,
-  siehe `docs/dsd-format.md`)
+  (`kommend` = auf das Display zu, Vorderseite; `gehend` = Gegenverkehr, Rückseite, nur bei Geräten mit zwei Richtungen; beide Seiten
+  werden getrennt ausgewertet, siehe `docs/dsd-format.md`)
 - `<name>.yaml` – Auswertung je Messung: Standort (relativer Ordnerpfad), Tempolimit samt Quelle,
   Anzahl Fahrzeuge, Messzeitraum, mittlere/maximale Geschwindigkeit, V85/V95/V99, Einhaltungsquote und
   qualifizierte Einhaltungsquote, außerdem
@@ -123,6 +123,8 @@ sinnvoll.
     `spektrum` (Fahrten je 1000 Stunden, verkehrsunabhängig und insgesamt) und `regen` (zusätzliche langsame Datensätze bei Regen,
     siehe `docs/wetter.md`); `fahrzeuge_in_datei` ist die Zahl vor dem Abzug (Richtung kommend),
     `fahrzeuge_gehend_in_datei` die Zahl der Gegenrichtung,
+  - `rueckseite` – nur bei Geräten mit zwei Richtungen: dieselben Kennzahlen und Blöcke für den Gegenverkehr (Rückseite des Geräts, sieht
+    die Anzeige nicht), getrennt gerechnet, mit Uhr und Abschnitten der Vorderseite und eigenem Rauschboden; nicht in `summary.csv`,
   - `bereinigt` – dieselben Kennzahlen nur für Fahrzeuge mit nutzbarer Zeit,
   - `teilzeitraeume` – dieselben Kennzahlen für `nacht` (22–6 Uhr), `vormittag` (6–12), `nachmittag` (12–19), `abend` (19–22)
     und `schulweg` (Mo–Fr 7–8 Uhr), jeweils in Ortszeit,

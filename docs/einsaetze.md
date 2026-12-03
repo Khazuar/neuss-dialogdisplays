@@ -45,7 +45,7 @@ bezeichnet, führen wir nicht als Messung auf (siehe unten).
 3. **Zuordnung und Einsätze** (`einsaetze.py`): Teile den Messungen zuordnen, Einsätze bilden, Brüche erklären.
 4. **Je Einsatz** (`einsaetze.py`, Durchgang C): Je Einsatz-Abschnitt Rauschboden und Regenanteil (Wetterstation des Standorts),
    Kennzahlen, Gefährdung, Lärm, Nächte, Zellen der Auswahl und Verhaltensgruppen. Grundlage sind die Stunden des Gesamtstroms (Stunde × km/h,
-   vor jedem Abzug).
+   vor jedem Abzug). Für die Rückseite dasselbe ohne Verhaltensgruppen, getrennt von der Vorderseite.
 5. `stadtgruppen.py` bildet Standort- und Stadtgruppen aus den Gruppen der Einsätze; `daten_bauen.py` schreibt `einsaetze.csv`,
    `brueche.csv`, `bewegungen.csv` und die Stundendaten beider Sichten.
 
@@ -56,6 +56,28 @@ bezeichnet, führen wir nicht als Messung auf (siehe unten).
 - **Zurückgesetzte Uhr:** Diese Segmente gehen nur ein, wenn die Rekonstruktion ihre Lage „belegt“ oder „wahrscheinlich“ macht.
 - **Doppelte Fahrzeuge** (gleiche Zeit und Geschwindigkeit aus zwei Dateien) zählen einmal. Ein Beispiel sind die Dateien `_7.dsd` der
   Rosellener Schulstraße und der Lanzerather Dorfstraße: Sie sind byteweise gleich.
+
+### Zwei Spuren: Vorder- und Rückseite
+
+Der Gesamtstrom hat zwei Spuren, wenn das Gerät auch den Gegenverkehr aufgezeichnet hat ([dsd-format.md](dsd-format.md), „Vorderseite und
+Rückseite“). Die **Vorderseite** (Fahrzeuge auf die Anzeige zu) ist die Hauptspur: Auf ihr werden Bewegungen und Brüche gesucht, ihre Teile
+werden den Messungen zugeordnet. Die **Rückseite** (Gegenverkehr, sieht die Anzeige nicht) folgt diesen Grenzen; ein Umhängen oder ein
+Ortswechsel betrifft beide Seiten zugleich.
+
+- **Gleiche Segmente:** Die Rückseite nimmt dieselben Uhr-Segmente wie die Vorderseite, mit derselben Rekonstruktion zurückgesetzter Uhren.
+  Doppelte Fahrzeuge zählen auch hier einmal.
+- **Eigene Spannen:** Die Gegenrichtung lässt sich am Gerät ein- und ausschalten, auch mitten in einem Einsatz. Die aufgezeichnete Zeit der
+  Rückseite kommt aus ihren eigenen Fahrzeugen; mehr als 3 Tage ohne Fahrzeug gelten als aus.
+- **Gleiche Grenzen:** Jeder Einsatz-Abschnitt der Vorderseite hat einen Abschnitt der Rückseite mit denselben Grenzen. Fahrzeuge der
+  Rückseite vor dem ersten und nach dem letzten Fahrzeug eines Aufenthalts der Vorderseite gehören zu keinem Einsatz, ebenso die in der
+  Lücke einer Bewegung.
+- **Probe der Bewegungen:** `bewegungen.csv` zählt je Bewegung die Fahrzeuge der Rückseite in der Lücke (`rueckseite_in_luecke`). Ein
+  Gerät, das umgehängt wird, zählt in keine Richtung. Fahrzeuge der Rückseite in der Lücke heißen: Das Gerät war in dieser Zeit in Betrieb.
+  Die Lücke beginnt mit dem letzten Fahrzeug der Vorderseite und endet mit dem ersten danach; an ruhigen Straßen kann die Rückseite darin
+  noch einige Fahrzeuge zählen, bevor das Gerät abgebaut wird.
+- **Je Einsatz-Abschnitt** schätzt die Rückseite Rauschboden und Regenanteil selbst und hat eigene Kennzahlen, Zellen, ein eigenes
+  Aggregat und ein eigenes Einschwingen (gleicher Beginn wie vorne). Verhaltensgruppen und die Art der Änderung an der Grenze gibt es nur
+  für die Vorderseite.
 
 ### Uhr-Rekonstruktion (`uhr_rekonstruktion.py`)
 

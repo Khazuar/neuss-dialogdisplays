@@ -90,6 +90,52 @@ class ZweiRichtungen(unittest.TestCase):
                                   "2024-05-06 08:00:05,25,gehend", "2024-05-06 08:11:00,41,kommend", "2024-05-06 08:12:00,15,gehend"])
 
 
+class Rueckseite(unittest.TestCase):
+    """Die Rueckseite (0x11) hat keine eigene Uhr: Ihre Fahrzeuge gehoeren ueber die Position in der Datei zu den Uhr-Segmenten der Vorderseite."""
+
+    def segmente(self, veh):
+        segs = d.uhr_segmente(veh, [])
+        d.bewerte_segmente(segs, veh)
+        return segs
+
+    def test_zuordnung_ueber_die_position(self):
+        t0 = zeit(2024, 10, 20, 8, 0)  # Sommerzeit-Uhr; nach dem Reset ein zweites Segment
+        vorne = [(t0 + dt.timedelta(minutes=i), 30) for i in range(100)] + [(zeit(2020, 1, 1, 12, 0, 30) + dt.timedelta(minutes=i), 30)
+                                                                           for i in range(50)]
+        gehend = [(t0 + dt.timedelta(minutes=10, seconds=20), 25, 11),        # zwischen Fahrzeug 10 und 11
+                  (zeit(2020, 1, 1, 12, 5, 10), 22, 105),                     # im Reset-Segment
+                  (zeit(2055, 1, 1), 40, 50),                                 # passt zu keinem Segment
+                  (t0 + dt.timedelta(minutes=99, seconds=30), 27, 100)]       # nach dem letzten Fahrzeug des ersten Segments
+        segs = self.segmente(vorne)
+        ohne = d.gehend_einordnen(segs, vorne, gehend)
+        self.assertEqual(ohne, 1)
+        self.assertEqual(segs[0]["g_idx"], [0, 3])
+        self.assertEqual(segs[1]["g_idx"], [1])
+        self.assertEqual(segs[0]["g_ortszeit"][0], t0 + dt.timedelta(minutes=10, seconds=20))
+        uhr, bereinigt, teil, spannen, utc, _ = d.uhr_rueckseite(segs, gehend, ohne)
+        self.assertEqual([v for _, v in bereinigt], [25, 27])  # das Reset-Segment hat keine nutzbare Zeit
+        self.assertEqual(uhr["fahrzeuge_ohne_nutzbare_zeit"], 2)
+        self.assertEqual(utc[id(bereinigt[0])], t0 + dt.timedelta(minutes=10, seconds=20) - dt.timedelta(hours=2))
+
+    def test_spannen_trennen_an_langen_luecken(self):
+        t = [zeit(2024, 5, 1), zeit(2024, 5, 2), zeit(2024, 5, 8), zeit(2024, 5, 9)]
+        self.assertEqual(d.spannen_aus_zeiten(t), [(t[0], t[1]), (t[2], t[3])])  # 6 Tage ohne Fahrzeug: ausgeschaltet
+
+    def test_rechnen_trennt_die_seiten(self):
+        t0 = zeit(2024, 5, 6, 0, 0)
+        vorne = [(t0 + dt.timedelta(minutes=3 * i), 30 + i % 7) for i in range(2000)]  # unter 3000: ohne Pruefung des Tagesgangs
+        gehend = [(t0 + dt.timedelta(minutes=3 * i, seconds=40), 50 + i % 5, i + 1) for i in range(1000)]
+        ohne_r, _ = d.rechnen({}, vorne, [], [], "x", "x.dsd", 30, None, 0)
+        mit_r, daten = d.rechnen({}, vorne, [], [], "x", "x.dsd", 30, None, 0, agg_aus={}, gehend=gehend)
+        r = mit_r.pop("rueckseite")
+        mit_r["fahrzeuge_gehend_in_datei"] = 0
+        self.assertEqual(mit_r, ohne_r)  # die Vorderseite aendert sich nicht
+        self.assertEqual(r["fahrzeuge_in_datei"], 1000)
+        self.assertEqual(r["anzahl_fahrzeuge"], 1000)
+        self.assertEqual(r["geschwindigkeit_kmh"]["v85"], 54)  # nur die Rueckseite, nie gemischt
+        self.assertEqual(r["uhr"]["nutzbarkeit"], "nutzbar")
+
+
 class Teilzeitraeume(unittest.TestCase):
     def test_grenzen(self):
         scheiben = {n: d.TEILZEITRAEUME[n][1] for n in ("nacht", "vormittag", "nachmittag", "abend")}

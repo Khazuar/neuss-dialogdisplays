@@ -382,17 +382,24 @@ def lade_ris(pfad):
     return ris
 
 
-def sammle(wurzel):
-    """Parst alle DSDs; gibt [(ordner, datei, segmente, veh, hb_vorhanden)] zurueck."""
+def sammle(wurzel, gehend_aus=None):
+    """Parst alle DSDs; gibt [(ordner, datei, segmente, veh, hb_vorhanden)] zurueck.
+
+    gehend_aus: ein dict, in das {(ordner, datei): Fahrzeuge der Rueckseite} kommt (dsd2csv.parse); die Segmente bekommen dann ihre
+    Zuordnung (dsd2csv.gehend_einordnen)."""
     ergebnis = []
     for ordner, _, dateien in sorted(os.walk(wurzel)):
         for f in sorted(dateien):
             if not f.lower().endswith(".dsd"):
                 continue
             rel = os.path.relpath(ordner, wurzel).replace(os.sep, "/")
-            meta, veh, status, warn = d.parse(open(os.path.join(ordner, f), "rb").read())
+            gehend = [] if gehend_aus is not None else None
+            meta, veh, status, warn = d.parse(open(os.path.join(ordner, f), "rb").read(), gehend)
             segs = d.uhr_segmente(veh, status)
             d.bewerte_segmente(segs, veh)
+            if gehend:
+                d.gehend_einordnen(segs, veh, gehend)
+                gehend_aus[(rel, f)] = gehend
             # Heartbeat-Abdeckung nur auswerten, wenn die Datei ueberhaupt regelmaessige Heartbeats hat
             # (Geraete mit aelterer Firmware schreiben fast keine 0x33-Records)
             dauer = sum((s["ende"] - s["start"]).total_seconds() for s in segs if s["idx"])

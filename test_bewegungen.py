@@ -153,6 +153,45 @@ class Bewegungen(unittest.TestCase):
         self.assertEqual(len(s), 300)
 
 
+class Rueckseite(unittest.TestCase):
+    """Zweite Spur des Gesamtstroms: erkannt wird auf der Vorderseite, die Grenzen gelten fuer beide Seiten."""
+
+    def test_spur_folgt_den_segmenten_der_vorderseite(self):
+        t0 = dt.datetime(2024, 1, 15, 8)
+        werk = dsd2csv.WERKSDATUM
+        veh = [(t0 + dt.timedelta(minutes=i), 40) for i in range(300)] + [(werk + dt.timedelta(minutes=i), 30) for i in range(300)]
+        gehend = [(t0 + dt.timedelta(minutes=i, seconds=30), 25, i + 1) for i in range(0, 300, 3)] + \
+                 [(werk + dt.timedelta(minutes=i, seconds=30), 20, 301 + i) for i in range(0, 300, 3)]
+        segs = [{"idx": list(range(300)), "bewertung": "gueltig", "ortszeit": [t for t, _ in veh[:300]], "start": t0,
+                 "ende": veh[299][0], "utc_versatz_h": 1},
+                {"idx": list(range(300, 600)), "bewertung": "werksdatum", "start": werk, "ende": veh[599][0]}]
+        self.assertEqual(dsd2csv.gehend_einordnen(segs, veh, gehend), 0)
+        fz, sp = B.rueckseite_der_datei("r", "d.dsd", segs, gehend, {}, dt.datetime(2030, 1, 1))
+        self.assertEqual(len(fz), 100)  # ohne Entscheidung nur der gueltige Teil, wie vorne
+        delta = dt.datetime(2024, 1, 20, 9) - werk
+        fz, sp = B.rueckseite_der_datei("r", "d.dsd", segs, gehend, {("r", "d.dsd", 1): (delta, "belegt")}, dt.datetime(2030, 1, 1))
+        self.assertEqual(len(fz), 200)
+        self.assertEqual(min(t for t, v in fz if v == 20), dt.datetime(2024, 1, 20, 10, 0, 30))  # gleiche Rekonstruktion wie vorne
+        self.assertEqual(len(sp), 2)
+
+    def test_aufenthalte_und_luecke(self):
+        x = geraet([(um(0, 0), um(30, 10), A, 0), (um(30, 10, 45), um(60, 23, 59), Bo, 0)], ["m-a"])
+        rnd = random.Random(11)
+        r = [(t, v, 0) for t, v in verkehr(um(0, 0), um(30, 9, 30), standort(40, 17, menge=60), rnd)]
+        r += [(t, v, 0) for t, v in verkehr(um(30, 11), um(60, 23, 59), standort(33, 8, menge=50), rnd)]
+        x["r"], x["spannen_r"] = sorted(r), [(r[0][0], um(30, 9, 30)), (um(30, 11), r[-1][0])]
+        B.erkennen([x])
+        aus = B.geraet_ausgabe(x)
+        k = [b for b in aus["bewegungen"] if b["stufe"] == "umhaengen"][0]
+        self.assertEqual(k["rueckseite_in_luecke"], 0)  # beim Umhaengen zaehlt das Geraet in keine Richtung
+        auf = aus["aufenthalte"]
+        self.assertEqual(len(auf), 2)
+        drin = [f for f in r if x["s"][0][0] <= f[0] <= x["s"][-1][0]]  # Grenzen der Vorderseite
+        self.assertEqual(sum(a["rueckseite"]["fahrzeuge"] for a in auf), len(drin))
+        self.assertEqual(sum(sum(z[4][1::2]) for a in auf for z in a["rueckseite"]["zeilen"]), len(drin))
+        self.assertEqual(aus["fahrzeuge_rueckseite"], len(r))
+
+
 class Rekonstruktion(unittest.TestCase):
     def test_lage_aus_ankern(self):
         """Ein Abschnitt mit zurueckgesetzter Uhr zwischen Abbau (gueltiger Teil derselben Datei) und naechster Aufzeichnung: belegt durch
