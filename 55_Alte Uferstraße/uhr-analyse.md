@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## _2.dsd
 
-22.886 Fahrzeuge in 1 Abschnitt(en): 22.886 eingeschraenkt.
+22.891 Fahrzeuge in 1 Abschnitt(en): 22.891 eingeschraenkt.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2023-05-04 14:30 bis 2023-07-19 08:20 | 22.886 | eingeschraenkt |
+| 2023-05-04 14:30 bis 2023-07-19 08:20 | 22.891 | eingeschraenkt |
 
-### 2023-05-04 14:30 bis 2023-07-19 08:20: eingeschraenkt, unzureichend belegt (22.886 Fahrzeuge)
+### 2023-05-04 14:30 bis 2023-07-19 08:20: eingeschraenkt, unzureichend belegt (22.891 Fahrzeuge)
 
 - Begründung: nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Belege:

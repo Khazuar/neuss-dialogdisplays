@@ -4,16 +4,16 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## _10.dsd
 
-103.155 Fahrzeuge in 4 Abschnitt(en): 103.085 plausibel, 3 eingeschraenkt, 67 unbrauchbar.
+103.194 Fahrzeuge in 4 Abschnitt(en): 103.124 plausibel, 3 eingeschraenkt, 67 unbrauchbar.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2025-10-26 08:52 bis 2026-03-23 13:35 | 98.576 | plausibel |
+| 2025-10-26 08:52 bis 2026-03-23 13:35 | 98.611 | plausibel |
 | 2255-11-30 02:41 bis 2255-11-30 04:30 | 67 | unbrauchbar |
-| 2026-03-23 15:34 bis 2026-03-29 09:25 | 4.509 | plausibel |
+| 2026-03-23 15:34 bis 2026-03-29 09:25 | 4.513 | plausibel |
 | 1 weitere Abschnitte | 3 | eingeschraenkt |
 
-### 2025-10-26 08:52 bis 2026-03-23 13:35: plausibel (98.576 Fahrzeuge)
+### 2025-10-26 08:52 bis 2026-03-23 13:35: plausibel (98.611 Fahrzeuge)
 
 - Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)
@@ -37,7 +37,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: offen. Datum der Uhr nicht verwertbar
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 
-### 2026-03-23 15:34 bis 2026-03-29 09:25: plausibel (4.509 Fahrzeuge)
+### 2026-03-23 15:34 bis 2026-03-29 09:25: plausibel (4.513 Fahrzeuge)
 
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.94)
 - Begründung: ris: Mitteilung 69/0464/2026 (Bezirksausschuss V - Norf, 2026-07-02) nennt den Ort und den Zeitraum 2025-10-26 bis 2026-03-29; Ende des Abschnitts stimmt(en) auf den Tag überein

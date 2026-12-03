@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## _20.dsd
 
-237.194 Fahrzeuge in 1 Abschnitt(en): 237.194 plausibel.
+237.231 Fahrzeuge in 1 Abschnitt(en): 237.231 plausibel.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2026-03-29 07:57 bis 2026-08-02 09:15 | 237.194 | plausibel |
+| 2026-03-29 07:57 bis 2026-08-02 09:15 | 237.231 | plausibel |
 
-### 2026-03-29 07:57 bis 2026-08-02 09:15: plausibel (237.194 Fahrzeuge)
+### 2026-03-29 07:57 bis 2026-08-02 09:15: plausibel (237.231 Fahrzeuge)
 
 - Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)

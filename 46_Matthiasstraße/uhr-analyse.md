@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## _13.dsd
 
-76.620 Fahrzeuge in 3 Abschnitt(en): 65.336 plausibel, 11.284 eingeschraenkt.
+76.649 Fahrzeuge in 3 Abschnitt(en): 65.362 plausibel, 11.287 eingeschraenkt.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
 | 2023-11-16 15:54 bis 2023-11-16 16:12 | 50 | eingeschraenkt |
-| 2023-11-16 15:14 bis 2023-12-15 09:50 | 65.336 | plausibel |
-| 2023-12-18 16:40 bis 2024-03-19 10:00 | 11.234 | eingeschraenkt |
+| 2023-11-16 15:14 bis 2023-12-15 09:50 | 65.362 | plausibel |
+| 2023-12-18 16:40 bis 2024-03-19 10:00 | 11.237 | eingeschraenkt |
 
 ### 2023-11-16 15:54 bis 2023-11-16 16:12: eingeschraenkt, unzureichend belegt (50 Fahrzeuge)
 
@@ -24,7 +24,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Beginn des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209026&type=do>
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 
-### 2023-11-16 15:14 bis 2023-12-15 09:50: plausibel (65.336 Fahrzeuge)
+### 2023-11-16 15:14 bis 2023-12-15 09:50: plausibel (65.362 Fahrzeuge)
 
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.95)
 - Begründung: ris: Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Beginn des Abschnitts stimmt(en) auf den Tag überein
@@ -36,7 +36,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Beginn des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209026&type=do>
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 57 Minuten zurückgestellt
 
-### 2023-12-18 16:40 bis 2024-03-19 10:00: eingeschraenkt, unzureichend belegt (11.234 Fahrzeuge)
+### 2023-12-18 16:40 bis 2024-03-19 10:00: eingeschraenkt, unzureichend belegt (11.237 Fahrzeuge)
 
 - Begründung: nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Begründung: ris: Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Ende des Abschnitts stimmt(en) auf den Tag überein

@@ -4,15 +4,15 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## _7.dsd
 
-84.076 Fahrzeuge in 3 Abschnitt(en): 66.595 plausibel, 17.262 eingeschraenkt, 219 unbrauchbar.
+84.119 Fahrzeuge in 3 Abschnitt(en): 66.628 plausibel, 17.272 eingeschraenkt, 219 unbrauchbar.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2024-12-13 08:54 bis 2025-02-26 15:53 | 66.595 | plausibel |
+| 2024-12-13 08:54 bis 2025-02-26 15:53 | 66.628 | plausibel |
 | 2024-12-30 01:43 bis 2024-12-30 04:30 | 219 | unbrauchbar |
-| 2025-02-26 18:45 bis 2025-03-19 15:46 | 17.262 | eingeschraenkt |
+| 2025-02-26 18:45 bis 2025-03-19 15:46 | 17.272 | eingeschraenkt |
 
-### 2024-12-13 08:54 bis 2025-02-26 15:53: plausibel (66.595 Fahrzeuge)
+### 2024-12-13 08:54 bis 2025-02-26 15:53: plausibel (66.628 Fahrzeuge)
 
 - Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.77)
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.97)
@@ -35,7 +35,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: offen. Datum der Uhr nicht verwertbar
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 84369 Minuten zurückgestellt
 
-### 2025-02-26 18:45 bis 2025-03-19 15:46: eingeschraenkt, unzureichend belegt (17.262 Fahrzeuge)
+### 2025-02-26 18:45 bis 2025-03-19 15:46: eingeschraenkt, unzureichend belegt (17.272 Fahrzeuge)
 
 - Begründung: nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.98)

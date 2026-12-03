@@ -70,7 +70,7 @@ messungen:
           zeitraum_ueberlappung_tage: 155
         abgleich_dsd:
           hinweis: "aus der DSD berechnet (Gerätezeit, nur Fahrzeuge mit nutzbarer Zeit, alle Geschwindigkeiten, ohne Abzug des Rauschbodens), keine Angabe der Verwaltung"
-          fahrzeuge: 259876
+          fahrzeuge: 259989
           v85_kmh: 40
           mittel_kmh: 31.9
           fahrzeuge_je_tag: 1688

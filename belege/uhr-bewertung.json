@@ -27,10 +27,10 @@
    1.042,
    1.064,
    1.08,
-   1.064,
+   1.063,
    1.09,
    0.943,
-   0.72
+   0.721
   ]
  },
  "ris_dokumente": 23,
@@ -55,12 +55,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.38, Abstand 0.05)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.38, Abstand 0.04)",
        "volle_tage": 89,
        "korrelation_unverschoben": 0.38,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.38,
-       "abstand_zur_zweitbesten": 0.05
+       "abstand_zur_zweitbesten": 0.04
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -371,7 +371,7 @@
     {
      "start": "2024-03-19 08:38:21",
      "ende": "2024-07-24 07:51:10",
-     "fahrzeuge": 108883,
+     "fahrzeuge": 108919,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -397,7 +397,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 127.0,
-       "fahrzeuge": 108883,
+       "fahrzeuge": 108919,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -529,7 +529,7 @@
     {
      "start": "2024-07-24 09:48:27",
      "ende": "2024-12-04 10:38:55",
-     "fahrzeuge": 69944,
+     "fahrzeuge": 69967,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -555,7 +555,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 133.0,
-       "fahrzeuge": 69944,
+       "fahrzeuge": 69967,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -594,7 +594,7 @@
     {
      "start": "2023-11-16 16:06:21",
      "ende": "2024-03-19 08:37:57",
-     "fahrzeuge": 174909,
+     "fahrzeuge": 175016,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -619,7 +619,7 @@
        "status": "offen",
        "text": "Uhr wurde vor diesem Segment um 54 Minuten zurückgestellt",
        "dauer_tage": 123.7,
-       "fahrzeuge": 174909,
+       "fahrzeuge": 175016,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -714,7 +714,7 @@
     {
      "start": "2020-01-09 13:59:53",
      "ende": "2020-01-09 15:37:30",
-     "fahrzeuge": 88,
+     "fahrzeuge": 89,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -733,7 +733,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 0.1,
-       "fahrzeuge": 88,
+       "fahrzeuge": 89,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -753,7 +753,7 @@
     {
      "start": "2022-10-16 22:08:30",
      "ende": "2023-01-31 12:26:52",
-     "fahrzeuge": 100727,
+     "fahrzeuge": 100760,
      "urteil": "eingeschraenkt",
      "art": "widerspruch",
      "begruendung": [
@@ -777,7 +777,7 @@
        "status": "offen",
        "text": "Gerät lief nur zu 67% der Zeit (Heartbeat), Aufzeichnungslücken",
        "dauer_tage": 106.6,
-       "fahrzeuge": 100727,
+       "fahrzeuge": 100760,
        "heartbeat_abdeckung": 0.67
       },
       "tagesgang": {
@@ -1084,7 +1084,7 @@
     {
      "start": "2025-07-25 13:08:55",
      "ende": "2025-10-26 10:43:51",
-     "fahrzeuge": 154268,
+     "fahrzeuge": 154340,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -1109,7 +1109,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 92.9,
-       "fahrzeuge": 154268,
+       "fahrzeuge": 154340,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -1238,7 +1238,7 @@
     {
      "start": "2025-10-26 08:19:43",
      "ende": "2026-03-29 07:53:55",
-     "fahrzeuge": 259869,
+     "fahrzeuge": 259982,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -1264,7 +1264,7 @@
        "status": "offen",
        "text": "Uhr wurde vor diesem Segment um 53 Minuten zurückgestellt",
        "dauer_tage": 154.0,
-       "fahrzeuge": 259869,
+       "fahrzeuge": 259982,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -1358,11 +1358,11 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.60, Abstand 0.33)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.33)",
        "volle_tage": 153,
-       "korrelation_unverschoben": 0.6,
+       "korrelation_unverschoben": 0.61,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.6,
+       "korrelation_beste": 0.61,
        "abstand_zur_zweitbesten": 0.33
       },
       "kontinuitaet": {
@@ -1464,7 +1464,7 @@
     {
      "start": "2025-12-03 09:47:14",
      "ende": "2026-03-29 09:08:18",
-     "fahrzeuge": 27561,
+     "fahrzeuge": 27568,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -1490,7 +1490,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 116.0,
-       "fahrzeuge": 27561,
+       "fahrzeuge": 27568,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -1570,7 +1570,7 @@
     {
      "start": "2025-10-26 08:52:36",
      "ende": "2026-03-23 13:35:06",
-     "fahrzeuge": 98576,
+     "fahrzeuge": 98611,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -1596,7 +1596,7 @@
        "status": "offen",
        "text": "Uhr wurde vor diesem Segment um 54 Minuten zurückgestellt",
        "dauer_tage": 148.2,
-       "fahrzeuge": 98576,
+       "fahrzeuge": 98611,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -1664,7 +1664,7 @@
     {
      "start": "2026-03-23 15:34:11",
      "ende": "2026-03-29 09:25:57",
-     "fahrzeuge": 4509,
+     "fahrzeuge": 4513,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -1684,7 +1684,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 5.7,
-       "fahrzeuge": 4509,
+       "fahrzeuge": 4513,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -1738,7 +1738,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.82
+       "abstand_zur_zweitbesten": 0.83
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -2180,7 +2180,7 @@
     {
      "start": "2026-03-29 07:57:04",
      "ende": "2026-08-02 09:15:06",
-     "fahrzeuge": 237194,
+     "fahrzeuge": 237231,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -2206,7 +2206,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 126.1,
-       "fahrzeuge": 237194,
+       "fahrzeuge": 237231,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -2241,7 +2241,7 @@
     {
      "start": "2026-03-29 09:09:52",
      "ende": "2026-08-02 09:42:18",
-     "fahrzeuge": 151706,
+     "fahrzeuge": 151786,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -2261,13 +2261,13 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.6
+       "abstand_zur_zweitbesten": 0.61
       },
       "kontinuitaet": {
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 126.0,
-       "fahrzeuge": 151706,
+       "fahrzeuge": 151786,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -2363,7 +2363,7 @@
     {
      "start": "2026-03-29 09:30:00",
      "ende": "2026-07-20 13:42:42",
-     "fahrzeuge": 155814,
+     "fahrzeuge": 155863,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -2389,7 +2389,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 113.2,
-       "fahrzeuge": 155814,
+       "fahrzeuge": 155863,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -2457,11 +2457,11 @@
     {
      "start": "2026-07-20 18:08:23",
      "ende": "2026-08-02 10:43:22",
-     "fahrzeuge": 17979,
+     "fahrzeuge": 17986,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.99)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.98)",
       "ris: Mitteilung 69/0489/2026 (Bezirksausschuss V - Norf, 2026-11-26) nennt den Ort und den Zeitraum 2026-03-29 bis 2026-08-02; Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
      "belege": {
@@ -2477,14 +2477,14 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 12.7,
-       "fahrzeuge": 17979,
+       "fahrzeuge": 17986,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.99)",
+       "text": "Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.98)",
        "verschiebung_min": 30,
-       "korrelation": 0.99,
+       "korrelation": 0.98,
        "werktage": 10,
        "zeitbasis": "ortszeit"
       },
@@ -23488,7 +23488,7 @@
     {
      "start": "2012-11-30 08:22:06",
      "ende": "2012-11-30 08:22:22",
-     "fahrzeuge": 387,
+     "fahrzeuge": 388,
      "urteil": "unbrauchbar",
      "art": null,
      "begruendung": [
@@ -23507,7 +23507,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 0.0,
-       "fahrzeuge": 387
+       "fahrzeuge": 388
       },
       "tagesgang": {
        "status": "offen",
@@ -26110,7 +26110,7 @@
     {
      "start": "2015-11-30 08:22:05",
      "ende": "2015-11-30 08:22:22",
-     "fahrzeuge": 524,
+     "fahrzeuge": 525,
      "urteil": "unbrauchbar",
      "art": null,
      "begruendung": [
@@ -26129,7 +26129,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 0.0,
-       "fahrzeuge": 524
+       "fahrzeuge": 525
       },
       "tagesgang": {
        "status": "offen",
@@ -27098,7 +27098,7 @@
     {
      "start": "2016-11-30 08:22:05",
      "ende": "2016-11-30 08:22:22",
-     "fahrzeuge": 530,
+     "fahrzeuge": 531,
      "urteil": "unbrauchbar",
      "art": null,
      "begruendung": [
@@ -27117,7 +27117,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 0.0,
-       "fahrzeuge": 530
+       "fahrzeuge": 531
       },
       "tagesgang": {
        "status": "offen",
@@ -28580,7 +28580,7 @@
     {
      "start": "2018-11-30 08:22:05",
      "ende": "2018-11-30 08:22:22",
-     "fahrzeuge": 476,
+     "fahrzeuge": 477,
      "urteil": "unbrauchbar",
      "art": null,
      "begruendung": [
@@ -28599,7 +28599,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 0.0,
-       "fahrzeuge": 476
+       "fahrzeuge": 477
       },
       "tagesgang": {
        "status": "offen",
@@ -47580,7 +47580,7 @@
     {
      "start": "2012-11-30 09:22:05",
      "ende": "2012-11-30 09:22:22",
-     "fahrzeuge": 508,
+     "fahrzeuge": 509,
      "urteil": "unbrauchbar",
      "art": null,
      "begruendung": [
@@ -47599,7 +47599,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 0.0,
-       "fahrzeuge": 508
+       "fahrzeuge": 509
       },
       "tagesgang": {
        "status": "offen",
@@ -50930,7 +50930,7 @@
     {
      "start": "2022-08-09 11:38:53",
      "ende": "2022-11-14 12:14:57",
-     "fahrzeuge": 76390,
+     "fahrzeuge": 76419,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -50956,7 +50956,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 97.0,
-       "fahrzeuge": 76390,
+       "fahrzeuge": 76419,
        "heartbeat_abdeckung": 0.94
       },
       "tagesgang": {
@@ -50989,7 +50989,7 @@
     {
      "start": "2024-07-24 07:52:42",
      "ende": "2024-12-04 11:40:56",
-     "fahrzeuge": 128289,
+     "fahrzeuge": 128336,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -51015,7 +51015,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 133.2,
-       "fahrzeuge": 128289,
+       "fahrzeuge": 128336,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -51054,7 +51054,7 @@
     {
      "start": "2023-01-31 12:27:09",
      "ende": "2023-02-01 12:18:08",
-     "fahrzeuge": 2437,
+     "fahrzeuge": 2439,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -51073,7 +51073,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 1.0,
-       "fahrzeuge": 2437,
+       "fahrzeuge": 2439,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -51093,7 +51093,7 @@
     {
      "start": "2023-02-01 11:37:23",
      "ende": "2023-02-17 08:15:18",
-     "fahrzeuge": 36323,
+     "fahrzeuge": 36346,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -51113,7 +51113,7 @@
        "status": "offen",
        "text": "Uhr wurde vor diesem Segment um 41 Minuten zurückgestellt",
        "dauer_tage": 15.9,
-       "fahrzeuge": 36323,
+       "fahrzeuge": 36346,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -51143,7 +51143,7 @@
     {
      "start": "2023-01-31 12:27:09",
      "ende": "2023-02-01 12:18:08",
-     "fahrzeuge": 2437,
+     "fahrzeuge": 2439,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -51162,7 +51162,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 1.0,
-       "fahrzeuge": 2437,
+       "fahrzeuge": 2439,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -51182,7 +51182,7 @@
     {
      "start": "2023-02-01 11:37:23",
      "ende": "2023-03-15 10:27:10",
-     "fahrzeuge": 95972,
+     "fahrzeuge": 96030,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -51207,7 +51207,7 @@
        "status": "offen",
        "text": "Uhr wurde vor diesem Segment um 41 Minuten zurückgestellt",
        "dauer_tage": 42.0,
-       "fahrzeuge": 95972,
+       "fahrzeuge": 96030,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -51491,7 +51491,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.66
+       "abstand_zur_zweitbesten": 0.67
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51535,7 +51535,7 @@
     {
      "start": "2023-01-31 13:00:00",
      "ende": "2023-03-15 11:46:06",
-     "fahrzeuge": 11401,
+     "fahrzeuge": 11408,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -51560,7 +51560,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 42.9,
-       "fahrzeuge": 11401,
+       "fahrzeuge": 11408,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -51648,7 +51648,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.96)",
       "ris: Mitteilung 69/313/2024 (Bezirksausschuss I - Innenstadt, 2024-12-04) nennt den Ort und den Zeitraum 2024-04-23 bis 2024-07-23; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -51659,12 +51659,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
        "volle_tage": 90,
-       "korrelation_unverschoben": 0.96,
+       "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.75
+       "korrelation_beste": 0.97,
+       "abstand_zur_zweitbesten": 0.76
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51759,7 +51759,7 @@
     {
      "start": "2023-03-15 10:28:17",
      "ende": "2023-05-04 13:39:14",
-     "fahrzeuge": 105634,
+     "fahrzeuge": 105698,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -51784,7 +51784,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 50.1,
-       "fahrzeuge": 105634,
+       "fahrzeuge": 105698,
        "heartbeat_abdeckung": 0.98
       },
       "tagesgang": {
@@ -51983,7 +51983,7 @@
     {
      "start": "2024-05-06 07:08:32",
      "ende": "2024-07-24 09:24:44",
-     "fahrzeuge": 19669,
+     "fahrzeuge": 19674,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -52008,7 +52008,7 @@
        "status": "offen",
        "text": "Gerät lief nur zu 50% der Zeit (Heartbeat), Aufzeichnungslücken",
        "dauer_tage": 79.1,
-       "fahrzeuge": 19669,
+       "fahrzeuge": 19674,
        "heartbeat_abdeckung": 0.5
       },
       "tagesgang": {
@@ -52720,7 +52720,7 @@
     {
      "start": "2023-05-04 13:39:30",
      "ende": "2023-07-19 09:42:46",
-     "fahrzeuge": 187726,
+     "fahrzeuge": 187732,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -52745,7 +52745,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 75.8,
-       "fahrzeuge": 187726,
+       "fahrzeuge": 187732,
        "heartbeat_abdeckung": 0.96
       },
       "tagesgang": {
@@ -54789,7 +54789,7 @@
     {
      "start": "2023-05-04 14:54:01",
      "ende": "2023-07-18 08:10:44",
-     "fahrzeuge": 138642,
+     "fahrzeuge": 138650,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -54808,13 +54808,13 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.69
+       "abstand_zur_zweitbesten": 0.7
       },
       "kontinuitaet": {
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 74.7,
-       "fahrzeuge": 138642,
+       "fahrzeuge": 138650,
        "heartbeat_abdeckung": 0.97
       },
       "tagesgang": {
@@ -54844,7 +54844,7 @@
     {
      "start": "2023-03-15 11:50:00",
      "ende": "2023-05-04 14:50:11",
-     "fahrzeuge": 37713,
+     "fahrzeuge": 37730,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -54869,7 +54869,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 50.1,
-       "fahrzeuge": 37713,
+       "fahrzeuge": 37730,
        "heartbeat_abdeckung": 0.98
       },
       "tagesgang": {
@@ -54903,7 +54903,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.98)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.98)"
      ],
      "belege": {
@@ -54913,11 +54913,11 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.98)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
        "volle_tage": 42,
-       "korrelation_unverschoben": 0.98,
+       "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.98,
+       "korrelation_beste": 0.97,
        "abstand_zur_zweitbesten": 0.67
       },
       "kontinuitaet": {
@@ -54998,7 +54998,7 @@
     {
      "start": "2023-11-16 15:14:42",
      "ende": "2023-12-15 09:50:00",
-     "fahrzeuge": 65336,
+     "fahrzeuge": 65362,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -55014,7 +55014,7 @@
        "status": "offen",
        "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.10)",
        "volle_tage": 28,
-       "korrelation_unverschoben": -0.01,
+       "korrelation_unverschoben": -0.0,
        "beste_drehung_tage": 3,
        "korrelation_beste": 0.61,
        "abstand_zur_zweitbesten": 0.1
@@ -55023,7 +55023,7 @@
        "status": "offen",
        "text": "Uhr wurde vor diesem Segment um 57 Minuten zurückgestellt",
        "dauer_tage": 28.8,
-       "fahrzeuge": 65336,
+       "fahrzeuge": 65362,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -55052,7 +55052,7 @@
     {
      "start": "2023-12-18 16:40:00",
      "ende": "2024-03-19 10:00:00",
-     "fahrzeuge": 11234,
+     "fahrzeuge": 11237,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -55077,7 +55077,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 91.7,
-       "fahrzeuge": 11234,
+       "fahrzeuge": 11237,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -55164,7 +55164,7 @@
     {
      "start": "2023-09-13 20:03:56",
      "ende": "2023-11-16 15:54:08",
-     "fahrzeuge": 166090,
+     "fahrzeuge": 166169,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -55190,7 +55190,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 63.8,
-       "fahrzeuge": 166090,
+       "fahrzeuge": 166169,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -55283,7 +55283,7 @@
        "status": "offen",
        "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.62, Abstand 0.15)",
        "volle_tage": 43,
-       "korrelation_unverschoben": -0.14,
+       "korrelation_unverschoben": -0.13,
        "beste_drehung_tage": 1,
        "korrelation_beste": 0.62,
        "abstand_zur_zweitbesten": 0.15
@@ -55422,7 +55422,7 @@
     {
      "start": "2023-09-13 16:49:00",
      "ende": "2023-11-16 15:36:03",
-     "fahrzeuge": 51469,
+     "fahrzeuge": 51490,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -55449,7 +55449,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 63.9,
-       "fahrzeuge": 51469,
+       "fahrzeuge": 51490,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -55526,7 +55526,7 @@
     {
      "start": "2023-01-31 13:57:11",
      "ende": "2023-03-15 09:47:09",
-     "fahrzeuge": 27535,
+     "fahrzeuge": 27541,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -55550,7 +55550,7 @@
        "status": "offen",
        "text": "Uhr wurde vor diesem Segment um 50 Minuten zurückgestellt",
        "dauer_tage": 42.8,
-       "fahrzeuge": 27535,
+       "fahrzeuge": 27541,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -55583,7 +55583,7 @@
     {
      "start": "2023-03-15 09:51:57",
      "ende": "2023-04-01 19:20:00",
-     "fahrzeuge": 7084,
+     "fahrzeuge": 7085,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -55603,7 +55603,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 17.4,
-       "fahrzeuge": 7084,
+       "fahrzeuge": 7085,
        "heartbeat_abdeckung": 0.94
       },
       "tagesgang": {
@@ -55666,7 +55666,7 @@
     {
      "start": "2023-04-01 22:58:28",
      "ende": "2023-05-04 14:28:09",
-     "fahrzeuge": 11017,
+     "fahrzeuge": 11019,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -55690,7 +55690,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 32.6,
-       "fahrzeuge": 11017,
+       "fahrzeuge": 11019,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -55723,7 +55723,7 @@
     {
      "start": "2023-05-04 14:30:00",
      "ende": "2023-07-19 08:20:00",
-     "fahrzeuge": 22886,
+     "fahrzeuge": 22891,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -55747,7 +55747,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 75.7,
-       "fahrzeuge": 22886,
+       "fahrzeuge": 22891,
        "heartbeat_abdeckung": 0.98
       },
       "tagesgang": {
@@ -56219,7 +56219,7 @@
     {
      "start": "2024-04-22 09:27:06",
      "ende": "2024-07-24 09:40:24",
-     "fahrzeuge": 38975,
+     "fahrzeuge": 38992,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -56245,7 +56245,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 93.0,
-       "fahrzeuge": 38975,
+       "fahrzeuge": 38992,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -56319,7 +56319,7 @@
     {
      "start": "2024-12-04 09:48:56",
      "ende": "2025-03-19 15:12:07",
-     "fahrzeuge": 55946,
+     "fahrzeuge": 55983,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -56344,7 +56344,7 @@
        "status": "offen",
        "text": "Uhr wurde vor diesem Segment um 57 Minuten zurückgestellt",
        "dauer_tage": 105.2,
-       "fahrzeuge": 55946,
+       "fahrzeuge": 55983,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -56748,7 +56748,7 @@
     {
      "start": "2024-12-13 08:54:22",
      "ende": "2025-02-26 15:53:02",
-     "fahrzeuge": 66595,
+     "fahrzeuge": 66628,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -56773,7 +56773,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 75.3,
-       "fahrzeuge": 66595,
+       "fahrzeuge": 66628,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -56836,7 +56836,7 @@
     {
      "start": "2025-02-26 18:45:17",
      "ende": "2025-03-19 15:46:21",
-     "fahrzeuge": 17262,
+     "fahrzeuge": 17272,
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
@@ -56856,7 +56856,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 20.9,
-       "fahrzeuge": 17262,
+       "fahrzeuge": 17272,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -57056,7 +57056,7 @@
     {
      "start": "2025-03-19 15:13:29",
      "ende": "2025-07-06 07:50:14",
-     "fahrzeuge": 52496,
+     "fahrzeuge": 52525,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -57082,7 +57082,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 108.7,
-       "fahrzeuge": 52496,
+       "fahrzeuge": 52525,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -57217,7 +57217,7 @@
        "status": "offen",
        "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.44, Abstand 0.02)",
        "volle_tage": 37,
-       "korrelation_unverschoben": -0.19,
+       "korrelation_unverschoben": -0.18,
        "beste_drehung_tage": 1,
        "korrelation_beste": 0.44,
        "abstand_zur_zweitbesten": 0.02
@@ -57425,7 +57425,7 @@
     {
      "start": "2025-05-09 13:00:07",
      "ende": "2025-07-06 09:11:11",
-     "fahrzeuge": 30233,
+     "fahrzeuge": 30245,
      "urteil": "eingeschraenkt",
      "art": "widerspruch",
      "begruendung": [
@@ -57449,7 +57449,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 57.8,
-       "fahrzeuge": 30233,
+       "fahrzeuge": 30245,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -57482,7 +57482,7 @@
     {
      "start": "2025-03-19 15:47:59",
      "ende": "2025-07-06 09:40:33",
-     "fahrzeuge": 94256,
+     "fahrzeuge": 94293,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -57507,7 +57507,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 108.7,
-       "fahrzeuge": 94256,
+       "fahrzeuge": 94293,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -57701,7 +57701,7 @@
     {
      "start": "2025-07-06 07:56:20",
      "ende": "2025-10-26 09:00:30",
-     "fahrzeuge": 162620,
+     "fahrzeuge": 162694,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -57727,7 +57727,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 112.0,
-       "fahrzeuge": 162620,
+       "fahrzeuge": 162694,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
@@ -57819,7 +57819,7 @@
     {
      "start": "2025-07-06 09:40:48",
      "ende": "2025-10-26 09:38:45",
-     "fahrzeuge": 87339,
+     "fahrzeuge": 87368,
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
@@ -57844,7 +57844,7 @@
        "status": "bestaetigt",
        "text": "Heartbeat lückenlos, keine Uhrsprünge",
        "dauer_tage": 112.0,
-       "fahrzeuge": 87339,
+       "fahrzeuge": 87368,
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {

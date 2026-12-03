@@ -4,14 +4,14 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## DSD16735_6.dsd
 
-100.815 Fahrzeuge in 2 Abschnitt(en): 100.815 eingeschraenkt.
+100.849 Fahrzeuge in 2 Abschnitt(en): 100.849 eingeschraenkt.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2020-01-09 13:59 bis 2020-01-09 15:37 | 88 | eingeschraenkt |
-| 2022-10-16 22:08 bis 2023-01-31 12:26 | 100.727 | eingeschraenkt |
+| 2020-01-09 13:59 bis 2020-01-09 15:37 | 89 | eingeschraenkt |
+| 2022-10-16 22:08 bis 2023-01-31 12:26 | 100.760 | eingeschraenkt |
 
-### 2020-01-09 13:59 bis 2020-01-09 15:37: eingeschraenkt, unzureichend belegt (88 Fahrzeuge)
+### 2020-01-09 13:59 bis 2020-01-09 15:37: eingeschraenkt, unzureichend belegt (89 Fahrzeuge)
 
 - Begründung: nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Belege:
@@ -22,7 +22,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 
-### 2022-10-16 22:08 bis 2023-01-31 12:26: eingeschraenkt, widerspruch (100.727 Fahrzeuge)
+### 2022-10-16 22:08 bis 2023-01-31 12:26: eingeschraenkt, widerspruch (100.760 Fahrzeuge)
 
 - Begründung: zeitumstellung: Tagesgang springt bei der Zeitumstellung am 2022-10-30 um -105 Minuten (Ferien oder verstellte Uhr)
 - Belege:

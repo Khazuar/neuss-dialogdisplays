@@ -76,7 +76,8 @@ Reihenfolge deterministisch. `messung_id` ist die Kennung einer DSD-Datei (`m-<o
 `manuell korrigiert`), `fahrtrichtung` (aus Ordnername und Mitteilung der Verwaltung), `verdeckte_messung` (1 = das Display zeigte nichts an, DSD-Flag; nur an der Villestraße, siehe docs/verdeckt.md),
 `beidseitige_messung` (1 = laut Mitteilung in beide
 Richtungen, leer = unbekannt), `messzeitraum_von`/`_bis`
-(erstes und letztes Fahrzeug mit nutzbarer Zeit), `fahrzeuge_in_datei`, `fahrzeuge_ohne_nutzbare_zeit`, `rauschen_abgezogen`,
+(erstes und letztes Fahrzeug mit nutzbarer Zeit), `fahrzeuge_in_datei` (Richtung kommend), `fahrzeuge_gehend_in_datei` (Gegenverkehr, den
+36 Geräte zusätzlich gemessen haben; in keiner anderen Datei hier enthalten, siehe unten), `fahrzeuge_ohne_nutzbare_zeit`, `rauschen_abgezogen`,
 `regenanteil_abgezogen` (Anzahl; der Regenanteil ist in `rauschen_abgezogen` nicht enthalten), `wetterstation` und `wetterstation_abstand_km`
 (Station, deren Niederschlag für den Regenanteil gilt; leer ohne Regenanteil), `fahrzeuge_im_aggregat` (Summe aller
 Stundenzeilen der Messung), `uhr_nutzbarkeit` (formale Prüfung: `nutzbar`, `teilweise_nutzbar`, `nicht_nutzbar`), `uhr_bewertung`,
@@ -238,6 +239,11 @@ Für ganze Messungen, Abschnitte und die üblichen Zeiträume ist `kennzahlen.cs
 
 ## Grenzen
 
+- **Nur eine Fahrtrichtung.** Alle Dateien hier zählen nur Fahrzeuge, die auf das Display zufahren („kommend“). 36 Messungen haben zusätzlich den
+  Gegenverkehr aufgezeichnet („gehend“, `fahrzeuge_gehend_in_datei` in `messungen.csv`); er steht bisher nur in den rohen CSV-Dateien (Spalte
+  `richtung`). Die erste Zeile der DataCollect-PDFs („Querschnitt“) fasst bei diesen Geräten beide Richtungen zusammen
+  ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)). Eintritts- und Austrittsgeschwindigkeit
+  (Vin, Vout in den PDFs) gibt es in keiner Datei; die Geräte haben sie nicht gespeichert.
 - **Keine Einzelfahrzeuge.** Zeitlücken zwischen Fahrzeugen, Pulks, minutengenaue Spitzen und die Nächte mit Fahrten ab doppeltem Tempolimit
   (`nacht_ereignisse` in der YAML) sind aus diesen Dateien nicht zu beantworten. Dafür gibt es die rohen CSV-Dateien im Release (mit den
   Einschränkungen oben) und die YAML.

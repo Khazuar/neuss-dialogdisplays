@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## DSD16734 Tempo30_5.dsd
 
-30.233 Fahrzeuge in 1 Abschnitt(en): 30.233 eingeschraenkt.
+30.245 Fahrzeuge in 1 Abschnitt(en): 30.245 eingeschraenkt.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2025-05-09 13:00 bis 2025-07-06 09:11 | 30.233 | eingeschraenkt |
+| 2025-05-09 13:00 bis 2025-07-06 09:11 | 30.245 | eingeschraenkt |
 
-### 2025-05-09 13:00 bis 2025-07-06 09:11: eingeschraenkt, widerspruch (30.233 Fahrzeuge)
+### 2025-05-09 13:00 bis 2025-07-06 09:11: eingeschraenkt, widerspruch (30.245 Fahrzeuge)
 
 - Begründung: wochenrhythmus: Wochenmuster passt erst, wenn das Datum der Uhr um 5 Tag(e) später liegt als der wahre Tag (Korrelation 0.85)
 - Belege:

@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## 20 kmh.dsd
 
-51.469 Fahrzeuge in 1 Abschnitt(en): 51.469 plausibel.
+51.490 Fahrzeuge in 1 Abschnitt(en): 51.490 plausibel.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2023-09-13 16:49 bis 2023-11-16 15:36 | 51.469 | plausibel |
+| 2023-09-13 16:49 bis 2023-11-16 15:36 | 51.490 | plausibel |
 
-### 2023-09-13 16:49 bis 2023-11-16 15:36: plausibel (51.469 Fahrzeuge)
+### 2023-09-13 16:49 bis 2023-11-16 15:36: plausibel (51.490 Fahrzeuge)
 
 - Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)

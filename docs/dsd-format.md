@@ -19,12 +19,60 @@ Die Referenzimplementierung ist `dsd2csv.py` (Funktion `parse`).
 
 | Typ    | Länge | Aufbau | Bedeutung |
 |--------|-------|--------|-----------|
-| `0x0F` | 9 Byte  | `0F v YY MM DD hh mm ss crc` | Fahrzeug, `v` = Geschwindigkeit in km/h |
+| `0x0F` | 9 Byte  | `0F v YY MM DD hh mm ss crc` | Fahrzeug, Richtung **kommend**, `v` = Geschwindigkeit in km/h |
+| `0x11` | 9 Byte  | `11 v YY MM DD hh mm ss crc` | Fahrzeug, Richtung **gehend** (Gegenverkehr), sonst wie `0x0F` |
 | `0x33` | 9 Byte  | `33 YY MM DD hh mm ss x crc` | Status |
 | `0x20` | 10 Byte | `20 YY MM DD hh mm ss x1 x2 crc` | Status (ältere Firmware) |
 
-Jahr = 2000 + YY. Records mit falscher CRC werden übersprungen (Byte für Byte weitersuchen).
-Die Bedeutung der Statuswerte ist unbekannt; `--status` schreibt sie roh als Hex.
+Jahr = 2000 + YY. Records mit falscher CRC werden übersprungen (Byte für Byte weitersuchen); mit den vier Typen bleibt in keiner der
+109 Dateien ein Byte übrig. Die Bedeutung der Statuswerte ist unbekannt; `--status` schreibt sie roh als Hex.
+
+## Zwei Richtungen: kommend und gehend
+
+Geräte mit `two_directions_on = 01` messen auch den Gegenverkehr, also Fahrzeuge, die sich vom Display entfernen. Diese stehen als
+eigener Record-Typ `0x11` in der Datei. Die DataCollect-PDFs zeigen sie als „Gehend“ neben „Kommend“ (`0x0F`) und „Querschnitt“
+(beide zusammen).
+
+| | Dateien |
+|---|---|
+| `two_directions_on = 01` | 35, alle mit `0x11`-Records |
+| `two_directions_on = 00`, trotzdem `0x11`-Records | 1 (`11_Thywissenstraße/2022_11_Thywissen_FR_Preussenstr.dsd`, 21.738 Records) |
+| zusammen | 36 Dateien, 2.855.501 Fahrzeuge der Richtung gehend |
+
+In der Thywissenstraße-Datei verteilen sich die `0x11`-Records über die ganze Aufzeichnung (vom dritten bis zum letzten Fahrzeug), obwohl die
+Konfiguration die Gegenrichtung als ausgeschaltet führt. Warum, ist offen; die Uhr dieser Datei ist ohnehin nicht nutzbar.
+
+**Abgleich mit den PDFs.** Für 32 Dateien gibt es ein PDF mit „Kommend“ und „Gehend“. Im Zeitfenster des PDFs gezählt, stimmen `0x0F` und
+„Kommend“ sowie `0x11` und „Gehend“ bei mehreren Dateien bis auf wenige Fahrzeuge überein, etwa `08_Kruppstraße` (kommend 100.759 im PDF,
+100.760 in der Datei; gehend 102.409 und 102.414), `19_Bataverstraße` (105.697/105.698; 98.995/98.998) und `50_Norfer Kirchstraße` (genau
+51.490 und 53.704). Auch die Höchstwerte je Richtung stimmen überein (z. B. `38_Konrad-Adenauer-Ring`: Vmax kommend 139, gehend 167 km/h). Wo
+die Zahlen weiter auseinanderliegen, fehlen im PDF langsame Fahrzeuge (siehe „Abweichung zu DataCollect“ unten).
+
+**Verwendung.** Alle Kennzahlen, Aggregate und Seiten beruhen nur auf der Richtung kommend; dazu gehören das Tempolimit, die Fahrtrichtung aus
+dem Ordnernamen und der Mitteilung, die Einsätze und der Rauschboden. Die Gegenrichtung steht in der CSV je Datei (Spalte `richtung`) und als
+Zahl in der YAML (`fahrzeuge_gehend_in_datei`). `parse(buf, gehend)` in `dsd2csv.py` liefert sie mit der Position in der Datei.
+
+**Bis Dezember 2026** kannte der Parser `0x11` nicht. Die Records wurden Byte für Byte übersprungen. Dabei entstanden in den 36 Dateien
+zufällige Treffer mit gültiger CRC: netto 215 Schein-Fahrzeuge (teils mit Zeitstempeln wie 2012 oder 2055 und Geschwindigkeiten bis über
+200 km/h), 325 Schein-Heartbeats und 367 Schein-`0x20`-Records. In einigen Dateien gingen außerdem echte Fahrzeuge verloren, weil ein
+Schein-Record den Anfang eines echten überdeckte (`19_Bataverstraße`: 64). Beispiel `116_Martinstraße`: Vmax 218 statt 88 km/h, Messzeitraum
+der Rohdaten 2012 bis 2055 statt 29.03. bis 02.08.2026; V85 und Einhaltungsquoten blieben gleich.
+
+## Eintritts- und Austrittsgeschwindigkeit (Vin, Vout, Vred)
+
+Die DataCollect-PDFs haben eine Tabelle „DSD SAFETY Erfolg“ mit Vin (durchschnittliche Eintrittsgeschwindigkeit), Vout (durchschnittliche
+Austrittsgeschwindigkeit), Vred und Vred % (durchschnittliche Reduktion zwischen Eintritt und Austritt). In den Dateien dieses Bestands steht
+keine Austrittsgeschwindigkeit:
+
+- Der Konfigurationswert `exit_speed_saving_on` (und `exit_speed_saving_active`) ist in allen 109 Dateien `00`. Der Name legt nahe, dass das
+  Gerät die Austrittsgeschwindigkeit nur mit dieser Einstellung speichert.
+- In allen 99 PDFs mit dieser Tabelle sind Vout, Vred und Vred % leer („-“).
+- Vin ist in allen 32 PDFs mit Richtungen gleich Vavg „Kommend“, also die mittlere Geschwindigkeit der Richtung kommend, die die Geräte
+  ohnehin messen (`0x0F`).
+- Mit den vier bekannten Record-Typen bleibt kein Byte unerklärt; es gibt keine leeren oder ungenutzten Felder in den Fahrzeugrecords.
+
+Wie ein Gerät mit eingeschalteter Einstellung die Austrittsgeschwindigkeit speichert (eigener Record-Typ oder zweites Byte im Fahrzeugrecord),
+ist aus diesem Bestand nicht zu erkennen. Ein unbekannter Record-Typ würde als übersprungene Bytes in den Warnungen auffallen.
 
 ## Tempolimit
 
@@ -165,4 +213,5 @@ wird, war die Grenze von 5 km/h wirkungslos, der Rauschboden bei 9 bis 13 km/h a
 - **Abweichung zu DataCollect:** Die Überschreitungsquote (`Vexc %`) in den DataCollect-Auswertungen
   ist bei vielen Messungen höher als die aus den DSD-Rohdaten berechnete. Die Zahl der Überschreiter
   stimmt überein, im Nenner fehlen dort offenbar langsame Fahrzeuge. Das Verfahren ist noch nicht
-  geklärt.
+  geklärt. Bei Geräten mit zwei Richtungen ist die erste Zeile der PDFs („Querschnitt“) beide Richtungen
+  zusammen; vergleichbar mit den Kennzahlen hier ist die Zeile „Kommend“.

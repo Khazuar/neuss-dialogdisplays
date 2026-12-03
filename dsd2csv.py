@@ -14,7 +14,10 @@ Dateiformat (durch Analyse ermittelt, nicht offiziell dokumentiert):
   Daten     Folge von Records, jeweils mit CRC-8/MAXIM ueber alle Bytes davor
             (Poly 0x31 reflektiert, Init 0) als letztem Byte:
               Typ 0x0F  Fahrzeug (9 Byte): 0F  v  YY MM DD hh mm ss  crc
-                                   v = Geschwindigkeit in km/h (1 Byte)
+                                   v = Geschwindigkeit in km/h (1 Byte), Richtung "kommend" (auf das Display zu)
+              Typ 0x11  Fahrzeug (9 Byte): 11  v  YY MM DD hh mm ss  crc
+                                   wie 0x0F, Richtung "gehend" (Gegenverkehr, nur bei two_directions_on);
+                                   geht nicht in die Kennzahlen ein, steht aber in der CSV (Spalte richtung)
               Typ 0x33  Status  (9 Byte): 33  YY MM DD hh mm ss  x  crc
               Typ 0x20  Status (10 Byte): 20  YY MM DD hh mm ss  x1 x2 crc  (aeltere Firmware)
             Jahr = 2000 + YY. Abschluss mit 0xFF. Records mit falscher CRC werden
@@ -74,9 +77,10 @@ import verhalten  # noqa: E402  (numpy nur dort, optional)
 import zwischenspeicher  # noqa: E402
 
 MAGIC = b"004DSD"
-T_VEH = 0x0F
-# Recordlaenge je Typ (inkl. Typ-Byte und CRC): 0x0F Fahrzeug, 0x33/0x20 Status
-REC_LEN = {0x0F: 9, 0x33: 9, 0x20: 10}
+T_VEH = 0x0F  # Fahrzeug, Richtung kommend
+T_GEH = 0x11  # Fahrzeug, Richtung gehend (Gegenverkehr; docs/dsd-format.md)
+# Recordlaenge je Typ (inkl. Typ-Byte und CRC): 0x0F/0x11 Fahrzeug, 0x33/0x20 Status
+REC_LEN = {0x0F: 9, 0x11: 9, 0x33: 9, 0x20: 10}
 
 
 def _crc_table():
@@ -100,8 +104,11 @@ def crc8(data):
     return c
 
 
-def parse(buf):
-    """Gibt (meta, fahrzeuge, status, warnungen) zurueck."""
+def parse(buf, gehend=None):
+    """Gibt (meta, fahrzeuge, status, warnungen) zurueck; fahrzeuge sind nur die der Richtung kommend (0x0F).
+
+    gehend: eine Liste, an die die Fahrzeuge der Gegenrichtung (0x11) als (Zeit, v, Position) kommen; Position ist die Zahl der bis
+    dahin gelesenen Fahrzeuge der Richtung kommend (Reihenfolge in der Datei, wie bei den Statusrecords)."""
     if not buf.startswith(MAGIC):
         raise ValueError("Kein DSD-Header (004DSD) gefunden")
     meta, veh, status, warn = {}, [], [], []
@@ -146,6 +153,11 @@ def parse(buf):
             if t == T_VEH:
                 v, yy, mo, d, h, mi, s = r[1:8]
                 veh.append((dt.datetime(2000 + yy, mo, d, h, mi, s), v))
+            elif t == T_GEH:
+                v, yy, mo, d, h, mi, s = r[1:8]
+                ts = dt.datetime(2000 + yy, mo, d, h, mi, s)
+                if gehend is not None:
+                    gehend.append((ts, v, len(veh)))
             else:  # Statusrecords: Zeitstempel + Nutzlast
                 yy, mo, d, h, mi, s = r[1:7]
                 try:
@@ -990,8 +1002,10 @@ def zeitraum_grenzen(br, zeitraeume, tage):
     return neu
 
 
-def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher=None, agg_aus=None, zeitraum=None):
+def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher=None, agg_aus=None, zeitraum=None, anzahl_gehend=0):
     """Alle Kennzahlen einer Datei. Gibt (res, daten) zurueck; daten sind die Zellen fuer die Filter der Detailseite.
+
+    veh: nur Fahrzeuge der Richtung kommend; die Gegenrichtung (anzahl_gehend Fahrzeuge) steht nur als Zahl in res.
 
     agg_aus: ein dict, in das das bereinigte Aggregat der Datei kommt (aggregat.bauen); es gehoert nicht in res oder daten.
     zeitraum: Erfassungszeitraeume der Mitteilung (belege/korrekturen.json): Daten ausserhalb bilden eigene Abschnitte und gehen nicht in die
@@ -1064,6 +1078,7 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
         "auswertung_ab_kmh": min_kmh,
         "fahrzeuge_unter_auswertung_ab": sum(1 for x in veh if x[1] < min_kmh),
         "fahrzeuge_in_datei": anzahl_roh,
+        "fahrzeuge_gehend_in_datei": anzahl_gehend,  # Gegenrichtung (0x11), in keiner Kennzahl enthalten
         **({"fahrzeuge_ausserhalb_erfassungszeitraum": aussen,
             "erfassungszeitraum_verwaltung": [[a.isoformat(), b.isoformat()] for a, b in zeitraeume]} if drin else {}),
         "warnungen": len(warn),
@@ -1201,6 +1216,21 @@ def abschnitte_auswerten(br, vorher, nachher, teil, spannen, lim, min_kmh, zusat
     return blk, daten_liste
 
 
+def schreibe_fahrzeuge_csv(pfad, veh, gehend):
+    """Die 1:1-CSV einer DSD-Datei: ein Fahrzeug je Zeile in der Reihenfolge der Datei, beide Richtungen (gehend: parse(buf, gehend))."""
+    with open(pfad, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["zeitstempel", "geschwindigkeit_kmh", "richtung"])
+        j = 0
+        for i, (ts, v) in enumerate(veh):
+            while j < len(gehend) and gehend[j][2] <= i:
+                w.writerow([gehend[j][0].isoformat(sep=" "), gehend[j][1], "gehend"])
+                j += 1
+            w.writerow([ts.isoformat(sep=" "), v, "kommend"])
+        for ts, v, _ in gehend[j:]:
+            w.writerow([ts.isoformat(sep=" "), v, "gehend"])
+
+
 def convert(path, outdir, standort, limit, show_meta, write_status, min_kmh=0, korrekturen=None, speicher=None, csv_schreiben=True,
             aggregat_ordner=None, zeitraeume=None):
     """zeitraeume: Erfassungszeitraeume der Mitteilungen je "Standort/Datei" (belege/korrekturen.json, Teil 'zeitraum')."""
@@ -1214,13 +1244,10 @@ def convert(path, outdir, standort, limit, show_meta, write_status, min_kmh=0, k
                   if speicher else None)
     gespeichert = speicher.holen(DATEI_EBENE, schluessel) if speicher else None
     if gespeichert is None or csv_schreiben or write_status or show_meta:
-        meta, veh, status, warn = parse(buf)
+        gehend = []
+        meta, veh, status, warn = parse(buf, gehend)
         if csv_schreiben:
-            with open(os.path.join(outdir, base + ".csv"), "w", newline="", encoding="utf-8") as f:
-                w = csv.writer(f)
-                w.writerow(["zeitstempel", "geschwindigkeit_kmh"])
-                for ts, v in veh:
-                    w.writerow([ts.isoformat(sep=" "), v])
+            schreibe_fahrzeuge_csv(os.path.join(outdir, base + ".csv"), veh, gehend)
         if write_status:
             with open(os.path.join(outdir, base + "_status.csv"), "w", newline="") as f:
                 w = csv.writer(f)
@@ -1243,7 +1270,7 @@ def convert(path, outdir, standort, limit, show_meta, write_status, min_kmh=0, k
     else:
         vorher = set(speicher.benutzt) if speicher else set()
         agg = {}
-        res, daten = rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher, agg, zr)
+        res, daten = rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher, agg, zr, anzahl_gehend=len(gehend))
         # wie nach dem Zwischenspeicher: nur JSON-Typen (Treffer und neu gerechnet liefern dasselbe)
         gespeichert = json.loads(json.dumps({"res": res, "daten": daten, "aggregat": agg,
                                              "abhaengig": sorted(speicher.benutzt - vorher) if speicher else []}))

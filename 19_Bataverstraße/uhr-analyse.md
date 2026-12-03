@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## 23_05_04_Bataverstraße.dsd
 
-105.634 Fahrzeuge in 1 Abschnitt(en): 105.634 plausibel.
+105.698 Fahrzeuge in 1 Abschnitt(en): 105.698 plausibel.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2023-03-15 10:28 bis 2023-05-04 13:39 | 105.634 | plausibel |
+| 2023-03-15 10:28 bis 2023-05-04 13:39 | 105.698 | plausibel |
 
-### 2023-03-15 10:28 bis 2023-05-04 13:39: plausibel (105.634 Fahrzeuge)
+### 2023-03-15 10:28 bis 2023-05-04 13:39: plausibel (105.698 Fahrzeuge)
 
 - Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.86)
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)

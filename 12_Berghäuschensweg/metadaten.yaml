@@ -40,7 +40,7 @@ messungen:
     verwaltung: []
     doppelte_daten:
       - datei: "12_Berghäuschensweg/_8.dsd"
-        gemeinsame_fahrzeuge: 38761
+        gemeinsame_fahrzeuge: 38785
         anteil_dieser_datei_prozent: 100.0
         anteil_der_anderen_prozent: 39.4
   - datei: "_8.dsd"
@@ -53,6 +53,6 @@ messungen:
     verwaltung: []
     doppelte_daten:
       - datei: "12_Berghäuschensweg/DSD_16735_7.dsd"
-        gemeinsame_fahrzeuge: 38761
+        gemeinsame_fahrzeuge: 38785
         anteil_dieser_datei_prozent: 39.4
         anteil_der_anderen_prozent: 100.0

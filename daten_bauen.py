@@ -200,7 +200,7 @@ def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
     fh_m, w_m = _schreiber(os.path.join(ziel, "messungen.csv"), [
         "messung_id", "standort_seite", "standort_name", "ordner", "datei", "geraet", "tempolimit_kmh", "tempolimit_quelle", "strasse", "lage_breite",
         "lage_laenge", "lage_unsicherheit_m", "lage_sicherheit", "fahrtrichtung", "beidseitige_messung", "verdeckte_messung", "messzeitraum_von", "messzeitraum_bis",
-        "fahrzeuge_in_datei", "fahrzeuge_ohne_nutzbare_zeit", "rauschen_abgezogen", "regenanteil_abgezogen", "wetterstation", "wetterstation_abstand_km", "fahrzeuge_im_aggregat",
+        "fahrzeuge_in_datei", "fahrzeuge_gehend_in_datei", "fahrzeuge_ohne_nutzbare_zeit", "rauschen_abgezogen", "regenanteil_abgezogen", "wetterstation", "wetterstation_abstand_km", "fahrzeuge_im_aggregat",
         "uhr_nutzbarkeit", "uhr_bewertung", "abschnitte", "bezeichnung_verwaltung"])
     fh_a, w_a = _schreiber(os.path.join(ziel, "abschnitte.csv"), [
         "messung_id", "abschnitt_nr", "von", "bis", "tage", "fahrzeuge", "bruch_wahrscheinlichkeit", "anmerkung"])
@@ -232,7 +232,7 @@ def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
                               _zelle(lage.get("sicherheit")), ", ".join(seiten_bauen.fahrtrichtungen(meta_messung, rel)),
                               "" if beidseitig is None else int(bool(beidseitig)),
                               int(bool((meta_messung.get("geraet") or {}).get("verdeckte_messung"))), (bz.get("start") or "")[:10], (bz.get("ende") or "")[:10], r.get("fahrzeuge_in_datei"),
-                              (r.get("uhr") or {}).get("fahrzeuge_ohne_nutzbare_zeit"), rb.get("abgezogen_fahrzeuge") or 0,
+                              r.get("fahrzeuge_gehend_in_datei") or 0, (r.get("uhr") or {}).get("fahrzeuge_ohne_nutzbare_zeit"), rb.get("abgezogen_fahrzeuge") or 0,
                               (rb.get("regen") or {}).get("abgezogen_fahrzeuge") or 0,
                               ((rb.get("regen") or {}).get("wetterstation") or {}).get("name", ""),
                               _zelle(((rb.get("regen") or {}).get("wetterstation") or {}).get("abstand_km")),

@@ -4,14 +4,14 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## DSD16733 Tempo30_3.dsd
 
-27.543 Fahrzeuge in 2 Abschnitt(en): 27.543 eingeschraenkt.
+27.549 Fahrzeuge in 2 Abschnitt(en): 27.549 eingeschraenkt.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2023-01-31 13:57 bis 2023-03-15 09:47 | 27.535 | eingeschraenkt |
+| 2023-01-31 13:57 bis 2023-03-15 09:47 | 27.541 | eingeschraenkt |
 | 1 weitere Abschnitte | 8 | eingeschraenkt |
 
-### 2023-01-31 13:57 bis 2023-03-15 09:47: eingeschraenkt, unzureichend belegt (27.535 Fahrzeuge)
+### 2023-01-31 13:57 bis 2023-03-15 09:47: eingeschraenkt, unzureichend belegt (27.541 Fahrzeuge)
 
 - Begründung: nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Belege:

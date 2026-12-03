@@ -47,6 +47,49 @@ class Zeitumstellung(unittest.TestCase):
         self.assertEqual(f(zeit(2025, 3, 30, 2, 0)), zeit(2025, 3, 30, 3, 0))
 
 
+def record(typ, *nutzlast):
+    r = bytes([typ, *nutzlast])
+    return r + bytes([d.crc8(r)])
+
+
+def fahrzeug(typ, v, t):
+    return record(typ, v, t.year - 2000, t.month, t.day, t.hour, t.minute, t.second)
+
+
+class ZweiRichtungen(unittest.TestCase):
+    """0x11 ist ein Fahrzeug der Gegenrichtung ("gehend" in den DataCollect-PDFs), gleich aufgebaut wie 0x0F (docs/dsd-format.md)."""
+    t0 = zeit(2024, 5, 6, 8, 0)
+
+    def datei(self):
+        return (d.MAGIC + b"\xff" + fahrzeug(0x0F, 30, self.t0) + fahrzeug(0x11, 25, self.t0 + dt.timedelta(seconds=5))
+                + record(0x33, 24, 5, 6, 8, 10, 0, 0x80) + fahrzeug(0x0F, 41, self.t0 + dt.timedelta(minutes=11))
+                + fahrzeug(0x11, 0x0F, self.t0 + dt.timedelta(minutes=12)) + b"\xff")
+
+    def test_gehend_getrennt_und_ohne_uebersprungene_bytes(self):
+        gehend = []
+        meta, veh, status, warn = d.parse(self.datei(), gehend)
+        self.assertEqual(veh, [(self.t0, 30), (self.t0 + dt.timedelta(minutes=11), 41)])
+        self.assertEqual(gehend, [(self.t0 + dt.timedelta(seconds=5), 25, 1), (self.t0 + dt.timedelta(minutes=12), 15, 2)])
+        self.assertEqual(len(status), 1)
+        self.assertEqual(warn, [])
+
+    def test_ohne_liste_bleibt_alles_wie_bisher(self):
+        _, veh, status, warn = d.parse(self.datei())
+        self.assertEqual(len(veh), 2)
+        self.assertEqual(warn, [])
+
+    def test_csv_in_der_reihenfolge_der_datei(self):
+        gehend = []
+        _, veh, _, _ = d.parse(self.datei(), gehend)
+        with tempfile.TemporaryDirectory() as tmp:
+            pfad = os.path.join(tmp, "x.csv")
+            d.schreibe_fahrzeuge_csv(pfad, veh, gehend)
+            with open(pfad, encoding="utf-8") as fh:
+                zeilen = fh.read().splitlines()
+        self.assertEqual(zeilen, ["zeitstempel,geschwindigkeit_kmh,richtung", "2024-05-06 08:00:00,30,kommend",
+                                  "2024-05-06 08:00:05,25,gehend", "2024-05-06 08:11:00,41,kommend", "2024-05-06 08:12:00,15,gehend"])
+
+
 class Teilzeitraeume(unittest.TestCase):
     def test_grenzen(self):
         scheiben = {n: d.TEILZEITRAEUME[n][1] for n in ("nacht", "vormittag", "nachmittag", "abend")}

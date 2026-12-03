@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## DSD16734 Tempo30_8.dsd
 
-151.706 Fahrzeuge in 1 Abschnitt(en): 151.706 plausibel.
+151.786 Fahrzeuge in 1 Abschnitt(en): 151.786 plausibel.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2026-03-29 09:09 bis 2026-08-02 09:42 | 151.706 | plausibel |
+| 2026-03-29 09:09 bis 2026-08-02 09:42 | 151.786 | plausibel |
 
-### 2026-03-29 09:09 bis 2026-08-02 09:42: plausibel (151.706 Fahrzeuge)
+### 2026-03-29 09:09 bis 2026-08-02 09:42: plausibel (151.786 Fahrzeuge)
 
 - Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)

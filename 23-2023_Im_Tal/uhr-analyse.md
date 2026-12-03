@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## DSD16734 Tempo30_3.dsd
 
-19.669 Fahrzeuge in 1 Abschnitt(en): 19.669 plausibel.
+19.674 Fahrzeuge in 1 Abschnitt(en): 19.674 plausibel.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2024-05-06 07:08 bis 2024-07-24 09:24 | 19.669 | plausibel |
+| 2024-05-06 07:08 bis 2024-07-24 09:24 | 19.674 | plausibel |
 
-### 2024-05-06 07:08 bis 2024-07-24 09:24: plausibel (19.669 Fahrzeuge)
+### 2024-05-06 07:08 bis 2024-07-24 09:24: plausibel (19.674 Fahrzeuge)
 
 - Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.83)
 - Begründung: ris: Mitteilung 69/313/2024 (Bezirksausschuss I - Innenstadt, 2024-12-04) nennt den Ort und den Zeitraum 2024-04-23 bis 2024-07-23; Ende des Abschnitts stimmt(en) auf den Tag überein

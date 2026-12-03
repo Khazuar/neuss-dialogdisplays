@@ -4,13 +4,13 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## 23_05_04_Am Röttgen.dsd
 
-37.713 Fahrzeuge in 1 Abschnitt(en): 37.713 eingeschraenkt.
+37.730 Fahrzeuge in 1 Abschnitt(en): 37.730 eingeschraenkt.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2023-03-15 11:50 bis 2023-05-04 14:50 | 37.713 | eingeschraenkt |
+| 2023-03-15 11:50 bis 2023-05-04 14:50 | 37.730 | eingeschraenkt |
 
-### 2023-03-15 11:50 bis 2023-05-04 14:50: eingeschraenkt, unzureichend belegt (37.713 Fahrzeuge)
+### 2023-03-15 11:50 bis 2023-05-04 14:50: eingeschraenkt, unzureichend belegt (37.730 Fahrzeuge)
 
 - Begründung: nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.98)

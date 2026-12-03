@@ -68,10 +68,10 @@ messungen:
           hinweis: "Zuordnung nur über den Straßennamen und das Sitzungsdatum: die Mitteilung nennt keinen verwendbaren Zeitraum und es gibt keine andere passende DSD-Datei; die Werte können abweichen (siehe abgleich_dsd)"
         abgleich_dsd:
           hinweis: "aus der DSD berechnet (Gerätezeit, nur Fahrzeuge mit nutzbarer Zeit, alle Geschwindigkeiten, ohne Abzug des Rauschbodens), keine Angabe der Verwaltung"
-          fahrzeuge: 128289
+          fahrzeuge: 128336
           v85_kmh: 28
           mittel_kmh: 16.3
-          fahrzeuge_je_tag: 957
+          fahrzeuge_je_tag: 958
           abweichung_dsd_minus_verwaltung:
             v85_kmh: -4
             mittel_kmh: -3.7

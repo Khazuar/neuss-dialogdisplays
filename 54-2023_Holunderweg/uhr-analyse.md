@@ -4,15 +4,15 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## DSD16733 Tempo30_4.dsd
 
-18.140 Fahrzeuge in 3 Abschnitt(en): 18.101 eingeschraenkt, 39 unbrauchbar.
+18.143 Fahrzeuge in 3 Abschnitt(en): 18.104 eingeschraenkt, 39 unbrauchbar.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2023-03-15 09:51 bis 2023-04-01 19:20 | 7.084 | eingeschraenkt |
-| 2023-04-01 22:58 bis 2023-05-04 14:28 | 11.017 | eingeschraenkt |
+| 2023-03-15 09:51 bis 2023-04-01 19:20 | 7.085 | eingeschraenkt |
+| 2023-04-01 22:58 bis 2023-05-04 14:28 | 11.019 | eingeschraenkt |
 | 1 weitere Abschnitte | 39 | unbrauchbar |
 
-### 2023-03-15 09:51 bis 2023-04-01 19:20: eingeschraenkt, unzureichend belegt (7.084 Fahrzeuge)
+### 2023-03-15 09:51 bis 2023-04-01 19:20: eingeschraenkt, unzureichend belegt (7.085 Fahrzeuge)
 
 - Begründung: nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.97)
@@ -24,7 +24,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 
-### 2023-04-01 22:58 bis 2023-05-04 14:28: eingeschraenkt, unzureichend belegt (11.017 Fahrzeuge)
+### 2023-04-01 22:58 bis 2023-05-04 14:28: eingeschraenkt, unzureichend belegt (11.019 Fahrzeuge)
 
 - Begründung: nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Belege:
