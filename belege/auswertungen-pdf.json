@@ -1,0 +1,4 @@
+{
+  "hinweis": "Zeiträume städtischer Auswertungen, wie die Verwaltung sie in ihren Auswertungs-PDFs (Herstellersoftware) angegeben hat. Von Hand eingetragen; die PDFs selbst werden nicht veröffentlicht. Gilt nur für Auslesungen, zu denen keine Mitteilung der Verwaltung einen Zeitraum nennt (die Mitteilung geht vor). Je Eintrag: auslesungen (Ordner/Datei der DSD-Dateien), von und bis (Tage einschließlich, JJJJ-MM-TT), bezeichnung (wie im PDF), anmerkung (optional).",
+  "auswertungen": []
+}

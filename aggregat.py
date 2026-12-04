@@ -18,14 +18,14 @@ Zeilen:
            Wetterdaten)
   tage     [Abschnitt, Datum, Fahrzeuge, Mittel, V85, V95, V99, Einhaltung %, qualifizierte Einhaltung %]  (Ortszeit-Tage)
   luecken  [erste Stunde, letzte Stunde (UTC, JJJJ-MM-TTTHH:00Z), Zahl der Stunden]: Stunden zwischen erstem und letztem Fahrzeug, die nicht
-           vollstaendig aufgezeichnet sind (Anfang und Ende der Messung, Luecken, Uhrspruenge)
+           vollstaendig aufgezeichnet sind (Anfang und Ende der Auslesung, Luecken, Uhrspruenge)
 """
 import bisect
 import collections
 import datetime as dt
 
-SPALTEN_STUNDEN = ["messung_id", "abschnitt_nr", "datum", "wochentag", "stunde", "utc_versatz_h", "zeitraum", "ferien", "feiertag", "voll", "regenklasse",
-                   "kmh", "anzahl", "einsatz_id"]
+SPALTEN_STUNDEN = ["auslesung_id", "abschnitt_nr", "datum", "wochentag", "stunde", "utc_versatz_h", "zeitraum", "ferien", "feiertag", "voll", "regenklasse",
+                   "kmh", "anzahl", "eigen_id"]
 ISO_UTC = "%Y-%m-%dT%H:00Z"
 STUNDE = dt.timedelta(hours=1)
 

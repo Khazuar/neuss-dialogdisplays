@@ -179,4 +179,4 @@ Ist bekannt, an welchem Mast das Display hing, steht in `belege/standort-hinweis
 `radius_m` (Standard 10 m: Ablesen auf einer Karte), `ort` (kurze Beschreibung) und `blick_zu`: die Querstraße, in deren Richtung das Display blickt.
 Daraus wird wie bei der Fahrtrichtung die Kompassrichtung der Straße an dieser Stelle bestimmt (`ausrichtung.blick_grad`); erfasst wird der Verkehr,
 der aus dieser Richtung kommt (`ausrichtung.verkehr_grad`, Gegenrichtung). Die Angabe gilt für den ganzen Ordner; hing das Gerät während der Messung
-an mehreren Orten (Brüche, [einsaetze.md](einsaetze.md)), sagt der Hinweis in `quelle.angabe`, wofür sie belegt ist.
+an mehreren Orten (Brüche, [auswertungen.md](auswertungen.md)), sagt der Hinweis in `quelle.angabe`, wofür sie belegt ist.

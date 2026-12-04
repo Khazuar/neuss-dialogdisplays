@@ -4,10 +4,10 @@
 
 ## Worum es geht
 
-Jeder Einsatz eines Displays beginnt mit einer Montage, und manche Einsätze haben Brüche: Danach fährt der Verkehr anders, etwa weil ein neues
-Schild hängt oder das Gerät anders ausgerichtet wurde ([einsaetze.md](einsaetze.md)). Zwei Fragen:
+Jede eigene Auswertung beginnt mit einer Montage, und manche haben Brüche: Danach fährt der Verkehr anders, etwa weil ein neues
+Schild hängt oder das Gerät anders ausgerichtet wurde ([auswertungen.md](auswertungen.md)). Zwei Fragen:
 
-1. **Einschwingen:** Ändert sich der Verkehr nach dem Beginn eines Einsatz-Abschnitts noch eine Weile, bis er einen stabilen Stand erreicht
+1. **Einschwingen:** Ändert sich der Verkehr nach dem Beginn eines Abschnitts einer eigenen Auswertung noch eine Weile, bis er einen stabilen Stand erreicht
    (Gewöhnung an das Display oder an das neue Schild)? Wie lange dauert das?
 2. **Art der Änderung:** Was hat sich an der Grenze geändert: der Standort, der genaue Ort oder die Ausrichtung des Geräts, die Fahrtrichtung
    oder die Straße selbst?
@@ -15,19 +15,19 @@ Schild hängt oder das Gerät anders ausgerichtet wurde ([einsaetze.md](einsaetz
 Vor einer Montage gibt es an diesem Ort keine Daten. Messbar ist darum nur, ob sich der Verkehr **nach** dem Beginn noch ändert, nicht, wie er
 ohne Display wäre. Die Wirkung des Displays selbst lässt sich so nicht messen, wohl aber, ob sie in den ersten Wochen nachlässt.
 
-Code: `einschwingen.py` (aufgerufen von `einsaetze.py`), Ergebnis je Einsatz-Abschnitt in `einsaetze.json` und in
+Code: `einschwingen.py` (aufgerufen von `einsaetze.py`), Ergebnis je Abschnitt einer eigenen Auswertung in `einsaetze.json` und in
 [`einschwingen.csv`, `einschwingen-schritte.csv`](../DATEN.md), auf den Detailseiten im Reiter „Einschwingen“.
 
 ## Einschwingen
 
 **Beginn.** Bei einer Montage das erste Fahrzeug nach der Transportlücke (bei einer Inbetriebnahme nach Pause: montiert spätestens dann), bei
-einem Bruch der verfeinerte Zeitpunkt ([einsaetze.md](einsaetze.md), „Brüche in den Aufenthalten“), sonst das erste Fahrzeug des Abschnitts
+einem Bruch der verfeinerte Zeitpunkt ([auswertungen.md](auswertungen.md), „Brüche in den Aufenthalten“), sonst das erste Fahrzeug des Abschnitts
 (Datenbeginn, ungeprüfte Dateigrenze; dann ist der Zeitpunkt nur ungefähr). Gerechnet wird ab der ersten vollen Stunde danach.
 
 **Schritte.** Fenster gleicher Länge ab dem Beginn, je ein ganzes Vielfaches von 24 Stunden, damit jede Tageszeit gleich oft vorkommt. Die
 Länge ist die kürzeste von 1, 2, 3, 4 oder 7 Tagen, bei der ein Schritt im Mittel mindestens 1.000 Fahrzeuge hat. Dann ist der V95 auf etwa
 0,5 km/h genau; ruhige Straßen bekommen längere Schritte. Gerechnet wird bis 63 Tage nach dem Beginn oder bis zum Ende des Abschnitts, aus den
-bereinigten Fahrzeugen des Einsatzes (Rauschboden und Regenanteil abgezogen, nur vollständig aufgezeichnete Stunden). Schritte mit weniger als
+bereinigten Fahrzeugen der eigenen Auswertung (Rauschboden und Regenanteil abgezogen, nur vollständig aufgezeichnete Stunden). Schritte mit weniger als
 der Hälfte aufgezeichneter Stunden fallen weg.
 
 **Werktag und Wochenende.** An vielen Orten fährt man samstags und sonntags anders. Damit ein Schritt von einem Tag (nur Werktag oder nur
@@ -63,7 +63,7 @@ größer. Ein Display, ein Schild oder eine andere Stelle an der Straße verschi
 
 | Klasse | Regel |
 |---|---|
-| Standortwechsel | Montage zu Beginn eines Einsatzes, wenn der Aufenthalt davor zu einem anderen Standort gehört; oder eine Bewegung, nach der sich die Menge mehr als verdoppelt oder halbiert |
+| Standortwechsel | Montage zu Beginn einer eigenen Auswertung, wenn der Aufenthalt davor zu einem anderen Standort gehört; oder eine Bewegung, nach der sich die Menge mehr als verdoppelt oder halbiert |
 | andere Fahrtrichtung | Tagesgang anders (mindestens 20 %) und die Spitze kehrt sich um (Vorzeichen wechselt, Unterschied mindestens 0,5) |
 | andere Ausrichtung (Messwinkel) | Tempo um mindestens 2 km/h anders, Menge (±30 %) und Tagesgang gleich, und ein gemeinsamer Faktor passt mindestens doppelt so gut wie ein gemeinsamer Abstand |
 | Änderung an der Straße | Tempo um mindestens 2 km/h anders, aber im ersten Schritt erst weniger als 70 % davon (allmählich, etwa ein neues Schild); oder nur die Menge oder nur der Tagesgang anders (Baustelle, Umleitung) |
@@ -77,7 +77,7 @@ Die Klassen sind Hinweise, keine Beweise. Ein Display, das versetzt wird, und ei
 
 ## Ergebnis (Stand November 2026)
 
-**Einschwingen nach der Montage.** 79 Einsatz-Abschnitte beginnen mit einer minutengenau bekannten Montage; 74 davon sind lang genug für ein
+**Einschwingen nach der Montage.** 79 Abschnitte eigener Auswertungen beginnen mit einer minutengenau bekannten Montage; 74 davon sind lang genug für ein
 Urteil.
 
 | Urteil | Abschnitte |
@@ -98,7 +98,7 @@ Hermannstraße 07/2023 (+5,6 km/h), Lüttenglehner Straße 01/2025 (V85 +4,6 km/
 Cyriakusstraße 04/2024 (+1,0 km/h). Ein allgemeines Muster ergibt sich daraus nicht. Anfangs schneller kann auch heißen, dass die Montage in
 die Ferien oder kurz vor eine Baustelle fiel.
 
-**Brüche.** Von den 8 Brüchen in Einsätzen sind 6 lang genug; ein Einschwingen ist bei 3 belegt. Das deutlichste Beispiel ist die Viersener
+**Brüche.** Von den 8 Brüchen in eigenen Auswertungen sind 6 lang genug; ein Einschwingen ist bei 3 belegt. Das deutlichste Beispiel ist die Viersener
 Straße am 14.05.2025 um 07:18 (Tempo-30-Schild zum Schutz der Gänse): Das mittlere Tempo fiel im ersten Tag von 40,8 auf 37,4 km/h und dann
 allmählich um weitere 2,6 km/h auf 34,7 km/h (τ = 5 Tage). Stabil war der Verkehr nach etwa zwei Wochen.
 
@@ -106,17 +106,17 @@ allmählich um weitere 2,6 km/h auf 34,7 km/h (τ = 5 Tage). Stabil war der Verk
 
 | Grenze | Klasse | Anzahl |
 |---|---|---|
-| Montage zu Beginn eines Einsatzes, das Gerät kam von einem anderen Standort | Standortwechsel | 82 |
-| Montage zu Beginn eines Einsatzes, das Gerät hing davor am selben Standort | keine deutliche Änderung 2, nicht bestimmbar 3 | 5 |
-| Bewegung innerhalb eines Einsatzes | Standortwechsel 1, nicht bestimmbar 3 | 4 |
+| Montage zu Beginn einer eigenen Auswertung, das Gerät kam von einem anderen Standort | Standortwechsel | 82 |
+| Montage zu Beginn einer eigenen Auswertung, das Gerät hing davor am selben Standort | keine deutliche Änderung 2, nicht bestimmbar 3 | 5 |
+| Bewegung innerhalb einer eigenen Auswertung | Standortwechsel 1, nicht bestimmbar 3 | 4 |
 | Bruch im Aufenthalt | genauer Ort oder Ausrichtung 2, Änderung an der Straße 2, andere Ausrichtung 1, keine 1, nicht bestimmbar 2 | 8 |
 | ungeprüfte Dateigrenze | keine 2, nicht bestimmbar 1 | 3 |
 
 Eine Fahrtrichtung hat sich an keiner Grenze erkennbar geändert. Die Brüche Hermannstraße 06.09.2023 und Rosmarinstraße 16.01.2025 (Tempo
 sofort 2,5 bis 4 km/h anders, Menge gleich) sehen nach einem Eingriff am Gerät aus, Ruhrstraße 09.07.2026 (alle Geschwindigkeiten um etwa
-10 % kleiner) nach einem anderen Messwinkel. Die Liedberger Straße am 28.11.2025 ist ein Standortwechsel innerhalb einer Messung (Menge danach
+10 % kleiner) nach einem anderen Messwinkel. Die Liedberger Straße am 28.11.2025 ist ein Standortwechsel innerhalb einer Auslesung (Menge danach
 ein Fünftel). Bei der Viersener Straße am 14.04.2025 wurde das Gerät 25 Minuten abgenommen und am selben Standort wieder montiert; davor
-galt die Messung „Tempo 50“, danach „Tempo 30“. Weil danach Osterferien waren, ist die Art der Änderung nicht bestimmbar.
+galt die Auslesung „Tempo 50“, danach „Tempo 30“. Weil danach Osterferien waren, ist die Art der Änderung nicht bestimmbar.
 
 **Gegenprobe.** An 160 Schein-Grenzen mitten in Abschnitten von mindestens 42 Tagen (Tag 21 und 35) ergab die Klassifikation 137-mal keine
 deutliche Änderung, 14-mal nicht bestimmbar, 7-mal eine Änderung an der Straße und 2-mal eine andere Fahrtrichtung. Rund 6 % der

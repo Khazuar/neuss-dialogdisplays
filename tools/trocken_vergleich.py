@@ -25,14 +25,14 @@ def v85(hist):
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else os.path.join(WURZEL, "_vorschau", "daten")
-    with open(os.path.join(ordner, "messungen.csv"), encoding="utf-8", newline="") as fh:
-        limits = {m["messung_id"]: int(m["tempolimit_kmh"]) for m in csv.DictReader(fh) if m["tempolimit_kmh"]}
+    with open(os.path.join(ordner, "auslesungen.csv"), encoding="utf-8", newline="") as fh:
+        limits = {m["auslesung_id"]: int(m["tempolimit_kmh"]) for m in csv.DictReader(fh) if m["tempolimit_kmh"]}
     je = collections.defaultdict(lambda: {"alle": [collections.Counter(), set()], "trocken": [collections.Counter(), set()], "regen": set()})
     with gzip.open(os.path.join(ordner, "stunden.csv.gz"), "rt", encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
             if r["voll"] != "1" or r["regenklasse"] == "":
                 continue
-            e = je[r["messung_id"]]
+            e = je[r["auslesung_id"]]
             stunde = (r["datum"], r["stunde"], r["utc_versatz_h"])
             v, n = int(r["kmh"]), int(r["anzahl"])
             e["alle"][0][v] += n

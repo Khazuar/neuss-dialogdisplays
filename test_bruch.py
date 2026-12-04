@@ -137,7 +137,7 @@ class Auswertung(unittest.TestCase):
         blk, _ = dsd2csv.abschnitte_auswerten(br, fz, fz, teil, sp, 50, 0, lambda v, a=None: {})
         self.assertEqual((blk["anzahl"], blk["brueche"]), (2, 1))
         a1, a2 = blk["liste"]
-        self.assertEqual(a1["beginn"]["art"], "Beginn der Messung")
+        self.assertEqual(a1["beginn"]["art"], "Beginn der Auslesung")
         self.assertEqual(a2["beginn"]["art"], "Bruch")
         self.assertEqual(a2["beginn"]["datum"], (START + dt.timedelta(days=25)).isoformat())
         self.assertEqual(a1["anzahl_fahrzeuge"] + a2["anzahl_fahrzeuge"], len(fz))

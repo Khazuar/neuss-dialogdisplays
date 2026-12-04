@@ -205,7 +205,7 @@
     return d >= 11 ? " v85-rot" : d >= 9 ? " v85-orange" : d >= 5 ? " v85-gelb" : "";
   }
 
-  // optionen.gesamt: Daten der ganzen Messung (alle Abschnitte, Zeiten, Tage, Wetter), Bezug der grauen Gesamtkurve (Standard: daten);
+  // optionen.gesamt: Daten des ganzen Zeitraums (alle Abschnitte, Zeiten, Tage, Wetter), Bezug der grauen Gesamtkurve (Standard: daten);
   // optionen.isoliert: die Auswahl allein darstellen, Hoehe bezogen auf die Auswahl (frueheres Verhalten) statt auf alle Fahrzeuge.
   function ergebnisHtml(daten, auswahl, optionen) {
     optionen = optionen || {};
@@ -262,7 +262,7 @@
       html += '<p class="muted">Wenige Fahrzeuge in dieser Auswahl: Die Anteile der Gruppen sind unsicher.</p>';
     }
     if (nBasis < HIST.MIN_FAHRZEUGE) { return html + "<p class=\"muted\">Zu wenige Fahrzeuge für ein Histogramm.</p>"; }
-    // Gesamtkurve: alle Fahrzeuge der ganzen Messung grau, die Auswahl farbig in derselben Hoehe-Skala (Anteil an allen); so zeigt sich, wie
+    // Gesamtkurve: alle Fahrzeuge des ganzen Zeitraums grau, die Auswahl farbig in derselben Hoehe-Skala (Anteil an allen); so zeigt sich, wie
     // klein oder gross die Auswahl ist. Mit "isoliert" stattdessen nur die Auswahl, Hoehe bezogen auf sie selbst.
     var gesamt = null, gesamtN = 0, gesamtQuelle = optionen.gesamt || daten;
     if (!optionen.isoliert) {
@@ -282,23 +282,23 @@
     }
     var hoeheText = bezug > 0 ?
       'Fahrzeuge je Stunde (Autos / h) in der Klasse, bezogen auf ' + (gesamt ? 'alle' : 'die') + ' ' + de(bezug, 0) + ' vollständig aufgezeichneten Stunden ' +
-        (gesamt ? 'der ganzen Messung' : 'der Auswahl') :
-      (gesamt ? 'Anteil an allen Fahrzeugen der ganzen Messung je km/h' : 'Anteil der Fahrzeuge der Auswahl je km/h');
+        (gesamt ? 'des ganzen Zeitraums' : 'der Auswahl') :
+      (gesamt ? 'Anteil an allen Fahrzeugen des ganzen Zeitraums je km/h' : 'Anteil der Fahrzeuge der Auswahl je km/h');
     var unterschrift = hoeheText + ' (Klassenbreite ' + h.breite +
       ' km/h' + (limit ? ", blau bis zum Tempolimit, orange darüber" : "") + '). "je Stunde" in der Tabelle: Fahrzeuge je vollständig aufgezeichneter Stunde der Auswahl.';
     if (gesamt && !vorder) {
-      unterschrift += ' Grau: alle Fahrzeuge der ganzen Messung (alle Abschnitte, Tageszeiten, Tage und Wetter). Farbig: die Auswahl; ihre Höhe ist im Vergleich ' +
+      unterschrift += ' Grau: alle Fahrzeuge des ganzen Zeitraums (alle Abschnitte, Tageszeiten, Tage und Wetter). Farbig: die Auswahl; ihre Höhe ist im Vergleich ' +
         'zu allen Fahrzeugen zu lesen. Mit „Auswahl isoliert darstellen“ bezieht sich die Höhe auf die Auswahl selbst.';
     }
     if (vorder) {
-      unterschrift += (gesamt ? ' Grau: alle aufgezeichneten Fahrten der ganzen Messung' : ' Grau: alle aufgezeichneten Fahrten der Auswahl') +
+      unterschrift += (gesamt ? ' Grau: alle aufgezeichneten Fahrten des ganzen Zeitraums' : ' Grau: alle aufgezeichneten Fahrten der Auswahl') +
         ' (Fahrzeuge und Rauschboden). Farbig: ' +
         (rausch ? 'der Rauschboden, der herausgerechnet wurde' : 'der Teil, den die Verhaltensgruppe erklärt (höchstens so hoch wie die Säule), Linie: die Gruppe selbst') + '.';
     }
     return html + '<figure class="histfig">' + h.svg + '<figcaption class="muted">' + unterschrift + '</figcaption></figure>';
   }
 
-  // Daten fuer die Auswahl: ganze Messung oder ein Abschnitt (eigene Zellen und Gruppen, gleiches Tempolimit), auf Wunsch nur die trockenen
+  // Daten fuer die Auswahl: ganzer Zeitraum oder ein Abschnitt (eigene Zellen und Gruppen, gleiches Tempolimit), auf Wunsch nur die trockenen
   // Stunden (eigene Zellen "trocken", dsd2csv.py). Die Verhaltensgruppen gelten fuer alle Stunden und entfallen dann.
   function datenFuer(daten, nr, wetter) {
     var quelle = daten, d = {}, i, k;
@@ -330,7 +330,7 @@
     var abInfo = abschnitt.querySelector(".filter-abschnitt-info"), aktivNr = null;
     var wetterWahl = abschnitt.querySelector('select[data-feld="wetter"]');
     var isolWahl = abschnitt.querySelector('input[data-isoliert]');
-    function gruppenOptionen(d) {  // die Verhaltensgruppen gehoeren zum Abschnitt (bei einem Abschnitt auch zur ganzen Messung)
+    function gruppenOptionen(d) {  // die Verhaltensgruppen gehoeren zum Abschnitt (bei einem Abschnitt auch zum ganzen Zeitraum)
       if (!grWahl) { return; }
       var alt = grWahl.value, opts = [["alle", "Alle Daten"]], i, vg = d.verhalten;
       var labor = wurzel.document.documentElement.classList.contains("labor");  // site/labor.js: Verhaltensgruppen sind noch Forschungsstand
@@ -359,7 +359,7 @@
         aktivNr = nr + "|" + wetter;
         gruppenOptionen(d);
         if (abInfo) {
-          abInfo.textContent = !d.von ? "Ganze Messung." +
+          abInfo.textContent = !d.von ? "Ganzer Zeitraum." +
             (wurzel.document.documentElement.classList.contains("labor") ? " Verhaltensgruppen gibt es je Abschnitt: Wählen Sie einen Abschnitt, um sie zu sehen." : "") :
             "Abschnitt " + d.nr + ": " + d.von.split("-").reverse().join(".") + " bis " + d.bis.split("-").reverse().join(".") + ".";
         }

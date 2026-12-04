@@ -1,18 +1,18 @@
 # SPDX-License-Identifier: MIT
-"""Schreibt die bereinigten Daten als CSV-Dateien (DATEN.md): Kennzahlen je Messung, Abschnitt, Zeitraum und Tag sowie die
-Fahrzeuge je Tag, Stunde und km/h.
+"""Schreibt die bereinigten Daten als CSV-Dateien (DATEN.md): Kennzahlen je Auslesung (DSD-Datei), Abschnitt, staedtischer und eigener
+Auswertung (docs/auswertungen.md), Zeitraum und Tag sowie die Fahrzeuge je Tag, Stunde und km/h.
 
 Aufruf (nach dsd2csv.py mit --aggregat):
   python3 -I daten_bauen.py --auswertung _site/auswertung.json --aggregat _aggregat --ziel _site/daten
 
 Eingaben: auswertung.json (dsd2csv.py), die Zwischenstaende <Ordner>/<Standort>/<Datei>.aggregat.json (dsd2csv.py --aggregat),
 belege/metadaten.json und belege/uhr-bewertung.json. Ausgabe in <ziel>:
-  messungen.csv, abschnitte.csv, kennzahlen.csv, tage.csv, luecken.csv (Klartext) sowie stunden/<standort>.csv.gz je Standortseite und
+  auslesungen.csv, abschnitte.csv, kennzahlen.csv, tage.csv, luecken.csv (Klartext) sowie stunden/<standort>.csv.gz je Standortseite und
   stunden.csv.gz (alle Standorte); die Stundendateien sind gzip-komprimiert (Klartext waere rund 280 MB). Mit einsaetze.json zusaetzlich
-  einsaetze.csv, brueche.csv, bewegungen.csv und einsaetze-stunden.csv.gz (docs/einsaetze.md); einschwingen.csv und
-  einschwingen-schritte.csv (docs/einschwingen.md).
+  auswertungen-eigen.csv, auswertungen-stadt.csv, brueche.csv, bewegungen.csv, auswertungen-eigen-stunden.csv.gz und
+  auswertungen-stadt-stunden.csv.gz (docs/auswertungen.md); einschwingen.csv und einschwingen-schritte.csv (docs/einschwingen.md).
   Die Rueckseite der Geraete (Gegenverkehr, Richtung gehend) steht getrennt in <ziel>/rueckseite/: dieselben Dateien und Spalten (ohne
-  messungen, abschnitte, einsaetze, brueche, bewegungen; deren Grenzen gelten fuer beide Seiten), nie mit der Vorderseite gemischt.
+  auslesungen, abschnitte, Auswertungen, brueche, bewegungen; deren Grenzen gelten fuer beide Seiten), nie mit der Vorderseite gemischt.
 Die Dateien enthalten nur, was dsd2csv.py ohnehin berechnet: Ortszeit, nur nutzbare Zeit, Rauschboden und Regenanteil abgezogen,
 Abschnitte nach den Bruechen. Reihenfolge und Format sind deterministisch (gleiche Eingabe, gleiche Bytes).
 """
@@ -35,8 +35,10 @@ import seiten_bauen  # noqa: E402
 from uhr_belege import gesamturteil  # noqa: E402
 
 ZEITRAEUME = ["alle", "nacht", "vormittag", "nachmittag", "abend", "schulweg"]
-SPALTEN_EINSATZ_STUNDEN = ["einsatz_id", "einsatz_abschnitt_nr", "datum", "wochentag", "stunde", "utc_versatz_h", "zeitraum", "ferien", "feiertag",
-                           "voll", "regenklasse", "kmh", "anzahl"]
+SPALTEN_EIGEN_STUNDEN = ["eigen_id", "eigen_abschnitt_nr", "datum", "wochentag", "stunde", "utc_versatz_h", "zeitraum", "ferien", "feiertag",
+                         "voll", "regenklasse", "kmh", "anzahl"]
+SPALTEN_STADT_STUNDEN = ["stadt_id", "stadt_abschnitt_nr"] + SPALTEN_EIGEN_STUNDEN[2:]
+KOPF_KENNZAHLEN = ["id", "bereich", "abschnitt_nr", "zeitraum"]
 KENNZAHLEN = ["fahrzeuge", "mittel_kmh", "v85_kmh", "v95_kmh", "v99_kmh", "einhaltung_prozent", "qualifiziert_prozent",
               "fahrzeuge_je_stunde", "ueber_limit_plus_toleranz_je_stunde", "zusatzrisiko_je_stunde"]
 
@@ -81,8 +83,8 @@ def tage_flags(datum, cache={}):
 
 
 def stunden_zeilen(mid, agg, stunde_zeitraum, einsatz=None):
-    """Zeilen der Stundendatei einer Messung (aggregat.SPALTEN_STUNDEN). einsatz: Funktion (Datum ISO, Stunde) -> Einsatz-ID oder "" (in
-    keinem Einsatz: Bewegung, Wechsel am Bruch, keiner Messung zugeordnet)."""
+    """Zeilen der Stundendatei einer Auslesung (aggregat.SPALTEN_STUNDEN). einsatz: Funktion (Datum ISO, Stunde) -> ID der eigenen
+    Auswertung oder "" (in keiner: Bewegung, Wechsel am Bruch, keinem Standort zugeordnet)."""
     for datum, stunde, versatz, abschnitt, voll, klasse, flach in agg["stunden"]:
         wt, fe, ft = tage_flags(datum)
         zr = stunde_zeitraum[stunde]
@@ -93,7 +95,7 @@ def stunden_zeilen(mid, agg, stunde_zeitraum, einsatz=None):
 
 
 def einsatz_je_stunde(einsaetze):
-    """{Messung: Funktion (Datum ISO, Stunde) -> Einsatz-ID} aus einsaetze.json: die Einsaetze, in deren Teilen (von_zeit bis bis_zeit) die
+    """{Auslesung: Funktion (Datum ISO, Stunde) -> ID der eigenen Auswertung} aus einsaetze.json: die Einsaetze, in deren Teilen (von_zeit bis bis_zeit) die
     Stunde liegt; liegt eine Stunde in zwei Teilen (Umhaengen mitten in der Stunde), der mit dem groesseren Anteil. Sonst ""."""
     teile = collections.defaultdict(list)
     for e in (einsaetze or {}).get("einsaetze", []):
@@ -109,13 +111,14 @@ def einsatz_je_stunde(einsaetze):
 
 
 def einsaetze_schreiben(ziel, einsaetze, auswertung, w_k):
-    """einsaetze.csv und brueche.csv (einsaetze.py, docs/einsaetze.md); Kennzahlen der Einsaetze in kennzahlen.csv (bereich = einsatz)."""
+    """auswertungen-eigen.csv, auswertungen-stadt.csv, brueche.csv und bewegungen.csv (einsaetze.py, docs/auswertungen.md); Kennzahlen der
+    eigenen Auswertungen (bereich = eigen) und der staedtischen (bereich = stadt) in kennzahlen.csv."""
     zeilen = {seiten_bauen.messung_id(r["standort"], r["datei"]): r for r in auswertung["standorte"]}
     n_e = n_b = n_k = 0
-    fh_e, w_e = _schreiber(os.path.join(ziel, "einsaetze.csv"), [
-        "einsatz_id", "messung_id", "standort_seite", "standort_name", "geraet", "fahrtrichtung", "tempolimit_kmh", "von", "bis", "status",
-        "beginn", "ende", "teile", "abgegeben", "nicht_beruecksichtigt", "ausgenommene_tage", "fahrzeuge_rekonstruierte_uhr", "messung_defekt",
-        "rueckseite"])
+    fh_e, w_e = _schreiber(os.path.join(ziel, "auswertungen-eigen.csv"), [
+        "eigen_id", "auslesung_id", "standort_seite", "standort_name", "geraet", "fahrtrichtung", "tempolimit_kmh", "von", "bis", "status",
+        "beginn", "ende", "teile", "abgegeben", "nicht_beruecksichtigt", "ausgenommene_tage", "fahrzeuge_rekonstruierte_uhr", "auslesung_defekt",
+        "rueckseite", "stadt_ids"])
     defekt = einsaetze.get("defekt") or {}
     for e in einsaetze.get("einsaetze", []):
         teile = " | ".join(f'{t["messung"]}#{t["abschnitt"]} {t["von_zeit"]}..{t["bis_zeit"]} ({t["herkunft"]}, {t["stufe"]})' for t in e["teile"])
@@ -123,18 +126,21 @@ def einsaetze_schreiben(ziel, einsaetze, auswertung, w_k):
                       e["bis_zeit"], e["status"], _grenze(e["beginn"]), _grenze(e["ende"]), teile,
                       " | ".join(f'{a["von"]}..{a["bis"]} -> {a["an"]}' for a in e["abgegeben"]),
                       " | ".join(f'{a["von"]}..{a["bis"]}' for a in e["nicht_beruecksichtigt"]), " ".join(e["ausgenommene_tage"]),
-                      e.get("rekonstruiert") or 0, defekt.get(e["messung"], ""), 1 if (e.get("rueckseite") or {}).get("kennzahlen") else 0])
+                      e.get("rekonstruiert") or 0, defekt.get(e["messung"], ""), 1 if (e.get("rueckseite") or {}).get("kennzahlen") else 0,
+                      " ".join(e.get("stadt") or [])])
         n_e += 1
         k = e.get("kennzahlen")
-        if not k:  # identisch mit der Messung: deren Kennzahlen
+        if not k:  # identisch mit der Auslesung: deren Kennzahlen
             r = zeilen.get(e["messung"]) or {}
             k = {"bereinigt": r.get("bereinigt") or {}, "teilzeitraeume": r.get("teilzeitraeume") or {}}
         for zr in ZEITRAEUME:
-            w_k.writerow([e["id"], "einsatz", "", zr] + kennzahlen(k["bereinigt"] if zr == "alle" else (k["teilzeitraeume"] or {}).get(zr)))
+            w_k.writerow([e["id"], "eigen", "", zr] + kennzahlen(k["bereinigt"] if zr == "alle" else (k["teilzeitraeume"] or {}).get(zr)))
             n_k += 1
     fh_e.close()
+    n_s, k_s = staedtische_schreiben(ziel, einsaetze, w_k)
+    n_k += k_s
     fh_b, w_b = _schreiber(os.path.join(ziel, "brueche.csv"), [
-        "messung_id", "abschnitt_nr", "datum", "wahrscheinlichkeit", "zuordnung", "stufe", "erklaerung", "bewegung_stufe", "bewegung_von",
+        "auslesung_id", "abschnitt_nr", "datum", "wahrscheinlichkeit", "zuordnung", "stufe", "erklaerung", "bewegung_stufe", "bewegung_von",
         "bewegung_bis", "bewegung_z", "ereignisse", "gleicher_tag"])
     for b in einsaetze.get("brueche", []):
         z = b["zuordnung"]
@@ -155,17 +161,57 @@ def einsaetze_schreiben(ziel, einsaetze, auswertung, w_k):
                           _zelle(k.get("rueckseite_in_luecke"))])
     fh_w.close()
     einschwingen_schreiben(ziel, einsaetze)
-    return n_e, n_b, n_k
+    return n_e, n_s, n_b, n_k
+
+
+def _je_tag(f):
+    """Fahrzeuge je Tag laut Verwaltung: {'gesamt': n} -> 'n', je Richtung -> 'kommend n | gehend m'."""
+    if not isinstance(f, dict):
+        return _zelle(f)
+    if set(f) == {"gesamt"}:
+        return _zelle(f["gesamt"])
+    return " | ".join(f"{k} {_zelle(f[k])}" for k in sorted(f, key=lambda k: (k != "kommend", k)))
+
+
+def staedtische_schreiben(ziel, einsaetze, w_k):
+    """auswertungen-stadt.csv (je staedtischer Auswertung) und ihre Kennzahlen in kennzahlen.csv (bereich = stadt). Gibt (Zeilen, Zeilen der
+    Kennzahlen) zurueck."""
+    fh, w = _schreiber(os.path.join(ziel, "auswertungen-stadt.csv"), [
+        "stadt_id", "auslesung_ids", "standort_seite", "standort_name", "geraet", "fahrtrichtung", "tempolimit_kmh", "zeitraum_quelle",
+        "zeitraum_von", "zeitraum_bis", "daten_von", "daten_bis", "bezeichnung_verwaltung", "v85_verwaltung_kmh", "mittel_verwaltung_kmh",
+        "fahrzeuge_je_tag_verwaltung", "abschnitte", "eigen_ids", "fahrzeuge_ohne_eigene_auswertung_dieses_standorts",
+        "fahrzeuge_der_eigenen_auswertung_ausserhalb", "bewegungen_im_zeitraum", "rueckseite"])
+    n = n_k = 0
+    for s in einsaetze.get("staedtische", []):
+        v = s.get("verwaltung") or {}
+        p = s.get("pdf") or {}
+        ab = " | ".join(f'{a["von"]}..{a["bis"]}: ' + ", ".join(f'{x["eigen"] or "keine"} {x["fahrzeuge"]}' for x in a["anteile"])
+                        for a in s["abschnitte"])
+        bew = " | ".join(f'{b["stufe"]} {b["von"]}..{b["bis"]}' for b in s["bewegungen"])
+        z = s.get("zeitraum") or [None, None]
+        w.writerow([s["id"], " ".join(s["auslesungen"]), _zelle(s["seite"]), s["name"], s["geraet"], s["fahrtrichtung"], _zelle(s["limit"]),
+                    s["quelle"], _zelle(z[0]), _zelle(z[1]), _zelle(s["von_zeit"]), _zelle(s["bis_zeit"]),
+                    v.get("bezeichnung") or p.get("bezeichnung") or "", _zelle(v.get("v85_kmh")), _zelle(v.get("mittel_kmh")),
+                    _je_tag(v.get("fahrzeuge_je_tag")), ab, " ".join(s["eigene"]), s["fremd_fahrzeuge"], s["weggelassen_fahrzeuge"], bew,
+                    1 if (s.get("rueckseite") or {}).get("kennzahlen") else 0])
+        n += 1
+        k = s.get("kennzahlen")
+        if k:
+            for zr in ZEITRAEUME:
+                w_k.writerow([s["id"], "stadt", "", zr] + kennzahlen(k["bereinigt"] if zr == "alle" else (k["teilzeitraeume"] or {}).get(zr)))
+                n_k += 1
+    fh.close()
+    return n, n_k
 
 
 def einschwingen_schreiben(ziel, einsaetze):
-    """einschwingen.csv (je Einsatz-Abschnitt: Beginn, Art der Aenderung, Urteil) und einschwingen-schritte.csv (je Schritt)."""
+    """einschwingen.csv (je Abschnitt einer eigenen Auswertung: Beginn, Art der Aenderung, Urteil) und einschwingen-schritte.csv (je Schritt)."""
     fh_a, w_a = _schreiber(os.path.join(ziel, "einschwingen.csv"), [
-        "einsatz_id", "abschnitt_nr", "beginn", "zeit_genau", "grenze", "aenderung", "menge_ln", "tagesgang_tvd", "spitze_vorher", "spitze_nachher",
+        "eigen_id", "abschnitt_nr", "beginn", "zeit_genau", "grenze", "aenderung", "menge_ln", "tagesgang_tvd", "spitze_vorher", "spitze_nachher",
         "tempo_median_diff_kmh", "tempo_faktor", "anteil_sofort", "werktage_vorher", "werktage_nachher", "schritt_tage", "fahrzeuge_je_tag", "urteil",
         "stabil_tage"] + [f"{g}_{k}" for g in ("mittel", "v85", "v95") for k in ("stand", "schwankung", "abweichung_erster", "a", "tau", "dbic")])
     fh_s, w_s = _schreiber(os.path.join(ziel, "einschwingen-schritte.csv"), [
-        "einsatz_id", "abschnitt_nr", "von_tag", "bis_tag", "von", "bis", "fahrzeuge", "mittel_kmh", "v85_kmh", "v95_kmh", "abdeckung"])
+        "eigen_id", "abschnitt_nr", "von_tag", "bis_tag", "von", "bis", "fahrzeuge", "mittel_kmh", "v85_kmh", "v95_kmh", "abdeckung"])
     for e in einsaetze.get("einsaetze", []):
         for a in e["abschnitte"]:
             es = a.get("einschwingen") or {}
@@ -185,7 +231,7 @@ def einschwingen_schreiben(ziel, einsaetze):
 
 
 def _grenze(g):
-    """Beginn oder Ende eines Einsatzes (einsaetze.py) als kurze Zelle: Art, bei einer Bewegung Stufe und Zeit."""
+    """Beginn oder Ende einer eigenen Auswertung (einsaetze.py) als kurze Zelle: Art, bei einer Bewegung Stufe und Zeit."""
     if not g:
         return ""
     if g["art"] == "bewegung" and g.get("bewegung"):
@@ -201,18 +247,18 @@ def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
     stunde_zeitraum = aggregat.zeitraum_je_stunde(gruppen.ZEITSCHEIBEN)
     zaehler = {}
 
-    fh_m, w_m = _schreiber(os.path.join(ziel, "messungen.csv"), [
-        "messung_id", "standort_seite", "standort_name", "ordner", "datei", "geraet", "tempolimit_kmh", "tempolimit_quelle", "strasse", "lage_breite",
+    fh_m, w_m = _schreiber(os.path.join(ziel, "auslesungen.csv"), [
+        "auslesung_id", "standort_seite", "standort_name", "ordner", "datei", "geraet", "tempolimit_kmh", "tempolimit_quelle", "strasse", "lage_breite",
         "lage_laenge", "lage_unsicherheit_m", "lage_sicherheit", "fahrtrichtung", "beidseitige_messung", "verdeckte_messung", "messzeitraum_von", "messzeitraum_bis",
         "fahrzeuge_in_datei", "fahrzeuge_gehend_in_datei", "fahrzeuge_ohne_nutzbare_zeit", "rauschen_abgezogen", "regenanteil_abgezogen", "wetterstation", "wetterstation_abstand_km", "fahrzeuge_im_aggregat",
         "uhr_nutzbarkeit", "uhr_bewertung", "abschnitte", "bezeichnung_verwaltung"])
     fh_a, w_a = _schreiber(os.path.join(ziel, "abschnitte.csv"), [
-        "messung_id", "abschnitt_nr", "von", "bis", "tage", "fahrzeuge", "bruch_wahrscheinlichkeit", "anmerkung"])
-    fh_k, w_k = _schreiber(os.path.join(ziel, "kennzahlen.csv"), ["messung_id", "bereich", "abschnitt_nr", "zeitraum"] + KENNZAHLEN)
-    fh_t, w_t = _schreiber(os.path.join(ziel, "tage.csv"), ["messung_id", "abschnitt_nr", "datum", "wochentag", "ferien", "feiertag"] + KENNZAHLEN)
-    fh_l, w_l = _schreiber(os.path.join(ziel, "luecken.csv"), ["messung_id", "von_utc", "bis_utc", "stunden"])
+        "auslesung_id", "abschnitt_nr", "von", "bis", "tage", "fahrzeuge", "bruch_wahrscheinlichkeit", "anmerkung"])
+    fh_k, w_k = _schreiber(os.path.join(ziel, "kennzahlen.csv"), KOPF_KENNZAHLEN + KENNZAHLEN)
+    fh_t, w_t = _schreiber(os.path.join(ziel, "tage.csv"), ["auslesung_id", "abschnitt_nr", "datum", "wochentag", "ferien", "feiertag"] + KENNZAHLEN)
+    fh_l, w_l = _schreiber(os.path.join(ziel, "luecken.csv"), ["auslesung_id", "von_utc", "bis_utc", "stunden"])
     gesamt, w_g = _schreiber_gz(os.path.join(ziel, "stunden.csv.gz"), aggregat.SPALTEN_STUNDEN)
-    n = {k: 0 for k in ("messungen", "abschnitte", "kennzahlen", "tage", "luecken", "stunden")}
+    n = {k: 0 for k in ("auslesungen", "abschnitte", "kennzahlen", "tage", "luecken", "stunden")}
     for slug, name, rels in seiten_bauen.standortgruppen(auswertung, metadaten):
         fh_s, w_s = _schreiber_gz(os.path.join(ziel, "stunden", slug + ".csv.gz"), aggregat.SPALTEN_STUNDEN)
         for rel in rels:
@@ -242,7 +288,7 @@ def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
                               _zelle(((rb.get("regen") or {}).get("wetterstation") or {}).get("abstand_km")),
                               (r.get("bereinigt") or {}).get("anzahl_fahrzeuge") or 0, (r.get("uhr") or {}).get("nutzbarkeit"),
                               urteil[0] if urteil else "", len(liste) or 1, verw])
-                n["messungen"] += 1
+                n["auslesungen"] += 1
                 if not liste:
                     von, bis = (bz.get("start") or "")[:10], (bz.get("ende") or "")[:10]
                     tage = (dt.date.fromisoformat(bis) - dt.date.fromisoformat(von)).days + 1 if von and bis else ""
@@ -251,19 +297,16 @@ def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
                     n["abschnitte"] += 1
                 for a in liste:
                     b = a.get("beginn") or {}
-                    anm = {"Bruch": "Bruch davor", "Erfassungszeitraum": "Grenze des Erfassungszeitraums davor"}.get(b.get("art"), "Beginn der Messung")
-                    if a.get("ausserhalb_erfassungszeitraum"):
-                        anm += "; außerhalb des Erfassungszeitraums der Verwaltung"
+                    anm = "Bruch davor" if b.get("art") == "Bruch" else "Beginn der Auslesung"
                     w_a.writerow([mid, a["nr"], a["von"], a["bis"], a["tage"], a.get("anzahl_fahrzeuge") or 0, _zelle(b.get("wahrscheinlichkeit")), anm])
                     n["abschnitte"] += 1
-                # Kennzahlen (ganze Messung: nutzbare Zeit, nach Abzug; je Abschnitt; je Zeitraum), Tage, Luecken, Stunden
+                # Kennzahlen (ganze Auslesung: nutzbare Zeit, nach Abzug; je Abschnitt; je Zeitraum), Tage, Luecken, Stunden
                 messung_schreiben(mid, r, agg, (w_k, w_t, w_l, w_s, w_g), n, stunde_zeitraum, einsatz_von.get(mid))
         fh_s.close()
     if einsaetze:
-        n["einsaetze"], n["brueche"], k = einsaetze_schreiben(ziel, einsaetze, auswertung, w_k)
+        n["auswertungen_eigen"], n["auswertungen_stadt"], n["brueche"], k = einsaetze_schreiben(ziel, einsaetze, auswertung, w_k)
         n["kennzahlen"] += k
-        n["einsatz_stunden"] = einsatz_stunden_schreiben(os.path.join(aggregat_ordner, "einsaetze.aggregat.json"),
-                                                          os.path.join(ziel, "einsaetze-stunden.csv.gz"), stunde_zeitraum)
+        n.update(auswertung_stunden_schreiben(os.path.join(aggregat_ordner, "einsaetze.aggregat.json"), ziel, stunde_zeitraum))
     for fh in (fh_m, fh_a, fh_k, fh_t, fh_l):
         fh.close()
     gesamt.close()
@@ -273,12 +316,12 @@ def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
 
 
 def messung_schreiben(mid, r, agg, schreiber, n, stunde_zeitraum, einsatz=None):
-    """Kennzahlen (ganze Messung und je Abschnitt, je Zeitraum), Tage, Luecken und Stunden einer Messung; r: Auswertung einer Seite (die Zeile
-    der Messung oder ihr Block "rueckseite"), agg: ihr Aggregat oder None. schreiber: (kennzahlen, tage, luecken, stunden des Standorts,
+    """Kennzahlen (ganze Auslesung und je Abschnitt, je Zeitraum), Tage, Luecken und Stunden einer Auslesung; r: Auswertung einer Seite (die
+    Zeile der Auslesung oder ihr Block "rueckseite"), agg: ihr Aggregat oder None. schreiber: (kennzahlen, tage, luecken, stunden des Standorts,
     alle Stunden)."""
     w_k, w_t, w_l, w_s, w_g = schreiber
     liste = (r.get("abschnitte") or {}).get("liste") or []
-    quellen = [("messung", "", r.get("bereinigt") or {}, r.get("teilzeitraeume") or {})]
+    quellen = [("auslesung", "", r.get("bereinigt") or {}, r.get("teilzeitraeume") or {})]
     if liste:
         quellen += [("abschnitt", a["nr"], a, a.get("teilzeitraeume") or {}) for a in liste]
     else:
@@ -301,23 +344,27 @@ def messung_schreiben(mid, r, agg, schreiber, n, stunde_zeitraum, einsatz=None):
             n["stunden"] += 1
 
 
-def einsatz_stunden_schreiben(pfad, ziel, stunde_zeitraum):
-    """einsaetze-stunden.csv.gz aus dem Aggregat der Einsaetze (einsaetze.py: eigener Rauschboden- und Regenabzug); Zahl der Zeilen."""
+def auswertung_stunden_schreiben(pfad, ziel, stunde_zeitraum):
+    """auswertungen-eigen-stunden.csv.gz und auswertungen-stadt-stunden.csv.gz aus dem Aggregat der Auswertungen (einsaetze.py: eigener
+    Rauschboden- und Regenabzug; IDs e-... und s-...); {Name: Zahl der Zeilen}."""
     if not os.path.exists(pfad):
-        return 0
+        return {}
     with open(pfad, encoding="utf-8") as fh:
         agg_e = json.load(fh)
-    fh_e, w_e = _schreiber_gz(ziel, SPALTEN_EINSATZ_STUNDEN)
-    n = 0
-    for eid in sorted(agg_e):
-        for datum, stunde, versatz, nr, voll, klasse, flach in agg_e[eid]:
-            wt, fe, ft = tage_flags(datum)
-            for i in range(0, len(flach), 2):
-                w_e.writerow([eid, nr, datum, wt, stunde, _zelle(versatz), stunde_zeitraum[stunde], fe, ft, voll, "" if klasse is None else klasse,
-                              flach[i], flach[i + 1]])
-                n += 1
-    fh_e.close()
-    return n
+    out = {}
+    for art, kopf, praefix in (("eigen", SPALTEN_EIGEN_STUNDEN, "e-"), ("stadt", SPALTEN_STADT_STUNDEN, "s-")):
+        fh_e, w_e = _schreiber_gz(os.path.join(ziel, f"auswertungen-{art}-stunden.csv.gz"), kopf)
+        n = 0
+        for eid in sorted(x for x in agg_e if x.startswith(praefix)):
+            for datum, stunde, versatz, nr, voll, klasse, flach in agg_e[eid]:
+                wt, fe, ft = tage_flags(datum)
+                for i in range(0, len(flach), 2):
+                    w_e.writerow([eid, nr, datum, wt, stunde, _zelle(versatz), stunde_zeitraum[stunde], fe, ft, voll,
+                                  "" if klasse is None else klasse, flach[i], flach[i + 1]])
+                    n += 1
+        fh_e.close()
+        out[f"{art}_stunden"] = n
+    return out
 
 
 RUECKSEITE = "rueckseite"
@@ -325,14 +372,14 @@ RUECKSEITE = "rueckseite"
 
 def rueckseite_bauen(auswertung, metadaten, aggregat_ordner, ziel, einsaetze, einsatz_von, stunde_zeitraum):
     """Die Rueckseite der Geraete (Gegenverkehr, Richtung gehend; sieht die Anzeige nicht) in <ziel>: dieselben Dateien und Spalten wie fuer die
-    Vorderseite, nur fuer Messungen und Einsaetze mit Rueckseite. Die Grenzen (Abschnitte, Brueche, Bewegungen, Einsaetze) sind dieselben
+    Vorderseite, nur fuer Auslesungen und Auswertungen mit Rueckseite. Die Grenzen (Abschnitte, Brueche, Bewegungen, Auswertungen) sind dieselben
     und stehen nur im Hauptordner. Gibt {Datei: Zeilen} zurueck."""
     os.makedirs(os.path.join(ziel, "stunden"), exist_ok=True)
-    fh_k, w_k = _schreiber(os.path.join(ziel, "kennzahlen.csv"), ["messung_id", "bereich", "abschnitt_nr", "zeitraum"] + KENNZAHLEN)
-    fh_t, w_t = _schreiber(os.path.join(ziel, "tage.csv"), ["messung_id", "abschnitt_nr", "datum", "wochentag", "ferien", "feiertag"] + KENNZAHLEN)
-    fh_l, w_l = _schreiber(os.path.join(ziel, "luecken.csv"), ["messung_id", "von_utc", "bis_utc", "stunden"])
+    fh_k, w_k = _schreiber(os.path.join(ziel, "kennzahlen.csv"), KOPF_KENNZAHLEN + KENNZAHLEN)
+    fh_t, w_t = _schreiber(os.path.join(ziel, "tage.csv"), ["auslesung_id", "abschnitt_nr", "datum", "wochentag", "ferien", "feiertag"] + KENNZAHLEN)
+    fh_l, w_l = _schreiber(os.path.join(ziel, "luecken.csv"), ["auslesung_id", "von_utc", "bis_utc", "stunden"])
     gesamt, w_g = _schreiber_gz(os.path.join(ziel, "stunden.csv.gz"), aggregat.SPALTEN_STUNDEN)
-    n = {k: 0 for k in ("messungen", "kennzahlen", "tage", "luecken", "stunden")}
+    n = {k: 0 for k in ("auslesungen", "kennzahlen", "tage", "luecken", "stunden")}
     for slug, _name, rels in seiten_bauen.standortgruppen(auswertung, metadaten):
         fh_s = w_s = None
         for rel in rels:
@@ -346,19 +393,18 @@ def rueckseite_bauen(auswertung, metadaten, aggregat_ordner, ziel, einsaetze, ei
                     with open(pfad, encoding="utf-8") as fh:
                         agg = json.load(fh).get("rueckseite")
                 messung_schreiben(mid, r["rueckseite"], agg, (w_k, w_t, w_l, w_s, w_g), n, stunde_zeitraum, einsatz_von.get(mid))
-                n["messungen"] += 1
+                n["auslesungen"] += 1
         if fh_s is not None:
             fh_s.close()
     if einsaetze:
-        for e in einsaetze.get("einsaetze", []):
+        for bereich, e in [("eigen", x) for x in einsaetze.get("einsaetze", [])] + [("stadt", x) for x in einsaetze.get("staedtische", [])]:
             k = (e.get("rueckseite") or {}).get("kennzahlen")
             if not k:
                 continue
             for zr in ZEITRAEUME:
-                w_k.writerow([e["id"], "einsatz", "", zr] + kennzahlen(k["bereinigt"] if zr == "alle" else (k["teilzeitraeume"] or {}).get(zr)))
+                w_k.writerow([e["id"], bereich, "", zr] + kennzahlen(k["bereinigt"] if zr == "alle" else (k["teilzeitraeume"] or {}).get(zr)))
                 n["kennzahlen"] += 1
-        n["einsatz_stunden"] = einsatz_stunden_schreiben(os.path.join(aggregat_ordner, "einsaetze-rueckseite.aggregat.json"),
-                                                          os.path.join(ziel, "einsaetze-stunden.csv.gz"), stunde_zeitraum)
+        n.update(auswertung_stunden_schreiben(os.path.join(aggregat_ordner, "einsaetze-rueckseite.aggregat.json"), ziel, stunde_zeitraum))
         # Einschwingen der Rueckseite: gleicher Beginn wie die Vorderseite; die Art der Aenderung gibt es nur dort
         nur_r = {"einsaetze": []}
         for e in einsaetze.get("einsaetze", []):

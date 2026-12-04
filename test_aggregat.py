@@ -142,7 +142,7 @@ class Gesamt(unittest.TestCase):
             return list(csv.DictReader(fh))
 
     def test_dateien_und_spalten(self):
-        for name in ("messungen.csv", "abschnitte.csv", "kennzahlen.csv", "tage.csv", "luecken.csv", "stunden.csv.gz"):
+        for name in ("auslesungen.csv", "abschnitte.csv", "kennzahlen.csv", "tage.csv", "luecken.csv", "stunden.csv.gz"):
             self.assertTrue(os.path.exists(os.path.join(self.ziel, name)), name)
         z = self.stunden()
         self.assertEqual(list(z[0]), aggregat.SPALTEN_STUNDEN)
@@ -153,7 +153,7 @@ class Gesamt(unittest.TestCase):
     def test_summe_ist_die_zahl_der_fahrzeuge_mit_nutzbarer_zeit(self):
         z = self.stunden()
         self.assertEqual(sum(int(r["anzahl"]) for r in z), self.res["bereinigt"]["anzahl_fahrzeuge"])
-        with open(os.path.join(self.ziel, "messungen.csv"), encoding="utf-8", newline="") as fh:
+        with open(os.path.join(self.ziel, "auslesungen.csv"), encoding="utf-8", newline="") as fh:
             m = list(csv.DictReader(fh))[0]
         self.assertEqual(int(m["fahrzeuge_im_aggregat"]), sum(int(r["anzahl"]) for r in z))
         self.assertEqual(int(m["fahrzeuge_in_datei"]), self.res["fahrzeuge_in_datei"])
@@ -219,14 +219,14 @@ class Gesamt(unittest.TestCase):
             self.assertEqual(sum(int(t["fahrzeuge"]) for t in tage if t["abschnitt_nr"] == a["abschnitt_nr"]), int(a["fahrzeuge"]), a)
         with open(os.path.join(self.ziel, "kennzahlen.csv"), encoding="utf-8", newline="") as fh:
             k = list(csv.DictReader(fh))
-        alle = [r for r in k if r["bereich"] == "messung" and r["zeitraum"] == "alle"][0]
+        alle = [r for r in k if r["bereich"] == "auslesung" and r["zeitraum"] == "alle"][0]
         self.assertEqual(int(alle["fahrzeuge"]), self.res["bereinigt"]["anzahl_fahrzeuge"])
         self.assertEqual(float(alle["v85_kmh"]), self.res["bereinigt"]["geschwindigkeit_kmh"]["v85"])
 
     def test_gleiche_eingabe_gleiche_bytes(self):
         ziel2 = os.path.join(self.tmp.name, "daten2")
         daten_bauen.bauen(self.auswertung, {"standorte": {}}, {"dateien": {}}, self.agg_ordner, ziel2)
-        for pfad in ("messungen.csv", "kennzahlen.csv", "tage.csv", "stunden.csv.gz", os.path.join("stunden", os.listdir(os.path.join(self.ziel, "stunden"))[0])):
+        for pfad in ("auslesungen.csv", "kennzahlen.csv", "tage.csv", "stunden.csv.gz", os.path.join("stunden", os.listdir(os.path.join(self.ziel, "stunden"))[0])):
             with open(os.path.join(self.ziel, pfad), "rb") as a, open(os.path.join(ziel2, pfad), "rb") as b:
                 self.assertEqual(a.read(), b.read(), pfad)
 
@@ -236,13 +236,13 @@ class Gesamt(unittest.TestCase):
             "messungen": [{"datei": self.res["datei"], "verwaltung": [{"bezeichnung": "Test, FR Hertzstraße", "fahrtrichtung": "Hertzstraße"}]}]}}}
         ziel = os.path.join(self.tmp.name, "daten_lage")
         daten_bauen.bauen(self.auswertung, metadaten, {"dateien": {}}, self.agg_ordner, ziel)
-        with open(os.path.join(ziel, "messungen.csv"), encoding="utf-8", newline="") as fh:
+        with open(os.path.join(ziel, "auslesungen.csv"), encoding="utf-8", newline="") as fh:
             m = list(csv.DictReader(fh))[0]
         self.assertEqual((m["strasse"], m["lage_breite"], m["lage_laenge"], m["lage_unsicherheit_m"], m["lage_sicherheit"]),
                          ("Schluchenhausstraße", "51.2", "6.7", "250", "benannt"))
         self.assertEqual((m["fahrtrichtung"], m["beidseitige_messung"], m["bezeichnung_verwaltung"]), ("Hertzstraße", "1", "Test, FR Hertzstraße"))
         self.assertTrue(m["standort_name"])
-        with open(os.path.join(self.ziel, "messungen.csv"), encoding="utf-8", newline="") as fh:
+        with open(os.path.join(self.ziel, "auslesungen.csv"), encoding="utf-8", newline="") as fh:
             leer = list(csv.DictReader(fh))[0]  # ohne Metadaten bleiben die Spalten leer, die Datei hat dieselben Spalten
         self.assertEqual(list(leer), list(m))
         self.assertEqual((leer["strasse"], leer["lage_breite"], leer["beidseitige_messung"]), ("", "", ""))
@@ -253,7 +253,7 @@ class Gesamt(unittest.TestCase):
         os.makedirs(leer)
         ziel3 = os.path.join(self.tmp.name, "daten3")
         n = daten_bauen.bauen(self.auswertung, {"standorte": {}}, {"dateien": {}}, leer, ziel3)
-        self.assertEqual((n["messungen"], n["stunden"], n["tage"]), (1, 0, 0))
+        self.assertEqual((n["auslesungen"], n["stunden"], n["tage"]), (1, 0, 0))
 
 
 if __name__ == "__main__":

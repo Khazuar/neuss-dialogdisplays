@@ -326,8 +326,9 @@ def abschnitt_ausgabe(a, stadt):
 
 
 def einsatz_zeilen(auswertung, einsaetze):
-    """Zeilen wie auswertung["standorte"] mit den Verhaltensgruppen der Einsaetze (einsaetze.py): Schluessel ist die Messung, auf der der
-    Einsatz beruht (rel/Datei), so finden die Seiten die Gruppen beim Einsatz bzw. bei der Messung, die mit ihm zusammenfaellt."""
+    """Zeilen wie auswertung["standorte"] mit den Verhaltensgruppen der eigenen Auswertungen (einsaetze.py): Schluessel ist die Auslesung,
+    auf der die eigene Auswertung beruht (rel/Datei), so finden die Seiten die Gruppen bei der eigenen Auswertung bzw. bei der Auslesung,
+    die mit ihr zusammenfaellt."""
     datei_von = {seiten_bauen.messung_id(r["standort"], r["datei"]): (r["standort"], r["datei"]) for r in auswertung["standorte"]}
     out = []
     for e in einsaetze.get("einsaetze", []):

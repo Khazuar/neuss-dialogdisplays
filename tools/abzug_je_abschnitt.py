@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Rauschboden und Regenanteil je Abschnitt gegen je Datei (docs/einsaetze.md): Wie stark aendern sich V85 und Einhaltung der Messungen?
+"""Rauschboden und Regenanteil je Abschnitt gegen je Datei (docs/auswertungen.md): Wie stark aendern sich V85 und Einhaltung der Messungen?
 
 Fuer jede Messung mit mehr als einem Abschnitt: einmal ein Abzug fuer die ganze Datei (frueheres Verfahren), einmal je Abschnitt (jetzt), beides
 aus dem Rohaggregat (Stunden x km/h vor jedem Abzug; Zeiten mit Stundenaufloesung). Aufruf: python3 -I tools/abzug_je_abschnitt.py"""

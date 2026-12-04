@@ -35,15 +35,15 @@ def toleranz(v):
 
 
 def laden(ordner):
-    """{messung_id: {datum: {"schultag": bool, "stunden": set, "h": Counter}}} aus vollstaendig aufgezeichneten Stunden."""
+    """{auslesung_id: {datum: {"schultag": bool, "stunden": set, "h": Counter}}} aus vollstaendig aufgezeichneten Stunden."""
     ids = {m for r in RICHTUNGEN.values() for m in r.values()}
     out = collections.defaultdict(dict)
     with gzip.open(os.path.join(ordner, "stunden.csv.gz"), "rt", encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
-            if r["messung_id"] not in ids or r["voll"] != "1":
+            if r["auslesung_id"] not in ids or r["voll"] != "1":
                 continue
             d = dt.date.fromisoformat(r["datum"])
-            t = out[r["messung_id"]].setdefault(d, {"schultag": r["wochentag"] in "12345" and r["ferien"] == "0" and r["feiertag"] == "0",
+            t = out[r["auslesung_id"]].setdefault(d, {"schultag": r["wochentag"] in "12345" and r["ferien"] == "0" and r["feiertag"] == "0",
                                                     "stunden": set(), "h": collections.Counter()})
             t["stunden"].add((r["stunde"], r["utc_versatz_h"]))
             t["h"][int(r["kmh"])] += int(r["anzahl"])
@@ -216,10 +216,10 @@ def pruefungen(daten, ordner):
         print("    " + "  ".join("P%02d %.1f->%.1f (%+.1f, x%.3f)" % (100 * p, x, y, y - x, y / x)
                                  for p, x, y in ((p, perzentil(ha, p), perzentil(hb, p)) for p in q)))
     print("Wiederholungsmessungen an anderen Standorten (selbe Standortseite und Limit, erste vor, zweite ab April 2024; ganze Messung):")
-    with open(os.path.join(ordner, "messungen.csv"), encoding="utf-8", newline="") as fh:
-        mess = {m["messung_id"]: m for m in csv.DictReader(fh)}
+    with open(os.path.join(ordner, "auslesungen.csv"), encoding="utf-8", newline="") as fh:
+        mess = {m["auslesung_id"]: m for m in csv.DictReader(fh)}
     with open(os.path.join(ordner, "kennzahlen.csv"), encoding="utf-8", newline="") as fh:
-        kz = {r["messung_id"]: r for r in csv.DictReader(fh) if r["bereich"] == "messung" and r["zeitraum"] == "alle"}
+        kz = {r["id"]: r for r in csv.DictReader(fh) if r["bereich"] == "auslesung" and r["zeitraum"] == "alle"}
     je_seite = collections.defaultdict(list)
     for mid, m in mess.items():
         if mid in kz and m["messzeitraum_von"] and m["tempolimit_kmh"] and int(kz[mid]["fahrzeuge"] or 0) > 5000 and "villestrasse" not in mid:
@@ -230,7 +230,7 @@ def pruefungen(daten, ordner):
         nach = [m for m in ms if m["messzeitraum_von"] >= "2024-04-01"]
         if vor and nach:
             a, b = max(vor, key=lambda m: m["messzeitraum_bis"]), min(nach, key=lambda m: m["messzeitraum_von"])
-            ka, kb = kz[a["messung_id"]], kz[b["messung_id"]]
+            ka, kb = kz[a["auslesung_id"]], kz[b["auslesung_id"]]
             d = int(kb["v85_kmh"]) - int(ka["v85_kmh"])
             n, hoeher, niedriger = n + 1, hoeher + (d > 0), niedriger + (d < 0)
             print("    %-24s Limit %s  %s..%s V85 %s -> %s..%s V85 %s (%+d)" % (seite[:24], lim, a["messzeitraum_von"], a["messzeitraum_bis"],

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""V85 der Einsaetze gegen die Messungen und die Angaben der Verwaltung (docs/einsaetze.md): Aendert die Zuordnung die Einstufung?
+"""V85 der Einsaetze gegen die Messungen und die Angaben der Verwaltung (docs/auswertungen.md): Aendert die Zuordnung die Einstufung?
 
 Stufen der Verwaltung (V85 ueber dem Tempolimit): bis +4 unauffaellig, +5 bis +8 unkritisch, +9 bis +10 noch akzeptabel, ab +11 kritisch.
 Fuer jeden Einsatz, der nicht mit seiner Messung zusammenfaellt: V85 des Einsatzes, der Messung (unsere Auswertung, Sicht der Verwaltung) und

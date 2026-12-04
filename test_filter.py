@@ -190,14 +190,14 @@ class FilterJs(unittest.TestCase):
         self.assertIn("hist-grau", r["html"])
         self.assertIn("hist-ok", r["html"])  # der Rauschboden ist farbig
         self.assertNotIn("hist-modell", r["html"])  # keine Kurve
-        self.assertIn("aufgezeichneten Fahrten der ganzen Messung (Fahrzeuge und Rauschboden)", r["html"])
+        self.assertIn("aufgezeichneten Fahrten des ganzen Zeitraums (Fahrzeuge und Rauschboden)", r["html"])
         self.assertIn("der Rauschboden, der herausgerechnet wurde", r["html"])
         self.assertIn("1.250", r["html"].replace("1,250", "1.250"))  # Zahl der Fahrten des Rauschbodens in der Tabelle
         (leer,) = laufe(self.daten, [{"zeit": "alle", "tage": "alle", "gruppe": "rausch"}])  # ohne abgezogenen Rauschboden
         self.assertIn("kein Rauschboden", leer["html"])
 
     def test_auswahl_vor_der_gesamtkurve_oder_isoliert(self):
-        """Standard: alle Fahrzeuge der ganzen Messung grau, die Auswahl farbig in derselben Skala (Anteil an allen); isoliert: nur die Auswahl."""
+        """Standard: alle Fahrzeuge des ganzen Zeitraums grau, die Auswahl farbig in derselben Skala (Anteil an allen); isoliert: nur die Auswahl."""
         skript = ("const f=require(process.argv[1]); const d=JSON.parse(require('fs').readFileSync(process.argv[2],'utf8'));"
                   "const a={zeit:'nacht',tage:'alle',gruppe:'alle'};"
                   "console.log(JSON.stringify({std:f.ergebnisHtml(d,a,{gesamt:d}), iso:f.ergebnisHtml(d,a,{gesamt:d,isoliert:true}),"
@@ -209,7 +209,7 @@ class FilterJs(unittest.TestCase):
             out = json.loads(subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js"), p], stdout=subprocess.PIPE, check=True,
                                             timeout=60).stdout.decode("utf-8"))
         self.assertIn("hist-grau", out["std"])  # die Gesamtkurve bleibt sichtbar
-        self.assertIn("Autos / h) in der Klasse, bezogen auf alle 672 vollständig aufgezeichneten Stunden der ganzen Messung", out["std"])
+        self.assertIn("Autos / h) in der Klasse, bezogen auf alle 672 vollständig aufgezeichneten Stunden des ganzen Zeitraums", out["std"])
         self.assertIn(">Autos / h</text>", out["std"])  # Achsenbeschriftung statt %
         self.assertNotIn("hist-grau", out["iso"])  # isoliert wie bisher: nur die Auswahl
         self.assertIn("bezogen auf die", out["iso"])

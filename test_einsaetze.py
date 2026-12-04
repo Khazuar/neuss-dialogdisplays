@@ -12,10 +12,10 @@ import test_bewegungen as TB
 TAG = dt.timedelta(days=1)
 
 
-def messung(mid, geraet="G", limit=50, brueche=()):
-    """Messung wie einsaetze.messungen_lesen; brueche: Bruchtage (date)."""
+def messung(mid, geraet="G", limit=50, brueche=(), verwaltung=()):
+    """Messung (Auslesung) wie einsaetze.messungen_lesen; brueche: Bruchtage (date); verwaltung: Angaben der Mitteilungen."""
     return {"id": mid, "rel": mid, "datei": mid + ".dsd", "geraet": geraet, "limit": limit, "seite": mid, "name": mid, "fahrtrichtung": "",
-            "brueche": [(i + 2, d, 1.0) for i, d in enumerate(brueche)], "aussen": False, "zeile": None, "ort": (51.2, 6.7)}
+            "brueche": [(i + 2, d, 1.0) for i, d in enumerate(brueche)], "verwaltung": list(verwaltung), "zeile": None, "ort": (51.2, 6.7)}
 
 
 def tz(i, h=0):
@@ -101,6 +101,91 @@ class Zuordnung(unittest.TestCase):
             _, zweit, benutzt = E._arbeit((auftrag, ordner))
             self.assertEqual(erst, zweit)
             self.assertIn("einsatz", {x[0] for x in benutzt})
+
+
+def angabe(bezeichnung, zeitraum=None, dokument="https://ris/x"):
+    """Angabe einer Mitteilung wie in belege/metadaten.json (verwaltung[])."""
+    v = {"bezeichnung": bezeichnung, "quellen": [{"dokument": dokument}], "v85_kmh": 40}
+    if zeitraum:
+        v["zeitraum"] = [d.isoformat() for d in zeitraum]
+    return v
+
+
+class Staedtische(unittest.TestCase):
+    """Staedtische Auswertungen: Zeitraum der Verwaltung (Mitteilung, sonst Auswertungs-PDF, sonst ganze Auslesung) auf dem Gesamtstrom."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.x, cls.bew = synthetisch()
+        # Die Mitteilung zu m-b nennt den Zeitraum ab dem Auslesen (Tag 20); das Geraet hing aber bis Tag 30 noch bei A
+        cls.ms = [messung("m-a", verwaltung=[angabe("A")]),
+                  messung("m-b", brueche=[TB.tag(31)], verwaltung=[angabe("B", (TB.tag(20), TB.tag(60)))])]
+        cls.ein = E.einsaetze_bilden(cls.bew["geraete"], cls.ms, {})[0]
+        cls.st, cls.stuecke = E.staedtische_bilden(cls.ms, cls.bew["geraete"], cls.ein)
+        cls.von = {s["id"]: s for s in cls.st}
+
+    def test_je_angabe_eine_auswertung(self):
+        self.assertEqual(sorted(self.von), ["s-a", "s-b"])
+        self.assertEqual((self.von["s-a"]["quelle"], self.von["s-b"]["quelle"]), ("nicht_angegeben", "mitteilung"))
+        self.assertEqual(self.von["s-b"]["zeitraum"], [TB.tag(20).isoformat(), TB.tag(60).isoformat()])
+
+    def test_daten_eines_anderen_standorts_im_zeitraum(self):
+        s = self.von["s-b"]
+        eigene = {x["eigen"] for a in s["abschnitte"] for x in a["anteile"]}
+        self.assertEqual(eigene, {"e-a", "e-b"})  # Tag 20 bis 30 gehoeren zu A
+        self.assertGreater(s["fremd_fahrzeuge"], 0)
+        self.assertTrue(any(b["stufe"] in B.TRENNEN for b in s["bewegungen"]))  # das Umhaengen an Tag 30 liegt im Zeitraum
+        self.assertEqual(s["eigene"], ["e-b"])
+        self.assertEqual(next(e for e in self.ein if e["id"] == "e-b")["stadt"], ["s-b"])
+
+    def test_ohne_zeitraum_die_ganze_auslesung(self):
+        s = self.von["s-a"]
+        self.assertIsNone(s["zeitraum"])
+        self.assertEqual(s["von"], TB.tag(0).isoformat())
+        self.assertEqual(s["bis"], TB.tag(20).isoformat())  # die Datei m-a endet mit dem Auslesen
+        self.assertEqual(s["fremd_fahrzeuge"], 0)
+        self.assertTrue(self.stuecke["s-a"])
+
+
+class Gruppen(unittest.TestCase):
+    """Welche Auslesungen eine staedtische Auswertung bilden und woher ihr Zeitraum kommt."""
+
+    def test_dieselbe_angabe_an_zwei_auslesungen_ist_eine_auswertung(self):
+        v = angabe("V", (TB.tag(0), TB.tag(40)))
+        gr = E.gruppen_der_verwaltung([messung("m-1", verwaltung=[v]), messung("m-2", verwaltung=[dict(v)])])
+        self.assertEqual(len(gr), 1)
+        self.assertEqual([m["id"] for m in gr[0]["auslesungen"]], ["m-1", "m-2"])
+
+    def test_ohne_zeitraum_je_auslesung_eine(self):
+        gr = E.gruppen_der_verwaltung([messung("m-1", verwaltung=[angabe("V")]), messung("m-2", verwaltung=[angabe("V")])])
+        self.assertEqual([(g["quelle"], len(g["auslesungen"])) for g in gr], [("nicht_angegeben", 1), ("nicht_angegeben", 1)])
+
+    def test_pdf_ergaenzt_den_zeitraum_und_ersetzt_keine_mitteilung(self):
+        pdf = [{"auslesungen": ["m-1/m-1.dsd"], "von": TB.tag(2), "bis": TB.tag(9), "bezeichnung": "P"},
+               {"auslesungen": ["m-2/m-2.dsd"], "von": TB.tag(3), "bis": TB.tag(8)},
+               {"auslesungen": ["m-3/m-3.dsd"], "von": TB.tag(4), "bis": TB.tag(7)}]
+        ms = [messung("m-1", verwaltung=[angabe("V")]), messung("m-2"), messung("m-3", verwaltung=[angabe("W", (TB.tag(0), TB.tag(5)))]),
+              messung("m-4")]
+        gr = {g["auslesungen"][0]["id"]: g for g in E.gruppen_der_verwaltung(ms, pdf)}
+        self.assertEqual(sorted(gr), ["m-1", "m-2", "m-3"])  # m-4: weder Mitteilung noch PDF
+        self.assertEqual((gr["m-1"]["quelle"], gr["m-1"]["zeitraum"]), ("pdf", (TB.tag(2).isoformat(), TB.tag(9).isoformat())))
+        self.assertEqual((gr["m-2"]["quelle"], gr["m-2"]["verwaltung"]), ("pdf", None))
+        self.assertEqual((gr["m-3"]["quelle"], gr["m-3"]["zeitraum"][0]), ("mitteilung", TB.tag(0).isoformat()))
+
+    def test_zeitraeume_laden_mitteilung_vor_pdf(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "k.json")
+            with open(p, "w", encoding="utf-8") as fh:
+                fh.write('{"zeitraum": {"m-1/m-1.dsd": {"zeitraeume": [["2025-01-01", "2025-02-01"]]}}}')
+            pdf = [{"auslesungen": ["m-1/m-1.dsd", "m-2/m-2.dsd"], "von": dt.date(2025, 1, 5), "bis": dt.date(2025, 1, 9)}]
+            z = E.zeitraeume_laden(p, pdf)
+        self.assertEqual(z["m-1/m-1.dsd"], [(dt.date(2025, 1, 1), dt.date(2025, 2, 1))])
+        self.assertEqual(z["m-2/m-2.dsd"], [(dt.date(2025, 1, 5), dt.date(2025, 1, 9))])
+
+    def test_zerlegen(self):
+        t = lambda h: dt.datetime(2025, 1, 1, h)  # noqa: E731
+        self.assertEqual(E._zerlegen(t(0), t(10), [(t(2), t(4), "a"), (t(6), t(12), "b")]),
+                         [(t(0), t(2), None), (t(2), t(4), "a"), (t(4), t(6), None), (t(6), t(10), "b")])
 
 
 class Rueckseite(unittest.TestCase):

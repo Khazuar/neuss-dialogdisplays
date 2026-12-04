@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Rekonstruktion zurueckgesetzter Geraeteuhren (docs/einsaetze.md, Abschnitt "Uhr-Rekonstruktion").
+"""Rekonstruktion zurueckgesetzter Geraeteuhren (docs/auswertungen.md, Abschnitt "Uhr-Rekonstruktion").
 
 Hypothese je Uhr-Segment mit zurueckgesetzter Uhr (dsd2csv.bewerte_segmente: Standarddatum 2020-01-01 12:00, "werksdatum"): Die Uhr begann
 beim Einschalten bei 2020-01-01 12:00 und lief gleichmaessig weiter, ohne Sommerzeit. Echte Zeit (UTC) = Geraetezeit + Delta.

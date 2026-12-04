@@ -13,7 +13,7 @@ Je Ordner steht in der YAML `standort`: geschaetzte Koordinaten und Unsicherheit
 
 Je DSD-Datei steht in der YAML:
   geraet        Konfiguration aus der DSD (Geraet, Name, Tempolimit der Anzeige, Erfassung ab, verdeckte Messung)
-  verwaltung    Angaben der Verwaltung zu dieser Messung (Bezeichnung, Fahrtrichtung, Erfassungszeitraum,
+  verwaltung    Angaben der Verwaltung zu dieser Auslesung (Bezeichnung, Fahrtrichtung, Erfassungszeitraum,
                 Tempolimit, Fahrzeuge, V85, mittleres Tempo, Anteile, Einstufung, Hinweise) mit Quelle
   zuordnung     warum die Angabe zu dieser Datei gehoert
   abgleich_dsd  dieselben Kennzahlen, aus der DSD berechnet (keine Angabe der Verwaltung)
@@ -479,8 +479,8 @@ def korrekturen(alle):
 
 
 def zeitraeume(alle):
-    """Erfassungszeitraeume aus den Mitteilungen: {"Standort/Datei": {...}} (Eingabe fuer dsd2csv.py: Daten ausserhalb werden als eigener
-    Abschnitt gefuehrt und gehen nicht in die Kennzahlen der Messung ein). Nur Angaben, die ueber den Zeitraum zugeordnet sind."""
+    """Erfassungszeitraeume aus den Mitteilungen: {"Standort/Datei": {...}} (Eingabe fuer einsaetze.py: Zuordnung der eigenen Auswertungen;
+    die staedtischen Auswertungen lesen den Zeitraum aus metadaten.json). Nur Angaben, die ueber den Zeitraum zugeordnet sind."""
     erg = {}
     for rel, s in alle.items():
         for m in s["messungen"]:
@@ -499,7 +499,7 @@ def main():
     ap.add_argument("--zuordnung", default="belege/ris-zuordnung.json")
     ap.add_argument("--json", default="belege/metadaten.json", help="alle Metadaten in einer Datei (fuer die Seiten)")
     ap.add_argument("--korrekturen", default="belege/korrekturen.json",
-                    help="Korrekturen des Tempolimits und Erfassungszeitraeume der Mitteilungen (fuer dsd2csv.py)")
+                    help="Korrekturen des Tempolimits (fuer dsd2csv.py) und Erfassungszeitraeume der Mitteilungen (fuer einsaetze.py)")
     ap.add_argument("--standorte", default="belege/standorte.json", help="Lage der Standortordner (fuer die Wahl der Wetterstation in dsd2csv.py)")
     ap.add_argument("--adressen", default="belege/neuss-adressen.csv", help="Hauskoordinaten (tools/adressen_laden.py); ohne Datei kein Standort")
     ap.add_argument("--standort-hinweise", default="belege/standort-hinweise.json", help="weitere Ortsangaben (docs/standorte.md)")

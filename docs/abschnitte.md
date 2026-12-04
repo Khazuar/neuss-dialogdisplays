@@ -3,9 +3,9 @@
 > Eigene Berechnung, ohne Gewähr. Ein erkannter Bruch ist eine statistische Aussage über die Daten („das Verhalten des Verkehrs ändert sich
 > hier plötzlich und bleibt anders“). Was dabei geschah, sagen die Daten nicht.
 
-Die Geräte werden umgehängt oder neu eingestellt. Eine DSD-Datei kann dabei mehrere Einsätze enthalten, an verschiedenen Stellen und mit
+Die Geräte werden umgehängt oder neu eingestellt. Eine DSD-Datei (Auslesung) kann dabei Daten mehrerer Standorte enthalten, an verschiedenen Stellen und mit
 verschiedenem Verkehr. Mischt man sie, beschreibt die Verteilung einen Ort, den es nicht gibt. `bruch.py` sucht deshalb in jeder Datei nach
-Stellen, an denen sich die Geschwindigkeitszusammensetzung dauerhaft ändert, und zerlegt die Messreihe dort in **Abschnitte**. Die
+Stellen, an denen sich die Geschwindigkeitszusammensetzung dauerhaft ändert, und zerlegt die Auslesung dort in **Abschnitte**. Die
 Gesamtauswertung über alle Daten bleibt (sie lässt sich mit den Angaben der Verwaltung vergleichen); zusätzlich wird jeder Abschnitt einzeln
 ausgewertet, mit Begründung und Wahrscheinlichkeit.
 
@@ -39,23 +39,12 @@ Regenanteil sind aus der Anpassung über die ganze Datei herausgerechnet. Die YA
 `abschnitte` die Liste `liste` mit `beginn` (Bruch, Wahrscheinlichkeit, Merkmale vorher und nachher, Verschiebung in Streuungen, Lücke in Tagen,
 Begründung) und den Kennzahlen; `summary.csv` enthält die Zahl der Abschnitte und Brüche je Datei.
 
-## Grenzen des Erfassungszeitraums der Verwaltung
+## Zeitraum der Verwaltung
 
-Nennt eine Mitteilung der Verwaltung einen Erfassungszeitraum (zugeordnet über den Zeitraum, `belege/korrekturen.json`, Teil `zeitraum`) und
-enthält die Datei Fahrzeuge davor, danach oder zwischen zwei genannten Zeiträumen, setzt `dsd2csv.py` (`zeitraum_grenzen`) dort **künstliche
-Grenzen** (Tagesauflösung: Beginn des Zeitraums, Tag nach seinem Ende). Sie sind keine Brüche und haben keine Wahrscheinlichkeit
-(`beginn.art` = `Erfassungszeitraum`, `grenze_erfassungszeitraum` = `Beginn` oder `Ende`). Fällt eine Grenze auf einen Bruch, bleibt es der
-Bruch mit diesem Vermerk. Die so abgetrennten Abschnitte (einer oder mehrere, etwa wenn davor auch ein Bruch liegt) tragen
-`ausserhalb_erfassungszeitraum: true` und
-
-- bleiben einzeln auswählbar (gekennzeichnet als „außerhalb des offiziellen Messzeitraums“),
-- gehen **nicht** in die Kennzahlen der ganzen Messung ein (Kennzahlen, Tageszeiten, Nächte, Zellen der Auswahl, Rohdaten-Kennzahlen;
-  `fahrzeuge_ausserhalb_erfassungszeitraum` nennt die Zahl) und nicht in den Vergleich mit der Verwaltung,
-- bleiben im Aggregat und in den Stundendaten (mit ihrer Abschnittsnummer).
-
-Stand Oktober 2026 betrifft das zwei Messungen: Holzbüttgener Straße (Bruch am 08.09.2023, Zeitraum der Mitteilung ab 13.09.: Abschnitt 1
-und die fünf Tage dazwischen liegen außerhalb) und Lupinen/Nierenhofstraße (kein Bruch, 32 Tage vor dem Zeitraum). Was die Einsätze mit diesen
-Abschnitten machen, steht in [einsaetze.md](einsaetze.md).
+Eine Auslesung wird immer ganz ausgewertet. Den Zeitraum, den die Verwaltung in ihrer Mitteilung nennt, berücksichtigt die **städtische
+Auswertung** ([auswertungen.md](auswertungen.md)): Sie rechnet nur diesen Zeitraum, aus allen Auslesungen des Geräts. Bis Dezember 2026 hat
+`dsd2csv.py` stattdessen innerhalb der Datei künstliche Grenzen am Zeitraum der Mitteilung gesetzt und die Abschnitte außerhalb aus den
+Kennzahlen der ganzen Datei genommen; das entfällt.
 
 ## Begründung auf den Detailseiten
 
@@ -87,8 +76,8 @@ vorher Tage ohne Aufzeichnung; bei keinem liegt der Bruch nahe einer Grenze der 
 Mitteilungen betreffen vor allem andere Zeiträume). Ein Beispiel für den Wert der Trennung: In `47_Bonner Straße` springt das mittlere Tempo am
 14.09.2023 nach einer Lücke von 8 Tagen von 50,6 auf 38,8 km/h, die Fahrzeugzahl ab 25 km/h sinkt auf 37 %. Im ersten Abschnitt liegt die V85 bei
 56 km/h, im zweiten bei 41 km/h; die Gesamtverteilung gibt keinen der beiden Orte wieder.
-Wie die Brüche erklärt werden (Umhängen nach dem Auslesen, Ferien, unerklärt) und wie daraus Einsätze entstehen, beschreibt
-[einsaetze.md](einsaetze.md).
+Wie die Brüche erklärt werden (Umhängen nach dem Auslesen, Ferien, unerklärt) und wie daraus eigene Auswertungen entstehen, beschreibt
+[auswertungen.md](auswertungen.md).
 
 ## Grenzen
 

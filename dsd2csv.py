@@ -32,7 +32,9 @@ Tempolimit (fuer die Quoten), in dieser Reihenfolge:
                                        nicht immer das vorgeschriebene Limit; stimmt mit "Vmax StVO" der DataCollect-PDFs ueberein)
   4. Zahl im Geraetenamen ("Tempo30", "Ville Norf 30", ...)
 
-Auswertung je Datei (als <name>.yaml neben der CSV):
+Auswertung je Datei, also je Auslesung (als <name>.yaml neben der CSV). Eine DSD-Datei ist eine Auslesung: alles, was das Geraet seit
+dem letzten erfolgreichen Loeschen aufgezeichnet hat. Ausgewertet wird immer die ganze Datei, unabhaengig von Zeitraeumen der Verwaltung
+(die staedtischen Auswertungen und die eigenen Auswertungen rechnet einsaetze.py aus dem Gesamtstrom je Geraet, docs/auswertungen.md):
   V85/V95/V99   kleinste Geschwindigkeit, bei der mind. 85/95/99 % der Fahrzeuge <= v
   Einhaltungsquote               Anteil mit v <= Limit
   qualifizierte Einhaltungsquote Anteil mit v - Toleranz <= Limit
@@ -41,7 +43,7 @@ Auswertung je Datei (als <name>.yaml neben der CSV):
 Aufruf:
   python3 -I dsd2csv.py datei.dsd                  -> datei.csv + datei.yaml (Kurzstatistik auf stderr)
   python3 -I dsd2csv.py ordner/                    -> rekursiv je DSD eine CSV + YAML daneben,
-                                                      dazu auswertung.yaml, auswertung.json und summary.csv
+                                                      dazu auslesungen.yaml, auswertung.json und summary.csv
   python3 -I dsd2csv.py ordner/ -o ausgabe_ordner  -> Ergebnisse unter ausgabe_ordner (Unterordner bleiben erhalten)
   Optionen: --limit 30   Tempolimit fuer alle Dateien erzwingen
             --min-kmh N  zusaetzlich Werte unter N km/h aus der Auswertung nehmen (CSV bleibt vollstaendig); Standard 0.
@@ -964,14 +966,14 @@ def regenfunktion(pfad=WETTER, ort=None):
 
 
 def rauschen_je_abschnitt(rbs, abgezogen, roh, ort):
-    """YAML-Block zum Rauschboden einer Messung: bei einem Abschnitt wie rauschen_block, sonst Summe und Hinweis (die Bloecke je Abschnitt stehen
+    """YAML-Block zum Rauschboden einer Auslesung: bei einem Abschnitt wie rauschen_block, sonst Summe und Hinweis (die Bloecke je Abschnitt stehen
     in abschnitte.liste). rbs: [(rauschen.pruefen, abgezogen, Fahrzeuge, davon Regen)] je Abschnitt."""
     if len(rbs) == 1:
         b = rauschen_block(rbs[0][0], abgezogen, roh, rbs[0][3])
     else:
         b = {"geprueft": any(r[0] for r in rbs), "je_abschnitt": True, "belegt": any(r[0] and r[0]["belegt"] for r in rbs),
              "abgezogen_fahrzeuge": abgezogen,
-             "grund": "Rauschboden und Regenanteil sind je Abschnitt geschätzt, weil ein Bruch ein Ortswechsel sein kann (docs/einsaetze.md)"}
+             "grund": "Rauschboden und Regenanteil sind je Abschnitt geschätzt, weil ein Bruch ein Ortswechsel sein kann (docs/auswertungen.md)"}
         if abgezogen and roh:
             b["abgezogen_anteil_prozent"] = round(100 * abgezogen / roh, 2)
         regen = [r[0]["regen"] for r in rbs if r[0] and r[0].get("regen")]
@@ -1034,66 +1036,7 @@ DATEI_EBENE = "datei" if verhalten.verfuegbar() else "datei-ohne-numpy"
 NUR_MIT_NUMPY = ("datei", "verhalten", "vorlagen")
 
 
-def zeitraeume_der_mitteilung(eintrag):
-    """[(von, bis)] (Datum, einschliesslich) aus einem Eintrag von belege/korrekturen.json (Teil 'zeitraum'); ueberlappende und aneinander
-    anschliessende Zeitraeume zusammengefasst."""
-    out = []
-    for a, b in sorted((dt.date.fromisoformat(x), dt.date.fromisoformat(y)) for x, y in (eintrag or {}).get("zeitraeume", [])):
-        if out and a <= out[-1][1] + dt.timedelta(days=1):
-            out[-1] = (out[-1][0], max(out[-1][1], b))
-        else:
-            out.append((a, b))
-    return out
-
-
-def im_zeitraum_der_mitteilung(zeitraeume):
-    """Pruefung Datum -> liegt im Erfassungszeitraum; None ohne Zeitraum (dann zaehlt alles)."""
-    if not zeitraeume:
-        return None
-    return lambda d: any(a <= d <= b for a, b in zeitraeume)
-
-
-def zeitraum_grenzen(br, zeitraeume, tage):
-    """Ergebnis der Bruchsuche (bruch.erkenne), ergaenzt um kuenstliche Grenzen am Erfassungszeitraum der Mitteilung: Daten davor, danach
-    oder zwischen zwei Zeitraeumen werden eigene Abschnitte (docs/abschnitte.md). tage: Tage mit Fahrzeugen. Faellt eine Grenze auf einen
-    Bruch, bleibt es der Bruch (mit Vermerk). Ohne Daten ausserhalb unveraendert."""
-    drin = im_zeitraum_der_mitteilung(zeitraeume)
-    tage = sorted(tage)
-    if not drin or all(drin(t) for t in tage):
-        return br
-    art = {}
-    for a, b in zeitraeume:
-        art[a] = "Beginn"
-        art[b + dt.timedelta(days=1)] = "Ende"
-    echte = {dt.date.fromisoformat(b["datum"]): b for b in br["brueche"]} if br.get("geprueft") else {}
-    grenzen = []
-    for g in sorted(set(echte) | set(art)):  # nur Grenzen mit Daten auf beiden Seiten, keine leeren Abschnitte
-        if any(t >= g for t in tage) and any(t < g and (not grenzen or t >= grenzen[-1]) for t in tage):
-            grenzen.append(g)
-    brueche = []
-    for g in grenzen:
-        if g in echte:
-            brueche.append(dict(echte[g], **({"grenze_erfassungszeitraum": art[g]} if g in art else {})))
-        else:
-            brueche.append({"datum": g.isoformat(), "vorher_bis": max(t for t in tage if t < g).isoformat(), "kuenstlich": True,
-                            "grenze_erfassungszeitraum": art[g]})
-    # Abschnitte der Bruchsuche (Tage, die fuer die Suche zaehlten) an den kuenstlichen Grenzen geteilt; dort ist die Zahl unbekannt
-    alt = (br.get("abschnitte") or []) if br.get("geprueft") else []
-    pos = [tage[0]] + grenzen + [tage[-1] + dt.timedelta(days=1)]
-    abschnitte = []
-    for p0, p1 in zip(pos, pos[1:]):
-        drinnen = [x for x in alt if dt.date.fromisoformat(x["von"]) < p1 and dt.date.fromisoformat(x["bis"]) >= p0]
-        ganz = (len(drinnen) == 1 and not any(dt.date.fromisoformat(drinnen[0]["von"]) < g <= dt.date.fromisoformat(drinnen[0]["bis"])
-                                              for g in grenzen if g not in echte))
-        abschnitte.append({"von": p0.isoformat(), "bis": (p1 - dt.timedelta(days=1)).isoformat(), "tage": drinnen[0]["tage"] if ganz else None})
-    neu = dict(br, abschnitte=abschnitte, brueche=brueche)
-    if not br.get("geprueft"):  # keine Bruchsuche moeglich: Abschnitte nur am Erfassungszeitraum
-        neu.update(geprueft=True, nur_zeitraum=True, ab_kmh=None, autokorrelation=None, aufblaehung=None, moegliche_brueche=[], ausschlaege=[],
-                   verworfen_kleiner_unterschied=[])
-    return neu
-
-
-def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher=None, agg_aus=None, zeitraum=None, gehend=None):
+def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher=None, agg_aus=None, gehend=None):
     """Alle Kennzahlen einer Datei. Gibt (res, daten) zurueck; daten sind die Zellen fuer die Filter der Detailseite.
 
     veh: Fahrzeuge der Vorderseite (Richtung kommend, sehen die Anzeige); gehend: die der Rueckseite (Richtung gehend, parse(buf, gehend)).
@@ -1102,24 +1045,20 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
     Vorderseite (dieselbe Geraeteuhr; ein Umhaengen betrifft beide Seiten), Rauschboden und Regenanteil schaetzt jede Seite selbst.
 
     agg_aus: ein dict, in das das bereinigte Aggregat der Datei kommt (aggregat.bauen); es gehoert nicht in res oder daten.
-    zeitraum: Erfassungszeitraeume der Mitteilung (belege/korrekturen.json): Daten ausserhalb bilden eigene Abschnitte und gehen nicht in die
-    Kennzahlen der ganzen Messung ein (bleiben aber im Aggregat und je Abschnitt auswaehlbar)."""
+    Ausgewertet wird die ganze Datei (Auslesung); Zeitraeume der Verwaltung gelten erst fuer die staedtischen Auswertungen (einsaetze.py)."""
     gehend = gehend or []
     lim, quelle = tempolimit(meta, limit, kor)
     herkunft, segs = {}, []
     uhr, bereinigt, teil, spannen, utc, spannen_utc = analysiere_uhr(veh, status, mit_utc=True, quelle=herkunft, segs_aus=segs)
     ort = koordinaten(standort)
     regen_f = regenfunktion(ort=ort)
-    # Brueche auf den unkorrigierten Fahrzeugen (docs/einsaetze.md): Rauschboden und Regenanteil haengen vom Ort ab, ein Ortswechsel erzeugt
+    # Brueche auf den unkorrigierten Fahrzeugen (docs/auswertungen.md): Rauschboden und Regenanteil haengen vom Ort ab, ein Ortswechsel erzeugt
     # aber auch ohne Korrektur einen Bruch. Die Bruchsuche zaehlt ohnehin erst ab der halben Hoechstgeschwindigkeit.
     br = bruch.erkenne(bereinigt, spannen, max(10, int(round(0.5 * lim))) if lim else 15, lim, kalender.besonderer_tag)
-    zeitraeume = zeitraeume_der_mitteilung(zeitraum)
-    br = zeitraum_grenzen(br, zeitraeume, {f[0].date() for f in bereinigt})
-    drin = im_zeitraum_der_mitteilung(zeitraeume) if any(b.get("grenze_erfassungszeitraum") for b in br.get("brueche") or []) else None
     grenzen = [dt.date.fromisoformat(b["datum"]) for b in br["brueche"]] if br.get("geprueft") else []
-    gemeinsam = dict(br=br, grenzen=grenzen, drin=drin, zeitraeume=zeitraeume, lim=lim, min_kmh=min_kmh, regen_f=regen_f, ort=ort)
+    gemeinsam = dict(br=br, grenzen=grenzen, lim=lim, min_kmh=min_kmh, regen_f=regen_f, ort=ort)
     agg_v = {} if agg_aus is not None else None
-    unter, aussen, block, daten = _seite(veh, uhr, bereinigt, teil, spannen, utc, spannen_utc, herkunft, agg_aus=agg_v, **gemeinsam)
+    unter, block, daten = _seite(veh, uhr, bereinigt, teil, spannen, utc, spannen_utc, herkunft, agg_aus=agg_v, **gemeinsam)
     res = {
         "standort": standort,
         "datei": name,
@@ -1133,13 +1072,11 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
         "fahrzeuge_unter_auswertung_ab": unter,
         "fahrzeuge_in_datei": len(veh),
         "fahrzeuge_gehend_in_datei": len(gehend),  # Rueckseite (0x11), Kennzahlen in res["rueckseite"]
-        **({"fahrzeuge_ausserhalb_erfassungszeitraum": aussen,
-            "erfassungszeitraum_verwaltung": [[a.isoformat(), b.isoformat()] for a, b in zeitraeume]} if drin else {}),
         "warnungen": len(warn),
         **block,
     }
-    # Verhaltensgruppen gibt es je Einsatz (einsaetze.py, docs/einsaetze.md), nicht mehr je Messung
-    res["verhalten"] = {"geprueft": False, "grund": "Verhaltensgruppen werden je Einsatz gerechnet (docs/einsaetze.md)"}
+    # Verhaltensgruppen gibt es je eigener Auswertung (einsaetze.py, docs/auswertungen.md), nicht je Auslesung
+    res["verhalten"] = {"geprueft": False, "grund": "Verhaltensgruppen werden je eigener Auswertung gerechnet (docs/auswertungen.md)"}
     if agg_aus is not None:
         agg_aus.update(agg_v)
     if gehend:
@@ -1147,12 +1084,11 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
         herkunft_g = {}
         uhr_g, ber_g, teil_g, sp_g, utc_g, sp_utc_g = uhr_rueckseite(segs, gehend, ohne, herkunft_g)
         agg_r = {} if agg_aus is not None else None
-        unter_g, aussen_g, block_g, daten_g = _seite([(t, v) for t, v, _p in gehend], uhr_g, ber_g, teil_g, sp_g, utc_g, sp_utc_g, herkunft_g,
+        unter_g, block_g, daten_g = _seite([(t, v) for t, v, _p in gehend], uhr_g, ber_g, teil_g, sp_g, utc_g, sp_utc_g, herkunft_g,
                                                      agg_aus=agg_r, **gemeinsam)
         res["rueckseite"] = {"beschreibung": "Rückseite des Geräts: Gegenverkehr (Richtung gehend), sieht die Anzeige nicht; getrennt ausgewertet, "
                                              "Uhr und Abschnitte wie die Vorderseite (docs/dsd-format.md)",
-                             "fahrzeuge_in_datei": len(gehend), "fahrzeuge_unter_auswertung_ab": unter_g,
-                             **({"fahrzeuge_ausserhalb_erfassungszeitraum": aussen_g} if drin else {}), **block_g}
+                             "fahrzeuge_in_datei": len(gehend), "fahrzeuge_unter_auswertung_ab": unter_g, **block_g}
         if daten is not None and daten_g:
             daten["rueckseite"] = daten_g
         if agg_aus is not None:
@@ -1160,14 +1096,13 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
     return res, daten
 
 
-def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft, br, grenzen, drin, zeitraeume, lim, min_kmh, regen_f, ort,
-           agg_aus=None):
+def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft, br, grenzen, lim, min_kmh, regen_f, ort, agg_aus=None):
     """Kennzahlen einer Seite des Geraets (Vorder- oder Rueckseite, rechnen()) mit den Abschnitten br der Vorderseite.
 
     veh: alle Fahrzeuge der Seite [(Geraetezeit, v)] (Rohdaten), bereinigt_vorher: die mit nutzbarer Zeit [(Ortszeit, v)], herkunft:
-    {id(Fahrzeug in bereinigt_vorher): Index in veh}. Gibt (Fahrzeuge unter min_kmh, Fahrzeuge ausserhalb des Erfassungszeitraums,
-    Kennzahlen-Block, Zellen) zurueck; agg_aus bekommt das Aggregat."""
-    # Rauschboden und Regenanteil je Abschnitt schaetzen und abziehen (nur fuer die Sicht der Messung; die Einsaetze schaetzen neu)
+    {id(Fahrzeug in bereinigt_vorher): Index in veh}. Gibt (Fahrzeuge unter min_kmh, Kennzahlen-Block, Zellen) zurueck; agg_aus bekommt das
+    Aggregat."""
+    # Rauschboden und Regenanteil je Abschnitt schaetzen und abziehen (nur fuer die Auslesung; die Auswertungen schaetzen neu)
     je_abschnitt = [[] for _ in range(len(grenzen) + 1)]
     for f in bereinigt_vorher:
         je_abschnitt[bisect.bisect_right(grenzen, f[0].date())].append(f)
@@ -1189,20 +1124,6 @@ def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft
     if belegt:
         # Tageszeiten aus der bereinigten Liste ableiten, nicht je Liste neu ausduennen (docs/rauschen.md)
         teil = {k: [f for f in bereinigt if in_zeitraum(f[0])] for k, (_, in_zeitraum) in TEILZEITRAEUME.items()}
-    teil_abschnitte = teil
-    # Kennzahlen der ganzen Messung nur im Erfassungszeitraum der Mitteilung; die Abschnitte ausserhalb bleiben einzeln auswaehlbar
-    vorher_ganz, bereinigt_ganz, spannen_ganz = bereinigt_vorher, bereinigt, spannen
-    aussen = 0
-    if drin:
-        weg = {herkunft[id(f)] for f in bereinigt_vorher if not drin(f[0].date())}
-        aussen = len(weg)
-        veh = [x for i, x in enumerate(veh) if i not in weg]
-        vorher_ganz = [f for f in bereinigt_vorher if drin(f[0].date())]
-        bereinigt_ganz = [f for f in bereinigt if drin(f[0].date())]
-        spannen_ganz = [(max(s0, dt.datetime.combine(a, dt.time())), min(s1, dt.datetime.combine(b + dt.timedelta(days=1), dt.time())))
-                        for s0, s1 in spannen for a, b in zeitraeume
-                        if s1 >= dt.datetime.combine(a, dt.time()) and s0 < dt.datetime.combine(b + dt.timedelta(days=1), dt.time())]
-        teil = {k: [f for f in bereinigt_ganz if in_zeitraum(f[0])] for k, (_, in_zeitraum) in TEILZEITRAEUME.items()}
     anzahl_ganz = len(veh)
     if belegt:
         # Fahrzeuge ohne nutzbare Zeit (nur Ansicht "Rohdaten"): Abzug nach Geschwindigkeit mit dem Modell des groessten Abschnitts
@@ -1224,22 +1145,18 @@ def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft
     res.update(zusatz(veh))
     res["uhr"] = uhr
     res["rauschen"] = rauschen_je_abschnitt(rbs, anzahl_ganz - len(veh) if belegt else 0, anzahl_ganz, ort)
-    daten = gruppen.datentabelle(gruppen.zellen_bauen(vorher_ganz, bereinigt_ganz, spannen_ganz), lim)  # Zellen fuer die Auswahl der Detailseite
+    daten = gruppen.datentabelle(gruppen.zellen_bauen(bereinigt_vorher, bereinigt, spannen), lim)  # Zellen fuer die Auswahl der Detailseite
     # Regenklasse je Ortszeit-Stunde (wie im Rauschboden-Modell): fuer die Auswahl "nur trockene Stunden" und das Aggregat (docs/totzeit.md:
     # Regenphantome verdecken Fahrzeuge, die Verkehrsmenge in Regenstunden ist zu niedrig)
     klassen = (rauschen.regenklassen(regen_f, rauschen.abgedeckte_stunden(spannen) | {(t.date(), t.hour) for t, _ in bereinigt})
                if regen_f else None)
     trocken = (lambda x: klassen.get(x) == rauschen.TROCKEN) if klassen else None
     if daten and trocken:
-        daten["trocken"] = gruppen.zellen_json(gruppen.zellen_bauen(vorher_ganz, bereinigt_ganz, spannen_ganz, trocken))
-    res["bereinigt"], res["teilzeitraeume"] = kennzahlen_je_zeitraum(bereinigt_ganz, teil, lim, min_kmh, zusatz,
-                                                                     rauschen.abgedeckte_stunden(spannen_ganz))
-    if drin:
-        res["bereinigt"]["beschreibung"] += "; nur im Erfassungszeitraum der Mitteilung der Verwaltung"
-    res["nacht_ereignisse"] = nacht_ereignisse([x for x in bereinigt_ganz if x[1] >= min_kmh], spannen_ganz, lim)
+        daten["trocken"] = gruppen.zellen_json(gruppen.zellen_bauen(bereinigt_vorher, bereinigt, spannen, trocken))
+    res["bereinigt"], res["teilzeitraeume"] = kennzahlen_je_zeitraum(bereinigt, teil, lim, min_kmh, zusatz, rauschen.abgedeckte_stunden(spannen))
+    res["nacht_ereignisse"] = nacht_ereignisse([x for x in bereinigt if x[1] >= min_kmh], spannen, lim)
     # Getrennte Auswertung der Abschnitte (docs/abschnitte.md); der Rauschboden je Abschnitt steht dort mit
-    res["abschnitte"], daten_abschnitte = abschnitte_auswerten(br, bereinigt_vorher, bereinigt, teil_abschnitte, spannen, lim, min_kmh, zusatz,
-                                                               trocken, drin)
+    res["abschnitte"], daten_abschnitte = abschnitte_auswerten(br, bereinigt_vorher, bereinigt, teil, spannen, lim, min_kmh, zusatz, trocken)
     for e, (rb_i, weg, n_i, regen_weg) in zip(res["abschnitte"].get("liste") or [], rbs if len(rbs) > 1 else []):
         e["rauschen"] = rauschen_block(rb_i, weg, n_i, regen_weg)
     if daten and daten_abschnitte:  # Zellen je Abschnitt fuer die Auswahl auf der Detailseite
@@ -1247,7 +1164,7 @@ def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft
     if agg_aus is not None:  # Fahrzeuge je Tag, Stunde und km/h (DATEN.md); "roh": vor jedem Abzug
         agg_aus.update(aggregat.bauen(bereinigt, utc, spannen_utc, utc_versatz_h, grenzen, lim, stats, min_kmh, klassen))
         agg_aus["roh"] = aggregat.bauen(bereinigt_vorher, utc, spannen_utc, utc_versatz_h, grenzen, lim, stats, min_kmh, klassen)["stunden"]
-    return unter, aussen, res, daten
+    return unter, res, daten
 
 
 ORT_NEUSS = (51.2042, 6.6879)  # Stadtmitte; fuer Messstellen ohne geschaetzten Standort
@@ -1279,18 +1196,14 @@ def kennzahlen_je_zeitraum(bereinigt, teil, lim, min_kmh, zusatz, abgedeckt):
     return bereinigt_block, teilzeitraeume
 
 
-def abschnitte_auswerten(br, vorher, nachher, teil, spannen, lim, min_kmh, zusatz, trocken=None, drin=None):
-    """(Block 'abschnitte', Zellen je Abschnitt): die Messreihe an den erkannten Bruechen (und den Grenzen des Erfassungszeitraums der
-    Mitteilung, zeitraum_grenzen) zerlegt, jeder Abschnitt einzeln ausgewertet (wie die ganze Datei). Gleiche Rauschbodenabzuege wie fuer die
-    ganze Datei. drin: Datum -> im Erfassungszeitraum (Abschnitte ausserhalb werden markiert).
+def abschnitte_auswerten(br, vorher, nachher, teil, spannen, lim, min_kmh, zusatz, trocken=None):
+    """(Block 'abschnitte', Zellen je Abschnitt): die Auslesung an den erkannten Bruechen zerlegt, jeder Abschnitt einzeln ausgewertet (wie
+    die ganze Datei). Gleiche Rauschbodenabzuege wie fuer die ganze Datei.
     Die Zellen (Liste, eine je Abschnitt, wie die Zellen der Datei) braucht die Auswahl auf der Detailseite."""
     if not br.get("geprueft"):
         return {"geprueft": False, "grund": br["grund"]}, []
-    kuenstlich = sum(1 for b in br["brueche"] if b.get("kuenstlich"))
     blk = {"geprueft": True, "tage": br["tage"], "ab_kmh": br["ab_kmh"], "autokorrelation": br["autokorrelation"],
-           "aufblaehung": br["aufblaehung"], "anzahl": len(br["abschnitte"]), "brueche": len(br["brueche"]) - kuenstlich,
-           **({"grenzen_erfassungszeitraum": sum(1 for b in br["brueche"] if b.get("grenze_erfassungszeitraum"))} if drin else {}),
-           **({"nur_zeitraum": True, "grund": br["grund"]} if br.get("nur_zeitraum") else {}),
+           "aufblaehung": br["aufblaehung"], "anzahl": len(br["abschnitte"]), "brueche": len(br["brueche"]),
            "moegliche_brueche": br["moegliche_brueche"], "ausschlaege": br["ausschlaege"],
            "verworfen_kleiner_unterschied": br["verworfen_kleiner_unterschied"], "liste": []}
     if not br["brueche"]:
@@ -1322,11 +1235,7 @@ def abschnitte_auswerten(br, vorher, nachher, teil, spannen, lim, min_kmh, zusat
         e = {"nr": i + 1, "von": d0.isoformat(), "bis": d1.isoformat(), "tage": (d1 - d0).days + 1,
              "tage_fuer_bruchsuche": a["tage"], "anzahl_fahrzeuge_gesamt": len(teile_n[i])}
         b = br["brueche"][i - 1] if i else None
-        e["beginn"] = ({"art": "Beginn der Messung"} if i == 0 else
-                       {"art": "Erfassungszeitraum", **{k: x for k, x in b.items() if k != "kuenstlich"}} if b.get("kuenstlich") else
-                       {"art": "Bruch", **b})
-        if drin and not drin(d0):  # Abschnitte liegen ganz innerhalb oder ganz ausserhalb (Grenzen am Erfassungszeitraum)
-            e["ausserhalb_erfassungszeitraum"] = True
+        e["beginn"] = {"art": "Beginn der Auslesung"} if i == 0 else {"art": "Bruch", **b}
         e.update(stats(teile_n[i], lim, min_kmh) or {"anzahl_fahrzeuge": 0})
         if e["anzahl_fahrzeuge"]:
             abged = rauschen.abgedeckte_stunden(sp)
@@ -1357,15 +1266,14 @@ def schreibe_fahrzeuge_csv(pfad, veh, gehend):
 
 
 def convert(path, outdir, standort, limit, show_meta, write_status, min_kmh=0, korrekturen=None, speicher=None, csv_schreiben=True,
-            aggregat_ordner=None, zeitraeume=None):
-    """zeitraeume: Erfassungszeitraeume der Mitteilungen je "Standort/Datei" (belege/korrekturen.json, Teil 'zeitraum')."""
+            aggregat_ordner=None):
+    """Eine DSD-Datei (Auslesung) auswerten: CSV, YAML, Zellen und Aggregat. korrekturen: Tempolimit laut Mitteilung je "Standort/Datei"."""
     with open(path, "rb") as fh:
         buf = fh.read()
     name = os.path.basename(path)
     base = os.path.splitext(name)[0]
     kor = (korrekturen or {}).get(f"{standort}/{name}")
-    zr = (zeitraeume or {}).get(f"{standort}/{name}")
-    schluessel = (zwischenspeicher.inhalts_hash(buf, _code_hash(), standort, name, limit, kor, min_kmh, *([zr] if zr else []))
+    schluessel = (zwischenspeicher.inhalts_hash(buf, _code_hash(), standort, name, limit, kor, min_kmh)
                   if speicher else None)
     gespeichert = speicher.holen(DATEI_EBENE, schluessel) if speicher else None
     if gespeichert is None or csv_schreiben or write_status or show_meta:
@@ -1395,7 +1303,7 @@ def convert(path, outdir, standort, limit, show_meta, write_status, min_kmh=0, k
     else:
         vorher = set(speicher.benutzt) if speicher else set()
         agg = {}
-        res, daten = rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher, agg, zr, gehend=gehend)
+        res, daten = rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher, agg, gehend=gehend)
         # wie nach dem Zwischenspeicher: nur JSON-Typen (Treffer und neu gerechnet liefern dasselbe)
         gespeichert = json.loads(json.dumps({"res": res, "daten": daten, "aggregat": agg,
                                              "abhaengig": sorted(speicher.benutzt - vorher) if speicher else []}))
@@ -1418,10 +1326,10 @@ def convert(path, outdir, standort, limit, show_meta, write_status, min_kmh=0, k
 
 def _aufgabe(a):
     """Eine Datei auswerten (auch in einem eigenen Prozess). Gibt (Index, res oder Fehlertext, benutzte Zwischenspeicher-Eintraege)."""
-    i, f, outdir, standort, limit, meta, status, min_kmh, korrekturen, cache, csv_schreiben, aggregat_ordner, zeitraeume = a
+    i, f, outdir, standort, limit, meta, status, min_kmh, korrekturen, cache, csv_schreiben, aggregat_ordner = a
     speicher = zwischenspeicher.Zwischenspeicher(cache) if cache else None
     try:
-        res = convert(f, outdir, standort, limit, meta, status, min_kmh, korrekturen, speicher, csv_schreiben, aggregat_ordner, zeitraeume)
+        res = convert(f, outdir, standort, limit, meta, status, min_kmh, korrekturen, speicher, csv_schreiben, aggregat_ordner)
     except Exception as e:  # eine fehlerhafte Datei soll den Lauf nicht beenden
         return i, f"{type(e).__name__}: {e}", set(speicher.benutzt) if speicher else set()
     return i, res, set(speicher.benutzt) if speicher else set()
@@ -1436,7 +1344,7 @@ def main():
                     help="zusaetzlich Werte unter dieser Geschwindigkeit aus der Auswertung nehmen, CSV bleibt vollstaendig "
                          "(Standard: 0; den Rauschboden rechnet das Skript ohnehin heraus, siehe docs/rauschen.md)")
     ap.add_argument("--korrekturen", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "korrekturen.json"),
-                    help="Korrekturen des Tempolimits und Erfassungszeitraeume aus den Mitteilungen (Standard: belege/korrekturen.json, falls vorhanden)")
+                    help="Korrekturen des Tempolimits aus den Mitteilungen (Standard: belege/korrekturen.json, falls vorhanden)")
     ap.add_argument("--meta", action="store_true")
     ap.add_argument("--status", action="store_true")
     ap.add_argument("--keine-csv", action="store_true", help="keine CSV je Datei schreiben")
@@ -1452,11 +1360,10 @@ def main():
         wurzel = os.path.dirname(os.path.abspath(a.eingabe))
         files = [a.eingabe]
 
-    korrekturen, zeitraeume = {}, {}
-    if os.path.exists(a.korrekturen):
+    korrekturen = {}
+    if os.path.exists(a.korrekturen):  # nur das Tempolimit; die Zeitraeume der Mitteilungen gelten fuer die staedtischen Auswertungen
         with open(a.korrekturen, encoding="utf-8") as fh:
-            k = json.load(fh)
-        korrekturen, zeitraeume = k.get("tempolimit", {}), k.get("zeitraum", {})
+            korrekturen = json.load(fh).get("tempolimit", {})
     aufgaben = []
     for i, f in enumerate(files):
         # ohne -o neben der DSD, mit -o dieselbe Ordnerstruktur unter dem Ausgabeordner
@@ -1466,7 +1373,7 @@ def main():
         outdir = os.path.join(a.out, rel) if a.out else dsd_ordner
         os.makedirs(outdir, exist_ok=True)
         aufgaben.append((i, f, outdir, standort, a.limit, a.meta, a.status, a.min_kmh, korrekturen, a.cache, not a.keine_csv,
-                         os.path.abspath(a.aggregat) if a.aggregat else None, zeitraeume))
+                         os.path.abspath(a.aggregat) if a.aggregat else None))
     if a.jobs > 1 and len(aufgaben) > 1:
         with multiprocessing.Pool(a.jobs) as pool:
             ergebnisse = list(pool.imap_unordered(_aufgabe, aufgaben))
@@ -1498,7 +1405,7 @@ def main():
             teil = yaml_zeilen(res, 2)
             teil[0] = "  - " + teil[0].lstrip()
             z += teil
-        schreibe_yaml(os.path.join(summe, "auswertung.yaml"), ["# " + HINWEIS_AUSWERTUNG, "standorte:"] + z)
+        schreibe_yaml(os.path.join(summe, "auslesungen.yaml"), ["# " + HINWEIS_AUSWERTUNG, "standorte:"] + z)
         with open(os.path.join(summe, "auswertung.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump({"standorte": rows}, f, ensure_ascii=False, indent=1)
             f.write("\n")

@@ -53,18 +53,18 @@ def spearman(a, b):
 
 def main():
     ordner = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(WURZEL), "_vorschau", "daten")
-    with open(os.path.join(ordner, "messungen.csv"), encoding="utf-8", newline="") as fh:
-        info = {m["messung_id"]: m for m in csv.DictReader(fh) if m["tempolimit_kmh"]}
+    with open(os.path.join(ordner, "auslesungen.csv"), encoding="utf-8", newline="") as fh:
+        info = {m["auslesung_id"]: m for m in csv.DictReader(fh) if m["tempolimit_kmh"]}
     luecken = collections.Counter()
     with open(os.path.join(ordner, "luecken.csv"), encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
-            luecken[r["messung_id"]] += int(r["stunden"])
+            luecken[r["auslesung_id"]] += int(r["stunden"])
     hist = collections.defaultdict(collections.Counter)
     alle_h = collections.defaultdict(lambda: [None, None])
     angebrochen = collections.defaultdict(set)
     with gzip.open(os.path.join(ordner, "stunden.csv.gz"), "rt", encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
-            mid = r["messung_id"]
+            mid = r["auslesung_id"]
             if mid not in info:
                 continue
             u = utc_stunde(r["datum"], r["stunde"], r["utc_versatz_h"])

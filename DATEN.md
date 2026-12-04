@@ -13,28 +13,35 @@ dagegen nur ein exaktes Parsing der DSD-Dateien.
 | --- | --- |
 | <https://khazuar.github.io/neuss-dialogdisplays/daten/> | die Dateien dieses Wörterbuchs, bei jedem Push neu erzeugt |
 | Release (ZIP, Ordner `bereinigt/`) | dieselben Dateien zum Archivieren und Zitieren eines festen Stands |
-| `summary.csv`, `auswertung.yaml` (Wurzel der Seite) | Kennzahlen je Messung und alle Blöcke der YAML (Rauschboden, Uhr, Gefährdung, Lärm …) |
+| `summary.csv`, `auslesungen.yaml` (Wurzel der Seite) | Kennzahlen je Auslesung und alle Blöcke der YAML (Rauschboden, Uhr, Gefährdung, Lärm …) |
 
 ## Welche Datei für welche Frage
 
-**Für Fragen zu einem Standort die Einsätze nehmen, nicht die Messungen.** Eine Messung ist eine Datei der Verwaltung; ihr Anfang gehört oft
-noch zum vorigen Standort, weil das Gerät erst ausgelesen und später umgehängt wurde. Kennzahlen eines Standorts stehen in `kennzahlen.csv`
-mit `bereich` = `einsatz` (dort ist `messung_id` die Einsatz-ID aus `einsaetze.csv`), Stunden in `einsaetze-stunden.csv.gz`. Die Einsatz-ID
-steht auch in der Adresse der Detailseite (`#e-…`). `bereich` = `messung` und `abschnitt` sind die Sicht der Verwaltung.
+Es gibt drei Ebenen ([docs/auswertungen.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/auswertungen.md)):
+
+- **Auslesung** (`auslesung_id`, `a-…`): eine DSD-Datei, ganz ausgewertet. Ihr Anfang gehört oft noch zum vorigen Standort, weil das Gerät erst
+  ausgelesen und später umgehängt wurde; ihr Ende manchmal schon zum nächsten.
+- **Städtische Auswertung** (`stadt_id`, `s-…`): Standort und Zeitraum, wie die Verwaltung sie angibt (Mitteilung, sonst ihre Auswertung).
+- **Eigene Auswertung** (`eigen_id`, `e-…`): der Zeitraum, in dem ein Gerät nach unserer Zuordnung tatsächlich an einem Standort gemessen hat.
+
+**Für Fragen zu einem Standort die eigenen Auswertungen nehmen.** Kennzahlen stehen in `kennzahlen.csv` mit `bereich` = `eigen` (dort ist
+`id` die `eigen_id` aus `auswertungen-eigen.csv`), Stunden in `auswertungen-eigen-stunden.csv.gz`. Die ID steht auch in der Adresse der
+Detailseite (`#e-…`). `bereich` = `stadt` ist die Sicht der Verwaltung, `auslesung` und `abschnitt` die Sicht je Datei.
 
 | Frage | Datei |
 | --- | --- |
-| Wie schnell wird an einem Standort gefahren (V85, Einhaltung, Raten, nach Tageszeit)? | `kennzahlen.csv` mit `bereich` = `einsatz` |
-| Eigene Zeitfenster und Verteilungen für einen Standort | `einsaetze-stunden.csv.gz` |
-| Welche Messungen gibt es, wo, mit welchem Tempolimit und wie verlässlich ist die Uhr? | `messungen.csv` |
-| V85, Mittel, Einhaltung je Messung oder Abschnitt, auch nach Tageszeit | `kennzahlen.csv` |
+| Wie schnell wird an einem Standort gefahren (V85, Einhaltung, Raten, nach Tageszeit)? | `kennzahlen.csv` mit `bereich` = `eigen` |
+| Eigene Zeitfenster und Verteilungen für einen Standort | `auswertungen-eigen-stunden.csv.gz` |
+| Wann hat ein Gerät tatsächlich wo gemessen (unsere Zuordnung)? | `auswertungen-eigen.csv` |
+| Welchen Zeitraum nennt die Verwaltung, und was liegt darin? | `auswertungen-stadt.csv`, Kennzahlen mit `bereich` = `stadt` |
+| Welche Auslesungen gibt es, wo, mit welchem Tempolimit und wie verlässlich ist die Uhr? | `auslesungen.csv` |
+| V85, Mittel, Einhaltung je Auslesung oder Abschnitt, auch nach Tageszeit | `kennzahlen.csv` mit `bereich` = `auslesung` oder `abschnitt` |
 | Wurde ein Gerät umgehängt (Brüche), wann beginnt ein Abschnitt? | `abschnitte.csv` |
 | Warum gibt es einen Bruch (Umhängen, Ferien, unerklärt)? | `brueche.csv` |
-| Wann hat ein Gerät tatsächlich wo gemessen (Einsätze, unsere Zuordnung)? | `einsaetze.csv`, Kennzahlen mit `bereich` = `einsatz` |
 | Wann wurde ein Gerät umgehängt oder in Betrieb genommen (minutengenau)? | `bewegungen.csv` |
 | Wie schnell spielt sich der Verkehr nach einer Montage oder Änderung ein, und was hat sich geändert? | `einschwingen.csv`, `einschwingen-schritte.csv` |
 | Kennzahlen je Kalendertag (Ferien, Feiertage, Wochentag) | `tage.csv` |
-| Eigene Zeitfenster (zum Beispiel 7–8 Uhr, nur Dienstage, nur Ferien), Verteilungen, jede andere Frage nach Stunde und Geschwindigkeit | `stunden/<standort_seite>.csv.gz` oder `stunden.csv.gz` |
+| Eigene Zeitfenster (zum Beispiel 7–8 Uhr, nur Dienstage, nur Ferien), Verteilungen, jede andere Frage nach Stunde und Geschwindigkeit | `auswertungen-eigen-stunden.csv.gz`; je Auslesung `stunden/<standort_seite>.csv.gz` oder `stunden.csv.gz` |
 | War in einer Stunde nichts los oder wurde nichts aufgezeichnet? | `luecken.csv` zusammen mit den Stundenzeilen |
 | Wie fährt der Gegenverkehr, der die Anzeige nicht sieht (Rückseite des Geräts)? | dieselben Dateien unter `rueckseite/` (siehe unten) |
 
@@ -46,32 +53,33 @@ Geräten zurückgesetzt oder verstellt), keine Prüfung der Uhr und enthalten Ra
 1. **Ortszeit.** Die Geräte stellen nie auf Sommerzeit um. Die Zeitstempel sind auf Ortszeit (Europe/Berlin, mit Sommerzeit) umgerechnet
    ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)).
 2. **Nutzbare Uhr.** Nur Fahrzeuge aus Zeitabschnitten, deren Uhr formal nutzbar ist (kein Reset auf 2020-01-01, keine Sprünge, kein Versatz um
-   Stunden). Fahrzeuge ohne nutzbare Zeit fehlen. Ob die Uhrzeit wirklich stimmt, sagt nur `uhr_bewertung` in `messungen.csv`
+   Stunden). Fahrzeuge ohne nutzbare Zeit fehlen. Ob die Uhrzeit wirklich stimmt, sagt nur `uhr_bewertung` in `auslesungen.csv`
    (plausibel, eingeschränkt, unbrauchbar; [uhr-bewertung.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/uhr-bewertung.md)).
-   **Bei 13 von 109 Messungen ist die Uhr nur teilweise oder nicht nutzbar** (`uhr_nutzbarkeit`); ihre Datumsangaben sind nicht belastbar (einzelne
+   **Bei 13 von 109 Auslesungen ist die Uhr nur teilweise oder nicht nutzbar** (`uhr_nutzbarkeit`); ihre Datumsangaben sind nicht belastbar (einzelne
    Zeilen tragen dort Jahre wie 2020 oder 2030). Für Fragen nach Datum und Tageszeit zuerst auf `uhr_nutzbarkeit` = `nutzbar` filtern.
 3. **Rauschboden und Regenanteil.** Sehr langsame Messwerte, die kein Verkehr sind (Fußgänger, Tiere, Echos, Regen), sind herausgerechnet, wo
    sich das belegen lässt ([rauschen.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/rauschen.md),
    [wetter.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/wetter.md)). Das ist ein statistischer Abzug je Gruppe von Fahrten,
-   keine Entscheidung über einzelne Fahrzeuge. `rauschen_abgezogen` und `regenanteil_abgezogen` in `messungen.csv` nennen die Zahl.
-4. **Abschnitte.** Eine Messreihe ist an statistisch erkannten Brüchen geteilt (etwa weil das Gerät umgehängt wurde;
+   keine Entscheidung über einzelne Fahrzeuge. `rauschen_abgezogen` und `regenanteil_abgezogen` in `auslesungen.csv` nennen die Zahl.
+4. **Abschnitte.** Eine Auslesung ist an statistisch erkannten Brüchen geteilt (etwa weil das Gerät umgehängt wurde;
    [abschnitte.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/abschnitte.md)). `abschnitt_nr` ordnet jede Zeile zu; ohne
    erkannten Bruch ist alles Abschnitt 1. **Brüche sind nicht von der Verwaltung bestätigt.** Ferien und Feiertage sind bei der Suche ausgenommen.
 
 Nicht enthalten: Wetterdaten und die Verhaltensgruppen (Forschungsstand). Der Niederschlag je Stunde und Station liegt in
 [`belege/wetter.json`](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/belege/wetter.json) im Repository (CC BY 4.0, Quelle: Deutscher
-Wetterdienst); welche Station zu einer Messung gehört, steht in `messungen.csv` (`wetterstation`, `wetterstation_abstand_km`). Die Regenklasse
+Wetterdienst); welche Station zu einer Auslesung gehört, steht in `auslesungen.csv` (`wetterstation`, `wetterstation_abstand_km`). Die Regenklasse
 je Stunde folgt daraus nach der Regel in `rauschen.regenklassen`.
 
 ## Dateien und Spalten
 
 Alle Dateien: UTF-8, Komma als Trenner, Punkt als Dezimaltrenner, Zeilenende LF, leere Zelle = kein Wert, Zeiten in Ortszeit (Europe/Berlin; in den Stundendateien mit `utc_versatz_h`, in `luecken.csv` in UTC),
-Reihenfolge deterministisch. `messung_id` ist die Kennung einer DSD-Datei (`m-<ordner>-<datei>`), `standort_seite` der Name der Standortseite
-(`standorte/<standort_seite>.html`; mehrere Ordner und Messungen am selben Ort liegen unter einer Seite).
+Reihenfolge deterministisch. `auslesung_id` ist die Kennung einer DSD-Datei (`a-<ordner>-<datei>`; bis Dezember 2026 hieß sie `messung_id` und
+begann mit `m-`), `eigen_id` (`e-…`) und `stadt_id` (`s-…`) die Kennungen der Auswertungen, `standort_seite` der Name der Standortseite
+(`standorte/<standort_seite>.html`; mehrere Ordner und Auslesungen am selben Ort liegen unter einer Seite).
 
-### `messungen.csv` (eine Zeile je DSD-Datei)
+### `auslesungen.csv` (eine Zeile je DSD-Datei)
 
-`messung_id`, `standort_seite`, `standort_name` (Name der Standortseite, meist die Straße), `ordner` (Ordner in der Lieferung der Stadt), `datei`,
+`auslesung_id`, `standort_seite`, `standort_name` (Name der Standortseite, meist die Straße), `ordner` (Ordner in der Lieferung der Stadt), `datei`,
 `geraet` (Konfigurationsnummer), `tempolimit_kmh` und `tempolimit_quelle` (`dsd_konfiguration`, `mitteilung_verwaltung` aus `belege/korrekturen.json`,
 `parameter`), `strasse`, `lage_breite`, `lage_laenge` (WGS 84), `lage_unsicherheit_m` und `lage_sicherheit` (`benannt`, `vermutet`, `widersprüchlich`,
 `manuell korrigiert`), `fahrtrichtung` (aus Ordnername und Mitteilung der Verwaltung), `verdeckte_messung` (1 = das Display zeigte nichts an, DSD-Flag; nur an der Villestraße, siehe docs/verdeckt.md),
@@ -82,102 +90,124 @@ Richtungen, leer = unbekannt), `messzeitraum_von`/`_bis`
 `fahrzeuge_ohne_nutzbare_zeit`, `rauschen_abgezogen`,
 `regenanteil_abgezogen` (Anzahl; der Regenanteil ist in `rauschen_abgezogen` nicht enthalten), `wetterstation` und `wetterstation_abstand_km`
 (Station, deren Niederschlag für den Regenanteil gilt; leer ohne Regenanteil), `fahrzeuge_im_aggregat` (Summe aller
-Stundenzeilen der Messung), `uhr_nutzbarkeit` (formale Prüfung: `nutzbar`, `teilweise_nutzbar`, `nicht_nutzbar`), `uhr_bewertung`,
+Stundenzeilen der Auslesung), `uhr_nutzbarkeit` (formale Prüfung: `nutzbar`, `teilweise_nutzbar`, `nicht_nutzbar`), `uhr_bewertung`,
 `abschnitte` (Zahl), `bezeichnung_verwaltung` (Name der Messstelle in den Mitteilungen der Verwaltung, mehrere mit ` | ` getrennt).
 
 ### `abschnitte.csv` (eine Zeile je Abschnitt)
 
-`messung_id`, `abschnitt_nr`, `von`, `bis` (erster und letzter Tag der Fahrzeuge), `tage`, `fahrzeuge`, `bruch_wahrscheinlichkeit` (Wahrscheinlichkeit
-des Bruchs vor diesem Abschnitt, leer bei Abschnitt 1), `anmerkung` (`Beginn der Messung`, `Bruch davor`, `Grenze des Erfassungszeitraums davor`,
-`kein Bruch erkannt`, `nicht prüfbar`; bei Abschnitten außerhalb des Erfassungszeitraums der Mitteilung ergänzt um `; außerhalb des
-Erfassungszeitraums der Verwaltung`). Diese Abschnitte zählen nicht zu den Kennzahlen der ganzen Messung (`bereich` = `messung`), stehen aber
-in den Stundendaten.
+`auslesung_id`, `abschnitt_nr`, `von`, `bis` (erster und letzter Tag der Fahrzeuge), `tage`, `fahrzeuge`, `bruch_wahrscheinlichkeit`
+(Wahrscheinlichkeit des Bruchs vor diesem Abschnitt, leer bei Abschnitt 1), `anmerkung` (`Beginn der Auslesung`, `Bruch davor`,
+`kein Bruch erkannt`, `nicht prüfbar`). Die Abschnitte einer Auslesung zusammen sind die ganze Datei.
 
-### `kennzahlen.csv` (je Messung und Abschnitt und Zeitraum)
+### `kennzahlen.csv` (je Auswertung, Auslesung, Abschnitt und Zeitraum)
 
-`messung_id` (bei `einsatz` die Einsatz-ID), `bereich` (`messung` = ganze Datei, `abschnitt`, `einsatz`), `abschnitt_nr` (leer bei `messung` und `einsatz`), `zeitraum`, `fahrzeuge`, `mittel_kmh`, `v85_kmh`,
+`id` (`auslesung_id`, `eigen_id` oder `stadt_id`, je nach Bereich), `bereich` (`auslesung` = ganze Datei, `abschnitt` = Abschnitt einer Auslesung,
+`eigen` = eigene Auswertung, `stadt` = städtische Auswertung), `abschnitt_nr` (nur bei `abschnitt`), `zeitraum`, `fahrzeuge`, `mittel_kmh`, `v85_kmh`,
 `v95_kmh`, `v99_kmh`, `einhaltung_prozent`, `qualifiziert_prozent` (Einhaltung nur mit Tempolimit), dazu die **Raten**
 `fahrzeuge_je_stunde`, `ueber_limit_plus_toleranz_je_stunde` (Fahrzeuge über Limit plus Messtoleranz je Stunde) und `zusatzrisiko_je_stunde`
 (Summe von max(0, (v / Tempolimit)⁴ − 1) je Stunde, Potenzmodell nach Nilsson). Die Raten zählen absolut statt anteilig und nur aus
 vollständig aufgezeichneten Stunden; alle Raten gelten je Stunde der Auswahl und sind für Teilzeiträume vergleichbar (ganztägig mal 24 ergibt je Tag),
 ohne Tempolimit leer (Begründung und Grenzen: [docs/raten.md](docs/raten.md)).
 
-Zeiträume (Ortszeit, alle Tage, außer Schulweg): `alle` (ganze Datei oder ganzer Abschnitt), `nacht` 22–6 Uhr, `vormittag` 6–12, `nachmittag` 12–19,
+Zeiträume (Ortszeit, alle Tage, außer Schulweg): `alle` (ganze Datei, Abschnitt oder Auswertung), `nacht` 22–6 Uhr, `vormittag` 6–12, `nachmittag` 12–19,
 `abend` 19–22, `schulweg` Montag bis Freitag 7–8 Uhr. „bis 6 Uhr“ heißt: Stunden 22, 23, 0 bis 5.
 
-### `tage.csv` (je Messung, Abschnitt und Kalendertag)
+### `tage.csv` (je Auslesung, Abschnitt und Kalendertag)
 
-`messung_id`, `abschnitt_nr`, `datum`, `wochentag` (1 Montag bis 7 Sonntag), `ferien` (1 = Schulferien in NRW), `feiertag` (1 = gesetzlicher Feiertag in
-NRW), dazu dieselben Kennzahlen wie oben. Auch angebrochene Tage (Beginn und Ende der Messung) stehen drin.
+`auslesung_id`, `abschnitt_nr`, `datum`, `wochentag` (1 Montag bis 7 Sonntag), `ferien` (1 = Schulferien in NRW), `feiertag` (1 = gesetzlicher Feiertag in
+NRW), dazu dieselben Kennzahlen wie oben. Auch angebrochene Tage (Beginn und Ende der Auslesung) stehen drin.
 
 ### `stunden/<standort_seite>.csv.gz` und `stunden.csv.gz` (je Tag, Stunde und km/h)
 
 Eine Zeile je Kombination mit mindestens einem Fahrzeug (nichts mit 0). `stunden.csv.gz` enthält alle Standorte (3,7 Mio. Zeilen, etwa 12 MB gzip,
-rund 280 MB entpackt), die Dateien je Standortseite jeweils nur deren Messungen.
+rund 280 MB entpackt), die Dateien je Standortseite jeweils nur deren Auslesungen. Die Zeilen folgen den Auslesungen: Eine Stunde, die in zwei Dateien steht (Löschen nach dem Auslesen misslungen), steht hier zweimal; in `auswertungen-eigen-stunden.csv.gz` einmal.
 
 | Spalte | Bedeutung |
 | --- | --- |
-| `messung_id` | Kennung der DSD-Datei |
-| `abschnitt_nr` | Abschnitt der Messreihe, 1, 2, … |
+| `auslesung_id` | Kennung der DSD-Datei |
+| `abschnitt_nr` | Abschnitt der Auslesung, 1, 2, … |
 | `datum` | Kalendertag in Ortszeit (ISO 8601) |
 | `wochentag` | 1 Montag bis 7 Sonntag |
 | `stunde` | 0–23, Ortszeit |
-| `utc_versatz_h` | Versatz der Ortszeit zu UTC in dieser Stunde: 1 (Winterzeit) oder 2 (Sommerzeit). UTC-Stunde = `datum` + `stunde` − `utc_versatz_h`. Die doppelte Stunde im Herbst („2A“ und „2B“) sind zwei Zeilen mit Versatz 2 und 1; im Frühjahr fehlt die Stunde 2. Schlüssel einer Stunde ist (`messung_id`, `datum`, `stunde`, `utc_versatz_h`). |
+| `utc_versatz_h` | Versatz der Ortszeit zu UTC in dieser Stunde: 1 (Winterzeit) oder 2 (Sommerzeit). UTC-Stunde = `datum` + `stunde` − `utc_versatz_h`. Die doppelte Stunde im Herbst („2A“ und „2B“) sind zwei Zeilen mit Versatz 2 und 1; im Frühjahr fehlt die Stunde 2. Schlüssel einer Stunde ist (`auslesung_id`, `datum`, `stunde`, `utc_versatz_h`). |
 | `zeitraum` | `nacht`, `vormittag`, `nachmittag` oder `abend` (ergibt sich aus der Stunde); Schulweg: `stunde` = 7 und `wochentag` ≤ 5 |
 | `ferien` | 1 = Schulferien NRW (nur 2022 bis 2026 bekannt, sonst 0) |
 | `feiertag` | 1 = gesetzlicher Feiertag NRW (ein Feiertag in den Ferien zählt in beiden Spalten) |
 | `voll` | 1 = die Stunde ist vollständig in einem Zeitabschnitt mit nutzbarer Uhr aufgezeichnet; 0 = angebrochen (Anfang, Ende, Lücke) |
-| `regenklasse` | Regen in dieser Stunde an der zugeordneten Wetterstation (`wetterstation` in `messungen.csv`): 0 = trocken (diese Stunde, die drei davor und die danach unter 0,1 mm), 1 = 0,1 bis 0,5 mm, 2 = 0,5 bis 2 mm, 3 = ab 2 mm (Niederschlag der Stunde plus je die Hälfte der Nachbarstunden), 9 = Vor- oder Nachlauf eines Regens oder kein Wert; leer ohne Wetterdaten. Abgeleitet aus Daten des Deutschen Wetterdienstes (Quelle: Deutscher Wetterdienst, CC BY 4.0). |
+| `regenklasse` | Regen in dieser Stunde an der zugeordneten Wetterstation (`wetterstation` in `auslesungen.csv`): 0 = trocken (diese Stunde, die drei davor und die danach unter 0,1 mm), 1 = 0,1 bis 0,5 mm, 2 = 0,5 bis 2 mm, 3 = ab 2 mm (Niederschlag der Stunde plus je die Hälfte der Nachbarstunden), 9 = Vor- oder Nachlauf eines Regens oder kein Wert; leer ohne Wetterdaten. Abgeleitet aus Daten des Deutschen Wetterdienstes (Quelle: Deutscher Wetterdienst, CC BY 4.0). |
 | `kmh` | gemessene Geschwindigkeit in ganzen km/h (Auflösung der Geräte) |
 | `anzahl` | Fahrzeuge dieser Geschwindigkeit in dieser Stunde |
-| `einsatz_id` | Einsatz, zu dem die Stunde nach unserer Zuordnung gehört (`einsaetze.csv`; liegt eine Stunde in zwei Einsätzen, der mit dem größeren Anteil); leer, wenn sie zu keinem Einsatz gehört (ausgenommene Tage, keiner Messung zugeordnet) |
+| `eigen_id` | eigene Auswertung, zu der die Stunde nach unserer Zuordnung gehört (`auswertungen-eigen.csv`; liegt eine Stunde in zweien, die mit dem größeren Anteil); leer, wenn sie zu keiner gehört (ausgenommene Tage, keinem Standort zugeordnet) |
 
-### `einsaetze-stunden.csv.gz` (je Einsatz, Tag, Stunde und km/h)
+### `auswertungen-eigen-stunden.csv.gz` (je eigener Auswertung, Tag, Stunde und km/h)
 
-Wie `stunden.csv.gz`, aber je Einsatz und mit dessen eigenem Abzug von Rauschboden und Regenanteil (geschätzt je Einsatz-Abschnitt, mit der
-Wetterstation des Einsatzstandorts). Grundlage ist der Gesamtstrom des Geräts, also auch Daten außerhalb des Erfassungszeitraums der Mitteilung
-und Abschnitte mit rekonstruierter Geräteuhr: `einsatz_id`, `einsatz_abschnitt_nr` (Abschnitt im Einsatz; Grenzen sind Bewegungen und Brüche, nicht Dateigrenzen),
-`datum`, `wochentag`, `stunde`, `utc_versatz_h`, `zeitraum`, `ferien`, `feiertag`, `voll`, `regenklasse`, `kmh`, `anzahl`. Für Auswertungen nach dem
-tatsächlichen Einsatzort ist das die bessere Grundlage; `stunden.csv.gz` bleibt die Sicht der Messungen (Abzug je Abschnitt der Datei).
+Wie `stunden.csv.gz`, aber je eigener Auswertung und mit deren eigenem Abzug von Rauschboden und Regenanteil (geschätzt je Abschnitt, mit der
+Wetterstation des Standorts). Grundlage ist der Gesamtstrom des Geräts (alle Auslesungen, doppelt ausgelesene Fahrzeuge einmal), also auch
+Abschnitte mit rekonstruierter Geräteuhr: `eigen_id`, `eigen_abschnitt_nr` (Abschnitt der Auswertung; Grenzen sind Bewegungen und Brüche,
+nicht Dateigrenzen), `datum`, `wochentag`, `stunde`, `utc_versatz_h`, `zeitraum`, `ferien`, `feiertag`, `voll`, `regenklasse`, `kmh`, `anzahl`.
+Für Auswertungen nach dem tatsächlichen Standort ist das die bessere Grundlage; `stunden.csv.gz` bleibt die Sicht je Auslesung.
 
-### `einsaetze.csv` (eine Zeile je Einsatz)
+### `auswertungen-stadt-stunden.csv.gz` (je städtischer Auswertung, Tag, Stunde und km/h)
 
-Ein **Einsatz** ist der Zeitraum, in dem ein Gerät tatsächlich an einem Standort in eine Fahrtrichtung gemessen hat (unsere Zuordnung,
-[docs/einsaetze.md](docs/einsaetze.md)). Er beginnt und endet meist mit einer Bewegung (Umhängen, Inbetriebnahme). Hing ein Gerät nach dem
-Auslesen noch am alten Ort, gehört dieser Teil der neuen Datei zum Einsatz des alten Standorts.
+Dasselbe für die städtischen Auswertungen: `stadt_id`, `stadt_abschnitt_nr` (Abschnitt im Zeitraum der Verwaltung; Grenzen sind Bewegungen,
+Brüche und Dateigrenzen), dann dieselben Spalten.
 
-`einsatz_id`, `messung_id` (Messung, auf der der Einsatz beruht: Standort, Fahrtrichtung, Tempolimit), `standort_seite`, `standort_name`, `geraet`,
+### `auswertungen-eigen.csv` (eine Zeile je eigener Auswertung)
+
+Eine **eigene Auswertung** umfasst den Zeitraum, in dem ein Gerät nach unserer Zuordnung an einem Standort in eine Fahrtrichtung gemessen hat
+([docs/auswertungen.md](docs/auswertungen.md)). Sie beginnt und endet meist mit einer Bewegung (Umhängen, Inbetriebnahme). Hing ein Gerät nach
+dem Auslesen noch am alten Ort, gehört dieser Teil der neuen Datei zur eigenen Auswertung des alten Standorts.
+
+`eigen_id`, `auslesung_id` (Auslesung, auf der sie beruht: Standort, Fahrtrichtung, Tempolimit), `standort_seite`, `standort_name`, `geraet`,
 `fahrtrichtung`, `tempolimit_kmh`, `von`, `bis` (erstes und letztes Fahrzeug, minutengenau), `status` (`identisch` = nur und alle Daten der
-eigenen Datei, `ergaenzt` = dazu Daten außerhalb des Erfassungszeitraums oder mit rekonstruierter Uhr, `gekuerzt` = Daten der Datei gehören zu
-einem anderen Einsatz oder zu keinem, `abgeleitet` = enthält Daten aus Dateien anderer Messungen, `unsicher` = wie abgeleitet oder gekürzt,
-aber mit unsicherer Zuordnung; alles nicht bestätigt), `beginn`, `ende` (Bewegung mit Stufe und Zeit, oder `bruch`, `datenbeginn`, `datenende`,
-`ortswechsel_ohne_bewegung`, `messungswechsel_am_bruch`), `teile` (Messung#Einsatz-Abschnitt von..bis, Herkunft `eigen` oder
-`andere_messung`, Zuordnung `sicher` oder `unsicher`), `abgegeben` (Zeiträume der eigenen Datei in anderen Einsätzen), `nicht_beruecksichtigt`
-(Zeiträume der eigenen Datei ohne Einsatz), `ausgenommene_tage` (Wechsel am Bruch ohne Transportlücke), `fahrzeuge_rekonstruierte_uhr`,
-`messung_defekt` (PDF, mit dem die Verwaltung die Messung selbst als defekt bezeichnet; die Messung steht dann nur als Einsatz auf der Seite),
-`rueckseite` (1 = Kennzahlen der Rückseite unter `rueckseite/kennzahlen.csv`).
+eigenen Datei, `ergaenzt` = dazu Daten mit rekonstruierter Uhr, `gekuerzt` = Daten der Datei gehören zu einem anderen Standort oder zu keinem,
+`abgeleitet` = enthält Daten aus Dateien anderer Auslesungen, `unsicher` = wie abgeleitet oder gekürzt, aber mit unsicherer Zuordnung; alles
+nicht bestätigt), `beginn`, `ende` (Bewegung mit Stufe und Zeit, oder `bruch`, `datenbeginn`, `datenende`, `ortswechsel_ohne_bewegung`,
+`messungswechsel_am_bruch`), `teile` (Auslesung#Abschnitt von..bis, Herkunft `eigen` oder `andere_messung`, Zuordnung `sicher` oder
+`unsicher`), `abgegeben` (Zeiträume der eigenen Datei in anderen eigenen Auswertungen), `nicht_beruecksichtigt` (Zeiträume der eigenen Datei
+ohne Auswertung), `ausgenommene_tage` (Wechsel am Bruch ohne Transportlücke), `fahrzeuge_rekonstruierte_uhr`, `auslesung_defekt` (PDF, mit
+dem die Verwaltung die Auswertung selbst als defekt bezeichnet), `rueckseite` (1 = Kennzahlen der Rückseite unter `rueckseite/kennzahlen.csv`),
+`stadt_ids` (städtische Auswertungen derselben Auslesung, mit Leerzeichen getrennt).
 
-### `brueche.csv` (eine Zeile je Bruch einer Messung)
+### `auswertungen-stadt.csv` (eine Zeile je städtischer Auswertung)
 
-`messung_id`, `abschnitt_nr` (Abschnitt nach dem Bruch), `datum`, `wahrscheinlichkeit`, `zuordnung` (`bewegung`, `ereignis`, `verwaltung`,
+Eine **städtische Auswertung** ist ein Standort mit dem Zeitraum, den die Verwaltung angibt. Nur Auslesungen mit Mitteilung der Verwaltung
+oder mit einem eingetragenen Zeitraum aus ihrer Auswertung haben eine. Gerechnet wird wie bei den eigenen Auswertungen aus dem Gesamtstrom.
+
+`stadt_id`, `auslesung_ids` (die Auslesungen, zu denen die Angabe gehört; mit Leerzeichen getrennt), `standort_seite`, `standort_name`, `geraet`,
+`fahrtrichtung`, `tempolimit_kmh`, `zeitraum_quelle` (`mitteilung` = Mitteilung der Verwaltung, `pdf` = von der Verwaltung in ihrer Auswertung so
+angegeben, von Hand übernommen, die Auswertung ist nicht veröffentlicht; `nicht_angegeben` = kein Zeitraum genannt, es gilt die ganze
+Auslesung), `zeitraum_von`, `zeitraum_bis` (Tage einschließlich, leer ohne Angabe), `daten_von`, `daten_bis` (erstes und letztes Fahrzeug im
+Zeitraum, Ortszeit), `bezeichnung_verwaltung`, `v85_verwaltung_kmh`, `mittel_verwaltung_kmh`, `fahrzeuge_je_tag_verwaltung` (Zahlen der
+Mitteilung; je Richtung als `kommend 123 | gehend 456`), `abschnitte` (je Abschnitt Zeitraum und die eigenen Auswertungen, zu denen seine Daten gehören, mit ungefährer Zahl der
+Fahrzeuge; `keine` = keiner zugeordnet), `eigen_ids` (eigene Auswertungen derselben Auslesungen),
+`fahrzeuge_ohne_eigene_auswertung_dieses_standorts` (Fahrzeuge im Zeitraum, die nach unserer Zuordnung zu einem anderen Standort oder zu
+keinem gehören), `fahrzeuge_der_eigenen_auswertung_ausserhalb` (Fahrzeuge der eigenen Auswertung, die außerhalb des Zeitraums liegen),
+`bewegungen_im_zeitraum` (trennende Bewegungen des Geräts im Zeitraum), `rueckseite`. Die Fahrzeugzahlen dieser Spalten sind nach Stunden
+gezählt und vor Abzug des Rauschbodens, also Näherungen. Die Software der Verwaltung rechnet in Gerätezeit ohne Sommerzeit; die Grenzen hier sind
+in Ortszeit.
+
+### `brueche.csv` (eine Zeile je Bruch einer Auslesung)
+
+`auslesung_id`, `abschnitt_nr` (Abschnitt nach dem Bruch), `datum`, `wahrscheinlichkeit`, `zuordnung` (`bewegung`, `ereignis`, `verwaltung`,
 `unerklaert`), `stufe` (`belegt`, `plausibel`, `bestaetigt`, `offen`), `erklaerung`, dazu die erklärende Bewegung: `bewegung_stufe`,
-`bewegung_von`, `bewegung_bis`, `bewegung_z`; `ereignisse` in der Nähe und `gleicher_tag` (Messungen mit einem Bruch ±1 Tag).
+`bewegung_von`, `bewegung_bis`, `bewegung_z`; `ereignisse` in der Nähe und `gleicher_tag` (Auslesungen mit einem Bruch ±1 Tag).
 
 ### `bewegungen.csv` (eine Zeile je Bewegung eines Geräts)
 
-Aus dem Gesamtstrom aller Dateien eines Geräts ([docs/einsaetze.md](docs/einsaetze.md)): `geraet`, `stufe` (`umhaengen`, `aktionstag`,
-`inbetriebnahme`, `inbetriebnahme_ungeprueft` trennen Einsätze; `eingriff`, `pause_gleicher_ort`, `moeglich` nicht), `art` (`luecke`, `pause`,
+Aus dem Gesamtstrom aller Dateien eines Geräts ([docs/auswertungen.md](docs/auswertungen.md)): `geraet`, `stufe` (`umhaengen`, `aktionstag`,
+`inbetriebnahme`, `inbetriebnahme_ungeprueft` trennen Auswertungen; `eingriff`, `pause_gleicher_ort`, `moeglich` nicht), `art` (`luecke`, `pause`,
 `aktionstag`), `von`, `bis` (letztes Fahrzeug davor, erstes danach), `z` (Stärke der Änderung des Verkehrs), `fahrzeuge_je_stunde_vorher`,
 `fahrzeuge_je_stunde_nachher`, `tempo_diff_kmh`, `tvd` (Unterschied der Tempoverteilungen, Werktage 7–19 Uhr), `wechsel_im_tagesverlauf`
 (Zeitpunkt aus der Tagesprobe), `aktionstag_mit` (Geräte, die am selben Tag sicher umgehängt wurden), `rueckseite_in_luecke` (Fahrzeuge der
 Rückseite zwischen `von` und `bis`; leer, wenn die Rückseite um diese Zeit nicht aufgezeichnet hat. Beim Umhängen zählt das Gerät in keine
 Richtung; Fahrzeuge der Rückseite heißen, dass es in dieser Zeit lief).
 
-### `einschwingen.csv` (eine Zeile je Einsatz-Abschnitt)
+### `einschwingen.csv` (eine Zeile je Abschnitt einer eigenen Auswertung)
 
-Wie sich der Verkehr nach dem Beginn eines Einsatz-Abschnitts (Montage, Bruch) einspielt, und welche Art von Änderung an seiner Grenze
-wahrscheinlich ist ([docs/einschwingen.md](docs/einschwingen.md)): `einsatz_id`, `abschnitt_nr`, `beginn` (erste volle Stunde),
-`zeit_genau` (Montage oder verfeinerter Bruch), `grenze` (Art der Grenze davor wie in `einsaetze.csv`), `aenderung` (`standortwechsel`,
+Wie sich der Verkehr nach dem Beginn eines Abschnitts (Montage, Bruch) einspielt, und welche Art von Änderung an seiner Grenze
+wahrscheinlich ist ([docs/einschwingen.md](docs/einschwingen.md)): `eigen_id`, `abschnitt_nr`, `beginn` (erste volle Stunde),
+`zeit_genau` (Montage oder verfeinerter Bruch), `grenze` (Art der Grenze davor wie in `auswertungen-eigen.csv`), `aenderung` (`standortwechsel`,
 `fahrtrichtung`, `ausrichtung`, `ort_genau`, `strasse`, `keine`, `unklar`; ein Hinweis, kein Beweis), die Merkmale dazu aus den Werktagen davor
 und danach: `menge_ln` (ln des Verhältnisses der Fahrzeuge je Stunde), `tagesgang_tvd`, `spitze_vorher`, `spitze_nachher` (ln morgens 6–9 Uhr /
 abends 15–18 Uhr), `tempo_median_diff_kmh`, `tempo_faktor`, `anteil_sofort` (Anteil der Tempoänderung, der im ersten Schritt schon da ist),
@@ -187,33 +217,34 @@ abends 15–18 Uhr), `tempo_median_diff_kmh`, `tempo_faktor`, `anteil_sofort` (A
 
 ### `einschwingen-schritte.csv` (eine Zeile je Schritt)
 
-`einsatz_id`, `abschnitt_nr`, `von_tag`, `bis_tag` (Tage nach dem Beginn), `von`, `bis`, `fahrzeuge`, `mittel_kmh`, `v85_kmh`, `v95_kmh`
+`eigen_id`, `abschnitt_nr`, `von_tag`, `bis_tag` (Tage nach dem Beginn), `von`, `bis`, `fahrzeuge`, `mittel_kmh`, `v85_kmh`, `v95_kmh`
 (Werktag, Samstag und Sonntag herausgerechnet, Quantile in der km/h-Klasse interpoliert), `abdeckung` (Anteil vollständig aufgezeichneter
 Stunden).
 
 ### `rueckseite/`: die Rückseite der Geräte (Gegenverkehr)
 
 Alle Dateien oben zählen die **Vorderseite**: Fahrzeuge, die auf das Display zufahren und die Anzeige sehen (Richtung „kommend“ in den
-PDFs). 36 Messungen haben zusätzlich die **Rückseite** aufgezeichnet: den Gegenverkehr, der vom Gerät wegfährt und die Anzeige nicht sieht
-(„gehend“). Sie steht getrennt unter `rueckseite/`, mit **denselben Dateinamen und Spalten**, nur für Messungen und Einsätze mit Rückseite:
-`kennzahlen.csv`, `tage.csv`, `luecken.csv`, `stunden.csv.gz`, `stunden/<standort_seite>.csv.gz`, `einsaetze-stunden.csv.gz`,
+PDFs). 36 Auslesungen haben zusätzlich die **Rückseite** aufgezeichnet: den Gegenverkehr, der vom Gerät wegfährt und die Anzeige nicht sieht
+(„gehend“). Sie steht getrennt unter `rueckseite/`, mit **denselben Dateinamen und Spalten**, nur für Auslesungen und Auswertungen mit Rückseite:
+`kennzahlen.csv`, `tage.csv`, `luecken.csv`, `stunden.csv.gz`, `stunden/<standort_seite>.csv.gz`, `auswertungen-eigen-stunden.csv.gz`,
+`auswertungen-stadt-stunden.csv.gz`,
 `einschwingen.csv` und `einschwingen-schritte.csv`. Jede Auswertung, die mit den Dateien oben läuft, läuft so auch mit der Rückseite.
 
 - **Nie zusammenlegen.** Vorder- und Rückseite sind verschiedene Verkehre an derselben Stelle (andere Fahrtrichtung; die eine sieht die
   Anzeige, die andere nicht). Die „Querschnitt“-Zeile der DataCollect-PDFs fasst beide zusammen; hier gibt es keine solche Zeile.
-- **Gleiche Grenzen.** Uhr, Abschnitte, Brüche, Bewegungen und Einsätze kommen von der Vorderseite ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)):
-  `messung_id`, `abschnitt_nr`, `einsatz_id` und `einsatz_abschnitt_nr` bedeuten dasselbe wie oben, `abschnitte.csv`, `einsaetze.csv`,
-  `brueche.csv` und `bewegungen.csv` gelten für beide Seiten und stehen nur einmal da.
+- **Gleiche Grenzen.** Uhr, Abschnitte, Brüche, Bewegungen und Auswertungen kommen von der Vorderseite ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)):
+  die IDs und Abschnittsnummern bedeuten dasselbe wie oben, `auslesungen.csv`, `abschnitte.csv`, `auswertungen-eigen.csv`,
+  `auswertungen-stadt.csv`, `brueche.csv` und `bewegungen.csv` gelten für beide Seiten und stehen nur einmal da.
 - **Eigene Schätzungen.** Rauschboden und Regenanteil sind für die Rückseite eigens geschätzt; die aufgezeichnete Zeit (`voll`,
   `luecken.csv`, Raten) kommt aus ihren eigenen Fahrzeugen, weil die Gegenrichtung sich am Gerät abschalten lässt.
-- **Tempolimit** ist das der Messung (`tempolimit_kmh` in `messungen.csv`); für die Gegenrichtung ist es nicht eigens belegt.
+- **Tempolimit** ist das der Auslesung (`tempolimit_kmh` in `auslesungen.csv`); für die Gegenrichtung ist es nicht eigens belegt.
 - **Einschwingen** hat denselben Beginn wie vorne; die Art der Änderung (`aenderung` und ihre Merkmale) gibt es nur für die Vorderseite,
   diese Spalten sind leer.
 
 ### `luecken.csv`
 
-`messung_id`, `von_utc`, `bis_utc` (erste und letzte Stunde in **UTC**, `JJJJ-MM-TTTHH:00Z`), `stunden`: Stunden zwischen dem ersten und letzten Fahrzeug einer
-Messung, die **nicht vollständig** aufgezeichnet sind (Anfang und Ende, Lücken, Uhrsprünge). Daraus folgt:
+`auslesung_id`, `von_utc`, `bis_utc` (erste und letzte Stunde in **UTC**, `JJJJ-MM-TTTHH:00Z`), `stunden`: Stunden zwischen dem ersten und letzten Fahrzeug einer
+Auslesung, die **nicht vollständig** aufgezeichnet sind (Anfang und Ende, Lücken, Uhrsprünge). Daraus folgt:
 
 - Eine Stunde mit Zeilen in den Stundendateien und `voll` = 1 hat die Fahrzeuge der Zeilen.
 - Eine Stunde im Messzeitraum, die weder in den Stundendateien noch in `luecken.csv` steht, war vollständig aufgezeichnet und hatte **0 Fahrzeuge**
@@ -231,9 +262,10 @@ import math
 import pandas as pd
 
 basis = "https://khazuar.github.io/neuss-dialogdisplays/daten/"
-messungen = pd.read_csv(basis + "messungen.csv")
-stunden = pd.read_csv(basis + "stunden/bonner-strasse.csv.gz")      # Name: Spalte standort_seite in messungen.csv
-stunden = stunden.merge(messungen[["messung_id", "tempolimit_kmh"]], on="messung_id")
+eigene = pd.read_csv(basis + "auswertungen-eigen.csv")
+stunden = pd.read_csv(basis + "auswertungen-eigen-stunden.csv.gz")
+stunden = stunden.merge(eigene[["eigen_id", "standort_seite", "tempolimit_kmh"]], on="eigen_id")
+stunden = stunden[stunden.standort_seite == "bonner-strasse"]  # Name der Standortseite
 
 def kennzahlen(g):
     h = g.groupby("kmh", as_index=False)["anzahl"].sum().sort_values("kmh")
@@ -248,9 +280,9 @@ def kennzahlen(g):
         "qualifiziert_prozent": round(100 * h["anzahl"][h["kmh"] - tol <= limit].sum() / n, 2),
     })
 
-# Beispiel: Werktage, 7 bis 8 Uhr, ohne Ferien, je Messung und Abschnitt
+# Beispiel: Werktage, 7 bis 8 Uhr, ohne Ferien, je eigener Auswertung und Abschnitt
 w = stunden[(stunden.wochentag <= 5) & (stunden.stunde == 7) & (stunden.ferien == 0) & (stunden.feiertag == 0)]
-print(w.groupby(["messung_id", "abschnitt_nr"]).apply(kennzahlen))
+print(w.groupby(["eigen_id", "eigen_abschnitt_nr"]).apply(kennzahlen))
 
 # Nur trockene Stunden: In Regenstunden verdecken Störungen Fahrzeuge (docs/totzeit.md); der Vergleich zeigt, wie stark das die Zahlen bewegt
 trocken = stunden[stunden.regenklasse == 0]
@@ -259,12 +291,12 @@ trocken = stunden[stunden.regenklasse == 0]
 stunden["utc"] = pd.to_datetime(stunden.datum) + pd.to_timedelta(stunden.stunde - stunden.utc_versatz_h, unit="h")
 ```
 
-Für ganze Messungen, Abschnitte und die üblichen Zeiträume ist `kennzahlen.csv` schon fertig gerechnet.
+Für ganze Auslesungen, Auswertungen, Abschnitte und die üblichen Zeiträume ist `kennzahlen.csv` schon fertig gerechnet.
 
 ## Grenzen
 
 - **Vorder- und Rückseite getrennt.** Die Dateien im Hauptordner zählen nur Fahrzeuge, die auf das Display zufahren (Vorderseite). Den
-  Gegenverkehr (Rückseite) haben nur 36 Messungen aufgezeichnet; er steht unter `rueckseite/` und in den rohen CSV-Dateien (Spalte
+  Gegenverkehr (Rückseite) haben nur 36 Auslesungen aufgezeichnet; er steht unter `rueckseite/` und in den rohen CSV-Dateien (Spalte
   `richtung`). Die erste Zeile der DataCollect-PDFs („Querschnitt“) fasst bei diesen Geräten beide Richtungen zusammen
   ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)). Eintritts- und Austrittsgeschwindigkeit
   (Vin, Vout in den PDFs) gibt es in keiner Datei; die Geräte haben sie nicht gespeichert.
@@ -274,9 +306,9 @@ Für ganze Messungen, Abschnitte und die üblichen Zeiträume ist `kennzahlen.cs
 - **Statistischer Abzug.** Rauschboden und Regenanteil sind Schätzungen. Der Regenanteil gilt je Regenklasse und Geschwindigkeit für die ganze
   Datei und wird nach den beobachteten Fahrten auf die Stunden verteilt
   ([rauschen.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/rauschen.md), Abschnitt „Verteilung des Regenabzugs auf Stunden“).
-  Einzelne Regenstunden sind deshalb weniger verlässlich als Tage, Zeiträume oder ganze Messungen: Der Abzug kann in einer Stunde zu viel oder
-  zu wenig entfernen, über viele Stunden gleicht es sich aus. Alle Dateien (Stunden, Tage, Zeiträume, Abschnitte, ganze Messung) beruhen auf
-  demselben Abzug und stimmen exakt überein (seit Oktober 2026; vorher wichen die Zeiträume bei Messungen mit Regenanteil ab).
+  Einzelne Regenstunden sind deshalb weniger verlässlich als Tage, Zeiträume oder ganze Auslesungen: Der Abzug kann in einer Stunde zu viel oder
+  zu wenig entfernen, über viele Stunden gleicht es sich aus. Alle Dateien (Stunden, Tage, Zeiträume, Abschnitte, ganze Auslesung) beruhen auf
+  demselben Abzug und stimmen exakt überein (seit Oktober 2026; vorher wichen die Zeiträume bei Auslesungen mit Regenanteil ab).
 - **Lage.** Die Koordinaten sind eine Schätzung aus Straßenname, Hausnummer und Ortsangaben, kein Messprotokoll; `lage_unsicherheit_m` nennt die
   Spanne (im Median einige hundert Meter, bei ganzen Straßen bis über 1 km; [standorte.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/standorte.md)).
 - **Zeitumstellung.** Datum und Stunde sind Ortszeit; `utc_versatz_h` macht sie eindeutig. Im Frühjahr (letzter Sonntag im März) gibt es die
@@ -287,7 +319,7 @@ Für ganze Messungen, Abschnitte und die üblichen Zeiträume ist `kennzahlen.cs
   Fahrzeuge, im Mittel etwa doppelt so viel wie die Sperrzeit der Störungen ([totzeit.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/totzeit.md)).
   Die Daten sind darum nicht korrigiert; wer Mengen vergleicht, kann mit `regenklasse` = 0 auf trockene Stunden beschränken.
 - **Abschnitte** sind erkannte Brüche mit Wahrscheinlichkeit, keine bestätigten Ereignisse.
-- **Messdauer.** Eine Messung dauert im Median 11 Wochen (die kürzesten 10 % unter 2, die längsten 10 % über 19 Wochen). Aussagen zum
+- **Messdauer.** Eine Auslesung dauert im Median 11 Wochen (die kürzesten 10 % unter 2, die längsten 10 % über 19 Wochen). Aussagen zum
   Jahresverlauf oder zu Zeiten außerhalb des Messzeitraums sind nicht möglich. Messzeiträume über viele Monate oder Jahre entstehen nur bei
-  nicht oder teilweise nutzbarer Uhr und bei den stationären Messungen an der Villestraße (rund 10 Monate).
-- **Tempolimit.** Das Limit stammt aus der DSD-Konfiguration, bei vier Messungen aus der Mitteilung der Verwaltung (`tempolimit_quelle`).
+  nicht oder teilweise nutzbarer Uhr und bei den stationären Auslesungen an der Villestraße (rund 10 Monate).
+- **Tempolimit.** Das Limit stammt aus der DSD-Konfiguration, bei vier Auslesungen aus der Mitteilung der Verwaltung (`tempolimit_quelle`).

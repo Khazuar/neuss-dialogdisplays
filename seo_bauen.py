@@ -7,7 +7,7 @@ Aufruf (nach dem Kopieren von site/* nach _site):
 Schreibt:
   robots.txt    alles erlaubt, mit Verweis auf die Sitemap
   sitemap.xml   Startseite, Standortseiten, Verhaltensgruppen, Datenwoerterbuch, llms.txt, CSV-Dateien
-Ersetzt in index.html die Marke <!--STATISCH--> durch eine feste Tabelle (eine Zeile je Messung) aus summary.csv. Die interaktive
+Ersetzt in index.html die Marke <!--STATISCH--> durch eine feste Tabelle (eine Zeile je Auslesung, DSD-Datei) aus summary.csv. Die interaktive
 Tabelle blendet sie aus, sobald sie geladen ist; ohne JavaScript bleibt sie sichtbar.
 """
 import argparse
@@ -21,7 +21,7 @@ import sys
 
 BASIS = "https://khazuar.github.io/neuss-dialogdisplays/"
 MARKE = "<!--STATISCH-->"
-DATEIEN = ("DATEN.md", "llms.txt", "daten/messungen.csv", "daten/kennzahlen.csv", "daten/abschnitte.csv", "daten/tage.csv",
+DATEIEN = ("DATEN.md", "llms.txt", "daten/auslesungen.csv", "daten/auswertungen-eigen.csv", "daten/auswertungen-stadt.csv", "daten/kennzahlen.csv", "daten/abschnitte.csv", "daten/tage.csv",
            "daten/luecken.csv", "summary.csv")
 
 
@@ -42,7 +42,7 @@ def datum(s):
 
 
 def statische_tabelle(ziel):
-    """Feste Tabelle der Messungen (bereinigte Werte aus summary.csv); None, wenn summary.csv fehlt."""
+    """Feste Tabelle der Auslesungen (bereinigte Werte aus summary.csv); None, wenn summary.csv fehlt."""
     pfad = os.path.join(ziel, "summary.csv")
     if not os.path.exists(pfad):
         return None
@@ -68,12 +68,12 @@ def statische_tabelle(ziel):
                            f'<td>{zahl(r[p + "geschwindigkeit_kmh.v85"])}</td>'
                            f'<td>{zahl(r[p + "einhaltung.einhaltungsquote_prozent"], 1)}</td><td>{e(hinweis)}</td></tr>'))
     zeilen.sort(key=lambda z: (z[0], z[1]))
-    return ('<section id="statisch"><h2>Messungen im Überblick</h2>'
-            '<p class="muted">Feste Fassung der Übersicht ohne JavaScript: eine Zeile je Messung, '
-            f'{len(zeilen)} Messungen mit Fahrzeugen. Die Werte sind bereinigt wie in den CSV-Dateien unter /daten/: Ortszeit, nur Fahrzeuge '
+    return ('<section id="statisch"><h2>Auslesungen im Überblick</h2>'
+            '<p class="muted">Feste Fassung der Übersicht ohne JavaScript: eine Zeile je Auslesung (DSD-Datei), '
+            f'{len(zeilen)} Auslesungen mit Fahrzeugen. Die Werte sind bereinigt wie in den CSV-Dateien unter /daten/: Ortszeit, nur Fahrzeuge '
             'mit nutzbarer Uhrzeit, Rauschboden und Regenanteil abgezogen (<a href="DATEN.md">Datenwörterbuch</a>). V85 in km/h, Einhaltung '
-            'in Prozent der Fahrzeuge bis zum Tempolimit. Die interaktive Tabelle teilt zusätzlich an erkannten Brüchen, zeigt Tageszeiten und '
-            'färbt nach den Stufen der Verwaltung; Messungen mit unplausiblen Geschwindigkeiten sind hier nicht ausgesondert.</p>'
+            'in Prozent der Fahrzeuge bis zum Tempolimit. Die interaktive Tabelle zeigt zusätzlich die eigenen und städtischen Auswertungen, teilt an erkannten Brüchen, zeigt Tageszeiten und '
+            'färbt nach den Stufen der Verwaltung; Auslesungen mit unplausiblen Geschwindigkeiten sind hier nicht ausgesondert.</p>'
             '<div class="statisch-wrap" style="overflow-x:auto"><table><thead><tr><th>Messstelle</th><th>Tempolimit km/h</th><th>Zeitraum</th>'
             '<th>Fahrzeuge</th><th>V85 km/h</th><th>Einhaltung %</th><th>Hinweis</th></tr></thead><tbody>' +
             "".join(z[2] for z in zeilen) + '</tbody></table></div></section>')

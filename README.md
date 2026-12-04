@@ -7,18 +7,22 @@ Messstelle auswertet.
 > **Hinweis:** Die Auswertungen (CSV, YAML und Kennzahlen wie V85 oder Einhaltungsquote) sind meine
 > eigenen Berechnungen aus den Rohdaten. Sie stammen weder von der Stadt Neuss noch vom Hersteller der
 > Geräte, sind nicht amtlich und nicht für Bußgeld- oder Gerichtsverfahren gedacht. **Fehler in der Auswertung
-> (Skripte, Annahmen, Zuordnung der Angaben zu den Messungen) können nicht ausgeschlossen werden; alle Angaben
+> (Skripte, Annahmen, Zuordnung der Angaben zu den Auslesungen) können nicht ausgeschlossen werden; alle Angaben
 > sind ohne Gewähr.** Gefährdung, Lärm und Ereignisse pro Nacht sind Schätzungen und kein Gutachten. – Fabian Grewing
 
-**Fertige, bereinigte Daten** (je Einsatz, nicht je Datei) liegen unter <https://khazuar.github.io/neuss-dialogdisplays/daten/>,
+**Fertige, bereinigte Daten** (je eigener und städtischer Auswertung, nicht nur je Datei) liegen unter <https://khazuar.github.io/neuss-dialogdisplays/daten/>,
 beschrieben in [DATEN.md](DATEN.md). Hinweise für KI-Assistenten: [AGENTS.md](AGENTS.md).
+
+**Drei Ebenen** ([docs/auswertungen.md](docs/auswertungen.md)): Eine DSD-Datei ist eine **Auslesung** (das Gerät wurde vor Ort
+ausgelesen). Die **städtische Auswertung** ist ein Standort mit dem Zeitraum, den die Verwaltung angibt. Die **eigene Auswertung** ist der
+Zeitraum, in dem das Gerät nach unserer Zuordnung tatsächlich dort hing; ihr folgt die Hauptauswertung.
 
 **Im Repository liegen nur die DSD-Rohdaten und die Skripte.** Die abgeleiteten Daten (CSV und YAML)
 werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Daten](#abgeleitete-daten).
 
 ## Inhalt
 
-- `<Nr>_<Straße>/*.dsd` – je Ordner eine oder mehrere Messungen
+- `<Nr>_<Straße>/*.dsd` – je Ordner eine oder mehrere Auslesungen
 - `dsd2csv.py` – DSD → CSV und YAML-Auswertung
 - `uhr_belege.py` – prüft für jeden Abschnitt einer Aufzeichnung, ob man der Geräteuhr glauben darf
   (`plausibel`, `eingeschraenkt`, `unbrauchbar`), mit Belegen
@@ -44,32 +48,32 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `docs/standorte.md` – Standort der Messstellen: Quellen, Verfahren, Annahmen für die Unsicherheit, Ergebnis und Grenzen
 - `docs/rauschen.md` – Modell, Regeln und Grenzen des Rauschbodenabzugs
 - `docs/gruppen.md` – Zeitscheiben, Zellen und die Auswahl auf den Detailseiten (dazu die früheren Formgruppen)
-- `docs/abschnitte.md` – Brüche in einer Messreihe (Geräte umgehängt?) und die getrennte Auswertung der Abschnitte
+- `docs/abschnitte.md` – Brüche in einer Auslesung (Geräte umgehängt?) und die getrennte Auswertung der Abschnitte
 - `docs/verhalten.md` – Verhaltensgruppen (Gruppen mit eigener Reaktion auf Tageszeit, Licht, Wetter, Ferien und Verkehrsmenge) mit Placebo-Prüfung,
   drei Ebenen (Abschnitt, Standort, Stadt), Namen, Deutungen und Stadt-Vorlagen; Forschungsstand
-- `docs/einsaetze.md` – Einsätze: Brüche erklären (Umhängen, Ereignisse) und Messungen nach dem tatsächlichen Einsatzort abgrenzen
+- `docs/auswertungen.md` – Auslesungen, städtische und eigene Auswertungen: Verfahren der Verwaltung, Bewegungen der Geräte, Brüche erklären (Umhängen, Ereignisse), Zuordnung zum tatsächlichen Standort
 - `docs/einschwingen.md` – Einschwingen nach Montage und Brüchen (spielt sich der Verkehr erst ein?) und Art der Änderung an jeder Grenze
 - `docs/verdeckt.md` – Villestraße: offene gegen verdeckte Messung (Display ohne Anzeige), Befund und Grenzen
 - `docs/raten.md` – Raten statt Anteile: warum zu schnelle Fahrzeuge je Tag gezählt werden und was daraus folgt
 - `docs/gefaehrdung.md` – Modelle und Annahmen für Gefährdung (Nilsson, Restgeschwindigkeit), Lärm und Ereignisse pro Nacht
 - `docs/wetter.md` – Wetterdaten des DWD (Quelle, Lizenz, Stationswahl, Zeitangabe) und der Befund, dass Regen das Radar stört
-- `seiten_bauen.py` – baut je Standort (gleiche Straße, sich überlappende Lage; alle Messungen und Fahrtrichtungen zusammen) eine Detailseite für die GitHub Pages (`standorte/<name>.html`) mit den Reitern Allgemein, Verwaltung, Daten, Analyse, Einschwingen, Gruppen, Vergleich, Gefährdung und Lärm, dazu Weiterleitungen von den alten Seiten je Ordner, `uebersicht.json` für die Übersicht und die Übersicht der Verhaltensgruppen (`verhaltensgruppen.html`);
+- `seiten_bauen.py` – baut je Standort (gleiche Straße, sich überlappende Lage; alle Auslesungen, Auswertungen und Fahrtrichtungen zusammen) eine Detailseite für die GitHub Pages (`standorte/<name>.html`) mit den Reitern Allgemein, Verwaltung, Daten, Analyse, Einschwingen, Gruppen, Vergleich, Gefährdung und Lärm, dazu Weiterleitungen von den alten Seiten je Ordner, `uebersicht.json` für die Übersicht und die Übersicht der Verhaltensgruppen (`verhaltensgruppen.html`);
   Geschwindigkeits-Histogrammen als Inline-SVG
 - `DATEN.md` – Datenwörterbuch der bereinigten Daten (welche Datei für welche Frage, Spalten, Bereinigung, Berechnung von V85 und Einhaltung, Grenzen); `site/llms.txt` verweist darauf
-- `aggregat.py` – fasst die Fahrzeuge einer Datei je Tag, Stunde und km/h zusammen (Ortszeit, nutzbare Zeit, Rauschboden abgezogen, Abschnitte); `daten_bauen.py` schreibt daraus und aus der Auswertung die CSV-Dateien unter `daten/` (`messungen.csv`, `abschnitte.csv`, `kennzahlen.csv`, `tage.csv`, `luecken.csv`, `stunden/<standort>.csv.gz`, `stunden.csv.gz`)
+- `aggregat.py` – fasst die Fahrzeuge einer Datei je Tag, Stunde und km/h zusammen (Ortszeit, nutzbare Zeit, Rauschboden abgezogen, Abschnitte); `daten_bauen.py` schreibt daraus und aus der Auswertung die CSV-Dateien unter `daten/` (`auslesungen.csv`, `auswertungen-eigen.csv`, `auswertungen-stadt.csv`, `abschnitte.csv`, `kennzahlen.csv`, `tage.csv`, `luecken.csv`, `stunden/<standort>.csv.gz`, `stunden.csv.gz`)
 - `kalender.py` – Schulferien und Feiertage in NRW
 - `verhalten.py` – Verhaltensgruppen je Abschnitt (Modell, Placebo, Stadt-Vorlagen; braucht numpy, rechnet jeden Abschnitt einzeln mit Zwischenspeicher);
-  `einsaetze.py` – ordnet die Brüche zu und bildet die Einsätze (`einsaetze.json`, `brueche.html`);
+  `einsaetze.py` – ordnet die Brüche zu und bildet die eigenen und städtischen Auswertungen (`einsaetze.json`, `brueche.html`);
   `stadtgruppen.py` – fasst sie zu Gruppen je Standort (MS) und der Stadt (S) zusammen, vergibt Namen aus dem Register und schreibt `verhaltensgruppen.json`
 - `tools/verhalten/` – Forschungsskripte der Verhaltensanalyse (brauchen numpy, nicht Teil der Auswertung)
-- `bruch.py` – erkennt Brüche in der Messreihe einer Datei (Verhalten des Verkehrs ändert sich dauerhaft) und zerlegt sie in Abschnitte mit Begründung und Wahrscheinlichkeit; `dsd2csv.py` wertet jeden Abschnitt einzeln aus (YAML-Block `abschnitte`)
+- `bruch.py` – erkennt Brüche in der Reihe einer Datei (Verhalten des Verkehrs ändert sich dauerhaft) und zerlegt sie in Abschnitte mit Begründung und Wahrscheinlichkeit; `dsd2csv.py` wertet jeden Abschnitt einzeln aus (YAML-Block `abschnitte`)
 - `gruppen.py` – Zeitscheiben und die Zellen für die Auswahl nach Tageszeit und Tagen auf den Detailseiten
 - `wetter.py` – erzeugt `belege/wetter.json` aus den Daten des Deutschen Wetterdienstes (Niederschlag je Stunde und Tag, Tageswerte von Temperatur, Wind und Schnee); `tageslicht.py` – Sonnenaufgang, Sonnenuntergang und Dämmerung für Neuss, rein rechnerisch
 - `zwischenspeicher.py` – Zwischenspeicher für Ergebnisse je Datei (nur geänderte Dateien oder Skripte werden neu gerechnet)
 - `lokal_bauen.py` – baut die GitHub-Pages-Seite lokal nach `_vorschau/` und startet auf Wunsch einen lokalen Server, um sie vor dem Push im Browser anzusehen (`docs/betrieb.md`)
 - `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
 - `docs/dsd-format.md` – Beschreibung des (undokumentierten) DSD-Formats und bekannte Datenprobleme
-- `site/` – GitHub Pages: Übersichtstabelle der YAML-Auswertungen, Datenschutz und Impressum-Vorlage (derzeit nicht veröffentlicht), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Reiter und Auswahl der Messung; ohne JavaScript steht alles untereinander), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise Messungen (wie bei der Verwaltung) oder Abschnitte (`abschnitte.json`)
+- `site/` – GitHub Pages: Übersichtstabelle der YAML-Auswertungen, Datenschutz und Impressum-Vorlage (derzeit nicht veröffentlicht), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Reiter und Auswahl der Auswertung oder Auslesung; ohne JavaScript steht alles untereinander), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise eigene Auswertungen (`eigen-uebersicht.json`), städtische Auswertungen (`stadt-uebersicht.json`), Auslesungen oder Abschnitte (`abschnitte.json`)
 - `docs/betrieb.md` – Einrichtung von GitHub Pages und Impressum
 - `LICENSE`, `LICENSE-DATEN` – Lizenzen für Software bzw. Daten und Dokumentation, siehe [Lizenz](#lizenz)
 - `.github/workflows/` – erzeugt die abgeleiteten Daten und veröffentlicht sie
@@ -79,12 +83,12 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 Die CSV- und YAML-Dateien liegen nicht im Repository, sondern werden von GitHub Actions aus den DSDs
 erzeugt:
 
-- **Webseite:** <https://khazuar.github.io/neuss-dialogdisplays/> – Übersichtstabelle mit allen Messungen
-  und den YAML-Auswertungen zum Herunterladen, außerdem `summary.csv` und `auswertung.yaml` mit allen
-  Messungen. Die Seite wird bei jedem Push auf `main` neu gebaut. Die einzelnen CSV-Dateien (ein Fahrzeug
+- **Webseite:** <https://khazuar.github.io/neuss-dialogdisplays/> – Übersichtstabelle mit allen Auswertungen
+  und Auslesungen, außerdem `summary.csv` und `auslesungen.yaml` mit allen
+  Auslesungen. Die Seite wird bei jedem Push auf `main` neu gebaut. Die einzelnen CSV-Dateien (ein Fahrzeug
   pro Zeile, zusammen rund 270 MB) stehen dort bewusst nicht.
 - **Bereinigte Daten:** unter `daten/` auf der Seite (und im Release unter `bereinigt/`), erklärt im [Datenwörterbuch](DATEN.md):
-  Kennzahlen je Messung, Abschnitt, Zeitraum und Tag als CSV sowie die Fahrzeuge je Tag, Stunde und km/h (gzip, rund 12 MB). Im
+  Kennzahlen je Auswertung, Auslesung, Abschnitt, Zeitraum und Tag als CSV sowie die Fahrzeuge je Tag, Stunde und km/h (gzip, rund 12 MB). Im
   Unterschied zu den rohen CSV-Dateien in Ortszeit, nur mit nutzbarer Uhr, ohne Rauschboden und nach Abschnitten geteilt.
 - **ZIP-Archiv:** unter [Releases](https://github.com/Khazuar/neuss-dialogdisplays/releases) gibt es zu
   jedem Tag `v*` ein ZIP mit allen Ergebnissen inklusive der CSV-Dateien, zum Archivieren und Zitieren
@@ -99,7 +103,7 @@ fehlen sie in der Auswertung, alles andere bleibt gleich.
 
 ```sh
 python3 -I dsd2csv.py .                     # alle DSDs rekursiv: .csv + .yaml neben jeder DSD,
-                                            # dazu auswertung.yaml und summary.csv im Ordner
+                                            # dazu auslesungen.yaml und summary.csv im Ordner
 python3 -I dsd2csv.py datei.dsd             # eine Datei
 python3 -I dsd2csv.py . -o ausgabe          # Ergebnisse unter ausgabe/ (Ordnerstruktur bleibt)
 ```
@@ -113,7 +117,7 @@ sinnvoll.
 - `<name>.csv` – ein Fahrzeug pro Zeile in der Reihenfolge der Datei: `zeitstempel` (Gerätezeit), `geschwindigkeit_kmh`, `richtung`
   (`kommend` = auf das Display zu, Vorderseite; `gehend` = Gegenverkehr, Rückseite, nur bei Geräten mit zwei Richtungen; beide Seiten
   werden getrennt ausgewertet, siehe `docs/dsd-format.md`)
-- `<name>.yaml` – Auswertung je Messung: Standort (relativer Ordnerpfad), Tempolimit samt Quelle,
+- `<name>.yaml` – Auswertung je Auslesung (ganze Datei): Standort (relativer Ordnerpfad), Tempolimit samt Quelle,
   Anzahl Fahrzeuge, Messzeitraum, mittlere/maximale Geschwindigkeit, V85/V95/V99, Einhaltungsquote und
   qualifizierte Einhaltungsquote, außerdem
   - `uhr` – formale Prüfung der Zeitstempel (`nutzbarkeit`: `nutzbar`, `teilweise_nutzbar`, `nicht_nutzbar`) mit
@@ -143,7 +147,7 @@ sinnvoll.
 - `<name>.zellen.json` – Histogramme je Wochentag und Stunde, je Abschnitt, und die Verhaltensgruppen (Profile und erwartete Fahrzeuge je
   Wochentag und Stunde); daraus rechnet die Detailseite die Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe
 - `verhaltensgruppen.json` – Verhaltensgruppen auf allen drei Ebenen mit Namen und Beziehungen (`stadtgruppen.py`)
-- `auswertung.yaml`, `summary.csv` – alle Messungen zusammengefasst
+- `auslesungen.yaml`, `summary.csv` – alle Auslesungen zusammengefasst
 
 Die Geräte stellen ihre Uhr nicht auf Sommerzeit um und sind teils zurückgesetzt oder verstellt. Die
 Auswertungen nach Tageszeit rechnen deshalb auf Ortszeit um und lassen Fahrzeuge ohne nutzbare Zeit aus (zurückgesetzte Uhr, Datumssprünge, Versatz um Stunden). Nutzbar heißt nicht
@@ -155,7 +159,7 @@ belegt ist (Modell und Regeln in `docs/rauschen.md`). Eine feste Mindestgeschwin
 optional. Die CSV-Dateien bleiben vollständig.
 
 Das **Tempolimit** wird aus der DSD gelesen (`safety_speed`, eine Anzeige-Schwelle des Geräts), siehe `docs/dsd-format.md`.
-Nennt die Mitteilung der Verwaltung ein deutlich anderes Limit, gilt dieses (`belege/korrekturen.json`, vier Messungen,
+Nennt die Mitteilung der Verwaltung ein deutlich anderes Limit, gilt dieses (`belege/korrekturen.json`, vier Auslesungen,
 siehe `docs/metadaten.md`).
 **Einhaltungsquote** = Anteil der Fahrzeuge mit v ≤ Limit. **Qualifizierte Einhaltungsquote** = Anteil mit
 v − Toleranz ≤ Limit; die Toleranz beträgt 3 km/h unter 100 km/h und ab 100 km/h 3 % (aufgerundet).
@@ -163,7 +167,7 @@ v − Toleranz ≤ Limit; die Toleranz beträgt 3 km/h unter 100 km/h und ab 100
 ## Bekannte Einschränkungen
 
 Einzelne Dateien enthalten fehlerhafte Zeitstempel und Ausreißer, und die berechneten Überschreitungs-
-quoten weichen bei manchen Messungen von den Auswertungen der Software des Geräteherstellers ab.
+quoten weichen bei manchen Auslesungen von den Auswertungen der Software des Geräteherstellers ab.
 Details in `docs/dsd-format.md`. Die Auswertungen sind daher vor einer Interpretation je Messstelle zu
 prüfen.
 

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Gesamtstrom je Geraet, Bewegungen (Umhaengen, Inbetriebnahme) und Aufenthalte (docs/einsaetze.md).
+"""Gesamtstrom je Geraet, Bewegungen (Umhaengen, Inbetriebnahme) und Aufenthalte (docs/auswertungen.md).
 
 Gesamtstrom: Je Geraet werden alle Dateien zu einem Strom von Einzelfahrzeugen in Ortszeit zusammengesetzt. Dateigrenzen spielen keine Rolle:
 Oft wurde an einem Tag ausgelesen (neue Datei) und an einem anderen umgehaengt. Verwendet werden

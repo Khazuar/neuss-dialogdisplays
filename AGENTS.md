@@ -11,26 +11,28 @@ Spalten in [DATEN.md](DATEN.md)). Sie sind in Ortszeit, mit geprüfter Uhr, ohne
 Fahrzeuge anderer Standorte. Die ganze Pipeline lokal nachzurechnen (`.github/workflows/pages.yml`) dauert über zehn Minuten
 und ist nur nötig, wenn Skripte oder Belege geändert werden.
 
-## 2. Einsätze, nicht Messungen
+## 2. Eigene Auswertungen, nicht Auslesungen
 
-Ein Ordner mit einer DSD-Datei ist eine **Messung** (Sicht der Verwaltung), kein Standort. Meist wurde das Gerät ausgelesen und
-erst Tage oder Wochen später umgehängt: **Der Anfang einer Datei gehört oft noch zum vorigen Standort**, das Ende manchmal schon
-zum nächsten. Ein Bruch in der Mitte einer Datei ist darum oft ein Ortswechsel und kein Effekt am Standort.
+Eine DSD-Datei ist eine **Auslesung** (`a-…`): Das Gerät wurde vor Ort ausgelesen, kein Standort. Meist wurde es danach erst Tage oder
+Wochen später umgehängt: **Der Anfang einer Datei gehört oft noch zum vorigen Standort**, das Ende manchmal schon zum nächsten. Ein Bruch
+in der Mitte einer Datei ist darum oft ein Ortswechsel und kein Effekt am Standort. Die **städtische Auswertung** (`s-…`) ist der Zeitraum,
+den die Verwaltung angibt; auch er kann Daten eines anderen Standorts enthalten.
 
-Die Hauptauswertung folgt den **Einsätzen** (wann ein Gerät tatsächlich wo gemessen hat, [docs/einsaetze.md](docs/einsaetze.md)):
+Die Hauptauswertung folgt den **eigenen Auswertungen** (`e-…`: wann ein Gerät tatsächlich wo gemessen hat,
+[docs/auswertungen.md](docs/auswertungen.md)):
 
 | Frage | Datei unter /daten/ |
 | --- | --- |
-| Zeitraum, Gerät, Status eines Einsatzes; welche Teile anderer Dateien dazugehören | `einsaetze.csv` |
-| V85, Mittel, Einhaltung, Raten eines Standorts, auch nach Tageszeit | `kennzahlen.csv` mit `bereich` = `einsatz` und `messung_id` = Einsatz-ID |
-| eigene Zeitfenster, Verteilungen | `einsaetze-stunden.csv.gz` |
+| Zeitraum, Gerät, Status einer eigenen Auswertung; welche Teile anderer Dateien dazugehören | `auswertungen-eigen.csv` |
+| V85, Mittel, Einhaltung, Raten eines Standorts, auch nach Tageszeit | `kennzahlen.csv` mit `bereich` = `eigen` und `id` = `eigen_id` |
+| eigene Zeitfenster, Verteilungen | `auswertungen-eigen-stunden.csv.gz` |
+| Zeitraum und Zahlen der Verwaltung | `auswertungen-stadt.csv`, `kennzahlen.csv` mit `bereich` = `stadt` |
 | Umhängen, Inbetriebnahme (minutengenau) | `bewegungen.csv` |
 | Gegenverkehr (Rückseite des Geräts, sieht die Anzeige nicht) | dieselben Dateien unter `rueckseite/`; nie mit der Vorderseite zusammenzählen |
 
-Die Einsatz-ID steht in der Adresse der Detailseite: `standorte/martinstrasse.html#e-116-martinstrasse-dsd16734-tempo30-8/allgemein`
-gehört zu `einsatz_id` = `e-116-martinstrasse-dsd16734-tempo30-8`. Zeilen mit `bereich` = `messung` oder `abschnitt` und die
-Dateien `summary.csv` und `auswertung.yaml` sind die Sicht der Messungen; sie nur nehmen, wenn ausdrücklich nach der Sicht der
-Verwaltung gefragt ist.
+Die ID steht in der Adresse der Detailseite: `standorte/martinstrasse.html#e-116-martinstrasse-dsd16734-tempo30-8/allgemein`
+gehört zu `eigen_id` = `e-116-martinstrasse-dsd16734-tempo30-8`. Zeilen mit `bereich` = `auslesung` oder `abschnitt` und die
+Dateien `summary.csv` und `auslesungen.yaml` sind die Sicht je Datei; sie nur nehmen, wenn ausdrücklich danach gefragt ist.
 
 ## 3. Lage
 

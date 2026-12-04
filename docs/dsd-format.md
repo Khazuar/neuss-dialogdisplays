@@ -64,14 +64,14 @@ Ordnernamen und der Mitteilung sowie die Übersicht. Für die Rückseite gilt:
   allen 36 Dateien höchstens 70 Minuten neben denen der Vorderseite, und keine Datei hat eine Lücke der Rückseite über 3 Tage. Kürzere
   Lücken gibt es, auch tagsüber: `47_Bonner Straße` hat am 27.07.2023 acht Stunden ohne Fahrzeug der Rückseite, in denen die Vorderseite
   1.266 zählte. Ob die Gegenrichtung dort aus war, ist offen; solche Stunden zählen als aufgezeichnet.
-- **Abschnitte, Bewegungen, Einsätze:** Ein Umhängen oder ein Ortswechsel betrifft beide Seiten zugleich. Brüche und Bewegungen werden darum
-  nur auf der Vorderseite gesucht und gelten für beide ([einsaetze.md](einsaetze.md)).
-- **Eigene Schätzungen:** Rauschboden und Regenanteil schätzt jede Seite selbst (je Abschnitt bzw. Einsatz-Abschnitt). Das Tempolimit ist das
-  der Messung.
+- **Abschnitte, Bewegungen, Auswertungen:** Ein Umhängen oder ein Ortswechsel betrifft beide Seiten zugleich. Brüche und Bewegungen werden darum
+  nur auf der Vorderseite gesucht und gelten für beide ([auswertungen.md](auswertungen.md)).
+- **Eigene Schätzungen:** Rauschboden und Regenanteil schätzt jede Seite selbst (je Abschnitt einer Auslesung bzw. Auswertung). Das Tempolimit ist das
+  der Vorderseite.
 - **Nicht für die Rückseite:** Verhaltensgruppen und die Art der Änderung an einer Grenze (Einschwingen) gibt es nur für die Vorderseite.
 
 Wo sie stehen: in der YAML je Datei als Block `rueckseite` (gleicher Aufbau wie die Kennzahlen der Vorderseite), in `einsaetze.json` je
-Einsatz unter `rueckseite`, in den bereinigten Daten unter `/daten/rueckseite/` ([DATEN.md](../DATEN.md)) und auf den Detailseiten über die
+eigener und städtischer Auswertung unter `rueckseite`, in den bereinigten Daten unter `/daten/rueckseite/` ([DATEN.md](../DATEN.md)) und auf den Detailseiten über die
 Auswahl „Seite des Geräts“. In der CSV je Datei steht sie mit `richtung` = `gehend`. `summary.csv` enthält nur die Vorderseite.
 `parse(buf, gehend)` in `dsd2csv.py` liefert die Fahrzeuge der Rückseite mit ihrer Position in der Datei.
 

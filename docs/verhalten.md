@@ -115,10 +115,10 @@ ergänzt oder ersetzt, muss dieser Unterschied geklärt sein.
 ## In der Auswertung
 
 Seit Oktober 2026 rechnet die Auswertung selbst die Verhaltensgruppen (`verhalten.py`, `stadtgruppen.py` danach); die
-Seiten zeigen sie statt der Formgruppen ([gruppen.md](gruppen.md)). **Seit dem 22.10.2026 je Einsatz-Abschnitt statt je Abschnitt einer
-Messung** ([einsaetze.md](einsaetze.md)): Daten verschiedener Orte, die in einer Datei stecken, werden nicht mehr zusammen modelliert. Der
-Wechsel brachte bisher wenig: 130 Einsatz-Abschnitte, 109 mit Modell, davon 76 mit mehr als einer Gruppe, im Placebo 53 (vorher 143, 119, 81,
-53); die Standortgruppen bleiben bei 6 an 5 Standorten. Die meisten Einsätze sind gleich ihrer Messung, nur rund 20 haben sich geändert.
+Seiten zeigen sie statt der Formgruppen ([gruppen.md](gruppen.md)). **Seit dem 22.10.2026 je Abschnitt einer eigenen Auswertung statt je Abschnitt einer
+Auslesung** ([auswertungen.md](auswertungen.md)): Daten verschiedener Orte, die in einer Datei stecken, werden nicht mehr zusammen modelliert. Der
+Wechsel brachte bisher wenig: 130 Abschnitte, 109 mit Modell, davon 76 mit mehr als einer Gruppe, im Placebo 53 (vorher 143, 119, 81,
+53); die Standortgruppen bleiben bei 6 an 5 Standorten. Die meisten eigenen Auswertungen sind gleich ihrer Auslesung, nur rund 20 haben sich geändert.
 Regenphantome (S-R1) 55 Gruppen an 41 Standorten, S-F1 54 an 37, S-M1 jetzt gefunden (10 an 10, Dämmerung ×1,29, Nacht ×1,26), S-L1 6 an 6.
 Die Tabelle unten ist der Stand vor dem Wechsel. Die Zahlen stammen aus `verhaltensgruppen.json` des jeweiligen Laufs und ändern sich mit neuen Daten.
 
@@ -147,9 +147,9 @@ sich geändert hat. Lokal (8 Prozesse) dauert ein Lauf ohne Zwischenspeicher kna
 ### Drei Ebenen und ihre Namen
 
 - **A-Gruppen** (Abschnitt): das Ergebnis des Modells, benannt `A2·3` (Abschnitt 2, Gruppe 3 nach Tempo geordnet), seitenübergreifend
-  mit der Messung davor (`m-…/A2·3`). Diese Namen sind nicht stabil: Neue Daten können Abschnitte und Gruppen verschieben.
-- **MS-Gruppen** (Messstelle, eine Standortseite mit allen Messungen und Fahrtrichtungen): A-Gruppen derselben Seite aus verschiedenen
-  Abschnitten oder Messungen, die sich entsprechen: gleiche Art, Profil-Kosinus mindestens 0,9 und Korrelation des Verhaltens
+  mit der Auslesung davor (`a-…/A2·3`). Diese Namen sind nicht stabil: Neue Daten können Abschnitte und Gruppen verschieben.
+- **MS-Gruppen** (Messstelle, eine Standortseite mit allen Auslesungen und Fahrtrichtungen): A-Gruppen derselben Seite aus verschiedenen
+  Abschnitten oder Auswertungen, die sich entsprechen: gleiche Art, Profil-Kosinus mindestens 0,9 und Korrelation des Verhaltens
   (z-Werte der Unterschiede zur Hauptgruppe) mindestens 0,5. Name `MS-<Seite>-<Buchstabe der Stadtgruppe><Nummer>`, `x` statt des
   Buchstabens, wenn die Stadtgruppe nicht gefunden ist. Mit diesen strengen Schwellen gibt es 6 MS-Gruppen an 5 Standorten (5 sehr
   langsam, 1 schnell).

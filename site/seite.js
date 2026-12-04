@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
-// Standortseiten: Reiter, Auswahl der Messung, Auswahl des Abschnitts (Gefährdung, Lärm) und der Seite des Geräts (Vorderseite oder
-// Rückseite, auf allen Reitern dieselbe). Ohne JavaScript stehen alle Reiter, Messungen und Seiten untereinander. Adresse: #<messung> oder
-// #<messung>/<reiter>, etwa #m-47-bonner-strasse-12/analyse; mit der Rückseite #<messung>/<reiter>/rueckseite.
+// Standortseiten: Reiter, Auswahl der Auswertung oder Auslesung, Auswahl des Abschnitts (Gefährdung, Lärm) und der Seite des Geräts
+// (Vorderseite oder Rückseite, auf allen Reitern dieselbe). Ohne JavaScript stehen alle Reiter, Einträge und Seiten untereinander. Adresse:
+// #<eintrag> oder #<eintrag>/<reiter>, etwa #a-47-bonner-strasse-12/analyse (e-: eigene Auswertung, s-: städtische, a-: Auslesung); mit der
+// Rückseite #<eintrag>/<reiter>/rueckseite. Ältere Adressen (#m-... für eine Datei, Reiter "messung") führen zur Auslesung und zu "daten".
 (function () {
   "use strict";
   var d = document;
@@ -65,6 +66,8 @@
     seite = teile.indexOf("rueckseite") >= 0 ? "hinten" : "vorne";
     for (var k = 0; k < teile.length; k++) {
       var t = teile[k];
+      if (/^m-/.test(t)) { t = "a-" + t.slice(2); }
+      if (t === "messung") { t = "daten"; }
       if (messwahl && messwahl.querySelector('option[value="' + t.replace(/"/g, "") + '"]')) { messung = t; }
       for (var j = 0; j < knoepfe.length; j++) { if (knoepfe[j].getAttribute("data-ziel") === t) { reiter = t; } }
     }
@@ -91,7 +94,7 @@
   for (i = 0; i < verweise.length; i++) {
     verweise[i].addEventListener("click", function (ev) {
       messung = this.getAttribute("data-messung-link");
-      reiter = "messung";
+      reiter = "daten";
       zeige();
       ev.preventDefault();
     });
@@ -116,7 +119,7 @@
   var hinweise = d.querySelectorAll("[data-ohne-skript]");
   for (i = 0; i < hinweise.length; i++) { hinweise[i].hidden = true; }
   var titel = d.querySelectorAll(".messung-titel");
-  for (i = 0; i < titel.length; i++) { titel[i].hidden = true; }  // die Auswahl oben nennt die Messung
+  for (i = 0; i < titel.length; i++) { titel[i].hidden = true; }  // die Auswahl oben nennt den Eintrag
   nav.hidden = false;
   ausAdresse();
   zeige();

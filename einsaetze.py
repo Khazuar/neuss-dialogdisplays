@@ -1,10 +1,16 @@
 # SPDX-License-Identifier: MIT
-"""Einsaetze bilden: Aufenthalte der Geraete den Messungen zuordnen und Brueche erklaeren (docs/einsaetze.md).
+"""Eigene und staedtische Auswertungen bilden: Aufenthalte der Geraete den Auslesungen zuordnen und Brueche erklaeren (docs/auswertungen.md).
 
-Begriffe: Eine Messung ist eine Datei der Verwaltung (Standort, Fahrtrichtung, Zeitraum, wie geliefert). Ein Einsatz ist der Zeitraum, in dem
-ein Geraet tatsaechlich an einem Standort in eine Fahrtrichtung gemessen hat. Grundlage ist der Gesamtstrom je Geraet (bewegungen.py): alle
-Dateien zusammen, mit rekonstruierten Uhren, zerlegt an den Bewegungen (Umhaengen, Inbetriebnahme) in Aufenthalte und diese an den Bruechen
-in Teile.
+Begriffe (oeffentlich, in Doku, Daten und Seiten; im Code heissen sie aus historischen Gruenden noch anders):
+  Auslesung              eine DSD-Datei: was das Geraet seit dem letzten erfolgreichen Loeschen aufgezeichnet hat (im Code: Messung, m["id"]
+                         beginnt mit "a-")
+  staedtische Auswertung Standort und Zeitraum, wie die Verwaltung sie angibt (Mitteilung im Ratsinformationssystem, sonst Auswertungs-PDF,
+                         belege/auswertungen-pdf.json; ohne Zeitraum die ganze Auslesung), aus dem Gesamtstrom des Geraets gerechnet
+                         (Kennung "s-", im Code: staedtische)
+  eigene Auswertung      der Zeitraum, in dem ein Geraet tatsaechlich an einem Standort in eine Fahrtrichtung gemessen hat, nach unserer
+                         Zuordnung (Kennung "e-", im Code: Einsatz)
+Grundlage beider Auswertungen ist der Gesamtstrom je Geraet (bewegungen.py): alle Dateien zusammen, mit rekonstruierten Uhren, zerlegt an den
+Bewegungen (Umhaengen, Inbetriebnahme) in Aufenthalte und diese an den Bruechen in Teile.
 
 1. Zuordnung: Jedes Teil gehoert zu einer Messung desselben Geraets oder zu keiner. Die Reihenfolge der Messungen (nach dem ersten Fahrzeug
    ihrer Datei im Gesamtstrom) gilt als richtig; jede Messung bekommt einen zusammenhaengenden Block von Teilen (auch keinen). Punkte je Paar
@@ -29,12 +35,16 @@ in Teile.
    laengere Ereignisse, belege/ereignisse.json), unerklaert. Die Brueche in den Aufenthalten werden genauso erklaert, ohne die Bewegung.
 4. Je Einsatz (Durchgang C): je Einsatz-Abschnitt Rauschboden und Regenanteil, Kennzahlen, Gefaehrdung, Laerm, Naechte, Zellen,
    Verhaltensgruppen und das bereinigte Aggregat.
+   Staedtische Auswertungen (staedtische_bilden): der Gesamtstrom des Geraets im angegebenen Zeitraum, begrenzt auf die Daten ihrer
+   Auslesungen, an den Teilen des Gesamtstroms in Abschnitte geteilt; Kennzahlen wie bei den Einsaetzen (ohne Verhaltensgruppen und ohne
+   Einschwingen). Je Abschnitt steht, zu welcher eigenen Auswertung seine Daten gehoeren, dazu die Bewegungen im Zeitraum und die Zeit der
+   eigenen Auswertung, die der Zeitraum der Verwaltung weglaesst.
 5. Je Einsatz-Abschnitt das Einschwingen nach seinem Beginn (aus dem bereinigten Aggregat) und die Art der Aenderung an seiner Grenze (aus den
    Rohdaten der Aufenthalte), siehe einschwingen.py.
 Rueckseite (Gegenverkehr, zweite Spur des Gesamtstroms, bewegungen.py): dieselben Einsaetze und Einsatz-Abschnitte; Schritte 4 und 5 getrennt
 von der Vorderseite, ohne Verhaltensgruppen und ohne Art der Aenderung. Sie steht je Einsatz unter "rueckseite".
 
-Messungen, deren Auswertung die Verwaltung selbst "defekt" oder "fehlerhaft" nennt (PDF im selben Ordner, bei Datum im Namen mit gleichem
+Auslesungen, deren Auswertung die Verwaltung selbst "defekt" oder "fehlerhaft" nennt (PDF im selben Ordner, bei Datum im Namen mit gleichem
 Datum wie die Datei), stehen unter "defekt"; ihre Daten gehen in die Einsaetze ein.
 Reines Python. Aufruf: python3 -I einsaetze.py --auswertung _vorschau/auswertung.json --aggregat _vorschau-aggregat
 """
@@ -95,18 +105,34 @@ def messungen_lesen(auswertung, metadaten):
             "id": seiten_bauen.messung_id(rel, datei), "rel": rel, "datei": datei, "geraet": (r.get("geraet") or "").strip(),
             "limit": r.get("tempolimit_kmh"), "seite": seite.get(rel, (None, rel))[0], "name": seite.get(rel, (None, rel))[1],
             "fahrtrichtung": ", ".join(seiten_bauen.fahrtrichtungen(meta, rel)), "brueche": brueche,
-            "aussen": bool(any(a.get("ausserhalb_erfassungszeitraum") for a in liste)), "zeile": r,
+            "verwaltung": meta.get("verwaltung") or [], "zeile": r,
             "ort": dsd2csv.koordinaten(rel) or dsd2csv.ORT_NEUSS})
     return out
 
 
-def zeitraeume_laden(pfad):
-    """{Ordner/Datei: [(von, bis)]} der Erfassungszeitraeume aus den Mitteilungen (belege/korrekturen.json)."""
+def zeitraeume_laden(pfad, pdf=None):
+    """{Ordner/Datei: [(von, bis)]} der Zeitraeume, die die Verwaltung nennt: aus den Mitteilungen (belege/korrekturen.json) und, fuer
+    Auslesungen ohne Zeitraum dort, aus den Auswertungs-PDFs (pdf: pdf_laden). Beleg fuer die Zuordnung der Teile."""
+    out = {}
+    if pfad and os.path.exists(pfad):
+        with open(pfad, encoding="utf-8") as fh:
+            k = json.load(fh).get("zeitraum", {})
+        out = {schl: [(dt.date.fromisoformat(a), dt.date.fromisoformat(b)) for a, b in v.get("zeitraeume", [])] for schl, v in k.items()}
+    aus_pdf = {}
+    for p in (pdf or []):
+        for schl in p["auslesungen"]:
+            aus_pdf.setdefault(schl, []).append((p["von"], p["bis"]))
+    return {**aus_pdf, **out}  # die Mitteilung geht vor
+
+
+def pdf_laden(pfad):
+    """Zeitraeume aus den Auswertungs-PDFs der Verwaltung (belege/auswertungen-pdf.json, von Hand eingetragen; die PDFs selbst sind nicht
+    veroeffentlicht): [{"auslesungen": ["Ordner/Datei", ...], "von": Datum, "bis": Datum, "bezeichnung", "anmerkung"}]. [] ohne Datei."""
     if not pfad or not os.path.exists(pfad):
-        return {}
+        return []
     with open(pfad, encoding="utf-8") as fh:
-        k = json.load(fh).get("zeitraum", {})
-    return {schl: [(dt.date.fromisoformat(a), dt.date.fromisoformat(b)) for a, b in v.get("zeitraeume", [])] for schl, v in k.items()}
+        liste = json.load(fh).get("auswertungen", [])
+    return [dict(p, von=dt.date.fromisoformat(p["von"]), bis=dt.date.fromisoformat(p["bis"])) for p in liste]
 
 
 def defekt(messungen, wurzel):
@@ -477,13 +503,183 @@ def _einsatz(m, eigene, teile, ereignisse, verwaltung, nach_id):
     unsicher = any(not t["sicher"] for t in eigene) or any(not a["sicher"] for a in abgegeben)
     rekon = any(s["rekonstruiert"] for s in stuecke if s["herkunft"] == "eigen")
     status = ("unsicher" if unsicher and (fremd or abgegeben or nicht) else "abgeleitet" if fremd else "gekuerzt" if abgegeben or nicht
-              else "ergaenzt" if m["aussen"] or rekon else "identisch")
+              else "ergaenzt" if rekon else "identisch")
     ausgenommen = sorted({d for t in eigene for s in (t.get("schnitt_beginn"), t.get("schnitt_ende")) if s for d in s["ausgenommen"]})
     return {"id": eid, "messung": m["id"], "seite": m["seite"], "name": m["name"], "fahrtrichtung": m["fahrtrichtung"], "geraet": m["geraet"],
             "limit": m["limit"], "status": status, "von": eigene[0]["_von"].date().isoformat(), "bis": letzt["_bis"].date().isoformat(),
             "von_zeit": eigene[0]["_von"].isoformat(), "bis_zeit": letzt["_bis"].isoformat(), "beginn": abschnitte[0]["grenze_davor"],
             "ende": ende, "abschnitte": abschnitte, "teile": stuecke, "abgegeben": abgegeben, "nicht_beruecksichtigt": nicht,
             "ausgenommene_tage": ausgenommen, "rekonstruiert": sum(s["rekonstruiert"] for s in stuecke)}
+
+
+# ------------------------------------------------------------------ Staedtische Auswertungen
+
+def gruppen_der_verwaltung(messungen, pdf=()):
+    """Die staedtischen Auswertungen als Gruppen von Auslesungen: [{"verwaltung": Eintrag der Mitteilung oder None, "pdf": Eintrag aus
+    belege/auswertungen-pdf.json oder None, "zeitraum": (von, bis) ISO oder None, "quelle": "mitteilung" | "pdf" | "nicht_angegeben",
+    "auslesungen": [Messung]}].
+
+    Derselbe Eintrag einer Mitteilung (Bezeichnung, Zeitraum, Dokumente) an mehreren Auslesungen ist eine Auswertung ueber alle. Der Zeitraum
+    kommt aus der Mitteilung, sonst aus einem Auswertungs-PDF derselben Auslesung; ohne beides gilt die ganze Auslesung (jede fuer sich).
+    Auslesungen ohne Mitteilung werden nur ueber ein Auswertungs-PDF zu einer staedtischen Auswertung."""
+    pdf_von = {}
+    for p in pdf:
+        for schl in p["auslesungen"]:
+            pdf_von.setdefault(schl, []).append(p)
+    gruppen_, benutzt = collections.OrderedDict(), set()
+    for m in messungen:
+        schl = f'{m["rel"]}/{m["datei"]}'
+        for v in m["verwaltung"]:
+            z, p, quelle = (tuple(v["zeitraum"]) if v.get("zeitraum") else None), None, "mitteilung"
+            if not z:
+                quelle = "nicht_angegeben"
+                if pdf_von.get(schl):
+                    p = pdf_von[schl][0]
+                    z, quelle = (p["von"].isoformat(), p["bis"].isoformat()), "pdf"
+                    benutzt.add(id(p))
+            dok = tuple(sorted(q.get("dokument") or "" for q in v.get("quellen") or []))
+            key = ("mitteilung", v.get("bezeichnung"), z, dok) + (() if v.get("zeitraum") else (m["id"],))
+            g = gruppen_.setdefault(key, {"verwaltung": v, "pdf": p, "zeitraum": z, "quelle": quelle, "auslesungen": []})
+            g["auslesungen"].append(m)
+    nach_schl = {f'{m["rel"]}/{m["datei"]}': m for m in messungen}
+    for k, p in enumerate(pdf):
+        ms = [nach_schl[s] for s in p["auslesungen"] if s in nach_schl and not nach_schl[s]["verwaltung"]]
+        if id(p) in benutzt or not ms:
+            continue
+        gruppen_[("pdf", k)] = {"verwaltung": None, "pdf": p, "zeitraum": (p["von"].isoformat(), p["bis"].isoformat()), "quelle": "pdf",
+                                "auslesungen": ms}
+    return list(gruppen_.values())
+
+
+def spanne_der_auslesung(m, g):
+    """(von, bis) der Daten einer Auslesung: erstes und letztes Fahrzeug im Gesamtstrom des Geraets g (auch mit rekonstruierter Uhr) oder in
+    der Datei selbst (nutzbare Uhr); doppelt ausgelesene Fahrzeuge zaehlen im Gesamtstrom nur bei einer Datei. None ohne Daten."""
+    vs, bs = [], []
+    for a in (g or {}).get("aufenthalte", []):
+        info = a["dateien"].get(m["id"])
+        if info:
+            vs.append(_zeit(info["von"]))
+            bs.append(_zeit(info["bis"]))
+    bz = ((m.get("zeile") or {}).get("bereinigt") or {}).get("messzeitraum") or {}
+    if bz.get("start") and bz.get("ende"):
+        vs.append(_zeit(bz["start"]))
+        bs.append(_zeit(bz["ende"]))
+    return (min(vs), max(bs)) if vs else None
+
+
+def fenster_der_gruppe(gr, g):
+    """Zeitfenster [(von, bis)] einer staedtischen Auswertung: die Daten ihrer Auslesungen, im angegebenen Zeitraum (Tage einschliesslich,
+    Ortszeit), ueberlappende zusammengefasst."""
+    roh = []
+    for m in gr["auslesungen"]:
+        sp = spanne_der_auslesung(m, g)
+        if not sp:
+            continue
+        a, b = sp
+        if gr["zeitraum"]:
+            a = max(a, dt.datetime.fromisoformat(gr["zeitraum"][0]))
+            b = min(b, dt.datetime.fromisoformat(gr["zeitraum"][1]) + TAG - dt.timedelta(seconds=1))
+        if a <= b:
+            roh.append((a, b))
+    out = []
+    for a, b in sorted(roh):
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def _fahrzeuge_zwischen(aufenthalt, von, bis):
+    """Fahrzeuge (Vorderseite, roh) eines Aufenthalts in [von, bis], nach Stunden gezaehlt (Mitte der Stunde): eine Naeherung."""
+    n = 0
+    for d, h, _o, _voll, flach in aufenthalt["zeilen"]:
+        datum = dt.date.fromisoformat(d)
+        if von <= dt.datetime(datum.year, datum.month, datum.day, h, 30) <= bis:
+            n += sum(flach[1::2])
+    return n
+
+
+def _zerlegen(von, bis, stuecke):
+    """[von, bis] nach Stuecken [(a, b, Kennung)] zerlegt: [(a, b, Kennung oder None)] in zeitlicher Folge, Luecken mit None."""
+    teile = sorted((max(von, a), min(bis, b), k) for a, b, k in stuecke if max(von, a) <= min(bis, b))
+    out, jetzt = [], von
+    for a, b, k in teile:
+        if a > jetzt:
+            out.append((jetzt, a, None))
+        out.append((a, b, k))
+        jetzt = max(jetzt, b)
+    if jetzt < bis:
+        out.append((jetzt, bis, None))
+    return out
+
+
+def staedtische_bilden(messungen, geraete, einsaetze, pdf=()):
+    """(staedtische Auswertungen, Stuecke je Auswertung fuer Durchgang C). Je Gruppe (gruppen_der_verwaltung) die Fenster im Gesamtstrom,
+    an den Teilen des Gesamtstroms in Abschnitte geteilt; je Abschnitt die Anteile der eigenen Auswertungen (Einsaetze), dazu die Bewegungen
+    im Zeitraum und die Zeit der eigenen Auswertung derselben Auslesung, die nicht im Zeitraum liegt (weggelassen). Traegt bei jedem Einsatz
+    die staedtischen Auswertungen seiner Auslesung ein (e["stadt"])."""
+    geraet_von = {g["geraet"]: g for g in geraete}
+    eigene_von = collections.defaultdict(list)  # Geraet -> [(von, bis, Einsatz)] je Einsatz-Abschnitt
+    for e in einsaetze:
+        for a in e["abschnitte"]:
+            eigene_von[e["geraet"]].append((_zeit(a["von"]), _zeit(a["bis"]), e))
+    out, stuecke_von, vergeben = [], {}, collections.Counter()
+    for gr in gruppen_der_verwaltung(messungen, pdf):
+        m0 = gr["auslesungen"][0]
+        geraet = m0["geraet"]
+        g = geraet_von.get(geraet)
+        ms = [m for m in gr["auslesungen"] if m["geraet"] == geraet]  # eine Auswertung gilt fuer ein Geraet
+        gr = dict(gr, auslesungen=ms)
+        vergeben[m0["id"]] += 1
+        sid = "s-" + m0["id"][2:] + (f'-{vergeben[m0["id"]]}' if vergeben[m0["id"]] > 1 else "")
+        fenster = fenster_der_gruppe(gr, g)
+        eigene = eigene_von.get(geraet, [])
+        abschnitte, stuecke = [], []
+        for a in (g or {}).get("aufenthalte", []):
+            for t in a["teile"]:
+                for fa, fb in fenster:
+                    von, bis = max(_zeit(t["von"]), fa), min(_zeit(t["bis"]), fb)
+                    if von > bis:
+                        continue
+                    anteile = []
+                    for x, y, e in _zerlegen(von, bis, [(ev, eb, e) for ev, eb, e in eigene]):
+                        n = _fahrzeuge_zwischen(a, x, y)
+                        if e is None and not n:
+                            continue
+                        anteile.append({"von": x.isoformat(), "bis": y.isoformat(), "eigen": e["id"] if e else None,
+                                        "seite": e["seite"] if e else None, "fahrzeuge": n})
+                    abschnitte.append({"nr": len(abschnitte) + 1, "von": von.isoformat(), "bis": bis.isoformat(), "aufenthalt": a["nr"],
+                                       "anteile": anteile})
+                    stuecke.append({"_aufenthalt": a, "_von": von, "_bis": bis})
+        ids = {m["id"] for m in ms}
+        haupt = [e for e in einsaetze if e["messung"] in ids]
+        weg = []
+        for e in haupt:
+            for a in e["abschnitte"]:
+                auf = next((x for x in (g or {}).get("aufenthalte", []) if x["nr"] == a["aufenthalt"]), None)
+                for x, y, k in _zerlegen(_zeit(a["von"]), _zeit(a["bis"]), [(fa, fb, "drin") for fa, fb in fenster]):
+                    n = _fahrzeuge_zwischen(auf, x, y) if auf else 0
+                    if k is None and n:
+                        weg.append({"von": x.isoformat(), "bis": y.isoformat(), "eigen": e["id"], "fahrzeuge": n})
+        bew = [b for b in (g or {}).get("bewegungen", []) if b["stufe"] in bewegungen.TRENNEN
+               and any(_zeit(b["von"]) < fb and _zeit(b["bis"]) > fa for fa, fb in fenster)]
+        fremd = sum(x["fahrzeuge"] for ab in abschnitte for x in ab["anteile"] if not x["eigen"] or x["seite"] != m0["seite"])
+        verw = gr["verwaltung"]
+        p = gr["pdf"]
+        out.append({"id": sid, "auslesungen": [m["id"] for m in ms], "seite": m0["seite"], "name": m0["name"], "geraet": geraet,
+                    "limit": m0["limit"], "fahrtrichtung": m0["fahrtrichtung"], "quelle": gr["quelle"],
+                    "zeitraum": list(gr["zeitraum"]) if gr["zeitraum"] else None, "verwaltung": verw,
+                    "pdf": {k: (x.isoformat() if isinstance(x, dt.date) else x) for k, x in p.items()} if p else None,
+                    "fenster": [[a.isoformat(), b.isoformat()] for a, b in fenster],
+                    "von": fenster[0][0].date().isoformat() if fenster else None, "bis": fenster[-1][1].date().isoformat() if fenster else None,
+                    "von_zeit": fenster[0][0].isoformat() if fenster else None, "bis_zeit": fenster[-1][1].isoformat() if fenster else None,
+                    "abschnitte": abschnitte, "bewegungen": bew, "eigene": [e["id"] for e in haupt], "weggelassen": weg,
+                    "fremd_fahrzeuge": fremd, "weggelassen_fahrzeuge": sum(x["fahrzeuge"] for x in weg)})
+        stuecke_von[sid] = stuecke
+        for e in haupt:
+            e.setdefault("stadt", []).append(sid)
+    return out, stuecke_von
 
 
 def _auftrag(e, teile, zeile, ort):
@@ -540,7 +736,7 @@ def einsatz_rechnen(auftrag, speicher=None):
 
     Hat der Einsatz eine Rueckseite (auftrag["rueckseite"], Gegenverkehr), wird sie genauso, aber getrennt gerechnet (ohne Verhaltensgruppen)
     und steht unter "rueckseite" im Ergebnis; die beiden Seiten werden nie zusammengelegt."""
-    erg = _einsatz_seite(auftrag, speicher, mit_verhalten=True)
+    erg = _einsatz_seite(auftrag, speicher, mit_verhalten=not auftrag.get("ohne_verhalten"))
     if auftrag.get("rueckseite"):
         zeile = auftrag["messung_zeile"]
         r = dict(auftrag, abschnitte=auftrag["rueckseite"], messung_zeile=(zeile or {}).get("rueckseite") if zeile else None)
@@ -686,16 +882,19 @@ def _arbeit(args):
 
 # ------------------------------------------------------------------ Ausgabe
 
-def bilden(auswertung, metadaten, bew, wurzel=HIER, ereignisse=(), verwaltung=None, zr=None):
-    """(einsaetze.json ohne Kennzahlen, Teile je Einsatz) aus der Auswertung und dem Ergebnis von bewegungen.py."""
+def bilden(auswertung, metadaten, bew, wurzel=HIER, ereignisse=(), verwaltung=None, zr=None, pdf=()):
+    """(einsaetze.json ohne Kennzahlen, Teile je Einsatz und je staedtischer Auswertung, Messungen) aus der Auswertung und dem Ergebnis von
+    bewegungen.py."""
     messungen = messungen_lesen(auswertung, metadaten)
     einsaetze, nicht, ohne, teile_von = einsaetze_bilden(bew["geraete"], messungen, zr or {}, ereignisse, verwaltung)
+    staedtische, stuecke_von = staedtische_bilden(messungen, bew["geraete"], einsaetze, pdf)
+    teile_von = dict(teile_von, **stuecke_von)
     brueche = brueche_der_messungen(messungen, bew["geraete"], ereignisse, verwaltung or {})
     zaehlung = collections.Counter(b["zuordnung"]["art"] + "/" + b["zuordnung"]["stufe"] for b in brueche)
     geraete = [{"geraet": g["geraet"], "fahrzeuge": g["fahrzeuge"], "bewegungen": g["bewegungen"], "rekonstruktion": g["rekonstruktion"],
                 "aufenthalte": [{k: a[k] for k in ("nr", "von", "bis", "beginn", "ende", "konfidenz", "tage", "fahrzeuge", "dateien", "brueche")}
                                 for a in g["aufenthalte"]]} for g in bew["geraete"]]
-    return ({"einsaetze": einsaetze, "brueche": brueche, "zaehlung": dict(zaehlung), "nicht_zugeordnet": nicht, "messungen_ohne_einsatz": ohne,
+    return ({"einsaetze": einsaetze, "staedtische": staedtische, "brueche": brueche, "zaehlung": dict(zaehlung), "nicht_zugeordnet": nicht, "messungen_ohne_einsatz": ohne,
              "defekt": defekt(messungen, wurzel), "aktionstage": bew["aktionstage"], "geraete": geraete}, teile_von, messungen)
 
 
@@ -781,14 +980,22 @@ def einschwingen_rueckseite(einsaetze, aggregate_r):
         e["rueckseite"]["abschnitte"] = liste
 
 
-def auswerten(auswertung, metadaten, wurzel=HIER, ereignisse_pfad=None, verwaltung_pfad=None, korrekturen_pfad=None, cache=None, jobs=1):
+def auswerten(auswertung, metadaten, wurzel=HIER, ereignisse_pfad=None, verwaltung_pfad=None, korrekturen_pfad=None, cache=None, jobs=1,
+              pdf_pfad=None):
     """(einsaetze.json, Zellen je Einsatz, Aggregat je Einsatz, Aggregat der Rueckseite je Einsatz). Die Rueckseite eines Einsatzes steht in
-    einsaetze.json unter e["rueckseite"] (Kennzahlen, Einschwingen), ihre Zellen unter "rueckseite" in den Zellen des Einsatzes."""
+    einsaetze.json unter e["rueckseite"] (Kennzahlen, Einschwingen), ihre Zellen unter "rueckseite" in den Zellen des Einsatzes. Die
+    staedtischen Auswertungen (out["staedtische"]) werden genauso gerechnet, aber ohne Verhaltensgruppen und Einschwingen; Zellen und
+    Aggregate stehen unter ihrer ID (s-...) neben denen der Einsaetze."""
     bew, benutzt_b = bewegungen.berechnen(auswertung, wurzel, cache)
+    pdf = pdf_laden(pdf_pfad)
     out, teile_von, messungen = bilden(auswertung, metadaten, bew, wurzel, ereignisse_laden(ereignisse_pfad), verwaltung_laden(verwaltung_pfad),
-                                       zeitraeume_laden(korrekturen_pfad))
+                                       zeitraeume_laden(korrekturen_pfad, pdf), pdf)
     nach_id = {m["id"]: m for m in messungen}
     auftraege = [(_auftrag(e, teile_von[e["id"]], nach_id[e["messung"]]["zeile"], nach_id[e["messung"]]["ort"]), cache) for e in out["einsaetze"]]
+    for s in out["staedtische"]:
+        if teile_von[s["id"]]:
+            m = nach_id[s["auslesungen"][0]]
+            auftraege.append((dict(_auftrag(dict(s, status="stadt"), teile_von[s["id"]], None, m["ort"]), ohne_verhalten=True), cache))
     if jobs > 1:
         with multiprocessing.Pool(jobs) as pool:
             ergebnisse = pool.map(_arbeit, auftraege, chunksize=1)
@@ -808,6 +1015,17 @@ def auswerten(auswertung, metadaten, wurzel=HIER, ereignisse_pfad=None, verwaltu
                 aggregate_r[e["id"]] = r["aggregat"]
                 if zellen[e["id"]] and r["zellen"]:
                     zellen[e["id"]]["rueckseite"] = r["zellen"]
+    for s in out["staedtische"]:
+        erg = erg_von.get(s["id"])
+        if erg:
+            s["kennzahlen"] = erg["kennzahlen"]
+            zellen[s["id"]], aggregate[s["id"]] = erg["zellen"], erg["aggregat"]
+            r = erg.get("rueckseite")
+            if r:
+                s["rueckseite"] = {"kennzahlen": r["kennzahlen"]}
+                aggregate_r[s["id"]] = r["aggregat"]
+                if zellen[s["id"]] and r["zellen"]:
+                    zellen[s["id"]]["rueckseite"] = r["zellen"]
     einschwingen_und_art(out["einsaetze"], aggregate, bew["geraete"])
     einschwingen_rueckseite(out["einsaetze"], aggregate_r)
     if cache:  # nicht mehr benutzte Einsaetze, Bewegungen und Verhaltensgruppen entfernen (die Ebenen je Datei raeumt dsd2csv.py auf)
@@ -823,7 +1041,9 @@ def main():
     ap.add_argument("--metadaten", default=os.path.join(HIER, "belege", "metadaten.json"))
     ap.add_argument("--ereignisse", default=os.path.join(HIER, "belege", "ereignisse.json"))
     ap.add_argument("--verwaltung", default=os.path.join(HIER, "belege", "brueche-verwaltung.json"))
-    ap.add_argument("--korrekturen", default=os.path.join(HIER, "belege", "korrekturen.json"), help="Erfassungszeitraeume der Mitteilungen")
+    ap.add_argument("--korrekturen", default=os.path.join(HIER, "belege", "korrekturen.json"), help="Zeitraeume der Mitteilungen")
+    ap.add_argument("--pdf", default=os.path.join(HIER, "belege", "auswertungen-pdf.json"),
+                    help="Zeitraeume aus Auswertungs-PDFs der Verwaltung (von Hand, ohne die PDFs)")
     ap.add_argument("-o", "--ausgabe", help="Ziel (Standard: einsaetze.json neben der auswertung.json; die Zellen in einsaetze-zellen.json)")
     ap.add_argument("--cache", help="Zwischenspeicher (wie dsd2csv.py --cache)")
     ap.add_argument("--jobs", type=int, default=1, help="Einsaetze gleichzeitig rechnen")
@@ -832,7 +1052,7 @@ def main():
         auswertung = json.load(fh)
     with open(a.metadaten, encoding="utf-8") as fh:
         metadaten = json.load(fh)
-    out, zellen, aggregate, aggregate_r = auswerten(auswertung, metadaten, a.daten, a.ereignisse, a.verwaltung, a.korrekturen, a.cache, a.jobs)
+    out, zellen, aggregate, aggregate_r = auswerten(auswertung, metadaten, a.daten, a.ereignisse, a.verwaltung, a.korrekturen, a.cache, a.jobs, a.pdf)
     ziel = a.ausgabe or os.path.join(os.path.dirname(os.path.abspath(a.auswertung)), "einsaetze.json")
     with open(ziel, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
@@ -845,7 +1065,7 @@ def main():
     with open(os.path.join(a.aggregat, "einsaetze-rueckseite.aggregat.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(aggregate_r, fh, ensure_ascii=False, separators=(",", ":"))
     st = collections.Counter(e["status"] for e in out["einsaetze"])
-    print(f'{len(out["einsaetze"])} Einsätze ({", ".join(f"{k} {v}" for k, v in sorted(st.items()))}), {len(out["nicht_zugeordnet"])} Teile ohne '
+    print(f'{len(out["staedtische"])} städtische Auswertungen; {len(out["einsaetze"])} eigene Auswertungen ({", ".join(f"{k} {v}" for k, v in sorted(st.items()))}), {len(out["nicht_zugeordnet"])} Teile ohne '
           f'Messung, {len(out["messungen_ohne_einsatz"])} Messungen ohne Einsatz, {len(out["brueche"])} Brüche: '
           + ", ".join(f"{k} {v}" for k, v in sorted(out["zaehlung"].items())) + f" -> {ziel}")
 
