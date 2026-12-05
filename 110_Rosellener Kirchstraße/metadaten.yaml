@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "110_Rosellener Kirchstraße"
 standort:
-  breite: 51.129501
-  laenge: 6.72978
-  utm32_ost: 341152
-  utm32_nord: 5666677
-  unsicherheit_m: 412
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.129993
+  laenge: 6.728421
+  utm32_ost: 341059
+  utm32_nord: 5666734
+  unsicherheit_m: 60
+  methode: "kreuzung"
+  sicherheit: "vermutet"
   strasse: "Rosellener Kirchstraße"
-  beschreibung: "Mitte der Straße (41 Hausnummern)"
+  beschreibung: "an der Kreuzung mit Rosellener Schulstraße"
   belege:
     - art: "strasse"
       text: "Rosellener Kirchstraße"
@@ -26,6 +26,21 @@ standort:
         name: "110_Rosellener Kirchstraße"
       ort: "Mitte der Straße (41 Hausnummern)"
       radius_m: 412
+      abstand_zum_ergebnis_m: 110
+      verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Rosellener Kirchstraße / Ecke Rosellener Schulstraße"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/346/2025"
+        gremium: "Bezirksausschuss VIII - Rosellen"
+        sitzung: "2025-02-05"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do"
+        angabe: "Niederschrift, Beschluss TOP 6"
+      ort: "an der Kreuzung mit Rosellener Schulstraße"
+      radius_m: 51
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

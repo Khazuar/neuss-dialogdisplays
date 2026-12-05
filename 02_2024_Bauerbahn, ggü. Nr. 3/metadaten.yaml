@@ -17,6 +17,12 @@ standort:
   sicherheit: "benannt"
   strasse: "Bauerbahn"
   beschreibung: "Hausnummer 3 im Verzeichnis, gegenüber"
+  verkehr:
+    - text: "Kreuzung mit der Rheydter Straße (L 381, Ampel) rund 75–90 m vom vermuteten Standort des Displays; die Straßen kreuzen sich nicht rechtwinklig (etwa 63–70°)"
+      quelle:
+        typ: "osm"
+        stand: "2026-12-05"
+        angabe: "Entfernung und Winkel vom Betreiber dieses Repositorys nach OpenStreetMap angegeben (75 m, 70°) und am Kartenausschnitt mit Maßstab nachgemessen (85–91 m, 63°)"
   belege:
     - art: "adresse"
       text: "ggü. Nr. 3"

@@ -257,6 +257,17 @@ class Entscheidung(unittest.TestCase):
         self.assertLess(min(e["ausrichtung"]["blick_grad"], 360 - e["ausrichtung"]["blick_grad"]), 25)  # nach Norden
         self.assertLess(abs(e["ausrichtung"]["verkehr_grad"] - 180), 25)  # erfasst wird der Verkehr nach Sueden
 
+    def test_verkehrsfuehrung_wird_durchgereicht_und_bestimmt_nicht_die_lage(self):
+        h = [{"art": "verkehr", "text": "Einbahnstraße, für Räder in Gegenrichtung frei", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [1]}},
+             {"art": "verkehr", "text": "Radweg getrennt", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [2]}}]
+        ohne = s.bestimme("05_Teststraße", self.v)
+        e = s.bestimme("05_Teststraße", self.v, h)
+        self.assertEqual([v["text"] for v in e["verkehr"]], ["Einbahnstraße, für Räder in Gegenrichtung frei", "Radweg getrennt"])
+        self.assertEqual(e["verkehr"][0]["quelle"]["typ"], "osm")
+        self.assertEqual((e["utm32_ost"], e["utm32_nord"], e["unsicherheit_m"], e["belege"]),
+                         (ohne["utm32_ost"], ohne["utm32_nord"], ohne["unsicherheit_m"], ohne["belege"]))
+        self.assertNotIn("verkehr", ohne)
+
     def test_punkt_abseits_der_strasse_wird_verworfen(self):
         breite, laenge = s.utm32_zu_wgs84(3000.0, 3000.0)
         h = [{"art": "punkt", "strasse": "Teststraße", "breite": breite, "laenge": laenge, "stufe": "manuell", "text": "x", "quelle": {"typ": "manuell"}}]
@@ -360,8 +371,11 @@ class EchteDaten(unittest.TestCase):
         for rel, liste in hinweise.items():
             self.assertIn(rel, meta, rel)
             for h in liste:
-                self.assertIn(h["stufe"], s.BEWERTUNG, rel)
                 self.assertTrue(h.get("quelle", {}).get("typ"), rel)
+                if h["art"] == "verkehr":  # Verkehrsfuehrung: kein Ort, nur Text mit Quelle
+                    self.assertTrue(h.get("text"), rel)
+                    continue
+                self.assertIn(h["stufe"], s.BEWERTUNG, rel)
                 if h["art"] == "fahrtrichtung":
                     continue
                 self.assertIsNotNone(s.BEWERTER.get(h["art"]), (rel, h["art"]))

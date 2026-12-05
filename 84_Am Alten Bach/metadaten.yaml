@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "84_Am Alten Bach"
 standort:
-  breite: 51.137592
-  laenge: 6.751601
-  utm32_ost: 342706
-  utm32_nord: 5667530
-  unsicherheit_m: 517
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.140473
+  laenge: 6.747593
+  utm32_ost: 342436
+  utm32_nord: 5667858
+  unsicherheit_m: 60
+  methode: "kreuzung"
+  sicherheit: "vermutet"
   strasse: "Am Alten Bach"
-  beschreibung: "Mitte der Straße (91 Hausnummern)"
+  beschreibung: "an der Kreuzung mit Am Kaulacker"
   beidseitige_messung: true
   belege:
     - art: "strasse"
@@ -27,8 +27,8 @@ standort:
         name: "84_Am Alten Bach"
       ort: "Mitte der Straße (91 Hausnummern)"
       radius_m: 517
-      abstand_zum_ergebnis_m: 0
-      verwendet: true
+      abstand_zum_ergebnis_m: 426
+      verwendet: false
       widerspricht: false
     - art: "strasse"
       text: "Am alten Bach"
@@ -38,8 +38,23 @@ standort:
         bezeichnung: "Am alten Bach, FR Supermarkt Rewe, beidseitige Messung"
       ort: "Mitte der Straße (91 Hausnummern)"
       radius_m: 517
-      abstand_zum_ergebnis_m: 0
+      abstand_zum_ergebnis_m: 426
       verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Am Alten Bach (im Bereich vor der Einmündung Am Kaulacker)"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/272/2024"
+        gremium: "Bezirksausschuss VIII - Rosellen"
+        sitzung: "2024-06-06"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209051&type=do"
+        angabe: "Niederschrift, Beschluss TOP 4"
+      ort: "an der Kreuzung mit Am Kaulacker"
+      radius_m: 49
+      abstand_zum_ergebnis_m: 0
+      verwendet: true
       widerspricht: false
 messungen:
   - datei: "_7.dsd"

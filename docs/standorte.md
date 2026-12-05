@@ -115,6 +115,10 @@ standort:
   beidseitige_messung: true  # nur wenn so berichtet
   fahrtrichtung: {ziel: "Neumarkt", peilung_grad: 159, unsicherheit_grad: 29}
   ausrichtung: {blick_zu: "Vereinsstraße", blick_grad: 43, verkehr_grad: 223, unsicherheit_grad: 11}  # nur bei Hinweis punkt mit blick_zu
+  verkehr:                   # nur mit Hinweis der Art verkehr: Verkehrsführung an der Messstelle
+    - text: "Einbahnstraße für Kraftfahrzeuge, für Räder in Gegenrichtung frei"
+      zitat: "…"             # nur wenn der Hinweis eine Stelle wörtlich wiedergibt
+      quelle: {typ: "osm", stand: "2026-12-04", wege: [4816111]}
   belege:                    # alle Hinweise, auch die nicht verwendeten, mit Quelle
     - art: "adresse"
       text: "Hauptstraße 13a"
@@ -180,3 +184,12 @@ Ist bekannt, an welchem Mast das Display hing, steht in `belege/standort-hinweis
 Daraus wird wie bei der Fahrtrichtung die Kompassrichtung der Straße an dieser Stelle bestimmt (`ausrichtung.blick_grad`); erfasst wird der Verkehr,
 der aus dieser Richtung kommt (`ausrichtung.verkehr_grad`, Gegenrichtung). Die Angabe gilt für den ganzen Ordner; hing das Gerät während der Messung
 an mehreren Orten (Brüche, [auswertungen.md](auswertungen.md)), sagt der Hinweis in `quelle.angabe`, wofür sie belegt ist.
+
+## Verkehrsführung (`verkehr`)
+
+Ein Hinweis der Art `verkehr` in `belege/standort-hinweise.json` beschreibt, welcher Verkehr an der Messstelle in welcher Richtung fahren darf:
+Einbahnstraße, Freigabe der Gegenrichtung für Räder, getrennte Richtungsfahrbahnen, Radweg neben der Fahrbahn. Er bestimmt nicht die Lage, sondern
+wird als `standort.verkehr` (Text und Quelle) durchgereicht. Die Detailseiten zeigen ihn bei der Lage und auf der Rückseite, denn die Rückseite
+zählt den Verkehr in Gegenrichtung ([auswertungen.md](auswertungen.md)). Quellen sind Mitteilungen der Verwaltung (`typ: mitteilung`, mit `zitat`) und
+OpenStreetMap (`typ: osm`, mit den abgefragten Wegen `wege` und dem Tag der Abfrage `stand`; © OpenStreetMap-Mitwirkende, ODbL). Ist die Lage
+unsicher und ändert sich die Verkehrsführung entlang der Straße, nennt der Text die Abschnitte; welcher davon gilt, bleibt dann offen.

@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "93_Föhrenstraße"
 standort:
-  breite: 51.124359
-  laenge: 6.728703
-  utm32_ost: 341059
-  utm32_nord: 5666107
-  unsicherheit_m: 285
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.124383
+  laenge: 6.72889
+  utm32_ost: 341072
+  utm32_nord: 5666110
+  unsicherheit_m: 60
+  methode: "kreuzung"
+  sicherheit: "vermutet"
   strasse: "Föhrenstraße"
-  beschreibung: "Mitte der Straße (50 Hausnummern)"
+  beschreibung: "an der Kreuzung mit Eichenstraße"
   belege:
     - art: "strasse"
       text: "Föhrenstraße"
@@ -26,6 +26,21 @@ standort:
         name: "93_Föhrenstraße"
       ort: "Mitte der Straße (50 Hausnummern)"
       radius_m: 285
+      abstand_zum_ergebnis_m: 13
+      verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Föhrenstraße / Ecke Eichenstraße"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/346/2025"
+        gremium: "Bezirksausschuss VIII - Rosellen"
+        sitzung: "2025-02-05"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do"
+        angabe: "Niederschrift, Beschluss TOP 6"
+      ort: "an der Kreuzung mit Eichenstraße"
+      radius_m: 53
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

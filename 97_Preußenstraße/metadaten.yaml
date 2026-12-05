@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "97_Preußenstraße"
 standort:
-  breite: 51.19049
-  laenge: 6.675357
-  utm32_ost: 337559
-  utm32_nord: 5673577
-  unsicherheit_m: 549
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.191628
+  laenge: 6.679634
+  utm32_ost: 337862
+  utm32_nord: 5673694
+  unsicherheit_m: 60
+  methode: "zwischen_nr"
+  sicherheit: "vermutet"
   strasse: "Preußenstraße"
-  beschreibung: "Mitte der Straße (98 Hausnummern)"
+  beschreibung: "zwischen Nr. 1 und 4"
   belege:
     - art: "strasse"
       text: "Preußenstraße"
@@ -26,6 +26,21 @@ standort:
         name: "97_Preußenstraße"
       ort: "Mitte der Straße (98 Hausnummern)"
       radius_m: 549
+      abstand_zum_ergebnis_m: 325
+      verwendet: false
+      widerspricht: false
+    - art: "zwischen_nr"
+      text: "Preußenstraße vor Bahnunterführung, FR Innenstadt"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/353/2025"
+        gremium: "Bezirksausschuss I - Innenstadt"
+        sitzung: "2025-02-26"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do"
+        angabe: "Niederschrift, Beschluss TOP 9"
+      ort: "zwischen Nr. 1 und 4"
+      radius_m: 43
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

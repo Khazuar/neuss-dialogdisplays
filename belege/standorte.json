@@ -57,9 +57,9 @@
    "sicherheit": "widersprüchlich"
   },
   "08_2024_Steinhausstraße": {
-   "breite": 51.209217,
-   "laenge": 6.661025,
-   "unsicherheit_m": 78,
+   "breite": 51.209557,
+   "laenge": 6.660541,
+   "unsicherheit_m": 60,
    "sicherheit": "vermutet"
   },
   "08_Kruppstraße": {
@@ -93,10 +93,10 @@
    "sicherheit": "benannt"
   },
   "102_Gierer Straße": {
-   "breite": 51.135281,
-   "laenge": 6.732121,
-   "unsicherheit_m": 303,
-   "sicherheit": "benannt"
+   "breite": 51.134786,
+   "laenge": 6.731269,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "103_Rheinfährstraße": {
    "breite": 51.16266,
@@ -153,10 +153,10 @@
    "sicherheit": "benannt"
   },
   "110_Rosellener Kirchstraße": {
-   "breite": 51.129501,
-   "laenge": 6.72978,
-   "unsicherheit_m": 412,
-   "sicherheit": "benannt"
+   "breite": 51.129993,
+   "laenge": 6.728421,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "111_Weckhovener Straße": {
    "breite": 51.153664,
@@ -183,10 +183,10 @@
    "sicherheit": "vermutet"
   },
   "115_Breite Straße": {
-   "breite": 51.196468,
-   "laenge": 6.687273,
-   "unsicherheit_m": 400,
-   "sicherheit": "benannt"
+   "breite": 51.198915,
+   "laenge": 6.682657,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "116_Martinstraße": {
    "breite": 51.16225,
@@ -441,8 +441,8 @@
    "sicherheit": "benannt"
   },
   "80_Kaarster Straße": {
-   "breite": 51.219318,
-   "laenge": 6.656888,
+   "breite": 51.224322,
+   "laenge": 6.653046,
    "unsicherheit_m": 60,
    "sicherheit": "vermutet"
   },
@@ -459,10 +459,10 @@
    "sicherheit": "benannt"
   },
   "84_Am Alten Bach": {
-   "breite": 51.137592,
-   "laenge": 6.751601,
-   "unsicherheit_m": 517,
-   "sicherheit": "benannt"
+   "breite": 51.140473,
+   "laenge": 6.747593,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "85_Berghäuschensweg": {
    "breite": 51.179178,
@@ -513,10 +513,10 @@
    "sicherheit": "benannt"
   },
   "93_Föhrenstraße": {
-   "breite": 51.124359,
-   "laenge": 6.728703,
-   "unsicherheit_m": 285,
-   "sicherheit": "benannt"
+   "breite": 51.124383,
+   "laenge": 6.72889,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "94_Ruhrstraße": {
    "breite": 51.161842,
@@ -531,16 +531,16 @@
    "sicherheit": "vermutet"
   },
   "96_An der Obererft": {
-   "breite": 51.18708,
-   "laenge": 6.6978,
-   "unsicherheit_m": 413,
-   "sicherheit": "benannt"
+   "breite": 51.189346,
+   "laenge": 6.698146,
+   "unsicherheit_m": 231,
+   "sicherheit": "vermutet"
   },
   "97_Preußenstraße": {
-   "breite": 51.19049,
-   "laenge": 6.675357,
-   "unsicherheit_m": 549,
-   "sicherheit": "benannt"
+   "breite": 51.191628,
+   "laenge": 6.679634,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "98_Erprather Straße": {
    "breite": 51.162916,

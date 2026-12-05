@@ -514,7 +514,8 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
     alle += [dict(h) for h in hinweise]
     gesehen, eindeutig = set(), []
     for h in alle:  # derselbe Hinweis aus Ordnername und Mitteilung zaehlt einmal (die erste Quelle bleibt)
-        k = json.dumps({x: y for x, y in h.items() if x not in ("quelle", "stufe", "text")}, sort_keys=True, ensure_ascii=False)
+        weg = ("quelle", "stufe") if h["art"] == "verkehr" else ("quelle", "stufe", "text")  # Verkehrsfuehrung: der Text ist die Angabe
+        k = json.dumps({x: y for x, y in h.items() if x not in weg}, sort_keys=True, ensure_ascii=False)
         if k not in gesehen:
             gesehen.add(k)
             eindeutig.append(h)
@@ -604,6 +605,10 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
                 fr.append(f)
         if fr:
             erg["fahrtrichtung"] = fr[0] if len(fr) == 1 else fr
+    verkehr = [dict({"text": h["text"]}, **({"zitat": h["zitat"]} if h.get("zitat") else {}), quelle=h.get("quelle"))
+               for h in alle if h["art"] == "verkehr"]
+    if verkehr:  # Verkehrsfuehrung an der Messstelle (Einbahnstrasse, Freigabe fuer Raeder, getrennte Fahrbahnen); bestimmt nicht die Lage
+        erg["verkehr"] = verkehr
     erg["belege"] = belege
     if verworfen:
         erg["nicht_verwendet"] = verworfen

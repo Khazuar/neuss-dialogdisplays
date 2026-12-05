@@ -1,24 +1,81 @@
 {
  "erzeugt_von": "von Hand aus den Quellen zusammengestellt (docs/standorte.md); gelesen von standorte.py",
- "hinweis": "Ortsangaben zu den Messstellen, die nicht im Ordnernamen stehen. Stufe 'benannt': die Verwaltung nennt den Ort der Messung selbst (Bericht der Messsoftware). Stufe 'manuell': vom Betreiber dieses Repositories von Hand korrigiert, geht allen anderen Angaben vor. Stufe 'vorschlag': Standortvorschlag oder Antrag; ob und wo genau gemessen wurde, steht dort nicht. 'zitat' gibt die Stelle wörtlich wieder.",
+ "hinweis": "Ortsangaben zu den Messstellen, die nicht im Ordnernamen stehen. Stufe 'benannt': die Verwaltung nennt den Ort der Messung selbst (Bericht der Messsoftware). Stufe 'manuell': vom Betreiber dieses Repositories von Hand korrigiert, geht allen anderen Angaben vor. Stufe 'vorschlag': Standortvorschlag oder Antrag; ob und wo genau gemessen wurde, steht dort nicht. Art 'verkehr': Verkehrsführung an der Messstelle (Einbahnstraße, Freigabe für Räder, getrennte Fahrbahnen); bestimmt nicht die Lage, sondern steht auf der Seite bei Lage und Rückseite. 'zitat' gibt die Stelle wörtlich wieder.",
  "quellen": {
   "datacollect": "Auswertungs-PDF der Verwaltung (DataCollect Webreporter), liegt neben den DSD-Dateien, ist nicht im Repository. Felder 'Rtg. kommend (Name)' und 'Rtg. gehend (Name)' nennen die Querstraßen an den Enden der Messstrecke.",
-  "ris": "Ratsinformationssystem der Stadt Neuss (https://ris-neuss.itk-rheinland.de/sessionnetneubi/)"
+  "ris": "Ratsinformationssystem der Stadt Neuss (https://ris-neuss.itk-rheinland.de/sessionnetneubi/)",
+  "osm": "OpenStreetMap, abgefragt über die Overpass API (© OpenStreetMap-Mitwirkende, ODbL, https://www.openstreetmap.org/copyright); 'wege' nennt die OSM-Wege, 'stand' den Tag der Abfrage"
  },
  "hinweise": {
+  "02_2024_Bauerbahn, ggü. Nr. 3": [
+   {"art": "verkehr", "text": "Kreuzung mit der Rheydter Straße (L 381, Ampel) rund 75–90 m vom vermuteten Standort des Displays; die Straßen kreuzen sich nicht rechtwinklig (etwa 63–70°)", "quelle": {"typ": "osm", "stand": "2026-12-05", "angabe": "Entfernung und Winkel vom Betreiber dieses Repositorys nach OpenStreetMap angegeben (75 m, 70°) und am Kartenausschnitt mit Maßstab nachgemessen (85–91 m, 63°)"}}
+  ],
+  "110_Rosellener Kirchstraße": [
+   {"art": "kreuzung", "strasse": "Rosellener Kirchstraße", "quer": "Rosellener Schulstraße", "stufe": "vorschlag",
+    "text": "Rosellener Kirchstraße / Ecke Rosellener Schulstraße",
+    "quelle": {"typ": "ris", "vorlage": "69/346/2025", "gremium": "Bezirksausschuss VIII - Rosellen", "sitzung": "2025-02-05",
+               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do",
+               "angabe": "Niederschrift, Beschluss TOP 6"}}
+  ],
+  "93_Föhrenstraße": [
+   {"art": "kreuzung", "strasse": "Föhrenstraße", "quer": "Eichenstraße", "stufe": "vorschlag",
+    "text": "Föhrenstraße / Ecke Eichenstraße",
+    "quelle": {"typ": "ris", "vorlage": "69/346/2025", "gremium": "Bezirksausschuss VIII - Rosellen", "sitzung": "2025-02-05",
+               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do",
+               "angabe": "Niederschrift, Beschluss TOP 6"}}
+  ],
+  "102_Gierer Straße": [
+   {"art": "kreuzung", "strasse": "Gierer Straße", "quer": "Am Josefshaus", "stufe": "vorschlag",
+    "text": "Gierer Straße (Höhe Am Josefshaus)",
+    "quelle": {"typ": "ris", "vorlage": "69/346/2025", "gremium": "Bezirksausschuss VIII - Rosellen", "sitzung": "2025-02-05",
+               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do",
+               "angabe": "Niederschrift, Beschluss TOP 6"}}
+  ],
+  "84_Am Alten Bach": [
+   {"art": "kreuzung", "strasse": "Am Alten Bach", "quer": "Am Kaulacker", "stufe": "vorschlag",
+    "text": "Am Alten Bach (im Bereich vor der Einmündung Am Kaulacker)",
+    "quelle": {"typ": "ris", "vorlage": "69/272/2024", "gremium": "Bezirksausschuss VIII - Rosellen", "sitzung": "2024-06-06",
+               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209051&type=do",
+               "angabe": "Niederschrift, Beschluss TOP 4"}}
+  ],
+  "97_Preußenstraße": [
+   {"art": "zwischen_nr", "strasse": "Preußenstraße", "von": 1, "bis": 4, "stufe": "vorschlag", "text": "Preußenstraße vor Bahnunterführung, FR Innenstadt", "ort": "Unterführung der Bahnstrecke Düren–Neuss (OpenStreetMap) bei Nr. 1–4", "quelle": {"typ": "ris", "vorlage": "69/353/2025", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2025-02-26", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do", "angabe": "Niederschrift, Beschluss TOP 9"}},
+   {"art": "fahrtrichtung", "ziel": "Innenstadt", "stufe": "vorschlag", "text": "Preußenstraße vor Bahnunterführung, FR Innenstadt", "quelle": {"typ": "ris", "vorlage": "69/353/2025", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2025-02-26", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do", "angabe": "Niederschrift, Beschluss TOP 9"}}
+  ],
+  "96_An der Obererft": [
+   {"art": "zwischen_nr", "strasse": "An der Obererft", "von": 1, "bis": 52, "stufe": "vorschlag", "text": "An der Obererft, zwischen Haus Obererft und Nordkanalallee, FR Stadthalle", "ort": "Haus Obererft (OpenStreetMap) liegt bei Nr. 52, die Nordkanalallee bei Nr. 1/2", "quelle": {"typ": "ris", "vorlage": "69/353/2025", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2025-02-26", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do", "angabe": "Niederschrift, Beschluss TOP 9"}},
+   {"art": "fahrtrichtung", "ziel": "Stadthalle", "stufe": "vorschlag", "text": "An der Obererft, zwischen Haus Obererft und Nordkanalallee, FR Stadthalle", "quelle": {"typ": "ris", "vorlage": "69/353/2025", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2025-02-26", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do", "angabe": "Niederschrift, Beschluss TOP 9"}}
+  ],
+  "55_Alte Uferstraße": [
+   {"art": "verkehr", "text": "Einbahnstraße für Kraftfahrzeuge, für Räder in Gegenrichtung frei", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [4816111]}}
+  ],
+  "41_Breite Straße": [
+   {"art": "verkehr", "text": "Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost). Für Räder in Gegenrichtung frei im nordwestlichen Teil (Richtung Hermannsplatz); im mittleren Teil Fahrradstraße, als Einbahn ohne Freigabe der Gegenrichtung erfasst; im südöstlichen Teil (bis zur Friedrichstraße) als Einbahn auch für Räder erfasst. Wo an der Straße das Gerät hing, ist nicht bekannt.", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [37804734, 1482447639, 83020281, 83020277, 48546265, 18510963, 157796507, 157796504, 33061784, 1523985888, 1523985889, 846731889, 846731890]}}
+  ],
+  "115_Breite Straße": [
+   {"art": "verkehr", "stufe": "benannt", "text": "Einbahnstraße für Kraftfahrzeuge; der Radverkehr aus der Gegenrichtung wird mitgemessen (Stellungnahme der Verwaltung)", "zitat": "Hier sollte erwähnt werden, dass die Breite Straße zwar eine Einbahnstraße für Kraftfahrzeuge ist, aber der Radverkehr aus der Gegenrichtung kommend auch gemessen wird.", "quelle": {"typ": "mitteilung", "vorlage": "69/0484/2026", "sitzung": "2026-12-03", "gremium": "Bezirksausschuss I - Innenstadt", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=255434&type=do"}},
+   {"art": "adresse", "strasse": "Breite Straße", "nr": "132", "rolle": "hoehe", "stufe": "vorschlag", "text": "Breite Straße in Höhe Kreuzschule, FR Innenstadt", "ort": "Kreuzschule (Sternstraße 43, OpenStreetMap): nächster Punkt der Breiten Straße bei Nr. 128–136 und 171–177", "quelle": {"typ": "ris", "vorlage": "69/0424/2026", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2026-03-05", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/to0050.asp?__ktonr=264466", "angabe": "Beschluss TOP 8; Wortlaut aus der Niederschrift, vom Betreiber dieses Repositories am 2026-12-04 übermittelt (im RIS noch nicht veröffentlicht)"}},
+   {"art": "fahrtrichtung", "ziel": "Innenstadt", "stufe": "vorschlag", "text": "Breite Straße in Höhe Kreuzschule, FR Innenstadt", "quelle": {"typ": "ris", "vorlage": "69/0424/2026", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2026-03-05", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/to0050.asp?__ktonr=264466", "angabe": "Beschluss TOP 8; Wortlaut aus der Niederschrift, vom Betreiber dieses Repositories am 2026-12-04 übermittelt (im RIS noch nicht veröffentlicht)"}},
+   {"art": "verkehr", "text": "Auf Höhe der Kreuzschule (Abschnitt Richtung Hermannsplatz): Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost), für Räder in Gegenrichtung frei", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [37804734, 1482447639, 83020281, 83020277]}}
+  ],
   "38_Konrad-Adenauer-Ring (Görresschule)": [
    {"art": "adresse", "strasse": "Konrad-Adenauer-Ring", "nr": "67", "rolle": "hoehe", "stufe": "manuell",
     "text": "Görresschule, Konrad-Adenauer-Ring 67, 41464 Neuss",
     "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-10-12; der Ordnername nennt die Görresschule, die Anschrift stammt nicht aus den Unterlagen der Verwaltung"}},
    {"art": "zwischen_strassen", "strasse": "Konrad-Adenauer-Ring", "a": "Jülicher Straße", "b": "Rheydter Straße", "stufe": "benannt",
     "text": "Rtg. kommend: Jülicher Straße, Rtg. gehend: Rheydter Straße",
-    "quelle": {"typ": "datacollect", "datei": "2023_07_27_Auswertung.dsd.pdf"}}
+    "quelle": {"typ": "datacollect", "datei": "2023_07_27_Auswertung.dsd.pdf"}},
+   {"art": "verkehr", "text": "Zwei getrennte Richtungsfahrbahnen mit je zwei bis drei Fahrstreifen; daneben je ein Radweg in Fahrtrichtung und Gehwege", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [398418236, 436933600, 183058630, 1077142469]}}
   ],
   "116_Martinstraße": [
    {"art": "punkt", "strasse": "Martinstraße", "breite": 51.1622501, "laenge": 6.6703125, "blick_zu": "Vereinsstraße", "stufe": "manuell",
     "text": "Laterne bei 51,1622501, 6,6703125, Display über dem Gefahrzeichen „Kinder“, Blick Richtung Vereinsstraße",
     "ort": "Laterne, Display über dem Gefahrzeichen „Kinder“",
-    "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-11-26, nach einem Hinweis zum Aufhängeort; die Unterlagen der Verwaltung nennen nur die Straße. gilt für den Einsatz ab dem Umhängen am 21.04.2026 (e-116-martinstrasse-dsd16734-tempo30-8); der Anfang der Datei davor gehört zur Deichstraße (docs/einsaetze.md)"}}
+    "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-11-26, nach einem Hinweis zum Aufhängeort; die Unterlagen der Verwaltung nennen nur die Straße. gilt für den Einsatz ab dem Umhängen am 21.04.2026 (e-116-martinstrasse-dsd16734-tempo30-8); der Anfang der Datei davor gehört zur Deichstraße (docs/auswertungen.md)"}},
+   {"art": "verkehr", "text": "Kreuzung mit der Vereinsstraße rund 50 m vor dem Display, in seiner Blickrichtung",
+    "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-12-05: Entfernung zur Kreuzung und Blickrichtung des Displays bestätigt"}},
+   {"art": "verkehr", "text": "Kreuzung mit der Vereinsstraße (secondary) 48 m vom Display, Winkel zwischen den Straßen 78°",
+    "quelle": {"typ": "osm", "stand": "2026-12-05", "wege": [153023621, 813381520], "angabe": "Knoten 269338015, vom Standort des Displays aus gerechnet (tools/osm_kreuzungen.py)"}}
   ],
   "53_Feldstraße": [
    {"art": "zwischen_strassen", "strasse": "Feldstraße", "a": "Lange Hecke", "b": "Lauvenburger Straße", "stufe": "benannt",
@@ -48,14 +105,20 @@
   "19_Bataverstraße": [
    {"art": "adresse", "strasse": "Bataverstraße", "nr": "103", "rolle": "hoehe", "stufe": "benannt",
     "text": "Name der Messstelle: Bataverstr. 103",
-    "quelle": {"typ": "datacollect", "datei": "2023_05_04_Bataverstr. 103.pdf"}}
+    "quelle": {"typ": "datacollect", "datei": "2023_05_04_Bataverstr. 103.pdf"}},
+   {"art": "verkehr", "text": "Zwei getrennte Richtungsfahrbahnen mit je einem Fahrstreifen; Radweg getrennt neben der Fahrbahn", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [23231513, 1050874122]}}
   ],
   "80_Kaarster Straße": [
-   {"art": "adresse", "strasse": "Kaarster Straße", "nr": "71", "rolle": "hoehe", "stufe": "vorschlag",
-    "text": "Kaarster Straße, Höhe Nr. 71, FR Kaarst",
+   {"art": "adresse", "strasse": "Kaarster Straße", "nr": "125", "rolle": "hoehe", "stufe": "vorschlag",
+    "text": "Kaarster Straße Höhe Nr. 125, Kita Blaues Haus, Fahrtrichtung Kaarst",
     "quelle": {"typ": "ris", "vorlage": "69/286/2024", "gremium": "Bezirksausschuss II - Nordstadt", "sitzung": "2024-06-26",
-               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209519&type=do",
-               "titel": "Offene Standortvorschläge für Dialog-Displays im Stadtbezirk II - Nordstadt"}}
+               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211173&type=do",
+               "angabe": "Niederschrift, Beschluss TOP 5"}},
+   {"art": "fahrtrichtung", "ziel": "Kaarst", "stufe": "vorschlag",
+    "text": "Kaarster Straße Höhe Nr. 125, Kita Blaues Haus, Fahrtrichtung Kaarst",
+    "quelle": {"typ": "ris", "vorlage": "69/286/2024", "gremium": "Bezirksausschuss II - Nordstadt", "sitzung": "2024-06-26",
+               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211173&type=do",
+               "angabe": "Niederschrift, Beschluss TOP 5"}}
   ],
   "114_Niederdonker Weg": [
    {"art": "adresse", "strasse": "Niederdonker Weg", "nr": "4", "rolle": "hoehe", "stufe": "vorschlag",
@@ -65,11 +128,16 @@
                "titel": "Offene Standortvorschläge für Dialog-Displays im Stadtbezirk II - Nordstadt"}}
   ],
   "08_2024_Steinhausstraße": [
-   {"art": "zwischen_nr", "strasse": "Steinhausstraße", "von": 116, "bis": 126, "stufe": "vorschlag",
-    "text": "Steinhausstraße, zwischen Nr. 116 und 126",
+   {"art": "adresse", "strasse": "Steinhausstraße", "nr": "126", "rolle": "hoehe", "stufe": "vorschlag",
+    "text": "Steinhausstraße Höhe Nr. 126",
     "quelle": {"typ": "ris", "vorlage": "69/286/2024", "gremium": "Bezirksausschuss II - Nordstadt", "sitzung": "2024-06-26",
-               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209519&type=do",
-               "titel": "Offene Standortvorschläge für Dialog-Displays im Stadtbezirk II - Nordstadt"}}
+               "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211173&type=do",
+               "angabe": "Niederschrift, Beschluss TOP 5; in der Diskussion: Nr. 126 liege im Bereich der Einmündung der Karl-Schorn-Straße"}},
+   {"art": "fahrtrichtung", "ziel": "Broichstraße", "stufe": "manuell",
+    "text": "Display blickt Richtung Geulenstraße; erfasst wird der Verkehr von dort, Fahrtrichtung Broichstraße",
+    "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-12-05: Blickrichtung des Displays sicher bekannt"}},
+   {"art": "verkehr", "text": "Ab der Einmündung Broichstraße Einbahnstraße in Richtung Südosten (weg vom Display), für Räder in beide Richtungen frei; Einmündung Karl-Schorn-Straße (verkehrsberuhigt) in Blickrichtung",
+    "quelle": {"typ": "osm", "stand": "2026-12-05", "wege": [15989071, 23235946, 23377853]}}
   ],
   "14_2024_Salzstraße": [
    {"art": "adresse", "strasse": "Salzstraße", "nr": "41", "rolle": "hoehe", "stufe": "vorschlag",

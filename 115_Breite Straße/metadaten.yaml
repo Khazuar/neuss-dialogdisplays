@@ -8,15 +8,29 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "115_Breite Straße"
 standort:
-  breite: 51.196468
-  laenge: 6.687273
-  utm32_ost: 338413
-  utm32_nord: 5674215
-  unsicherheit_m: 400
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.198915
+  laenge: 6.682657
+  utm32_ost: 338099
+  utm32_nord: 5674498
+  unsicherheit_m: 60
+  methode: "adresse"
+  sicherheit: "vermutet"
   strasse: "Breite Straße"
-  beschreibung: "Mitte der Straße (145 Hausnummern)"
+  beschreibung: "Hausnummer 132 im Verzeichnis"
+  verkehr:
+    - text: "Einbahnstraße für Kraftfahrzeuge; der Radverkehr aus der Gegenrichtung wird mitgemessen (Stellungnahme der Verwaltung)"
+      zitat: "Hier sollte erwähnt werden, dass die Breite Straße zwar eine Einbahnstraße für Kraftfahrzeuge ist, aber der Radverkehr aus der Gegenrichtung kommend auch gemessen wird."
+      quelle:
+        typ: "mitteilung"
+        vorlage: "69/0484/2026"
+        sitzung: "2026-12-03"
+        gremium: "Bezirksausschuss I - Innenstadt"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=255434&type=do"
+    - text: "Auf Höhe der Kreuzschule (Abschnitt Richtung Hermannsplatz): Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost), für Räder in Gegenrichtung frei"
+      quelle:
+        typ: "osm"
+        stand: "2026-12-04"
+        wege: [37804734, 1482447639, 83020281, 83020277]
   belege:
     - art: "strasse"
       text: "Breite Straße"
@@ -26,6 +40,21 @@ standort:
         name: "115_Breite Straße"
       ort: "Mitte der Straße (145 Hausnummern)"
       radius_m: 400
+      abstand_zum_ergebnis_m: 422
+      verwendet: false
+      widerspricht: false
+    - art: "adresse"
+      text: "Breite Straße in Höhe Kreuzschule, FR Innenstadt"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/0424/2026"
+        gremium: "Bezirksausschuss I - Innenstadt"
+        sitzung: "2026-03-05"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/to0050.asp?__ktonr=264466"
+        angabe: "Beschluss TOP 8; Wortlaut aus der Niederschrift, vom Betreiber dieses Repositories am 2026-12-04 übermittelt (im RIS noch nicht veröffentlicht)"
+      ort: "Hausnummer 132 im Verzeichnis"
+      radius_m: 30
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

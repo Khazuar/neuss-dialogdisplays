@@ -22,6 +22,17 @@ standort:
     blick_grad: 43
     verkehr_grad: 223
     unsicherheit_grad: 11
+  verkehr:
+    - text: "Kreuzung mit der Vereinsstraße rund 50 m vor dem Display, in seiner Blickrichtung"
+      quelle:
+        typ: "manuell"
+        angabe: "Betreiber dieses Repositories, 2026-12-05: Entfernung zur Kreuzung und Blickrichtung des Displays bestätigt"
+    - text: "Kreuzung mit der Vereinsstraße (secondary) 48 m vom Display, Winkel zwischen den Straßen 78°"
+      quelle:
+        typ: "osm"
+        stand: "2026-12-05"
+        wege: [153023621, 813381520]
+        angabe: "Knoten 269338015, vom Standort des Displays aus gerechnet (tools/osm_kreuzungen.py)"
   belege:
     - art: "strasse"
       text: "Martinstraße"
@@ -39,7 +50,7 @@ standort:
       stufe: "manuell"
       quelle:
         typ: "manuell"
-        angabe: "Betreiber dieses Repositories, 2026-11-26, nach einem Hinweis zum Aufhängeort; die Unterlagen der Verwaltung nennen nur die Straße. gilt für den Einsatz ab dem Umhängen am 21.04.2026 (e-116-martinstrasse-dsd16734-tempo30-8); der Anfang der Datei davor gehört zur Deichstraße (docs/einsaetze.md)"
+        angabe: "Betreiber dieses Repositories, 2026-11-26, nach einem Hinweis zum Aufhängeort; die Unterlagen der Verwaltung nennen nur die Straße. gilt für den Einsatz ab dem Umhängen am 21.04.2026 (e-116-martinstrasse-dsd16734-tempo30-8); der Anfang der Datei davor gehört zur Deichstraße (docs/auswertungen.md)"
       ort: "Laterne, Display über dem Gefahrzeichen „Kinder“"
       radius_m: 10
       abstand_zum_ergebnis_m: 0

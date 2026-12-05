@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "96_An der Obererft"
 standort:
-  breite: 51.18708
-  laenge: 6.6978
-  utm32_ost: 339115
-  utm32_nord: 5673148
-  unsicherheit_m: 413
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.189346
+  laenge: 6.698146
+  utm32_ost: 339147
+  utm32_nord: 5673400
+  unsicherheit_m: 231
+  methode: "zwischen_nr"
+  sicherheit: "vermutet"
   strasse: "An der Obererft"
-  beschreibung: "Mitte der Straße (122 Hausnummern)"
+  beschreibung: "zwischen Nr. 1 und 52"
   belege:
     - art: "strasse"
       text: "An der Obererft"
@@ -26,6 +26,21 @@ standort:
         name: "96_An der Obererft"
       ort: "Mitte der Straße (122 Hausnummern)"
       radius_m: 413
+      abstand_zum_ergebnis_m: 253
+      verwendet: false
+      widerspricht: false
+    - art: "zwischen_nr"
+      text: "An der Obererft, zwischen Haus Obererft und Nordkanalallee, FR Stadthalle"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/353/2025"
+        gremium: "Bezirksausschuss I - Innenstadt"
+        sitzung: "2025-02-26"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do"
+        angabe: "Niederschrift, Beschluss TOP 9"
+      ort: "zwischen Nr. 1 und 52"
+      radius_m: 231
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

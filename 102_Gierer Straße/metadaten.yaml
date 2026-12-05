@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "102_Gierer Straße"
 standort:
-  breite: 51.135281
-  laenge: 6.732121
-  utm32_ost: 341336
-  utm32_nord: 5667314
-  unsicherheit_m: 303
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.134786
+  laenge: 6.731269
+  utm32_ost: 341274
+  utm32_nord: 5667261
+  unsicherheit_m: 60
+  methode: "kreuzung"
+  sicherheit: "vermutet"
   strasse: "Gierer Straße"
-  beschreibung: "Mitte der Straße (83 Hausnummern)"
+  beschreibung: "an der Kreuzung mit Am Josefshaus"
   belege:
     - art: "strasse"
       text: "Gierer Straße"
@@ -26,6 +26,21 @@ standort:
         name: "102_Gierer Straße"
       ort: "Mitte der Straße (83 Hausnummern)"
       radius_m: 303
+      abstand_zum_ergebnis_m: 81
+      verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Gierer Straße (Höhe Am Josefshaus)"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/346/2025"
+        gremium: "Bezirksausschuss VIII - Rosellen"
+        sitzung: "2025-02-05"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do"
+        angabe: "Niederschrift, Beschluss TOP 6"
+      ort: "an der Kreuzung mit Am Josefshaus"
+      radius_m: 47
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

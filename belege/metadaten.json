@@ -13,6 +13,16 @@
     "sicherheit": "benannt",
     "strasse": "Bauerbahn",
     "beschreibung": "Hausnummer 3 im Verzeichnis, gegenüber",
+    "verkehr": [
+     {
+      "text": "Kreuzung mit der Rheydter Straße (L 381, Ampel) rund 75–90 m vom vermuteten Standort des Displays; die Straßen kreuzen sich nicht rechtwinklig (etwa 63–70°)",
+      "quelle": {
+       "typ": "osm",
+       "stand": "2026-12-05",
+       "angabe": "Entfernung und Winkel vom Betreiber dieses Repositorys nach OpenStreetMap angegeben (75 m, 70°) und am Kartenausschnitt mit Maßstab nachgemessen (85–91 m, 63°)"
+      }
+     }
+    ],
     "belege": [
      {
       "art": "adresse",
@@ -767,15 +777,34 @@
   "08_2024_Steinhausstraße": {
    "ordner": "08_2024_Steinhausstraße",
    "standort": {
-    "breite": 51.209217,
-    "laenge": 6.661025,
-    "utm32_ost": 336624,
-    "utm32_nord": 5675691,
-    "unsicherheit_m": 78,
-    "methode": "zwischen_nr",
+    "breite": 51.209557,
+    "laenge": 6.660541,
+    "utm32_ost": 336591,
+    "utm32_nord": 5675730,
+    "unsicherheit_m": 60,
+    "methode": "adresse",
     "sicherheit": "vermutet",
     "strasse": "Steinhausstraße",
-    "beschreibung": "zwischen Nr. 116 und 126",
+    "beschreibung": "Hausnummer 126 im Verzeichnis",
+    "fahrtrichtung": {
+     "ziel": "Broichstraße",
+     "peilung_grad": 127,
+     "unsicherheit_grad": 14
+    },
+    "verkehr": [
+     {
+      "text": "Ab der Einmündung Broichstraße Einbahnstraße in Richtung Südosten (weg vom Display), für Räder in beide Richtungen frei; Einmündung Karl-Schorn-Straße (verkehrsberuhigt) in Blickrichtung",
+      "quelle": {
+       "typ": "osm",
+       "stand": "2026-12-05",
+       "wege": [
+        15989071,
+        23235946,
+        23377853
+       ]
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",
@@ -787,24 +816,24 @@
       },
       "ort": "Mitte der Straße (85 Hausnummern)",
       "radius_m": 703,
-      "abstand_zum_ergebnis_m": 759,
+      "abstand_zum_ergebnis_m": 809,
       "verwendet": false,
       "widerspricht": false
      },
      {
-      "art": "zwischen_nr",
-      "text": "Steinhausstraße, zwischen Nr. 116 und 126",
+      "art": "adresse",
+      "text": "Steinhausstraße Höhe Nr. 126",
       "stufe": "vorschlag",
       "quelle": {
        "typ": "ris",
        "vorlage": "69/286/2024",
        "gremium": "Bezirksausschuss II - Nordstadt",
        "sitzung": "2024-06-26",
-       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209519&type=do",
-       "titel": "Offene Standortvorschläge für Dialog-Displays im Stadtbezirk II - Nordstadt"
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211173&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 5; in der Diskussion: Nr. 126 liege im Bereich der Einmündung der Karl-Schorn-Straße"
       },
-      "ort": "zwischen Nr. 116 und 126",
-      "radius_m": 78,
+      "ort": "Hausnummer 126 im Verzeichnis",
+      "radius_m": 30,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -1237,15 +1266,15 @@
   "102_Gierer Straße": {
    "ordner": "102_Gierer Straße",
    "standort": {
-    "breite": 51.135281,
-    "laenge": 6.732121,
-    "utm32_ost": 341336,
-    "utm32_nord": 5667314,
-    "unsicherheit_m": 303,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.134786,
+    "laenge": 6.731269,
+    "utm32_ost": 341274,
+    "utm32_nord": 5667261,
+    "unsicherheit_m": 60,
+    "methode": "kreuzung",
+    "sicherheit": "vermutet",
     "strasse": "Gierer Straße",
-    "beschreibung": "Mitte der Straße (83 Hausnummern)",
+    "beschreibung": "an der Kreuzung mit Am Josefshaus",
     "belege": [
      {
       "art": "strasse",
@@ -1257,6 +1286,24 @@
       },
       "ort": "Mitte der Straße (83 Hausnummern)",
       "radius_m": 303,
+      "abstand_zum_ergebnis_m": 81,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Gierer Straße (Höhe Am Josefshaus)",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/346/2025",
+       "gremium": "Bezirksausschuss VIII - Rosellen",
+       "sitzung": "2025-02-05",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 6"
+      },
+      "ort": "an der Kreuzung mit Am Josefshaus",
+      "radius_m": 47,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -2123,15 +2170,15 @@
   "110_Rosellener Kirchstraße": {
    "ordner": "110_Rosellener Kirchstraße",
    "standort": {
-    "breite": 51.129501,
-    "laenge": 6.72978,
-    "utm32_ost": 341152,
-    "utm32_nord": 5666677,
-    "unsicherheit_m": 412,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.129993,
+    "laenge": 6.728421,
+    "utm32_ost": 341059,
+    "utm32_nord": 5666734,
+    "unsicherheit_m": 60,
+    "methode": "kreuzung",
+    "sicherheit": "vermutet",
     "strasse": "Rosellener Kirchstraße",
-    "beschreibung": "Mitte der Straße (41 Hausnummern)",
+    "beschreibung": "an der Kreuzung mit Rosellener Schulstraße",
     "belege": [
      {
       "art": "strasse",
@@ -2143,6 +2190,24 @@
       },
       "ort": "Mitte der Straße (41 Hausnummern)",
       "radius_m": 412,
+      "abstand_zum_ergebnis_m": 110,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Rosellener Kirchstraße / Ecke Rosellener Schulstraße",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/346/2025",
+       "gremium": "Bezirksausschuss VIII - Rosellen",
+       "sitzung": "2025-02-05",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 6"
+      },
+      "ort": "an der Kreuzung mit Rosellener Schulstraße",
+      "radius_m": 51,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -2615,15 +2680,41 @@
   "115_Breite Straße": {
    "ordner": "115_Breite Straße",
    "standort": {
-    "breite": 51.196468,
-    "laenge": 6.687273,
-    "utm32_ost": 338413,
-    "utm32_nord": 5674215,
-    "unsicherheit_m": 400,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.198915,
+    "laenge": 6.682657,
+    "utm32_ost": 338099,
+    "utm32_nord": 5674498,
+    "unsicherheit_m": 60,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Breite Straße",
-    "beschreibung": "Mitte der Straße (145 Hausnummern)",
+    "beschreibung": "Hausnummer 132 im Verzeichnis",
+    "verkehr": [
+     {
+      "text": "Einbahnstraße für Kraftfahrzeuge; der Radverkehr aus der Gegenrichtung wird mitgemessen (Stellungnahme der Verwaltung)",
+      "zitat": "Hier sollte erwähnt werden, dass die Breite Straße zwar eine Einbahnstraße für Kraftfahrzeuge ist, aber der Radverkehr aus der Gegenrichtung kommend auch gemessen wird.",
+      "quelle": {
+       "typ": "mitteilung",
+       "vorlage": "69/0484/2026",
+       "sitzung": "2026-12-03",
+       "gremium": "Bezirksausschuss I - Innenstadt",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=255434&type=do"
+      }
+     },
+     {
+      "text": "Auf Höhe der Kreuzschule (Abschnitt Richtung Hermannsplatz): Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost), für Räder in Gegenrichtung frei",
+      "quelle": {
+       "typ": "osm",
+       "stand": "2026-12-04",
+       "wege": [
+        37804734,
+        1482447639,
+        83020281,
+        83020277
+       ]
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",
@@ -2635,6 +2726,24 @@
       },
       "ort": "Mitte der Straße (145 Hausnummern)",
       "radius_m": 400,
+      "abstand_zum_ergebnis_m": 422,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Breite Straße in Höhe Kreuzschule, FR Innenstadt",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/0424/2026",
+       "gremium": "Bezirksausschuss I - Innenstadt",
+       "sitzung": "2026-03-05",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/to0050.asp?__ktonr=264466",
+       "angabe": "Beschluss TOP 8; Wortlaut aus der Niederschrift, vom Betreiber dieses Repositories am 2026-12-04 übermittelt (im RIS noch nicht veröffentlicht)"
+      },
+      "ort": "Hausnummer 132 im Verzeichnis",
+      "radius_m": 30,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -2729,6 +2838,27 @@
      "verkehr_grad": 223,
      "unsicherheit_grad": 11
     },
+    "verkehr": [
+     {
+      "text": "Kreuzung mit der Vereinsstraße rund 50 m vor dem Display, in seiner Blickrichtung",
+      "quelle": {
+       "typ": "manuell",
+       "angabe": "Betreiber dieses Repositories, 2026-12-05: Entfernung zur Kreuzung und Blickrichtung des Displays bestätigt"
+      }
+     },
+     {
+      "text": "Kreuzung mit der Vereinsstraße (secondary) 48 m vom Display, Winkel zwischen den Straßen 78°",
+      "quelle": {
+       "typ": "osm",
+       "stand": "2026-12-05",
+       "wege": [
+        153023621,
+        813381520
+       ],
+       "angabe": "Knoten 269338015, vom Standort des Displays aus gerechnet (tools/osm_kreuzungen.py)"
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",
@@ -2750,7 +2880,7 @@
       "stufe": "manuell",
       "quelle": {
        "typ": "manuell",
-       "angabe": "Betreiber dieses Repositories, 2026-11-26, nach einem Hinweis zum Aufhängeort; die Unterlagen der Verwaltung nennen nur die Straße. gilt für den Einsatz ab dem Umhängen am 21.04.2026 (e-116-martinstrasse-dsd16734-tempo30-8); der Anfang der Datei davor gehört zur Deichstraße (docs/einsaetze.md)"
+       "angabe": "Betreiber dieses Repositories, 2026-11-26, nach einem Hinweis zum Aufhängeort; die Unterlagen der Verwaltung nennen nur die Straße. gilt für den Einsatz ab dem Umhängen am 21.04.2026 (e-116-martinstrasse-dsd16734-tempo30-8); der Anfang der Datei davor gehört zur Deichstraße (docs/auswertungen.md)"
       },
       "ort": "Laterne, Display über dem Gefahrzeichen „Kinder“",
       "radius_m": 10,
@@ -3812,6 +3942,19 @@
     "sicherheit": "benannt",
     "strasse": "Bataverstraße",
     "beschreibung": "Hausnummer 103 im Verzeichnis",
+    "verkehr": [
+     {
+      "text": "Zwei getrennte Richtungsfahrbahnen mit je einem Fahrstreifen; Radweg getrennt neben der Fahrbahn",
+      "quelle": {
+       "typ": "osm",
+       "stand": "2026-12-04",
+       "wege": [
+        23231513,
+        1050874122
+       ]
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",
@@ -4545,6 +4688,21 @@
     "sicherheit": "manuell korrigiert",
     "strasse": "Konrad-Adenauer-Ring",
     "beschreibung": "Hausnummer 67 im Verzeichnis",
+    "verkehr": [
+     {
+      "text": "Zwei getrennte Richtungsfahrbahnen mit je zwei bis drei Fahrstreifen; daneben je ein Radweg in Fahrtrichtung und Gehwege",
+      "quelle": {
+       "typ": "osm",
+       "stand": "2026-12-04",
+       "wege": [
+        398418236,
+        436933600,
+        183058630,
+        1077142469
+       ]
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",
@@ -4655,6 +4813,30 @@
     "sicherheit": "benannt",
     "strasse": "Breite Straße",
     "beschreibung": "Mitte der Straße (145 Hausnummern)",
+    "verkehr": [
+     {
+      "text": "Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost). Für Räder in Gegenrichtung frei im nordwestlichen Teil (Richtung Hermannsplatz); im mittleren Teil Fahrradstraße, als Einbahn ohne Freigabe der Gegenrichtung erfasst; im südöstlichen Teil (bis zur Friedrichstraße) als Einbahn auch für Räder erfasst. Wo an der Straße das Gerät hing, ist nicht bekannt.",
+      "quelle": {
+       "typ": "osm",
+       "stand": "2026-12-04",
+       "wege": [
+        37804734,
+        1482447639,
+        83020281,
+        83020277,
+        48546265,
+        18510963,
+        157796507,
+        157796504,
+        33061784,
+        1523985888,
+        1523985889,
+        846731889,
+        846731890
+       ]
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",
@@ -5183,6 +5365,18 @@
     "sicherheit": "benannt",
     "strasse": "Alte Uferstraße",
     "beschreibung": "Mitte der Straße (25 Hausnummern)",
+    "verkehr": [
+     {
+      "text": "Einbahnstraße für Kraftfahrzeuge, für Räder in Gegenrichtung frei",
+      "quelle": {
+       "typ": "osm",
+       "stand": "2026-12-04",
+       "wege": [
+        4816111
+       ]
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",
@@ -5735,15 +5929,15 @@
   "80_Kaarster Straße": {
    "ordner": "80_Kaarster Straße",
    "standort": {
-    "breite": 51.219318,
-    "laenge": 6.656888,
-    "utm32_ost": 336371,
-    "utm32_nord": 5676823,
+    "breite": 51.224322,
+    "laenge": 6.653046,
+    "utm32_ost": 336120,
+    "utm32_nord": 5677388,
     "unsicherheit_m": 60,
     "methode": "adresse",
     "sicherheit": "vermutet",
     "strasse": "Kaarster Straße",
-    "beschreibung": "Hausnummer 71 im Verzeichnis",
+    "beschreibung": "Hausnummer 125 im Verzeichnis",
     "belege": [
      {
       "art": "strasse",
@@ -5755,24 +5949,24 @@
       },
       "ort": "Mitte der Straße (308 Hausnummern)",
       "radius_m": 1098,
-      "abstand_zum_ergebnis_m": 966,
+      "abstand_zum_ergebnis_m": 359,
       "verwendet": false,
       "widerspricht": false
      },
      {
       "art": "adresse",
-      "text": "Kaarster Straße, Höhe Nr. 71, FR Kaarst",
+      "text": "Kaarster Straße Höhe Nr. 125, Kita Blaues Haus, Fahrtrichtung Kaarst",
       "stufe": "vorschlag",
       "quelle": {
        "typ": "ris",
        "vorlage": "69/286/2024",
        "gremium": "Bezirksausschuss II - Nordstadt",
        "sitzung": "2024-06-26",
-       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209519&type=do",
-       "titel": "Offene Standortvorschläge für Dialog-Displays im Stadtbezirk II - Nordstadt"
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211173&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 5"
       },
-      "ort": "Hausnummer 71 im Verzeichnis",
-      "radius_m": 30,
+      "ort": "Hausnummer 125 im Verzeichnis",
+      "radius_m": 48,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -5982,15 +6176,15 @@
   "84_Am Alten Bach": {
    "ordner": "84_Am Alten Bach",
    "standort": {
-    "breite": 51.137592,
-    "laenge": 6.751601,
-    "utm32_ost": 342706,
-    "utm32_nord": 5667530,
-    "unsicherheit_m": 517,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.140473,
+    "laenge": 6.747593,
+    "utm32_ost": 342436,
+    "utm32_nord": 5667858,
+    "unsicherheit_m": 60,
+    "methode": "kreuzung",
+    "sicherheit": "vermutet",
     "strasse": "Am Alten Bach",
-    "beschreibung": "Mitte der Straße (91 Hausnummern)",
+    "beschreibung": "an der Kreuzung mit Am Kaulacker",
     "beidseitige_messung": true,
     "belege": [
      {
@@ -6003,8 +6197,8 @@
       },
       "ort": "Mitte der Straße (91 Hausnummern)",
       "radius_m": 517,
-      "abstand_zum_ergebnis_m": 0,
-      "verwendet": true,
+      "abstand_zum_ergebnis_m": 426,
+      "verwendet": false,
       "widerspricht": false
      },
      {
@@ -6017,8 +6211,26 @@
       },
       "ort": "Mitte der Straße (91 Hausnummern)",
       "radius_m": 517,
-      "abstand_zum_ergebnis_m": 0,
+      "abstand_zum_ergebnis_m": 426,
       "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Am Alten Bach (im Bereich vor der Einmündung Am Kaulacker)",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/272/2024",
+       "gremium": "Bezirksausschuss VIII - Rosellen",
+       "sitzung": "2024-06-06",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209051&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "an der Kreuzung mit Am Kaulacker",
+      "radius_m": 49,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
       "widerspricht": false
      }
     ]
@@ -6697,15 +6909,15 @@
   "93_Föhrenstraße": {
    "ordner": "93_Föhrenstraße",
    "standort": {
-    "breite": 51.124359,
-    "laenge": 6.728703,
-    "utm32_ost": 341059,
-    "utm32_nord": 5666107,
-    "unsicherheit_m": 285,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.124383,
+    "laenge": 6.72889,
+    "utm32_ost": 341072,
+    "utm32_nord": 5666110,
+    "unsicherheit_m": 60,
+    "methode": "kreuzung",
+    "sicherheit": "vermutet",
     "strasse": "Föhrenstraße",
-    "beschreibung": "Mitte der Straße (50 Hausnummern)",
+    "beschreibung": "an der Kreuzung mit Eichenstraße",
     "belege": [
      {
       "art": "strasse",
@@ -6717,6 +6929,24 @@
       },
       "ort": "Mitte der Straße (50 Hausnummern)",
       "radius_m": 285,
+      "abstand_zum_ergebnis_m": 13,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Föhrenstraße / Ecke Eichenstraße",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/346/2025",
+       "gremium": "Bezirksausschuss VIII - Rosellen",
+       "sitzung": "2025-02-05",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=221945&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 6"
+      },
+      "ort": "an der Kreuzung mit Eichenstraße",
+      "radius_m": 53,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -6844,15 +7074,15 @@
   "96_An der Obererft": {
    "ordner": "96_An der Obererft",
    "standort": {
-    "breite": 51.18708,
-    "laenge": 6.6978,
-    "utm32_ost": 339115,
-    "utm32_nord": 5673148,
-    "unsicherheit_m": 413,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.189346,
+    "laenge": 6.698146,
+    "utm32_ost": 339147,
+    "utm32_nord": 5673400,
+    "unsicherheit_m": 231,
+    "methode": "zwischen_nr",
+    "sicherheit": "vermutet",
     "strasse": "An der Obererft",
-    "beschreibung": "Mitte der Straße (122 Hausnummern)",
+    "beschreibung": "zwischen Nr. 1 und 52",
     "belege": [
      {
       "art": "strasse",
@@ -6864,6 +7094,24 @@
       },
       "ort": "Mitte der Straße (122 Hausnummern)",
       "radius_m": 413,
+      "abstand_zum_ergebnis_m": 253,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "zwischen_nr",
+      "text": "An der Obererft, zwischen Haus Obererft und Nordkanalallee, FR Stadthalle",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/353/2025",
+       "gremium": "Bezirksausschuss I - Innenstadt",
+       "sitzung": "2025-02-26",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 9"
+      },
+      "ort": "zwischen Nr. 1 und 52",
+      "radius_m": 231,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -6887,15 +7135,15 @@
   "97_Preußenstraße": {
    "ordner": "97_Preußenstraße",
    "standort": {
-    "breite": 51.19049,
-    "laenge": 6.675357,
-    "utm32_ost": 337559,
-    "utm32_nord": 5673577,
-    "unsicherheit_m": 549,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.191628,
+    "laenge": 6.679634,
+    "utm32_ost": 337862,
+    "utm32_nord": 5673694,
+    "unsicherheit_m": 60,
+    "methode": "zwischen_nr",
+    "sicherheit": "vermutet",
     "strasse": "Preußenstraße",
-    "beschreibung": "Mitte der Straße (98 Hausnummern)",
+    "beschreibung": "zwischen Nr. 1 und 4",
     "belege": [
      {
       "art": "strasse",
@@ -6907,6 +7155,24 @@
       },
       "ort": "Mitte der Straße (98 Hausnummern)",
       "radius_m": 549,
+      "abstand_zum_ergebnis_m": 325,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "zwischen_nr",
+      "text": "Preußenstraße vor Bahnunterführung, FR Innenstadt",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/353/2025",
+       "gremium": "Bezirksausschuss I - Innenstadt",
+       "sitzung": "2025-02-26",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 9"
+      },
+      "ort": "zwischen Nr. 1 und 4",
+      "radius_m": 43,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false

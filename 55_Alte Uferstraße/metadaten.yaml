@@ -17,6 +17,12 @@ standort:
   sicherheit: "benannt"
   strasse: "Alte Uferstraße"
   beschreibung: "Mitte der Straße (25 Hausnummern)"
+  verkehr:
+    - text: "Einbahnstraße für Kraftfahrzeuge, für Räder in Gegenrichtung frei"
+      quelle:
+        typ: "osm"
+        stand: "2026-12-04"
+        wege: [4816111]
   belege:
     - art: "strasse"
       text: "Alte Uferstraße"

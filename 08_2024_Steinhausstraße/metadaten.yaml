@@ -8,15 +8,25 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "08_2024_Steinhausstraße"
 standort:
-  breite: 51.209217
-  laenge: 6.661025
-  utm32_ost: 336624
-  utm32_nord: 5675691
-  unsicherheit_m: 78
-  methode: "zwischen_nr"
+  breite: 51.209557
+  laenge: 6.660541
+  utm32_ost: 336591
+  utm32_nord: 5675730
+  unsicherheit_m: 60
+  methode: "adresse"
   sicherheit: "vermutet"
   strasse: "Steinhausstraße"
-  beschreibung: "zwischen Nr. 116 und 126"
+  beschreibung: "Hausnummer 126 im Verzeichnis"
+  fahrtrichtung:
+    ziel: "Broichstraße"
+    peilung_grad: 127
+    unsicherheit_grad: 14
+  verkehr:
+    - text: "Ab der Einmündung Broichstraße Einbahnstraße in Richtung Südosten (weg vom Display), für Räder in beide Richtungen frei; Einmündung Karl-Schorn-Straße (verkehrsberuhigt) in Blickrichtung"
+      quelle:
+        typ: "osm"
+        stand: "2026-12-05"
+        wege: [15989071, 23235946, 23377853]
   belege:
     - art: "strasse"
       text: "Steinhausstraße"
@@ -26,21 +36,21 @@ standort:
         name: "08_2024_Steinhausstraße"
       ort: "Mitte der Straße (85 Hausnummern)"
       radius_m: 703
-      abstand_zum_ergebnis_m: 759
+      abstand_zum_ergebnis_m: 809
       verwendet: false
       widerspricht: false
-    - art: "zwischen_nr"
-      text: "Steinhausstraße, zwischen Nr. 116 und 126"
+    - art: "adresse"
+      text: "Steinhausstraße Höhe Nr. 126"
       stufe: "vorschlag"
       quelle:
         typ: "ris"
         vorlage: "69/286/2024"
         gremium: "Bezirksausschuss II - Nordstadt"
         sitzung: "2024-06-26"
-        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209519&type=do"
-        titel: "Offene Standortvorschläge für Dialog-Displays im Stadtbezirk II - Nordstadt"
-      ort: "zwischen Nr. 116 und 126"
-      radius_m: 78
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211173&type=do"
+        angabe: "Niederschrift, Beschluss TOP 5; in der Diskussion: Nr. 126 liege im Bereich der Einmündung der Karl-Schorn-Straße"
+      ort: "Hausnummer 126 im Verzeichnis"
+      radius_m: 30
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false
