@@ -1,15 +1,18 @@
 # SPDX-License-Identifier: MIT
-"""Kreuzungen einer Messstraße aus OpenStreetMap (Overpass API): je Kreuzung die kreuzende Straße, die Entfernung vom Standort des
-Displays und den Winkel zwischen den Straßen. Hilfe für Fremdsignale (docs/verhalten.md, Signalquellen und Fremdsignale) und für
-Einträge mit art "verkehr" in belege/standort-hinweise.json; die Werte werden von Hand übernommen, mit Quelle osm und Tag der Abfrage.
+"""Kreuzungen einer Messstraße aus OpenStreetMap (Overpass API): je Kreuzung die Arme mit Richtung, Seite und Einbahnregel, die
+Entfernung vom Standort des Displays und die möglichen Ströme nach docs/kreuzungen.md (G, L+, L-, R+, R-, Q je Richtung).
 
-Die Entfernung ist nur so gut wie der Standort: bei "Mitte der Straße" (docs/standorte.md) sagt sie nichts über das Display.
+Ergebnisse werden von Hand nach belege/osm.json übernommen (ODbL, getrennt von den übrigen Belegen); --json gibt dafür einen fertigen
+Eintrag aus, mit Version und Zeitstempel der verwendeten OSM-Elemente. Die Entfernung ist nur so gut wie der Standort: bei "Mitte der
+Straße" (docs/standorte.md) sagt sie nichts über das Display.
 
-  python3 -I tools/osm_kreuzungen.py --punkt 51.1622501,6.6703125 --strasse Martinstraße [--radius 200]
+  python3 -I tools/osm_kreuzungen.py --punkt 51.1622501,6.6703125 --strasse Martinstraße [--radius 200] [--blick 51]
+  python3 -I tools/osm_kreuzungen.py ... --json KNOTEN     # Eintrag für belege/osm.json zu dieser Kreuzung
 
 Daten: © OpenStreetMap-Mitwirkende, ODbL (https://www.openstreetmap.org/copyright).
 """
 import argparse
+import datetime as dt
 import json
 import math
 import time
@@ -21,6 +24,9 @@ OVERPASS = "https://overpass-api.de/api/interpreter"
 UA = "datenauswertung/1.0"
 FAHRSTRASSEN = {"motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential", "living_street",
                 "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link", "service"}
+ARM_M = 15        # Richtung eines Arms: Peilung zum ersten Knoten mindestens so weit von der Kreuzung
+GERADEAUS = 30   # Arm unter anderem Namen gilt als Fortsetzung der Messstraße, wenn er höchstens so weit von der Geraden abweicht
+BLICKFELD = 45    # Kreuzung im Blickfeld, wenn ihre Peilung höchstens so weit von der Blickrichtung abweicht (Grad)
 
 
 def meter(a, b):
@@ -28,11 +34,14 @@ def meter(a, b):
     return ((b[1] - a[1]) * 111320 * math.cos(math.radians(a[0])), (b[0] - a[0]) * 110540)
 
 
-def abfragen(punkt, radius):
-    d_b, d_l = (radius + 300) / 110540, (radius + 300) / (111320 * math.cos(math.radians(punkt[0])))
-    q = (f'[out:json][timeout:60];way({punkt[0] - d_b},{punkt[1] - d_l},{punkt[0] + d_b},{punkt[1] + d_l})["highway"];out geom;')
+def peilung(a, b):
+    x, y = meter(a, b)
+    return math.degrees(math.atan2(x, y)) % 360
+
+
+def _post(q):
     req = urllib.request.Request(OVERPASS, data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": UA})
-    for versuch in range(4):  # der oeffentliche Server ist oft ausgelastet (429, 502, 504)
+    for versuch in range(4):  # der öffentliche Server ist oft ausgelastet (429, 502, 504)
         try:
             with urllib.request.urlopen(req, timeout=90) as r:
                 return json.load(r)["elements"]
@@ -42,39 +51,160 @@ def abfragen(punkt, radius):
             time.sleep(20 * (versuch + 1))
 
 
-def richtung(weg, i):
-    """Richtung (Einheitsvektor, Ost/Nord) des Wegs am Knoten i, aus den Nachbarknoten."""
-    g = weg["geometry"]
-    a, b = g[max(i - 1, 0)], g[min(i + 1, len(g) - 1)]
-    x, y = meter((a["lat"], a["lon"]), (b["lat"], b["lon"]))
-    n = math.hypot(x, y) or 1.0
-    return x / n, y / n
+def abfragen(punkt, radius):
+    d_b, d_l = (radius + 300) / 110540, (radius + 300) / (111320 * math.cos(math.radians(punkt[0])))
+    return _post(f'[out:json][timeout:60];way({punkt[0] - d_b},{punkt[1] - d_l},{punkt[0] + d_b},{punkt[1] + d_l})["highway"];out meta geom;')
 
 
-def kreuzungen(wege, punkt, strasse, radius):
+def knoten_meta(ids):
+    return {e["id"]: e for e in _post(f'[out:json][timeout:60];node(id:{",".join(str(i) for i in ids)});out meta;')} if ids else {}
+
+
+def _darf(weg, vorwaerts):
+    """Dürfen Kraftfahrzeuge den Weg in dieser Richtung befahren (vorwaerts = in Richtung der Knotenfolge)?"""
+    o = (weg.get("tags") or {}).get("oneway")
+    if weg.get("tags", {}).get("junction") == "roundabout" and o is None:
+        o = "yes"
+    if o in ("yes", "true", "1"):
+        return vorwaerts
+    if o == "-1":
+        return not vorwaerts
+    return True
+
+
+def arme(wege, knoten):
+    """Arme einer Kreuzung: je Weg durch den Knoten einer je Richtung, mit Name, Art, Peilung, Zufluss (in die Kreuzung) und Abfluss."""
+    out = []
+    for w in wege:
+        if w.get("tags", {}).get("highway") not in FAHRSTRASSEN or knoten not in w["nodes"]:
+            continue
+        i = w["nodes"].index(knoten)
+        g = w["geometry"]
+        k = (g[i]["lat"], g[i]["lon"])
+        for schritt in (-1, 1):
+            j = i + schritt
+            if not 0 <= j < len(g):
+                continue
+            while 0 <= j + schritt < len(g) and math.hypot(*meter(k, (g[j]["lat"], g[j]["lon"]))) < ARM_M:
+                j += schritt
+            vorwaerts = schritt == 1
+            out.append({"weg": w["id"], "version": w.get("version"), "zeitstempel": w.get("timestamp"),
+                        "name": w["tags"].get("name") or f'(ohne Namen, {w["tags"]["highway"]})', "art": w["tags"]["highway"],
+                        "peilung_grad": round(peilung(k, (g[j]["lat"], g[j]["lon"]))),
+                        "zufluss": _darf(w, not vorwaerts), "abfluss": _darf(w, vorwaerts)})
+    return out
+
+
+def _seite(peil, blick):
+    rel = (peil - blick) % 360
+    return "R" if 0 < rel < 180 else "L"
+
+
+def _abw(a, b):
+    return abs((a - b + 180) % 360 - 180)
+
+
+def messarme(armliste, strasse, punkt, kreuzung):
+    """(nah, fern, Querarme): nah = Arm der Messstraße zum Display; fern = Arm der Messstraße auf der anderen Seite, oder, wenn die Straße
+    dort den Namen wechselt, der Arm, der höchstens GERADEAUS Grad von der Geraden abweicht."""
+    zum_display = peilung(kreuzung, punkt)
+    mess = [a for a in armliste if a["name"] == strasse]
+    if not mess:
+        return None, None, armliste
+    nah = min(mess, key=lambda a: _abw(a["peilung_grad"], zum_display))
+    gerade = (nah["peilung_grad"] + 180) % 360
+    rest = [a for a in mess if a is not nah]
+    fern = min(rest, key=lambda a: _abw(a["peilung_grad"], gerade)) if rest else None
+    if fern is None:
+        kand = [a for a in armliste if a is not nah and _abw(a["peilung_grad"], gerade) <= GERADEAUS]
+        fern = min(kand, key=lambda a: _abw(a["peilung_grad"], gerade)) if kand else None
+    return nah, fern, [a for a in armliste if a is not nah and a is not fern]
+
+
+def _paare(n, f, seiten, seite_von, kommend):
+    """Ströme einer Richtung als Paare (Zufluss, Abfluss); n, f: Arme der Messstraße, seiten: Querarme. kommend gibt an, ob die Richtung
+    in den Arm n hinein (Fall 1 kommend, Fall 2 gehend) oder aus ihm heraus führt."""
+    s = []
+    def paar(name, a, b):
+        if a and b and a["zufluss"] and b["abfluss"]:
+            s.append({"strom": name, "von": a["name"], "nach": b["name"], "weg": (b if a is n or a is f else a)["weg"]})
+    if kommend:
+        paar("G", f, n)
+        for q in seiten:
+            paar(seite_von(q) + "+", q, n)
+    else:
+        paar("G", n, f)
+        for q in seiten:
+            paar(seite_von(q) + "-", n, q)
+    return s
+
+
+def stroeme(armliste, strasse, punkt, kreuzung):
+    """Ströme je Richtung nach docs/kreuzungen.md, für Fall 1 (Display blickt auf die Kreuzung) und Fall 2 (blickt von ihr weg).
+    nah = Arm der Messstraße zum Display, fern = Arm der Messstraße jenseits der Kreuzung. L und R: links und rechts in Blickrichtung
+    des Displays, für beide Richtungen gleich. Jeder Strom ist ein Paar (Zufluss, Abfluss)."""
+    nah, fern, seiten = messarme(armliste, strasse, punkt, kreuzung)
+    if nah is None:
+        return None
+    erg = {"form": "Ende" if not fern and len(seiten) <= 1 else ("T" if len(seiten) == 1 or not fern else "X" if len(seiten) == 2 else f"{len(seiten) + 2} Arme")}
+    for fall, blick in (("auf_die_kreuzung", (nah["peilung_grad"] + 180) % 360), ("von_der_kreuzung_weg", nah["peilung_grad"])):
+        sv = lambda q, blick=blick: _seite(q["peilung_grad"], blick)  # noqa: E731
+        if fall == "auf_die_kreuzung":
+            # kommend: in N hinein (G, L+, R+) und von F in die Querarme (L-, R-); gehend: aus N heraus (G, L-, R-) und in F hinein (L+, R+)
+            kommend = _paare(nah, fern, seiten, sv, True) + [x for x in _paare(fern, None, seiten, sv, False) if x["strom"] != "G"]
+            gehend = _paare(nah, fern, seiten, sv, False) + [x for x in _paare(fern, None, seiten, sv, True) if x["strom"] != "G"]
+            quer = [{"strom": "Q_" + sv(a) + sv(b), "von": a["name"], "nach": b["name"], "weg": a["weg"]}
+                    for a in seiten for b in seiten if a is not b and a["zufluss"] and b["abfluss"] and sv(a) != sv(b)]
+            erg[fall] = {"kommend": kommend + quer, "gehend": gehend + quer}
+        else:
+            # die Kreuzung liegt hinter dem Display: kommend fährt aus N heraus in die Kreuzung, gehend kommt aus ihr in N hinein
+            erg[fall] = {"kommend": _paare(nah, fern, seiten, sv, False), "gehend": _paare(nah, fern, seiten, sv, True)}
+    return erg
+
+
+def kreuzungen(wege, punkt, strasse, radius, blick=None):
     haupt = [w for w in wege if w.get("tags", {}).get("name") == strasse]
-    andere = [w for w in wege if w.get("tags", {}).get("name") != strasse and w.get("tags", {}).get("highway") in FAHRSTRASSEN]
     out = {}
     for h in haupt:
         for i, n in enumerate(h["nodes"]):
-            for w in andere:
-                if n not in w["nodes"]:
-                    continue
-                j = w["nodes"].index(n)
-                g = h["geometry"][i]
-                x, y = meter(punkt, (g["lat"], g["lon"]))
-                dist = math.hypot(x, y)
-                if dist > radius:
-                    continue
-                r1, r2 = richtung(h, i), richtung(w, j)
-                winkel = math.degrees(math.acos(min(1.0, abs(r1[0] * r2[0] + r1[1] * r2[1]))))
-                name = w["tags"].get("name") or f'(ohne Namen, {w["tags"]["highway"]})'
-                k = (n, name)
-                if k not in out:
-                    out[k] = {"knoten": n, "strasse": name, "art": w["tags"]["highway"], "entfernung_m": round(dist),
-                              "winkel_grad": round(winkel), "peilung_grad": round(math.degrees(math.atan2(x, y)) % 360),
-                              "breite": g["lat"], "laenge": g["lon"], "wege": sorted({h["id"], w["id"]})}
+            if n in out:
+                continue
+            al = arme(wege, n)
+            if not any(a["name"] != strasse for a in al):
+                continue
+            g = h["geometry"][i]
+            k = (g["lat"], g["lon"])
+            dist = math.hypot(*meter(punkt, k))
+            if dist > radius:
+                continue
+            p = round(peilung(punkt, k))
+            nah, fern, quer = messarme(al, strasse, punkt, k)
+            mess = [a for a in (nah, fern) if a]
+            if not quer:  # nur Namenswechsel der Messstraße
+                continue
+            # spitzer Winkel zwischen Querarm und Messstraße (90 = rechtwinklig); bei mehreren Querarmen der spitzeste
+            winkel = min(min(abs((a["peilung_grad"] - m["peilung_grad"] + 90) % 180 - 90) for m in mess) for a in quer) if mess and quer else None
+            e = {"knoten": n, "breite": k[0], "laenge": k[1], "entfernung_m": round(dist), "peilung_grad": p,
+                 "winkel_grad": None if winkel is None else round(winkel),
+                 "quer": sorted({a["name"] for a in quer}), "fortsetzung": fern["name"] if fern and fern["name"] != strasse else None, "arme": al, "stroeme": stroeme(al, strasse, punkt, k)}
+            if blick is not None:
+                abw = abs((p - blick + 180) % 360 - 180)
+                e["im_blickfeld"] = abw <= BLICKFELD
+                e["fall"] = "auf_die_kreuzung" if abw <= 90 else "von_der_kreuzung_weg"
+            out[n] = e
     return sorted(out.values(), key=lambda k: k["entfernung_m"])
+
+
+def eintrag(k, strasse, punkt, meta):
+    """Eintrag für belege/osm.json: Kreuzung mit Elementversionen (wie eine Paketsperre), ohne Benutzerangaben der Mapper."""
+    m = meta.get(k["knoten"], {})
+    return {"art": "kreuzung", "strasse": strasse, "stand": dt.date.today().isoformat(),
+            "punkt": list(punkt), "knoten": {"id": k["knoten"], "version": m.get("version"), "zeitstempel": m.get("timestamp")},
+            "entfernung_m": k["entfernung_m"], "peilung_grad": k["peilung_grad"], "winkel_grad": k["winkel_grad"],
+            "form": (k["stroeme"] or {}).get("form"), "fall": k.get("fall"), "fortsetzung": k["fortsetzung"],
+            "arme": [{x: a[x] for x in ("weg", "version", "zeitstempel", "name", "art", "peilung_grad", "zufluss", "abfluss")} for a in k["arme"]],
+            "stroeme": {f: {r: [x["strom"] + ": " + x["von"] + " → " + x["nach"] for x in st[r]] for r in ("kommend", "gehend")}
+                        for f, st in (k["stroeme"] or {}).items() if f != "form" and (not k.get("fall") or f == k["fall"])}}
 
 
 def main():
@@ -82,11 +212,25 @@ def main():
     ap.add_argument("--punkt", required=True, help="Breite,Länge des Displays")
     ap.add_argument("--strasse", required=True, help="Name der Messstraße in OSM")
     ap.add_argument("--radius", type=float, default=200)
+    ap.add_argument("--blick", type=float, help="Blickrichtung des Displays in Grad (0 = Nord), wenn bekannt")
+    ap.add_argument("--json", type=int, metavar="KNOTEN", help="Eintrag für belege/osm.json zu dieser Kreuzung ausgeben")
     a = ap.parse_args()
     punkt = tuple(float(v) for v in a.punkt.split(","))
-    for k in kreuzungen(abfragen(punkt, a.radius), punkt, a.strasse, a.radius):
-        print(f'{k["entfernung_m"]:5} m  Peilung {k["peilung_grad"]:3}°  Winkel {k["winkel_grad"]:2}°  {k["strasse"]} ({k["art"]})  '
-              f'Knoten {k["knoten"]}, Wege {k["wege"]}')
+    ks = kreuzungen(abfragen(punkt, a.radius), punkt, a.strasse, a.radius, a.blick)
+    if a.json:
+        k = next(k for k in ks if k["knoten"] == a.json)
+        print(json.dumps(eintrag(k, a.strasse, punkt, knoten_meta([k["knoten"]])), ensure_ascii=False))
+        return
+    for k in ks:
+        bf = "" if "im_blickfeld" not in k else ("  im Blickfeld" if k["im_blickfeld"] else "  nicht im Blickfeld")
+        print(f'{k["entfernung_m"]:5} m  Peilung {k["peilung_grad"]:3}°  Winkel {k["winkel_grad"]}°  {", ".join(k["quer"])}  '
+              f'Form {(k["stroeme"] or {}).get("form")}  Knoten {k["knoten"]}{bf}' + (f'  (geradeaus weiter als {k["fortsetzung"]})' if k["fortsetzung"] else ""))
+        for f, st in (k["stroeme"] or {}).items():
+            if f == "form" or (k.get("fall") and f != k["fall"]):
+                continue
+            print(f'        Fall {"1, Display blickt auf die Kreuzung" if f == "auf_die_kreuzung" else "2, Display blickt von ihr weg"}:')
+            for r in ("kommend", "gehend"):
+                print(f'          {r:8}: ' + "; ".join(f'{x["strom"]} ({x["von"]} → {x["nach"]})' for x in st[r]))
 
 
 if __name__ == "__main__":
