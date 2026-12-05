@@ -8,15 +8,16 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "07_2024_ Einsteinstraße"
 standort:
-  breite: 51.183444
-  laenge: 6.671842
-  utm32_ost: 337289
-  utm32_nord: 5672801
-  unsicherheit_m: 223
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.183103
+  laenge: 6.672003
+  utm32_ost: 337299
+  utm32_nord: 5672763
+  unsicherheit_m: 150
+  methode: "adresse"
+  sicherheit: "vermutet"
   strasse: "Einsteinstraße"
-  beschreibung: "Mitte der Straße (115 Hausnummern)"
+  beschreibung: "Hausnummer 11 im Verzeichnis und Hausnummer 90–114 im Verzeichnis"
+  widerspruch: "Angaben schließen sich aus (Einsteinstraße Höhe Kinderspielplatz; Einsteinstraße Höhe Kinderspielplatz); der Kreis umfasst beide"
   beidseitige_messung: true
   belege:
     - art: "strasse"
@@ -27,7 +28,37 @@ standort:
         name: "07_2024_ Einsteinstraße"
       ort: "Mitte der Straße (115 Hausnummern)"
       radius_m: 223
-      abstand_zum_ergebnis_m: 0
+      abstand_zum_ergebnis_m: 39
+      verwendet: false
+      widerspricht: false
+    - art: "adresse"
+      text: "Einsteinstraße Höhe Kinderspielplatz"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/271/2024"
+        gremium: "Bezirksausschuss I - Innenstadt"
+        sitzung: "2024-06-19"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=208294&type=do"
+        angabe: "Anlage „Offene Standortvorschläge“; der Beschluss (Niederschrift, TOP 7) nennt nur die Straße"
+      ort: "Hausnummer 11 im Verzeichnis"
+      radius_m: 30
+      abstand_zum_ergebnis_m: 120
+      verwendet: true
+      widerspricht: false
+    - art: "adresse"
+      text: "Einsteinstraße Höhe Kinderspielplatz"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/271/2024"
+        gremium: "Bezirksausschuss I - Innenstadt"
+        sitzung: "2024-06-19"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=208294&type=do"
+        angabe: "Anlage „Offene Standortvorschläge“; der Beschluss (Niederschrift, TOP 7) nennt nur die Straße"
+      ort: "Hausnummer 90–114 im Verzeichnis"
+      radius_m: 87
+      abstand_zum_ergebnis_m: 63
       verwendet: true
       widerspricht: false
 messungen:

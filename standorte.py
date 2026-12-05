@@ -559,6 +559,11 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=(), messzeit=None
             gesehen.add(k)
             eindeutig.append(h)
     alle = eindeutig
+    # Messzeit von Hand (Hinweis der Art messzeit, aus den eigenen Auswertungen): geht der uebergebenen vor
+    mz = [h for h in alle if h["art"] == "messzeit"]
+    if mz:
+        messzeit = (min(h["von"] for h in mz), max(h["bis"] for h in mz))
+        alle = [h for h in alle if h["art"] != "messzeit"]
     bewertet, verworfen = [], []
     passend = []
     for h in alle:
@@ -608,6 +613,9 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=(), messzeit=None
     if kandidaten:
         gewaehlt, benutzt, widerspruch = _waehle_vorschlag(kandidaten)
         gewaehlt = dict(gewaehlt, radius_m=max(gewaehlt["radius_m"], ANNAHMEN["vorschlag_min_m"]))
+        if haupt is not None and gewaehlt["radius_m"] >= haupt["radius_m"]:
+            kandidaten, widerspruch = [], []  # der Kreis um widersprechende Vorschlaege ist nicht genauer als die feste Angabe
+    if kandidaten:
         vermutet = True
         if haupt is None:
             haupt = benutzt[0]

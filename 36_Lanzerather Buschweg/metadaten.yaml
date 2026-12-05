@@ -8,15 +8,16 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "36_Lanzerather Buschweg"
 standort:
-  breite: 51.175607
-  laenge: 6.634383
-  utm32_ost: 334643
-  utm32_nord: 5672014
-  unsicherheit_m: 60
-  methode: "adresse"
-  sicherheit: "vermutet"
+  breite: 51.176396
+  laenge: 6.636427
+  utm32_ost: 334789
+  utm32_nord: 5672097
+  unsicherheit_m: 769
+  methode: "strasse"
+  sicherheit: "benannt"
   strasse: "Lanzerather Buschweg"
-  beschreibung: "Hausnummer 101 im Verzeichnis"
+  beschreibung: "Mitte der Straße (56 Hausnummern)"
+  mehrdeutig: "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen"
   belege:
     - art: "strasse"
       text: "Lanzerather Buschweg"
@@ -26,24 +27,13 @@ standort:
         name: "36_Lanzerather Buschweg"
       ort: "Mitte der Straße (56 Hausnummern)"
       radius_m: 769
-      abstand_zum_ergebnis_m: 168
-      verwendet: false
-      widerspricht: false
-    - art: "adresse"
-      text: "geplanter Standort in Höhe der Hausnummer 101 kurz vor Ende der Straße (2023 stattdessen am Ende der Straße installiert)"
-      stufe: "vorschlag"
-      quelle:
-        typ: "ris"
-        vorlage: "Antrag SPD und BÜNDNIS 90/DIE GRÜNEN"
-        gremium: "Bezirksausschuss IV - Holzheim"
-        sitzung: "2024-03-05"
-        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=203100&type=do"
-        titel: "Einsatz von Dialog-Displays in Holzheim/Grefrath"
-      ort: "Hausnummer 101 im Verzeichnis"
-      radius_m: 30
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false
+  nicht_verwendet:
+    - hinweis: "im September 2023 entgegen des geplanten Standortes in Höhe der Hausnummer 101 kurz vor Ende der Straße installiert, bis Dezember 2023 nicht im Einsatz"
+      art: "adresse"
+      grund: "gilt für 2023-09-01 bis 2023-12-31, gemessen wurde 2024-04-22 bis 2024-07-24"
 messungen:
   - datei: "DSD 14178 325er.dsd"
     geraet:

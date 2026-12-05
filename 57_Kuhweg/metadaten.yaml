@@ -29,6 +29,10 @@ standort:
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false
+  nicht_verwendet:
+    - hinweis: "Ein „Dialog-Display“ war bereits auf Höhe der Hausnummer 42 eingesetzt"
+      art: "adresse"
+      grund: "gilt für 2021-01-01 bis 2023-07-25, gemessen wurde 2023-10-19 bis 2023-11-16"
 messungen:
   - datei: "_8.dsd"
     geraet:

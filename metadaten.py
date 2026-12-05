@@ -413,13 +413,18 @@ def eintrag(block, bew, datei=None):
 
 def standort_von(rel, messungen, verz, hinweise, tage=()):
     """Koordinaten und Unsicherheit des Standortordners (standorte.py), aus Ordnername, Mitteilungen und weiteren Hinweisen.
-    tage: Tage mit Messwerten (glaubwuerdige Uhr) aller Dateien des Ordners; Hinweise fuer einen anderen Zeitraum zaehlen nicht."""
+    Messzeit, gegen die Hinweise mit Zeitraum geprueft werden: der Erfassungszeitraum der Verwaltung, sonst die Tage mit Messwerten
+    (glaubwuerdige Uhr) aller Dateien des Ordners; ein Hinweis der Art messzeit geht beidem vor (standorte.bestimme)."""
     if verz is None:
         return None
     ver = [v for m in messungen for v in m["verwaltung"]]
     fr = sorted({v["fahrtrichtung"] for v in ver if v.get("fahrtrichtung")})
     texte = sorted({v["bezeichnung"] for v in ver if v.get("bezeichnung")})
-    messzeit = (min(tage).isoformat(), max(tage).isoformat()) if tage else None
+    zr = [v["zeitraum"] for v in ver if v.get("zeitraum")]
+    if zr:  # die Tage einer Datei gehoeren am Anfang oft noch zum vorigen Standort (docs/auswertungen.md)
+        messzeit = (min(z[0] for z in zr), max(z[1] for z in zr))
+    else:
+        messzeit = (min(tage).isoformat(), max(tage).isoformat()) if tage else None
     return standorte.bestimme(rel, verz, hinweise.get(rel, []), fr, texte, messzeit=messzeit)
 
 

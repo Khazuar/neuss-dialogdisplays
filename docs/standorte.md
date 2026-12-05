@@ -60,13 +60,17 @@ innerhalb ihres Bereichs (bei einer ganzen Straße: bei einem ihrer Häuser), be
 Ein **Vorschlag** macht die Lage nur genauer, wenn er im Kreis der festen Angaben liegt und auch mit seinem Mindestradius von 60 m kleiner
 ist. Gibt es eine berichtete Lage, zählt kein Vorschlag: Wer berichtet, wo das Gerät hing, beschreibt die Ausführung, und die kann vom Plan
 abweichen. Unter mehreren Vorschlägen gilt der **neueste** (Datum der Sitzung, `quelle.sitzung`); die älteren stehen mit `widerspricht` in
-den Belegen, wenn sie woanders liegen. Widersprechen sich gleich alte Vorschläge, umfasst der Kreis beide.
+den Belegen, wenn sie woanders liegen. Widersprechen sich gleich alte Vorschläge, umfasst der Kreis beide; ist dieser Kreis nicht kleiner als der der festen Angabe, gilt die feste Angabe.
 
-**Zeit.** Ein Hinweis gilt für eine bestimmte Zeit, der Ordner hat eine Messzeit (erster bis letzter Tag mit Messwerten, glaubwürdige Uhr,
-aller Dateien des Ordners). Ein Hinweis mit `zeitraum` (`["2023-09-01", "2023-12-15"]`, zum Beispiel ein früherer Einsatz am selben Ort)
+**Zeit.** Ein Hinweis gilt für eine bestimmte Zeit, der Ordner hat eine Messzeit. Sie ist, in dieser Reihenfolge: ein Hinweis der Art
+`messzeit` (von Hand, aus der eigenen Auswertung, `quelle.eigen_id`), der Erfassungszeitraum der Verwaltung, sonst erster bis letzter Tag
+mit Messwerten und glaubwürdiger Uhr aller Dateien des Ordners. Ein Hinweis mit `zeitraum` (`["2023-09-01", "2023-12-15"]`, zum Beispiel ein früherer Einsatz am selben Ort)
 zählt nur, wenn er die Messzeit berührt; ein Vorschlag, der erst nach dem Ende der Messung beschlossen wurde, zählt nicht. Beide stehen dann
 mit Grund unter `nicht_verwendet`. Weil der Anfang einer Datei oft noch zum vorigen Standort gehört ([auswertungen.md](auswertungen.md)),
-ist die Messzeit eher zu lang; ein Hinweis wird also eher behalten als verworfen.
+ist die Messzeit aus den Dateitagen eher zu lang; ein Hinweis wird also eher behalten als verworfen. Beim Kuhweg gehören die gültigen Tage
+der Datei (Juli bis September 2023) zur vorigen Messstelle, gemessen wurde am Kuhweg im Oktober und November 2023 (`e-57-kuhweg-8`). Darum
+steht dort ein Hinweis `messzeit`; die Angabe „bereits auf Höhe der Hausnummer 42 eingesetzt“ aus einem Antrag vom Juli 2023 bezieht sich auf
+die Zeit davor und bestimmt die Lage nicht.
 
 **Abstand.** Eine Angabe wie „gut 200 Meter von der Grundschule entfernt“ nennt einen Bezugspunkt, aber keine Richtung. Sie steht als Hinweis
 auf den Bezugspunkt mit `abstand_m: 200`; der Kreis wird um diesen Abstand größer. Er enthält dann auch den Bezugspunkt selbst, der laut
@@ -104,27 +108,27 @@ nur bei der Feldstraße, bei den anderen beiden ist die ganze Straße genauer.
 
 ## Ergebnis
 
-94 Standortordner, alle mit Standort. Der Radius liegt zwischen 30 und 1.387 m, im Median bei 234 m.
+94 Standortordner, alle mit Standort. Der Radius liegt zwischen 10 und 1.104 m, im Median bei 130 m.
 
 | Hinweis | Ordner | `sicherheit` |
 |---------|--------|--------------|
 | `punkt` | 1 | manuell korrigiert |
-| `adresse` | 13 | 6 benannt (Hausnummer im Ordnernamen oder Bericht), 1 manuell korrigiert, 6 vermutet (Vorschlag) |
-| `zwischen_nr` | 1 | vermutet |
-| `kreuzung` | 3 | benannt |
-| `zwischen_strassen` | 2 | benannt |
-| `strasse` | 75 | 74 benannt, 1 widersprüchlich |
+| `adresse` | 21 | 6 benannt (Hausnummer im Ordnernamen oder Bericht), 1 manuell korrigiert, 14 vermutet (Vorschlag) |
+| `zwischen_nr` | 4 | vermutet |
+| `kreuzung` | 12 | 3 benannt, 1 berichtet, 8 vermutet |
+| `zwischen_strassen` | 4 | 2 benannt, 2 vermutet |
+| `strasse` | 52 | 51 benannt, 1 widersprüchlich |
 
 | Radius bis | Ordner |
 |------------|--------|
-| 50 m | 9 |
-| 100 m | 27 |
-| 200 m | 43 |
-| 300 m | 60 |
-| 500 m | 75 |
-| 1.000 m | 89 |
+| 50 m | 10 |
+| 100 m | 42 |
+| 200 m | 61 |
+| 300 m | 77 |
+| 500 m | 86 |
+| 1.000 m | 93 |
 
-Bei 75 von 94 Ordnern steht nur die Straße fest. Das ist der Kern der Unsicherheit: Der Radius ist dann die Ausdehnung der Straße,
+Bei 52 von 94 Ordnern steht nur die Straße fest. Das ist der Kern der Unsicherheit: Der Radius ist dann die Ausdehnung der Straße,
 nicht ein Messfehler. Eine Hausnummer, „Ecke“, „Höhe“ oder „zwischen“ im Namen verkleinert ihn auf 30 bis 110 m.
 
 ## Format
@@ -175,7 +179,7 @@ laden keine Kartenkacheln und verweisen nur auf OpenStreetMap.
   dieser Zeit versetzt worden sein, und ein Ordner enthält mitunter mehrere Dateien aus verschiedenen Zeiträumen. Der Standort gilt für den Ordner
   als Ganzes. Ein Beispiel für Abweichungen vom Plan ist der Lanzerather Buschweg: Laut Antrag der Fraktionen (März 2024) hing das Gerät von September
   bis Dezember 2023 „entgegen des geplanten Standortes in Höhe der Hausnummer 101 kurz vor Ende der Straße“ (Nr. 101 ist das vorletzte Haus) und
-  war dort nicht im Einsatz. Die Messung im Ordner stammt von April bis September 2024; der Hinweis gilt für den früheren Einsatz (`zeitraum`) und
+  war dort nicht im Einsatz. Die Messung im Ordner stammt von April bis Juli 2024; der Hinweis gilt für den früheren Einsatz (`zeitraum`) und
   bestimmt die Lage nicht. Wo das Gerät 2024 hing, steht nirgends.
 - **Gleichnamige Straßen** in anderen Stadtteilen sind nur dort getrennt, wo die Häuser mehr als 400 m auseinander liegen. Eine Hausnummer, die in zwei
   Abschnitten vorkommt, wird als `mehrdeutig` mit einem entsprechend großen Kreis geführt.

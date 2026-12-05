@@ -564,15 +564,16 @@
   "07_2024_ Einsteinstraße": {
    "ordner": "07_2024_ Einsteinstraße",
    "standort": {
-    "breite": 51.183444,
-    "laenge": 6.671842,
-    "utm32_ost": 337289,
-    "utm32_nord": 5672801,
-    "unsicherheit_m": 223,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.183103,
+    "laenge": 6.672003,
+    "utm32_ost": 337299,
+    "utm32_nord": 5672763,
+    "unsicherheit_m": 150,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Einsteinstraße",
-    "beschreibung": "Mitte der Straße (115 Hausnummern)",
+    "beschreibung": "Hausnummer 11 im Verzeichnis und Hausnummer 90–114 im Verzeichnis",
+    "widerspruch": "Angaben schließen sich aus (Einsteinstraße Höhe Kinderspielplatz; Einsteinstraße Höhe Kinderspielplatz); der Kreis umfasst beide",
     "beidseitige_messung": true,
     "belege": [
      {
@@ -585,7 +586,43 @@
       },
       "ort": "Mitte der Straße (115 Hausnummern)",
       "radius_m": 223,
-      "abstand_zum_ergebnis_m": 0,
+      "abstand_zum_ergebnis_m": 39,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Einsteinstraße Höhe Kinderspielplatz",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/271/2024",
+       "gremium": "Bezirksausschuss I - Innenstadt",
+       "sitzung": "2024-06-19",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=208294&type=do",
+       "angabe": "Anlage „Offene Standortvorschläge“; der Beschluss (Niederschrift, TOP 7) nennt nur die Straße"
+      },
+      "ort": "Hausnummer 11 im Verzeichnis",
+      "radius_m": 30,
+      "abstand_zum_ergebnis_m": 120,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Einsteinstraße Höhe Kinderspielplatz",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/271/2024",
+       "gremium": "Bezirksausschuss I - Innenstadt",
+       "sitzung": "2024-06-19",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=208294&type=do",
+       "angabe": "Anlage „Offene Standortvorschläge“; der Beschluss (Niederschrift, TOP 7) nennt nur die Straße"
+      },
+      "ort": "Hausnummer 90–114 im Verzeichnis",
+      "radius_m": 87,
+      "abstand_zum_ergebnis_m": 63,
       "verwendet": true,
       "widerspricht": false
      }
@@ -1486,16 +1523,15 @@
   "104_Bonner Straße": {
    "ordner": "104_Bonner Straße",
    "standort": {
-    "breite": 51.173994,
-    "laenge": 6.749368,
-    "utm32_ost": 342674,
-    "utm32_nord": 5671582,
-    "unsicherheit_m": 1387,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.171385,
+    "laenge": 6.754807,
+    "utm32_ost": 343045,
+    "utm32_nord": 5671280,
+    "unsicherheit_m": 60,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Bonner Straße",
-    "beschreibung": "Mitte der Straße (85 Hausnummern)",
-    "mehrdeutig": "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen",
+    "beschreibung": "Hausnummer 239–241 im Verzeichnis",
     "belege": [
      {
       "art": "strasse",
@@ -1507,6 +1543,24 @@
       },
       "ort": "Mitte der Straße (85 Hausnummern)",
       "radius_m": 1387,
+      "abstand_zum_ergebnis_m": 478,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Bonner Straße FR Uedesheim im Bereich der Ortseinfahrt Grimlinghausen",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/354/2025",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2025-03-11",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=224196&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "Hausnummer 239–241 im Verzeichnis",
+      "radius_m": 35,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -1835,6 +1889,42 @@
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Konradstraße im Bereich der Grundschule",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/354/2025",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2025-03-11",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=224196&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "Hausnummer 22–30 im Verzeichnis",
+      "radius_m": 111,
+      "abstand_zum_ergebnis_m": 64,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "das Dialog Display auf der Konradstraße 2025 nicht, wie angemerkt, auf Höhe der Grundschule, sondern gut 200 Meter von dieser entfernt",
+      "stufe": "berichtet",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/0429/2026",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2026-03-26",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=243952&type=do",
+       "angabe": "Niederschrift, Diskussion zu TOP 7"
+      },
+      "ort": "Hausnummer 22–30 im Verzeichnis, Abstand bis 200 m",
+      "radius_m": 311,
+      "abstand_zum_ergebnis_m": 64,
+      "verwendet": false,
+      "widerspricht": false
      }
     ]
    },
@@ -1948,15 +2038,15 @@
   "109_Ruhrstraße": {
    "ordner": "109_Ruhrstraße",
    "standort": {
-    "breite": 51.161842,
-    "laenge": 6.736791,
-    "utm32_ost": 341753,
-    "utm32_nord": 5670258,
-    "unsicherheit_m": 778,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.162305,
+    "laenge": 6.735966,
+    "utm32_ost": 341697,
+    "utm32_nord": 5670311,
+    "unsicherheit_m": 192,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Ruhrstraße",
-    "beschreibung": "Mitte der Straße (47 Hausnummern)",
+    "beschreibung": "Hausnummer 13–38 im Verzeichnis",
     "belege": [
      {
       "art": "strasse",
@@ -1968,6 +2058,24 @@
       },
       "ort": "Mitte der Straße (47 Hausnummern)",
       "radius_m": 778,
+      "abstand_zum_ergebnis_m": 77,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Ruhrstraße vor der Geschwister Scholl Schule, beidseitig",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/352/2025",
+       "gremium": "Bezirksausschuss V - Norf",
+       "sitzung": "2025-02-25",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=227931&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "Hausnummer 13–38 im Verzeichnis",
+      "radius_m": 192,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -3169,15 +3277,20 @@
   "118_Ruhrstraße": {
    "ordner": "118_Ruhrstraße",
    "standort": {
-    "breite": 51.161842,
-    "laenge": 6.736791,
-    "utm32_ost": 341753,
-    "utm32_nord": 5670258,
-    "unsicherheit_m": 778,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.16098,
+    "laenge": 6.737593,
+    "utm32_ost": 341806,
+    "utm32_nord": 5670160,
+    "unsicherheit_m": 60,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Ruhrstraße",
-    "beschreibung": "Mitte der Straße (47 Hausnummern)",
+    "beschreibung": "Hausnummer 38 im Verzeichnis",
+    "fahrtrichtung": {
+     "ziel": "Am Sandhof",
+     "peilung_grad": 325,
+     "unsicherheit_grad": 23
+    },
     "belege": [
      {
       "art": "strasse",
@@ -3189,6 +3302,24 @@
       },
       "ort": "Mitte der Straße (47 Hausnummern)",
       "radius_m": 778,
+      "abstand_zum_ergebnis_m": 111,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Ruhrstraße Höhe Grundschule, FR „Am Sandhof“",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/0428/2026",
+       "gremium": "Bezirksausschuss V - Norf",
+       "sitzung": "2026-03-18",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=243950&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 6"
+      },
+      "ort": "Hausnummer 38 im Verzeichnis",
+      "radius_m": 30,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -3762,15 +3893,15 @@
   "15_2024_Martinusstraße": {
    "ordner": "15_2024_Martinusstraße",
    "standort": {
-    "breite": 51.16765,
-    "laenge": 6.787364,
-    "utm32_ost": 345309,
-    "utm32_nord": 5670796,
-    "unsicherheit_m": 237,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.169082,
+    "laenge": 6.789675,
+    "utm32_ost": 345475,
+    "utm32_nord": 5670950,
+    "unsicherheit_m": 60,
+    "methode": "kreuzung",
+    "sicherheit": "vermutet",
     "strasse": "Martinusstraße",
-    "beschreibung": "Mitte der Straße (30 Hausnummern)",
+    "beschreibung": "an der Kreuzung mit Wahlscheider Weg",
     "belege": [
      {
       "art": "strasse",
@@ -3782,6 +3913,24 @@
       },
       "ort": "Mitte der Straße (30 Hausnummern)",
       "radius_m": 237,
+      "abstand_zum_ergebnis_m": 227,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Martinusstraße; Höhe Übergang zur Spielstraße (der Beschluss von 2026 nennt diese Stelle „Martinusstraße Ecke Wahlscheider Weg (Einfahrt Spielstraße)“)",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/279/2024",
+       "gremium": "Bezirksausschuss VII - Uedesheim",
+       "sitzung": "2024-06-18",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209828&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "an der Kreuzung mit Wahlscheider Weg",
+      "radius_m": 50,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -4691,15 +4840,16 @@
   "36_Lanzerather Buschweg": {
    "ordner": "36_Lanzerather Buschweg",
    "standort": {
-    "breite": 51.175607,
-    "laenge": 6.634383,
-    "utm32_ost": 334643,
-    "utm32_nord": 5672014,
-    "unsicherheit_m": 60,
-    "methode": "adresse",
-    "sicherheit": "vermutet",
+    "breite": 51.176396,
+    "laenge": 6.636427,
+    "utm32_ost": 334789,
+    "utm32_nord": 5672097,
+    "unsicherheit_m": 769,
+    "methode": "strasse",
+    "sicherheit": "benannt",
     "strasse": "Lanzerather Buschweg",
-    "beschreibung": "Hausnummer 101 im Verzeichnis",
+    "beschreibung": "Mitte der Straße (56 Hausnummern)",
+    "mehrdeutig": "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen",
     "belege": [
      {
       "art": "strasse",
@@ -4711,27 +4861,16 @@
       },
       "ort": "Mitte der Straße (56 Hausnummern)",
       "radius_m": 769,
-      "abstand_zum_ergebnis_m": 168,
-      "verwendet": false,
-      "widerspricht": false
-     },
-     {
-      "art": "adresse",
-      "text": "geplanter Standort in Höhe der Hausnummer 101 kurz vor Ende der Straße (2023 stattdessen am Ende der Straße installiert)",
-      "stufe": "vorschlag",
-      "quelle": {
-       "typ": "ris",
-       "vorlage": "Antrag SPD und BÜNDNIS 90/DIE GRÜNEN",
-       "gremium": "Bezirksausschuss IV - Holzheim",
-       "sitzung": "2024-03-05",
-       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=203100&type=do",
-       "titel": "Einsatz von Dialog-Displays in Holzheim/Grefrath"
-      },
-      "ort": "Hausnummer 101 im Verzeichnis",
-      "radius_m": 30,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
+     }
+    ],
+    "nicht_verwendet": [
+     {
+      "hinweis": "im September 2023 entgegen des geplanten Standortes in Höhe der Hausnummer 101 kurz vor Ende der Straße installiert, bis Dezember 2023 nicht im Einsatz",
+      "art": "adresse",
+      "grund": "gilt für 2023-09-01 bis 2023-12-31, gemessen wurde 2024-04-22 bis 2024-07-24"
      }
     ]
    },
@@ -5156,16 +5295,15 @@
   "47_Bonner Straße": {
    "ordner": "47_Bonner Straße",
    "standort": {
-    "breite": 51.173994,
-    "laenge": 6.749368,
-    "utm32_ost": 342674,
-    "utm32_nord": 5671582,
-    "unsicherheit_m": 1387,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.177743,
+    "laenge": 6.741213,
+    "utm32_ost": 342117,
+    "utm32_nord": 5672016,
+    "unsicherheit_m": 55,
+    "methode": "kreuzung",
+    "sicherheit": "berichtet",
     "strasse": "Bonner Straße",
-    "beschreibung": "Mitte der Straße (85 Hausnummern)",
-    "mehrdeutig": "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen",
+    "beschreibung": "an der Kreuzung mit Hüsenstraße",
     "belege": [
      {
       "art": "strasse",
@@ -5177,9 +5315,45 @@
       },
       "ort": "Mitte der Straße (85 Hausnummern)",
       "radius_m": 1387,
+      "abstand_zum_ergebnis_m": 706,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Einsatz auf der Bonner Straße an der Einmündung der Hüsenstraße (in der Sitzung kritisiert: an einer Ampel nicht sinnvoll)",
+      "stufe": "berichtet",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/295/2024",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2024-07-03",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211056&type=do",
+       "angabe": "Niederschrift, Diskussion zu TOP 5"
+      },
+      "ort": "an der Kreuzung mit Hüsenstraße",
+      "radius_m": 55,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Ortseingang/Ortsausgang Bonner Straße in Richtung Uedesheim",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/218/2023",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2023-08-10",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=189173&type=do",
+       "angabe": "Antrag der Fraktionen vom 25.07.2023"
+      },
+      "ort": "Hausnummer 239–241 im Verzeichnis",
+      "radius_m": 35,
+      "abstand_zum_ergebnis_m": 1185,
+      "verwendet": false,
+      "widerspricht": true
      }
     ]
    },
@@ -5538,6 +5712,13 @@
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
+     }
+    ],
+    "nicht_verwendet": [
+     {
+      "hinweis": "Ein „Dialog-Display“ war bereits auf Höhe der Hausnummer 42 eingesetzt",
+      "art": "adresse",
+      "grund": "gilt für 2021-01-01 bis 2023-07-25, gemessen wurde 2023-10-19 bis 2023-11-16"
      }
     ]
    },
@@ -7057,6 +7238,42 @@
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Konradstraße im Bereich der Grundschule",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/354/2025",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2025-03-11",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=224196&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "Hausnummer 22–30 im Verzeichnis",
+      "radius_m": 111,
+      "abstand_zum_ergebnis_m": 64,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "das Dialog Display auf der Konradstraße 2025 nicht, wie angemerkt, auf Höhe der Grundschule, sondern gut 200 Meter von dieser entfernt",
+      "stufe": "berichtet",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/0429/2026",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2026-03-26",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=243952&type=do",
+       "angabe": "Niederschrift, Diskussion zu TOP 7"
+      },
+      "ort": "Hausnummer 22–30 im Verzeichnis, Abstand bis 200 m",
+      "radius_m": 311,
+      "abstand_zum_ergebnis_m": 64,
+      "verwendet": false,
+      "widerspricht": false
      }
     ]
    },
@@ -7138,15 +7355,15 @@
   "94_Ruhrstraße": {
    "ordner": "94_Ruhrstraße",
    "standort": {
-    "breite": 51.161842,
-    "laenge": 6.736791,
-    "utm32_ost": 341753,
-    "utm32_nord": 5670258,
-    "unsicherheit_m": 778,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.162305,
+    "laenge": 6.735966,
+    "utm32_ost": 341697,
+    "utm32_nord": 5670311,
+    "unsicherheit_m": 192,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Ruhrstraße",
-    "beschreibung": "Mitte der Straße (47 Hausnummern)",
+    "beschreibung": "Hausnummer 13–38 im Verzeichnis",
     "belege": [
      {
       "art": "strasse",
@@ -7158,6 +7375,24 @@
       },
       "ort": "Mitte der Straße (47 Hausnummern)",
       "radius_m": 778,
+      "abstand_zum_ergebnis_m": 77,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Ruhrstraße vor der Geschwister Scholl Schule, beidseitig",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/352/2025",
+       "gremium": "Bezirksausschuss V - Norf",
+       "sitzung": "2025-02-25",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=227931&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "Hausnummer 13–38 im Verzeichnis",
+      "radius_m": 192,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false

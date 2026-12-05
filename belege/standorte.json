@@ -45,10 +45,10 @@
    "sicherheit": "benannt"
   },
   "07_2024_ Einsteinstraße": {
-   "breite": 51.183444,
-   "laenge": 6.671842,
-   "unsicherheit_m": 223,
-   "sicherheit": "benannt"
+   "breite": 51.183103,
+   "laenge": 6.672003,
+   "unsicherheit_m": 150,
+   "sicherheit": "vermutet"
   },
   "07_Lupinen_Nierenhofstraße": {
    "breite": 51.170017,
@@ -105,10 +105,10 @@
    "sicherheit": "benannt"
   },
   "104_Bonner Straße": {
-   "breite": 51.173994,
-   "laenge": 6.749368,
-   "unsicherheit_m": 1387,
-   "sicherheit": "benannt"
+   "breite": 51.171385,
+   "laenge": 6.754807,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "105_An der Obererft": {
    "breite": 51.189346,
@@ -135,10 +135,10 @@
    "sicherheit": "benannt"
   },
   "109_Ruhrstraße": {
-   "breite": 51.161842,
-   "laenge": 6.736791,
-   "unsicherheit_m": 778,
-   "sicherheit": "benannt"
+   "breite": 51.162305,
+   "laenge": 6.735966,
+   "unsicherheit_m": 192,
+   "sicherheit": "vermutet"
   },
   "10_2024_Vereinsstraße": {
    "breite": 51.161226,
@@ -201,10 +201,10 @@
    "sicherheit": "vermutet"
   },
   "118_Ruhrstraße": {
-   "breite": 51.161842,
-   "laenge": 6.736791,
-   "unsicherheit_m": 778,
-   "sicherheit": "benannt"
+   "breite": 51.16098,
+   "laenge": 6.737593,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "11_Thywissenstraße": {
    "breite": 51.191613,
@@ -243,10 +243,10 @@
    "sicherheit": "benannt"
   },
   "15_2024_Martinusstraße": {
-   "breite": 51.16765,
-   "laenge": 6.787364,
-   "unsicherheit_m": 237,
-   "sicherheit": "benannt"
+   "breite": 51.169082,
+   "laenge": 6.789675,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "15_Schluchenhausstraße": {
    "breite": 51.146293,
@@ -321,10 +321,10 @@
    "sicherheit": "benannt"
   },
   "36_Lanzerather Buschweg": {
-   "breite": 51.175607,
-   "laenge": 6.634383,
-   "unsicherheit_m": 60,
-   "sicherheit": "vermutet"
+   "breite": 51.176396,
+   "laenge": 6.636427,
+   "unsicherheit_m": 769,
+   "sicherheit": "benannt"
   },
   "38_Konrad-Adenauer-Ring (Görresschule)": {
    "breite": 51.193378,
@@ -363,10 +363,10 @@
    "sicherheit": "benannt"
   },
   "47_Bonner Straße": {
-   "breite": 51.173994,
-   "laenge": 6.749368,
-   "unsicherheit_m": 1387,
-   "sicherheit": "benannt"
+   "breite": 51.177743,
+   "laenge": 6.741213,
+   "unsicherheit_m": 55,
+   "sicherheit": "berichtet"
   },
   "48_Lanzerather Dorfstraße": {
    "breite": 51.179568,
@@ -519,10 +519,10 @@
    "sicherheit": "vermutet"
   },
   "94_Ruhrstraße": {
-   "breite": 51.161842,
-   "laenge": 6.736791,
-   "unsicherheit_m": 778,
-   "sicherheit": "benannt"
+   "breite": 51.162305,
+   "laenge": 6.735966,
+   "unsicherheit_m": 192,
+   "sicherheit": "vermutet"
   },
   "95_Reuschenberger Straße": {
    "breite": 51.158404,

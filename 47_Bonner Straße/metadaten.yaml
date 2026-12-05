@@ -8,16 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "47_Bonner Straße"
 standort:
-  breite: 51.173994
-  laenge: 6.749368
-  utm32_ost: 342674
-  utm32_nord: 5671582
-  unsicherheit_m: 1387
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.177743
+  laenge: 6.741213
+  utm32_ost: 342117
+  utm32_nord: 5672016
+  unsicherheit_m: 55
+  methode: "kreuzung"
+  sicherheit: "berichtet"
   strasse: "Bonner Straße"
-  beschreibung: "Mitte der Straße (85 Hausnummern)"
-  mehrdeutig: "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen"
+  beschreibung: "an der Kreuzung mit Hüsenstraße"
   belege:
     - art: "strasse"
       text: "Bonner Straße"
@@ -27,9 +26,39 @@ standort:
         name: "47_Bonner Straße"
       ort: "Mitte der Straße (85 Hausnummern)"
       radius_m: 1387
+      abstand_zum_ergebnis_m: 706
+      verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Einsatz auf der Bonner Straße an der Einmündung der Hüsenstraße (in der Sitzung kritisiert: an einer Ampel nicht sinnvoll)"
+      stufe: "berichtet"
+      quelle:
+        typ: "ris"
+        vorlage: "69/295/2024"
+        gremium: "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal"
+        sitzung: "2024-07-03"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211056&type=do"
+        angabe: "Niederschrift, Diskussion zu TOP 5"
+      ort: "an der Kreuzung mit Hüsenstraße"
+      radius_m: 55
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false
+    - art: "adresse"
+      text: "Ortseingang/Ortsausgang Bonner Straße in Richtung Uedesheim"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/218/2023"
+        gremium: "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal"
+        sitzung: "2023-08-10"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=189173&type=do"
+        angabe: "Antrag der Fraktionen vom 25.07.2023"
+      ort: "Hausnummer 239–241 im Verzeichnis"
+      radius_m: 35
+      abstand_zum_ergebnis_m: 1185
+      verwendet: false
+      widerspricht: true
 messungen:
   - datei: "_12.dsd"
     geraet:

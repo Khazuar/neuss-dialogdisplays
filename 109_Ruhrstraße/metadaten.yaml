@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "109_Ruhrstraße"
 standort:
-  breite: 51.161842
-  laenge: 6.736791
-  utm32_ost: 341753
-  utm32_nord: 5670258
-  unsicherheit_m: 778
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.162305
+  laenge: 6.735966
+  utm32_ost: 341697
+  utm32_nord: 5670311
+  unsicherheit_m: 192
+  methode: "adresse"
+  sicherheit: "vermutet"
   strasse: "Ruhrstraße"
-  beschreibung: "Mitte der Straße (47 Hausnummern)"
+  beschreibung: "Hausnummer 13–38 im Verzeichnis"
   belege:
     - art: "strasse"
       text: "Ruhrstraße"
@@ -26,6 +26,21 @@ standort:
         name: "109_Ruhrstraße"
       ort: "Mitte der Straße (47 Hausnummern)"
       radius_m: 778
+      abstand_zum_ergebnis_m: 77
+      verwendet: false
+      widerspricht: false
+    - art: "adresse"
+      text: "Ruhrstraße vor der Geschwister Scholl Schule, beidseitig"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/352/2025"
+        gremium: "Bezirksausschuss V - Norf"
+        sitzung: "2025-02-25"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=227931&type=do"
+        angabe: "Niederschrift, Beschluss TOP 4"
+      ort: "Hausnummer 13–38 im Verzeichnis"
+      radius_m: 192
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

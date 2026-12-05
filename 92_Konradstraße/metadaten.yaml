@@ -29,6 +29,36 @@ standort:
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false
+    - art: "adresse"
+      text: "Konradstraße im Bereich der Grundschule"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/354/2025"
+        gremium: "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal"
+        sitzung: "2025-03-11"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=224196&type=do"
+        angabe: "Niederschrift, Beschluss TOP 4"
+      ort: "Hausnummer 22–30 im Verzeichnis"
+      radius_m: 111
+      abstand_zum_ergebnis_m: 64
+      verwendet: false
+      widerspricht: false
+    - art: "adresse"
+      text: "das Dialog Display auf der Konradstraße 2025 nicht, wie angemerkt, auf Höhe der Grundschule, sondern gut 200 Meter von dieser entfernt"
+      stufe: "berichtet"
+      quelle:
+        typ: "ris"
+        vorlage: "69/0429/2026"
+        gremium: "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal"
+        sitzung: "2026-03-26"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=243952&type=do"
+        angabe: "Niederschrift, Diskussion zu TOP 7"
+      ort: "Hausnummer 22–30 im Verzeichnis, Abstand bis 200 m"
+      radius_m: 311
+      abstand_zum_ergebnis_m: 64
+      verwendet: false
+      widerspricht: false
 messungen:
   - datei: "DSD16734 Tempo30_5.dsd"
     geraet:

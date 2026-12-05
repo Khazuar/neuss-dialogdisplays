@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "15_2024_Martinusstraße"
 standort:
-  breite: 51.16765
-  laenge: 6.787364
-  utm32_ost: 345309
-  utm32_nord: 5670796
-  unsicherheit_m: 237
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.169082
+  laenge: 6.789675
+  utm32_ost: 345475
+  utm32_nord: 5670950
+  unsicherheit_m: 60
+  methode: "kreuzung"
+  sicherheit: "vermutet"
   strasse: "Martinusstraße"
-  beschreibung: "Mitte der Straße (30 Hausnummern)"
+  beschreibung: "an der Kreuzung mit Wahlscheider Weg"
   belege:
     - art: "strasse"
       text: "Martinusstraße"
@@ -26,6 +26,21 @@ standort:
         name: "15_2024_Martinusstraße"
       ort: "Mitte der Straße (30 Hausnummern)"
       radius_m: 237
+      abstand_zum_ergebnis_m: 227
+      verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Martinusstraße; Höhe Übergang zur Spielstraße (der Beschluss von 2026 nennt diese Stelle „Martinusstraße Ecke Wahlscheider Weg (Einfahrt Spielstraße)“)"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/279/2024"
+        gremium: "Bezirksausschuss VII - Uedesheim"
+        sitzung: "2024-06-18"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209828&type=do"
+        angabe: "Niederschrift, Beschluss TOP 4"
+      ort: "an der Kreuzung mit Wahlscheider Weg"
+      radius_m: 50
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

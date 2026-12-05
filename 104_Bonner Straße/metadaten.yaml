@@ -8,16 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "104_Bonner Straße"
 standort:
-  breite: 51.173994
-  laenge: 6.749368
-  utm32_ost: 342674
-  utm32_nord: 5671582
-  unsicherheit_m: 1387
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.171385
+  laenge: 6.754807
+  utm32_ost: 343045
+  utm32_nord: 5671280
+  unsicherheit_m: 60
+  methode: "adresse"
+  sicherheit: "vermutet"
   strasse: "Bonner Straße"
-  beschreibung: "Mitte der Straße (85 Hausnummern)"
-  mehrdeutig: "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen"
+  beschreibung: "Hausnummer 239–241 im Verzeichnis"
   belege:
     - art: "strasse"
       text: "Bonner Straße"
@@ -27,6 +26,21 @@ standort:
         name: "104_Bonner Straße"
       ort: "Mitte der Straße (85 Hausnummern)"
       radius_m: 1387
+      abstand_zum_ergebnis_m: 478
+      verwendet: false
+      widerspricht: false
+    - art: "adresse"
+      text: "Bonner Straße FR Uedesheim im Bereich der Ortseinfahrt Grimlinghausen"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/354/2025"
+        gremium: "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal"
+        sitzung: "2025-03-11"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=224196&type=do"
+        angabe: "Niederschrift, Beschluss TOP 4"
+      ort: "Hausnummer 239–241 im Verzeichnis"
+      radius_m: 35
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

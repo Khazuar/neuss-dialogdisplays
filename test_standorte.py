@@ -347,6 +347,13 @@ class Entscheidung(unittest.TestCase):
         self.assertIn("Höhe Nr. 30", e["widerspruch"])
         self.assertEqual(sum(1 for b in e["belege"] if b["verwendet"]), 2)
 
+    def test_kreis_um_vorschlaege_nicht_groesser_als_die_strasse(self):
+        # Nr. 1 und Nr. 40 liegen an den Enden: der gemeinsame Kreis ist nicht genauer als die Strasse
+        e = s.bestimme("05_Teststraße", self.v, [self.vorschlag(1, "2025-02-12"), self.vorschlag(40, "2025-02-12")])
+        self.assertEqual((e["methode"], e["sicherheit"]), ("strasse", "benannt"))
+        self.assertNotIn("widerspruch", e)
+        self.assertFalse(any(b["verwendet"] for b in e["belege"] if b["stufe"] == "vorschlag"))
+
     def test_nahe_gleich_alte_vorschlaege_sind_kein_widerspruch(self):
         e = s.bestimme("05_Teststraße", self.v, [self.vorschlag(30, "2025-02-12"), self.vorschlag(32, "2025-02-12")])
         self.assertNotIn("widerspruch", e)
@@ -394,6 +401,16 @@ class Entscheidung(unittest.TestCase):
         self.assertEqual(e["nicht_verwendet"][0]["grund"], "gilt für 2023-09-01 bis 2023-12-15, gemessen wurde 2024-04-22 bis 2024-09-04")
         e = s.bestimme("05_Teststraße", self.v, h, messzeit=("2023-10-01", "2023-11-30"))
         self.assertEqual((e["methode"], e["sicherheit"]), ("adresse", "berichtet"))
+
+    def test_messzeit_von_hand_geht_vor(self):
+        # die Datei hat glaubwuerdige Tage nur vom vorigen Standort; die eigene Auswertung nennt die richtige Zeit
+        h = [{"art": "adresse", "strasse": "Teststraße", "nr": "35", "stufe": "berichtet", "zeitraum": ["2021-01-01", "2023-07-25"],
+              "text": "war bereits auf Höhe Nr. 35", "quelle": {"typ": "ris"}},
+             {"art": "messzeit", "von": "2023-10-19", "bis": "2023-11-16", "quelle": {"typ": "auswertung", "eigen_id": "e-05-test"}}]
+        e = s.bestimme("05_Teststraße", self.v, h, messzeit=("2023-07-19", "2023-09-07"))
+        self.assertEqual((e["methode"], e["sicherheit"]), ("strasse", "benannt"))
+        self.assertIn("gemessen wurde 2023-10-19 bis 2023-11-16", e["nicht_verwendet"][0]["grund"])
+        self.assertEqual(len(e["belege"]), 1)
 
     def test_vereinigung_zweier_kreise(self):
         a = {"ost": 0.0, "nord": 0.0, "radius_m": 10, "beschreibung": "a"}
@@ -447,6 +464,12 @@ class EchteDaten(unittest.TestCase):
                 if h["art"] == "verkehr" and h.get("osm"):  # Verweis auf belege/osm.json (test_osm_belege prueft ihn)
                     continue
                 self.assertTrue(h.get("quelle", {}).get("typ"), rel)
+                if h["art"] == "messzeit":  # Messzeit aus der eigenen Auswertung: kein Ort
+                    self.assertLessEqual(h["von"], h["bis"], rel)
+                    self.assertTrue(h["quelle"].get("eigen_id"), rel)
+                    continue
+                if h.get("zeitraum"):
+                    self.assertLessEqual(h["zeitraum"][0], h["zeitraum"][1], rel)
                 if h["art"] == "verkehr":  # Verkehrsfuehrung: kein Ort, nur Text mit Quelle
                     self.assertTrue(h.get("text"), rel)
                     continue
