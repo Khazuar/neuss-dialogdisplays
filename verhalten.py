@@ -250,7 +250,7 @@ def kreuzvalidierung(M, X, K, gerade, fest=None):
 def absolut(M, X, H):
     """Absolutes Verhalten der Gruppen (docs/verhalten.md, Absolutes Verhalten): Profile H fest, Mengen ohne die Dichte der eigenen Seite neu
     geschaetzt. Die Dichte trennt "wer faehrt" von "wie voll ist die Strasse"; macht eine Gruppe den Grossteil des Verkehrs aus, nimmt sie ihr
-    aber das Verhalten (Radverkehr auf der Rueckseite der Breiten Strasse: Regen x0,98 statt x0,65). (beta, se) wie anpassen/standardfehler."""
+    aber das Verhalten (Radverkehr in Richtung gehend der Breiten Strasse: Regen x0,98 statt x0,65). (beta, se) wie anpassen/standardfehler."""
     Xa = X.copy()
     Xa[:, 72 + KOV.index("dichte_log")] = 0.0
     beta, _ = anpassen(M, Xa, len(H), fest={k: H[k] for k in range(len(H))})

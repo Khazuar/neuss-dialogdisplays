@@ -17,8 +17,8 @@ Dateiformat (durch Analyse ermittelt, nicht offiziell dokumentiert):
                                    v = Geschwindigkeit in km/h (1 Byte), Richtung "kommend" (auf das Display zu)
               Typ 0x11  Fahrzeug (9 Byte): 11  v  YY MM DD hh mm ss  crc
                                    wie 0x0F, Richtung "gehend" (Gegenverkehr, nur bei two_directions_on);
-                                   Rueckseite des Geraets: eigene Kennzahlen (YAML-Block rueckseite), in der CSV
-                                   Spalte richtung; nie mit der Vorderseite (0x0F) zusammengelegt
+                                   Richtung gehend: eigene Kennzahlen (YAML-Block gehend), in der CSV
+                                   Spalte richtung; nie mit der Richtung kommend (0x0F) zusammengelegt
               Typ 0x33  Status  (9 Byte): 33  YY MM DD hh mm ss  x  crc
               Typ 0x20  Status (10 Byte): 20  YY MM DD hh mm ss  x1 x2 crc  (aeltere Firmware)
             Jahr = 2000 + YY. Abschluss mit 0xFF. Records mit falscher CRC werden
@@ -535,11 +535,11 @@ def bewerte_segmente(segs, veh):
 
 
 def gehend_einordnen(segs, veh, gehend):
-    """Ordnet die Fahrzeuge der Rueckseite (Richtung gehend, parse(buf, gehend)) den Uhr-Segmenten der Vorderseite zu (nach
-    bewerte_segmente; veraendert segs). Die Rueckseite hat keine eigene Uhr-Pruefung: Beide Richtungen stehen in derselben Datei mit derselben
-    Geraeteuhr, die Position in der Datei sagt, zwischen welchen Fahrzeugen der Vorderseite ein Fahrzeug der Rueckseite liegt.
+    """Ordnet die Fahrzeuge der Richtung gehend (, parse(buf, gehend)) den Uhr-Segmenten der Richtung kommend zu (nach
+    bewerte_segmente; veraendert segs). Die Richtung gehend hat keine eigene Uhr-Pruefung: Beide Richtungen stehen in derselben Datei mit derselben
+    Geraeteuhr, die Position in der Datei sagt, zwischen welchen Fahrzeugen der Richtung kommend ein Fahrzeug der Richtung gehend liegt.
 
-    Ein Fahrzeug gehoert zum Segment des letzten Fahrzeugs der Vorderseite davor, wenn seine Zeit dazu passt (hoechstens SPRUNG_TOLERANZ
+    Ein Fahrzeug gehoert zum Segment des letzten Fahrzeugs der Richtung kommend davor, wenn seine Zeit dazu passt (hoechstens SPRUNG_TOLERANZ
     vor diesem Fahrzeug und nicht nach dem Ende des Segments), sonst zu dem des naechsten danach (hoechstens SPRUNG_TOLERANZ nach diesem und
     nicht vor dem Beginn des Segments); passt keins, hat es keine nutzbare Zeit. Je Segment kommt "g_idx" (Indizes in gehend) dazu, bei
     Segmenten mit Ortszeit (gueltig, auffaellig) auch "g_ortszeit". Gibt die Zahl der Fahrzeuge ohne Segment zurueck."""
@@ -586,10 +586,10 @@ def spannen_aus_zeiten(zeiten):
     return out
 
 
-def uhr_rueckseite(segs, gehend, ohne_segment, quelle=None):
-    """Wie analysiere_uhr(..., mit_utc=True) fuer die Rueckseite, nach gehend_einordnen: (uhr, bereinigt, teilzeitraeume, spannen, utc,
-    spannen_utc). Es zaehlen die Segmente, die auch auf der Vorderseite gueltig sind. Die Spannen (aufgezeichnete Zeit) kommen aus den
-    Fahrzeugen der Rueckseite selbst: Die Gegenrichtung laesst sich am Geraet ein- und ausschalten; ist sie laenger als LUECKE_MAX ohne
+def uhr_gehend(segs, gehend, ohne_segment, quelle=None):
+    """Wie analysiere_uhr(..., mit_utc=True) fuer die Richtung gehend, nach gehend_einordnen: (uhr, bereinigt, teilzeitraeume, spannen, utc,
+    spannen_utc). Es zaehlen die Segmente, die auch in Richtung kommend gueltig sind. Die Spannen (aufgezeichnete Zeit) kommen aus den
+    Fahrzeugen der Richtung gehend selbst: Die Gegenrichtung laesst sich am Geraet ein- und ausschalten; ist sie laenger als LUECKE_MAX ohne
     Fahrzeug, gilt sie dort als nicht aufgezeichnet. quelle: {id(Fahrzeug in bereinigt): Index in gehend}."""
     teil = {k: [] for k in TEILZEITRAEUME}
     bereinigt, spannen, utc, spannen_utc = [], [], {}, []
@@ -611,11 +611,11 @@ def uhr_rueckseite(segs, gehend, ohne_segment, quelle=None):
                     teil[name].append((c, v))
     gesamt, nutzbar = len(gehend), len(bereinigt)
     anteil = nutzbar / gesamt if gesamt else 0
-    hinweise = [f"{ohne_segment} Fahrzeuge passen zu keinem Uhr-Segment der Vorderseite"] if ohne_segment else []
+    hinweise = [f"{ohne_segment} Fahrzeuge passen zu keinem Uhr-Segment der Richtung kommend"] if ohne_segment else []
     anders = gesamt - nutzbar - ohne_segment
     if anders:
-        hinweise.append(f"{anders} Fahrzeuge in Uhr-Segmenten ohne nutzbare Zeit (siehe Uhr der Vorderseite)")
-    uhr = {"zeitmodell": "Uhr der Vorderseite: Jedes Fahrzeug gehört über seine Position in der Datei zu einem Uhr-Segment der Vorderseite",
+        hinweise.append(f"{anders} Fahrzeuge in Uhr-Segmenten ohne nutzbare Zeit (siehe Uhr der Richtung kommend)")
+    uhr = {"zeitmodell": "Uhr der Richtung kommend: Jedes Fahrzeug gehört über seine Position in der Datei zu einem Uhr-Segment der Richtung kommend",
            "nutzbarkeit": "nicht_nutzbar" if anteil < 0.5 else "nutzbar" if anteil >= 0.99 else "teilweise_nutzbar",
            "fahrzeuge_mit_nutzbarer_zeit_prozent": round(100 * anteil, 2) if gesamt else None,
            "fahrzeuge_ohne_nutzbare_zeit": gesamt - nutzbar, "hinweise": hinweise}
@@ -1039,10 +1039,10 @@ NUR_MIT_NUMPY = ("datei", "verhalten", "vorlagen")
 def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speicher=None, agg_aus=None, gehend=None):
     """Alle Kennzahlen einer Datei. Gibt (res, daten) zurueck; daten sind die Zellen fuer die Filter der Detailseite.
 
-    veh: Fahrzeuge der Vorderseite (Richtung kommend, sehen die Anzeige); gehend: die der Rueckseite (Richtung gehend, parse(buf, gehend)).
-    Beide Seiten werden getrennt ausgewertet und nie zusammengelegt. Die Rueckseite steht in res["rueckseite"] (gleicher Aufbau wie die
-    Kennzahlen der Vorderseite), ihre Zellen in daten["rueckseite"], ihr Aggregat in agg_aus["rueckseite"]. Uhr und Brueche kommen von der
-    Vorderseite (dieselbe Geraeteuhr; ein Umhaengen betrifft beide Seiten), Rauschboden und Regenanteil schaetzt jede Seite selbst.
+    veh: Fahrzeuge der Richtung kommend (sehen die Anzeige); gehend: die der Richtung gehend (, parse(buf, gehend)).
+    Beide Richtungen werden getrennt ausgewertet und nie zusammengelegt. Die Richtung gehend steht in res["gehend"] (gleicher Aufbau wie die
+    Kennzahlen der Richtung kommend), ihre Zellen in daten["gehend"], ihr Aggregat in agg_aus["gehend"]. Uhr und Brueche kommen von der
+    Richtung kommend (dieselbe Geraeteuhr; ein Umhaengen betrifft beide Richtungen), Rauschboden und Regenanteil schaetzt jede Richtung selbst.
 
     agg_aus: ein dict, in das das bereinigte Aggregat der Datei kommt (aggregat.bauen); es gehoert nicht in res oder daten.
     Ausgewertet wird die ganze Datei (Auslesung); Zeitraeume der Verwaltung gelten erst fuer die staedtischen Auswertungen (einsaetze.py)."""
@@ -1071,7 +1071,7 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
         "auswertung_ab_kmh": min_kmh,
         "fahrzeuge_unter_auswertung_ab": unter,
         "fahrzeuge_in_datei": len(veh),
-        "fahrzeuge_gehend_in_datei": len(gehend),  # Rueckseite (0x11), Kennzahlen in res["rueckseite"]
+        "fahrzeuge_gehend_in_datei": len(gehend),  # Richtung gehend (0x11), Kennzahlen in res["gehend"]
         "warnungen": len(warn),
         **block,
     }
@@ -1082,22 +1082,22 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
     if gehend:
         ohne = gehend_einordnen(segs, veh, gehend)
         herkunft_g = {}
-        uhr_g, ber_g, teil_g, sp_g, utc_g, sp_utc_g = uhr_rueckseite(segs, gehend, ohne, herkunft_g)
+        uhr_g, ber_g, teil_g, sp_g, utc_g, sp_utc_g = uhr_gehend(segs, gehend, ohne, herkunft_g)
         agg_r = {} if agg_aus is not None else None
         unter_g, block_g, daten_g = _seite([(t, v) for t, v, _p in gehend], uhr_g, ber_g, teil_g, sp_g, utc_g, sp_utc_g, herkunft_g,
                                                      agg_aus=agg_r, **gemeinsam)
-        res["rueckseite"] = {"beschreibung": "Rückseite des Geräts: Gegenverkehr (Richtung gehend), sieht die Anzeige nicht; getrennt ausgewertet, "
-                                             "Uhr und Abschnitte wie die Vorderseite (docs/dsd-format.md)",
+        res["gehend"] = {"beschreibung": "Richtung gehend: Gegenverkehr, sieht die Anzeige nicht; getrennt ausgewertet, "
+                                             "Uhr und Abschnitte wie die Richtung kommend (docs/dsd-format.md)",
                              "fahrzeuge_in_datei": len(gehend), "fahrzeuge_unter_auswertung_ab": unter_g, **block_g}
         if daten is not None and daten_g:
-            daten["rueckseite"] = daten_g
+            daten["gehend"] = daten_g
         if agg_aus is not None:
-            agg_aus["rueckseite"] = agg_r
+            agg_aus["gehend"] = agg_r
     return res, daten
 
 
 def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft, br, grenzen, lim, min_kmh, regen_f, ort, agg_aus=None):
-    """Kennzahlen einer Seite des Geraets (Vorder- oder Rueckseite, rechnen()) mit den Abschnitten br der Vorderseite.
+    """Kennzahlen einer Richtung (Richtung kommend oder gehend, rechnen()) mit den Abschnitten br der Richtung kommend.
 
     veh: alle Fahrzeuge der Seite [(Geraetezeit, v)] (Rohdaten), bereinigt_vorher: die mit nutzbarer Zeit [(Ortszeit, v)], herkunft:
     {id(Fahrzeug in bereinigt_vorher): Index in veh}. Gibt (Fahrzeuge unter min_kmh, Kennzahlen-Block, Zellen) zurueck; agg_aus bekommt das
@@ -1409,7 +1409,7 @@ def main():
         with open(os.path.join(summe, "auswertung.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump({"standorte": rows}, f, ensure_ascii=False, indent=1)
             f.write("\n")
-        flache = [flach({k: x for k, x in r.items() if k != "rueckseite"}) for r in rows]  # summary.csv: nur die Vorderseite
+        flache = [flach({k: x for k, x in r.items() if k != "gehend"}) for r in rows]  # summary.csv: nur die Richtung kommend
         keys = list(dict.fromkeys(k for r in flache for k in r))
         with open(os.path.join(summe, "summary.csv"), "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=keys)

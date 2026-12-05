@@ -118,14 +118,14 @@ def abschnitte_lesen(auswertung, seite_von):
         v = r.get("verhalten") or {}
         if not v.get("geprueft"):
             continue
-        hinten = r.get("geraeteseite") == "hinten"
+        hinten = r.get("richtung") == "gehend"
         for a in v["abschnitte"]:
             a = dict(a)
-            a["schluessel"] = f'{r["standort"]}/{r["datei"]}' + ("|hinten" if hinten else "")
+            a["schluessel"] = f'{r["standort"]}/{r["datei"]}' + ("|gehend" if hinten else "")
             a["rel"], a["datei"], a["seite"] = r["standort"], r["datei"], seite_von.get(r["standort"])
-            a["geraeteseite"] = "hinten" if hinten else "vorne"
+            a["richtung"] = "gehend" if hinten else "kommend"
             a["auswertung"] = r.get("auswertung")
-            a["messung"] = seiten_bauen.messung_id(r["standort"], r["datei"]) + ("/hinten" if hinten else "")
+            a["messung"] = seiten_bauen.messung_id(r["standort"], r["datei"]) + ("/gehend" if hinten else "")
             a["mehrere"] = len(v["abschnitte"]) > 1
             if a.get("geprueft"):
                 h = next(g for g in a["gruppen"] if g["klasse"] == "haupt")
@@ -212,8 +212,8 @@ def stadtgruppen(abschnitte, register):
 
 
 def _passt(a, quelle):
-    """Ist Abschnitt a der in quelle genannte ({auswertung, geraeteseite, abschnitt})?"""
-    return (a.get("auswertung") == quelle.get("auswertung") and a.get("geraeteseite") == quelle.get("geraeteseite", "vorne")
+    """Ist Abschnitt a der in quelle genannte ({auswertung, richtung, abschnitt})?"""
+    return (a.get("auswertung") == quelle.get("auswertung") and a.get("richtung") == quelle.get("richtung", "kommend")
             and a.get("nr") == quelle.get("abschnitt", 1))
 
 
@@ -253,13 +253,13 @@ def vergleichsprofile(abschnitte, register):
              "vorlage": reg.get("vorlage")}
         strom = next((a for a in abschnitte if a.get("geprueft") and _passt(a, q)), None)
         gegen = next((a for a in abschnitte if a.get("geprueft") and strom and a.get("auswertung") == strom["auswertung"]
-                      and a.get("nr") == strom["nr"] and a.get("geraeteseite") != strom["geraeteseite"]), None)
+                      and a.get("nr") == strom["nr"] and a.get("richtung") != strom["richtung"]), None)
         if strom and gegen:
             g1 = next(g for g in strom["gruppen"] if g["klasse"] == q.get("klasse", "haupt"))
             h0 = next(g for g in gegen["gruppen"] if g["klasse"] == "haupt")
             s["verhalten_quelle"] = {"seite": strom["seite"], "schluessel": strom["schluessel"], "nr": strom["nr"], "fahrzeuge": strom.get("fahrzeuge"),
                                      "modus_kmh": g1["modus_kmh"], "mittel_kmh": g1["mittel_kmh"], "anteil": g1["anteil"],
-                                     "gegen": "Hauptgruppe der anderen Seite des Geräts",
+                                     "gegen": "Hauptgruppe der anderen Richtung",
                                      "effekte": collections.OrderedDict((c, {"faktor": _exp(d), "von": _exp(d - 1.96 * se), "bis": _exp(d + 1.96 * se),
                                                                              "z": round(d / se, 1) if se > 0 else None})
                                                                         for c, (d, se) in gegen_haupt(g1, h0).items())}
@@ -284,7 +284,7 @@ def vergleichsprofile(abschnitte, register):
         if s.get("verhalten_quelle") and s["effekte"]:
             r = korrelation({c: v["_z"] for c, v in s["effekte"].items()}, {c: v["z"] for c, v in s["verhalten_quelle"]["effekte"].items()})
             s["korrelation_quelle"] = None if r is None else round(r, 2)
-        s["fundstellen"] = [{"schluessel": a["schluessel"], "nr": a["nr"], "seite": a["seite"], "geraeteseite": a["geraeteseite"],
+        s["fundstellen"] = [{"schluessel": a["schluessel"], "nr": a["nr"], "seite": a["seite"], "richtung": a["richtung"],
                              "anteil": v["anteil"], "gewinn": v["gewinn"]} for a, v in fund]
         s["gefunden"] = len(s["standorte"]) >= MIN_STANDORTE  # wie bei den Stadtgruppen, aber ohne Placebo
         s["anzeige"] = f'Vergleichsprofil {s["name"]} ({s["id"]})'
@@ -373,7 +373,7 @@ def standortgruppen_ms(abschnitte, stadt):
 # ------------------------------------------------------------------ Ausgabe
 
 def abschnitt_ausgabe(a, stadt, register=None):
-    e = {k: a.get(k) for k in ("nr", "geprueft", "grund", "tage", "fahrzeuge", "K", "cv_gewinn", "geraeteseite", "auswertung")}
+    e = {k: a.get(k) for k in ("nr", "geprueft", "grund", "tage", "fahrzeuge", "K", "cv_gewinn", "richtung", "auswertung")}
     e["placebo_K"] = (a.get("placebo") or {}).get("K")
     gr = []
     for g in a.get("gruppen") or []:
@@ -433,9 +433,9 @@ def einsatz_zeilen(auswertung, einsaetze):
         rel, datei = datei_von[e["messung"]]
         if (e.get("kennzahlen") or {}).get("verhalten"):
             out.append({"standort": rel, "datei": datei, "auswertung": e["id"], "verhalten": e["kennzahlen"]["verhalten"]})
-        r = ((e.get("rueckseite") or {}).get("kennzahlen") or {}).get("verhalten")
-        if r:  # Rueckseite (Gegenverkehr): eigene Abschnitte, Schluessel 'Ordner/Datei|hinten'
-            out.append({"standort": rel, "datei": datei, "auswertung": e["id"], "geraeteseite": "hinten", "verhalten": r})
+        r = ((e.get("gehend") or {}).get("kennzahlen") or {}).get("verhalten")
+        if r:  # Richtung gehend (Gegenverkehr): eigene Abschnitte, Schluessel 'Ordner/Datei|gehend'
+            out.append({"standort": rel, "datei": datei, "auswertung": e["id"], "richtung": "gehend", "verhalten": r})
     return {"standorte": out}
 
 

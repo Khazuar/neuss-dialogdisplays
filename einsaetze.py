@@ -41,8 +41,8 @@ Bewegungen (Umhaengen, Inbetriebnahme) in Aufenthalte und diese an den Bruechen 
    eigenen Auswertung, die der Zeitraum der Verwaltung weglaesst.
 5. Je Einsatz-Abschnitt das Einschwingen nach seinem Beginn (aus dem bereinigten Aggregat) und die Art der Aenderung an seiner Grenze (aus den
    Rohdaten der Aufenthalte), siehe einschwingen.py.
-Rueckseite (Gegenverkehr, zweite Spur des Gesamtstroms, bewegungen.py): dieselben Einsaetze und Einsatz-Abschnitte; Schritte 4 und 5 getrennt
-von der Vorderseite, ohne Verhaltensgruppen und ohne Art der Aenderung. Sie steht je Einsatz unter "rueckseite".
+Richtung gehend (Gegenverkehr, zweite Spur des Gesamtstroms, bewegungen.py): dieselben Einsaetze und Einsatz-Abschnitte; Schritte 4 und 5 getrennt
+von der Richtung kommend, ohne Verhaltensgruppen und ohne Art der Aenderung. Sie steht je Einsatz unter "gehend".
 
 Auslesungen, deren Auswertung die Verwaltung selbst "defekt" oder "fehlerhaft" nennt (PDF im selben Ordner, bei Datum im Namen mit gleichem
 Datum wie die Datei), stehen unter "defekt"; ihre Daten gehen in die Einsaetze ein.
@@ -591,7 +591,7 @@ def fenster_der_gruppe(gr, g):
 
 
 def _fahrzeuge_zwischen(aufenthalt, von, bis):
-    """Fahrzeuge (Vorderseite, roh) eines Aufenthalts in [von, bis], nach Stunden gezaehlt (Mitte der Stunde): eine Naeherung."""
+    """Fahrzeuge (Richtung kommend, roh) eines Aufenthalts in [von, bis], nach Stunden gezaehlt (Mitte der Stunde): eine Naeherung."""
     n = 0
     for d, h, _o, _voll, flach in aufenthalt["zeilen"]:
         datum = dt.date.fromisoformat(d)
@@ -700,11 +700,11 @@ def _auftrag(e, teile, zeile, ort):
             return {"von": t["_von"].isoformat(), "bis": t["_bis"].isoformat(), "zeilen": zeilen, "voll": sorted(voll),
                     "versatz": [[z[0], z[1], z[2]] for z in zeilen]}
         abschnitte.append(abschnitt(a))
-        # Rueckseite: dieselben Grenzen (Bewegungen und Brueche der Vorderseite), eigene Stunden und Spannen
-        rueck.append(abschnitt(a.get("rueckseite") or {"zeilen": [], "voll_ohne_fahrzeuge": []}))
+        # Richtung gehend: dieselben Grenzen (Bewegungen und Brueche der Richtung kommend), eigene Stunden und Spannen
+        rueck.append(abschnitt(a.get("gehend") or {"zeilen": [], "voll_ohne_fahrzeuge": []}))
     return {"id": e["id"], "status": e["status"], "limit": e["limit"], "ort": ort, "abschnitte": abschnitte,
             "messung_zeile": zeile if e["status"] == "identisch" else None,
-            "rueckseite": rueck if any(x["zeilen"] for x in rueck) else None}
+            "gehend": rueck if any(x["zeilen"] for x in rueck) else None}
 
 
 def _spannen(stunden):
@@ -734,18 +734,18 @@ def einsatz_rechnen(auftrag, speicher=None):
     """Durchgang C fuer einen Einsatz: je Einsatz-Abschnitt Rauschboden und Regenanteil (bei unveraendertem Einsatz neben der Schaetzung der
     Messung), dann Kennzahlen, Gefaehrdung, Laerm, Naechte, Zellen (mit Rauschboden), Verhaltensgruppen und das bereinigte Aggregat.
 
-    Hat der Einsatz eine Rueckseite (auftrag["rueckseite"], Gegenverkehr), wird sie genauso, aber getrennt gerechnet (mit eigenen
-    Verhaltensgruppen) und steht unter "rueckseite" im Ergebnis; die beiden Seiten werden nie zusammengelegt."""
+    Hat der Einsatz Fahrzeuge der Richtung gehend (auftrag["gehend"], Gegenverkehr), wird sie genauso, aber getrennt gerechnet (mit eigenen
+    Verhaltensgruppen) und steht unter "gehend" im Ergebnis; die beiden Seiten werden nie zusammengelegt."""
     erg = _einsatz_seite(auftrag, speicher, mit_verhalten=not auftrag.get("ohne_verhalten"))
-    if auftrag.get("rueckseite"):
+    if auftrag.get("gehend"):
         zeile = auftrag["messung_zeile"]
-        r = dict(auftrag, abschnitte=auftrag["rueckseite"], messung_zeile=(zeile or {}).get("rueckseite") if zeile else None)
-        erg["rueckseite"] = _einsatz_seite(r, speicher, mit_verhalten=not auftrag.get("ohne_verhalten"))
+        r = dict(auftrag, abschnitte=auftrag["gehend"], messung_zeile=(zeile or {}).get("gehend") if zeile else None)
+        erg["gehend"] = _einsatz_seite(r, speicher, mit_verhalten=not auftrag.get("ohne_verhalten"))
     return erg
 
 
 def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
-    """einsatz_rechnen fuer eine Seite des Geraets (auftrag["abschnitte"])."""
+    """einsatz_rechnen fuer eine Richtung (auftrag["abschnitte"])."""
     lim, ort = auftrag["limit"], tuple(auftrag["ort"])
     regen_f = dsd2csv.regenfunktion(ort=ort)
     zeile = auftrag["messung_zeile"]
@@ -963,12 +963,12 @@ def einschwingen_und_art(einsaetze, aggregate, geraete):
                                                        nach_bis=ende, bewegung=g["art"] == "bewegung")
 
 
-def einschwingen_rueckseite(einsaetze, aggregate_r):
-    """Einschwingen der Rueckseite je Einsatz-Abschnitt (gleicher Beginn wie die Vorderseite) unter e["rueckseite"]["abschnitte"]; die Art der
-    Aenderung an der Grenze gibt es nur fuer die Vorderseite."""
+def einschwingen_gehend(einsaetze, aggregate_r):
+    """Einschwingen der Richtung gehend je Einsatz-Abschnitt (gleicher Beginn wie die Richtung kommend) unter e["gehend"]["abschnitte"]; die Art der
+    Aenderung an der Grenze gibt es nur fuer die Richtung kommend."""
     for e in einsaetze:
         agg = aggregate_r.get(e["id"])
-        if not agg or not e.get("rueckseite"):
+        if not agg or not e.get("gehend"):
             continue
         liste = []
         for a in e["abschnitte"]:
@@ -977,13 +977,13 @@ def einschwingen_rueckseite(einsaetze, aggregate_r):
             if es:
                 es["zeit_genau"] = genau
                 liste.append({"nr": a["nr"], "einschwingen": es})
-        e["rueckseite"]["abschnitte"] = liste
+        e["gehend"]["abschnitte"] = liste
 
 
 def auswerten(auswertung, metadaten, wurzel=HIER, ereignisse_pfad=None, verwaltung_pfad=None, korrekturen_pfad=None, cache=None, jobs=1,
               pdf_pfad=None):
-    """(einsaetze.json, Zellen je Einsatz, Aggregat je Einsatz, Aggregat der Rueckseite je Einsatz). Die Rueckseite eines Einsatzes steht in
-    einsaetze.json unter e["rueckseite"] (Kennzahlen, Einschwingen), ihre Zellen unter "rueckseite" in den Zellen des Einsatzes. Die
+    """(einsaetze.json, Zellen je Einsatz, Aggregat je Einsatz, Aggregat der Richtung gehend je Einsatz). Die Richtung gehend eines Einsatzes steht in
+    einsaetze.json unter e["gehend"] (Kennzahlen, Einschwingen), ihre Zellen unter "gehend" in den Zellen des Einsatzes. Die
     staedtischen Auswertungen (out["staedtische"]) werden genauso gerechnet, aber ohne Verhaltensgruppen und Einschwingen; Zellen und
     Aggregate stehen unter ihrer ID (s-...) neben denen der Einsaetze."""
     bew, benutzt_b = bewegungen.berechnen(auswertung, wurzel, cache)
@@ -1009,25 +1009,25 @@ def auswerten(auswertung, metadaten, wurzel=HIER, ereignisse_pfad=None, verwaltu
         if erg:
             e["kennzahlen"] = erg["kennzahlen"]
             zellen[e["id"]], aggregate[e["id"]] = erg["zellen"], erg["aggregat"]
-            r = erg.get("rueckseite")
+            r = erg.get("gehend")
             if r:
-                e["rueckseite"] = {"kennzahlen": r["kennzahlen"]}
+                e["gehend"] = {"kennzahlen": r["kennzahlen"]}
                 aggregate_r[e["id"]] = r["aggregat"]
                 if zellen[e["id"]] and r["zellen"]:
-                    zellen[e["id"]]["rueckseite"] = r["zellen"]
+                    zellen[e["id"]]["gehend"] = r["zellen"]
     for s in out["staedtische"]:
         erg = erg_von.get(s["id"])
         if erg:
             s["kennzahlen"] = erg["kennzahlen"]
             zellen[s["id"]], aggregate[s["id"]] = erg["zellen"], erg["aggregat"]
-            r = erg.get("rueckseite")
+            r = erg.get("gehend")
             if r:
-                s["rueckseite"] = {"kennzahlen": r["kennzahlen"]}
+                s["gehend"] = {"kennzahlen": r["kennzahlen"]}
                 aggregate_r[s["id"]] = r["aggregat"]
                 if zellen[s["id"]] and r["zellen"]:
-                    zellen[s["id"]]["rueckseite"] = r["zellen"]
+                    zellen[s["id"]]["gehend"] = r["zellen"]
     einschwingen_und_art(out["einsaetze"], aggregate, bew["geraete"])
-    einschwingen_rueckseite(out["einsaetze"], aggregate_r)
+    einschwingen_gehend(out["einsaetze"], aggregate_r)
     if cache:  # nicht mehr benutzte Einsaetze, Bewegungen und Verhaltensgruppen entfernen (die Ebenen je Datei raeumt dsd2csv.py auf)
         zwischenspeicher.Zwischenspeicher(cache).aufraeumen(benutzt, ("datei", "datei-ohne-numpy"))
     return out, zellen, aggregate, aggregate_r
@@ -1062,7 +1062,7 @@ def main():
     os.makedirs(a.aggregat, exist_ok=True)
     with open(os.path.join(a.aggregat, "einsaetze.aggregat.json"), "w", encoding="utf-8", newline="\n") as fh:  # fuer daten_bauen.py
         json.dump(aggregate, fh, ensure_ascii=False, separators=(",", ":"))
-    with open(os.path.join(a.aggregat, "einsaetze-rueckseite.aggregat.json"), "w", encoding="utf-8", newline="\n") as fh:
+    with open(os.path.join(a.aggregat, "einsaetze-gehend.aggregat.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(aggregate_r, fh, ensure_ascii=False, separators=(",", ":"))
     st = collections.Counter(e["status"] for e in out["einsaetze"])
     print(f'{len(out["staedtische"])} städtische Auswertungen; {len(out["einsaetze"])} eigene Auswertungen ({", ".join(f"{k} {v}" for k, v in sorted(st.items()))}), {len(out["nicht_zugeordnet"])} Teile ohne '

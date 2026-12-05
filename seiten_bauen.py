@@ -605,7 +605,7 @@ def filter_daten(daten, namen=None):
 
     namen: {Abschnittsnummer: [Bezeichnung je Gruppe]} aus verhaltensgruppen.json (stadtgruppen.py)."""
     def teil(d, nr):
-        x = {k: v for k, v in d.items() if k not in ("abschnitte", "rueckseite")}  # die Rueckseite hat eine eigene Auswahl
+        x = {k: v for k, v in d.items() if k not in ("abschnitte", "gehend")}  # die Richtung gehend hat eine eigene Auswahl
         if x.get("verhalten") and (namen or {}).get(nr):
             x["verhalten"] = dict(x["verhalten"], namen=namen[nr])
         return x
@@ -858,8 +858,8 @@ def messung_fakten(row, meta_messung):
               ("Fahrzeuge in der Datei", ganz(row.get("fahrzeuge_in_datei"))),
               ("Fahrzeuge in der Auswertung", ganz(row.get("anzahl_fahrzeuge")))]
     if row.get("fahrzeuge_gehend_in_datei"):
-        fakten.append(("Rückseite (Gegenverkehr)", f'{ganz(row["fahrzeuge_gehend_in_datei"])} Fahrzeuge in der Datei, getrennt ausgewertet '
-                                                   '(Auswahl „Seite des Geräts“ in Analyse, Einschwingen, Gefährdung und Lärm)'))
+        fakten.append(("Richtung gehend (Gegenverkehr)", f'{ganz(row["fahrzeuge_gehend_in_datei"])} Fahrzeuge in der Datei, getrennt ausgewertet '
+                                                   '(Auswahl „Richtung“ in Analyse, Einschwingen, Gefährdung und Lärm)'))
     ab, unter = row.get("auswertung_ab_kmh"), row.get("fahrzeuge_unter_auswertung_ab")
     if ab:
         fakten.append(("Ausgewertet ab", f'{ab}&nbsp;km/h ({ganz(unter)} langsamere Fahrzeuge in der Datei sind nicht berücksichtigt)'))
@@ -981,22 +981,23 @@ def je_abschnitt(row, baustein, mid, art):
     return "".join(z)
 
 
-SEITEN = (("vorne", "Vorderseite: Fahrzeuge auf das Display zu (sehen die Anzeige)"),
-          ("hinten", "Rückseite: Gegenverkehr (sieht die Anzeige nicht)"))
-RUECKSEITE_TEXT = ("Die Rückseite zählt den Gegenverkehr: Fahrzeuge, die vom Gerät wegfahren und die Anzeige nicht sehen. Gleicher Ort, "
-                   "gleiche Zeit, gleiche Geräteuhr und dieselben Abschnitte wie die Vorderseite; Rauschboden und Regenanteil sind für die "
-                   "Rückseite eigens geschätzt. Beide Seiten sind getrennt ausgewertet und nie zusammengelegt; das Tempolimit ist das der Vorderseite.")
+SEITEN = (("kommend", "Richtung kommend: Fahrzeuge auf das Display zu (sehen die Anzeige)"),
+          ("gehend", "Richtung gehend: Fahrzeuge vom Display weg (sehen die Anzeige nicht)"))
+GEHEND_TEXT = ("Die Richtung gehend zählt Fahrzeuge, die sich vom Display entfernen: den Gegenverkehr, nachdem er am Gerät vorbeigefahren ist. "
+               "Er sieht die Anzeige nicht. Derselbe Radar misst beide Richtungen im selben Feld vor dem Display und trennt sie nach der "
+               "Fahrtrichtung. Gleiche Zeit, gleiche Geräteuhr und dieselben Abschnitte wie die Richtung kommend; Rauschboden und Regenanteil "
+               "sind eigens geschätzt. Beide Richtungen sind getrennt ausgewertet und nie zusammengelegt; das Tempolimit ist das der Richtung kommend.")
 
 
-def rueckseite(m):
-    """Die Rueckseite eines Eintrags (Auslesung, eigene oder staedtische Auswertung) fuer die Reiter: {"row", "zellen", "einsatz"} wie beim
+def richtung_gehend(m):
+    """Die Richtung gehend eines Eintrags (Auslesung, eigene oder staedtische Auswertung) fuer die Reiter: {"row", "zellen", "einsatz"} wie beim
     Eintrag selbst, oder None, wenn das Geraet keinen Gegenverkehr aufgezeichnet hat. Bei einer Auswertung aus ihren Kennzahlen (einsaetze.py),
-    bei einer Auslesung aus ihrem Block "rueckseite" (dsd2csv.py); das Einschwingen kommt aus der eigenen Auswertung (bei eigener Auswertung =
+    bei einer Auslesung aus ihrem Block "gehend" (dsd2csv.py); das Einschwingen kommt aus der eigenen Auswertung (bei eigener Auswertung =
     Auslesung aus der eigenen Auswertung der Auslesung)."""
     ein = m.get("einsatz") or m.get("einsatz_daten")
     quelle = m.get("einsatz") or m.get("stadt")
     if quelle:
-        r = quelle.get("rueckseite")
+        r = quelle.get("gehend")
         if not r or not r.get("kennzahlen"):
             return None
         k = r["kennzahlen"]
@@ -1005,39 +1006,39 @@ def rueckseite(m):
                    teilzeitraeume=k.get("teilzeitraeume") or {}, rauschen=k.get("rauschen"), abschnitte=k.get("abschnitte") or {},
                    nacht_ereignisse=k.get("nacht_ereignisse"))
     else:
-        r = m["row"].get("rueckseite")
+        r = m["row"].get("gehend")
         if not r:
             return None
         row = dict(r, standort=m["row"]["standort"], datei=m["row"]["datei"], tempolimit_kmh=m["row"].get("tempolimit_kmh"))
     ein_r = None
-    if ein and ein.get("rueckseite"):  # Einschwingen der Rueckseite: gleiche Abschnitte, ohne Art der Aenderung (die gibt es nur vorne)
-        es_von = {x["nr"]: x["einschwingen"] for x in ein["rueckseite"].get("abschnitte") or []}
+    if ein and ein.get("gehend"):  # Einschwingen der Richtung gehend: gleiche Abschnitte, ohne Art der Aenderung (die gibt es nur in Richtung kommend)
+        es_von = {x["nr"]: x["einschwingen"] for x in ein["gehend"].get("abschnitte") or []}
         ein_r = dict(ein, abschnitte=[dict(a, einschwingen=es_von.get(a["nr"]), grenze_davor={k_: v for k_, v in a["grenze_davor"].items()
                                                                                                   if k_ != "aenderung"})
                                       for a in ein["abschnitte"]])
-    return {"row": row, "zellen": (m.get("zellen") or {}).get("rueckseite"), "einsatz": ein_r}
+    return {"row": row, "zellen": (m.get("zellen") or {}).get("gehend"), "einsatz": ein_r}
 
 
 def zwei_seiten(m, art, inhalt):
-    """Ein Reiter fuer Vorder- und Rueckseite (seite.js zeigt die gewaehlte; ohne JavaScript stehen beide untereinander). inhalt: Funktion
-    (Eintrag, Kennung fuer Element-IDs) -> HTML oder None; fuer die Rueckseite bekommt sie einen Eintrag mit deren row, zellen und einsatz.
-    Ohne Rueckseite nur die Vorderseite, wie bisher."""
+    """Ein Reiter fuer beide Richtungen (seite.js zeigt die gewaehlte; ohne JavaScript stehen beide untereinander). inhalt: Funktion
+    (Eintrag, Kennung fuer Element-IDs) -> HTML oder None; fuer die Richtung gehend bekommt sie einen Eintrag mit deren row, zellen und einsatz.
+    Ohne Richtung gehend nur die Richtung kommend, wie bisher."""
     vorne = inhalt(m, m["id"])
-    r = rueckseite(m)
+    r = richtung_gehend(m)
     if vorne is None or not r:
         return vorne
     hinten = inhalt(dict(m, row=r["row"], zellen=r["zellen"], einsatz=r["einsatz"] if m.get("einsatz") else None,
-                         einsatz_daten=r["einsatz"], rueckseite=True), m["id"] + "-r")
+                         einsatz_daten=r["einsatz"], gehend=True), m["id"] + "-r")
     sid = f'{m["id"]}-{art}-seite'
-    return (f'<div class="controls" data-seitenwahl hidden><div><label for="{e(sid)}">Seite des Geräts</label><select id="{e(sid)}">'
+    return (f'<div class="controls" data-seitenwahl hidden><div><label for="{e(sid)}">Richtung</label><select id="{e(sid)}">'
             + "".join(f'<option value="{v}">{e(t)}</option>' for v, t in SEITEN) + '</select></div></div>'
-            f'<div data-seite="vorne"><p class="muted seite-titel" data-ohne-skript>{e(SEITEN[0][1])}</p>{vorne}</div>'
-            f'<div data-seite="hinten"><p class="muted seite-titel" data-ohne-skript>{e(SEITEN[1][1])}</p>'
-            f'<p class="notice" role="note">{e(RUECKSEITE_TEXT)}</p>{_verkehr_hinweis(m)}{hinten or "<p>Keine Werte.</p>"}</div>')
+            f'<div data-seite="kommend"><p class="muted seite-titel" data-ohne-skript>{e(SEITEN[0][1])}</p>{vorne}</div>'
+            f'<div data-seite="gehend"><p class="muted seite-titel" data-ohne-skript>{e(SEITEN[1][1])}</p>'
+            f'<p class="notice" role="note">{e(GEHEND_TEXT)}</p>{_verkehr_hinweis(m)}{hinten or "<p>Keine Werte.</p>"}</div>')
 
 
 def _verkehr_hinweis(m):
-    """Bei der Rueckseite: die Verkehrsfuehrung an der Messstelle (welcher Verkehr dort in Gegenrichtung fahren darf)."""
+    """Bei der Richtung gehend: die Verkehrsfuehrung an der Messstelle (welcher Verkehr dort in Gegenrichtung fahren darf)."""
     st = (((m.get("metadaten") or {}).get("standorte") or {}).get(m["row"]["standort"]) or {}).get("standort")
     vk = verkehr_text(st)
     return f'<div class="notice" role="note"><p>Verkehrsführung an der Messstelle:</p>{vk}</div>' if vk else ""
@@ -1315,7 +1316,7 @@ def gruppen_teil(m, vg):
     if not vg:
         return ("<p>Für diese Seite liegen keine Verhaltensgruppen vor: Sie werden nur mit numpy gerechnet "
                 f'(<a href="{REPO}/blob/main/docs/verhalten.md">Verfahren</a>).</p>')
-    eigene = vg_index(vg).get(f'{m["rel"]}/{m["row"]["datei"]}' + ("|hinten" if m.get("rueckseite") else ""))
+    eigene = vg_index(vg).get(f'{m["rel"]}/{m["row"]["datei"]}' + ("|gehend" if m.get("gehend") else ""))
     if not eigene:
         return ("<p>Für diese Auslesung gibt es kein Verhaltensmodell: ohne Tempolimit, ohne Wetterdaten oder ohne vollständig aufgezeichnete "
                 "Stunden.</p>")
@@ -1462,7 +1463,7 @@ eine Stufe (Hypothese, gestützt, tragfähig); ab „tragfähig“ ersetzt sie d
         if not s.get("gefunden"):
             z.append("<p>Stadtweit nicht als eigene Gruppe gesichert: an weniger als 3 Standorten gefunden oder ohne gesichertes Verhalten.</p>")
         if vq:
-            z.append('<p class="muted">Verhalten an der Quelle (gegen die Hauptgruppe der anderen Seite des Geräts, gleiche Stunden):</p>'
+            z.append('<p class="muted">Verhalten an der Quelle (gegen die Hauptgruppe der anderen Richtung, gleiche Stunden):</p>'
                      + _effekte_tabelle({"effekte": {c: dict(v, placebo=None, gesichert=v["von"] > 1 or v["bis"] < 1) for c, v in vq["effekte"].items()}},
                                         merkmale))
         if s.get("effekte"):
@@ -1744,10 +1745,10 @@ def einsatz_teil(m, index):
         fakten.append(("Ausgenommen (Wechsel ohne Transportlücke)", e(", ".join(iso_de(d) for d in ein["ausgenommene_tage"]))))
     if ein.get("stadt"):
         fakten.append(("Städtische Auswertung derselben Auslesung", "<br>".join(_messung_link(s, index, STADT_TITEL.get(s)) for s in ein["stadt"])))
-    rk = (ein.get("rueckseite") or {}).get("kennzahlen")
+    rk = (ein.get("gehend") or {}).get("kennzahlen")
     if rk:
-        fakten.append(("Rückseite (Gegenverkehr)", f'{ganz((rk.get("bereinigt") or {}).get("anzahl_fahrzeuge"))} Fahrzeuge, getrennt ausgewertet '
-                                                   '(Auswahl „Seite des Geräts“ in Analyse, Einschwingen, Gefährdung und Lärm)'))
+        fakten.append(("Richtung gehend (Gegenverkehr)", f'{ganz((rk.get("bereinigt") or {}).get("anzahl_fahrzeuge"))} Fahrzeuge, getrennt ausgewertet '
+                                                   '(Auswahl „Richtung“ in Analyse, Einschwingen, Gefährdung und Lärm)'))
     z.append('<dl class="facts">' + "".join(f"<dt>{e(k)}</dt><dd>{v}</dd>" for k, v in fakten) + "</dl>")
     zeilen = []
     for a in ein["abschnitte"]:
@@ -1951,9 +1952,9 @@ def stadt_teil(m, index):
     fakten += [("Gerät", e(s["geraet"]) or "–"), ("Fahrtrichtung", e(s["fahrtrichtung"]) or "–")]
     if s.get("eigene"):
         fakten.append(("Eigene Auswertung derselben Auslesung", "<br>".join(_messung_link(x, index, x) for x in s["eigene"])))
-    rk = (s.get("rueckseite") or {}).get("kennzahlen")
+    rk = (s.get("gehend") or {}).get("kennzahlen")
     if rk:
-        fakten.append(("Rückseite (Gegenverkehr)", f'{ganz((rk.get("bereinigt") or {}).get("anzahl_fahrzeuge"))} Fahrzeuge, getrennt ausgewertet'))
+        fakten.append(("Richtung gehend (Gegenverkehr)", f'{ganz((rk.get("bereinigt") or {}).get("anzahl_fahrzeuge"))} Fahrzeuge, getrennt ausgewertet'))
     z.append('<dl class="facts">' + "".join(f"<dt>{e(k)}</dt><dd>{v}</dd>" for k, v in fakten) + "</dl>")
     zeilen = []
     for a in s["abschnitte"]:
@@ -2333,11 +2334,11 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     teile.append(reiter_html("verwaltung", "Verwaltung", verwaltung_teil, alle))
     teile.append(reiter_html("daten", "Daten", lambda m: messung_teil(m, gleich, index, brueche), alle))
     teile.append(reiter_html("analyse", "Analyse", lambda m: zwei_seiten(m, "analyse", lambda x, sid: analyse_teil(
-        x["row"], x["zellen"], sid, None if x.get("einsatz_eintrag") or x.get("rueckseite") or x.get("stadt")
+        x["row"], x["zellen"], sid, None if x.get("einsatz_eintrag") or x.get("gehend") or x.get("stadt")
         else vg_namen(vg, x["rel"], x["row"]["datei"]))), alle))
     teile.append(reiter_html("einschwingen", "Einschwingen", lambda m: zwei_seiten(m, "einschwingen", lambda x, sid: (
-        "<p>Für die Rückseite gibt es hier kein Einschwingen (zu wenige Daten oder keine eigene Auswertung).</p>"
-        if x.get("rueckseite") and not x.get("einsatz_eintrag") and not x.get("stadt") and not (x.get("einsatz") or x.get("einsatz_daten"))
+        "<p>Für die Richtung gehend gibt es hier kein Einschwingen (zu wenige Daten oder keine eigene Auswertung).</p>"
+        if x.get("gehend") and not x.get("einsatz_eintrag") and not x.get("stadt") and not (x.get("einsatz") or x.get("einsatz_daten"))
         else einschwingen_teil(x))), alle)
                  .replace("<h2>Einschwingen</h2>", "<h2>Einschwingen</h2>" + einschwingen_einleitung(), 1))
     teile.append(reiter_html("gruppen", "Verhaltensgruppen", lambda m: (

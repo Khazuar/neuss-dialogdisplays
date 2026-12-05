@@ -1,5 +1,5 @@
 """Fremdsignal: sehr langsame Messwerte mit eigenem Tagesgang, die nicht vom Verkehr der gemessenen Strasse stammen (docs/verhalten.md,
-Fremdsignale). Prueft je Abschnitt einer eigenen Auswertung (Vorder- und Rueckseite) die Bedingungen einer Fundstelle (zur Stufe "Hypothese" fehlt dann noch die benannte Quelle):
+Fremdsignale). Prueft je Abschnitt einer eigenen Auswertung (beide Richtungen) die Bedingungen einer Fundstelle (zur Stufe "Hypothese" fehlt dann noch die benannte Quelle):
 
   1. messbar: das Geraet speichert Werte unter GRENZE km/h, im Mittel mindestens 1 je trockener Tagesstunde (10-18 Uhr);
   2. Tagesgang: in trockenen Stunden Nacht (0-4 Uhr) zu Tag (10-18 Uhr) unter 0,5 (ein gleichmaessiger Rauschboden laege nahe 1);
@@ -44,7 +44,7 @@ def tabellen(auftrag):
     lim, ort = auftrag["limit"], tuple(auftrag["ort"])
     regen = dsd2csv.regenfunktion(ort=ort)
     out = {}
-    for seite, abschnitte in (("vorne", auftrag["abschnitte"]), ("hinten", auftrag.get("rueckseite"))):
+    for seite, abschnitte in (("kommend", auftrag["abschnitte"]), ("gehend", auftrag.get("gehend"))):
         if not abschnitte or not lim or regen is None:
             continue
         roh, stunden, grenzen = [], [], []

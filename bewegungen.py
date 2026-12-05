@@ -43,10 +43,10 @@ sie den Verkehr am Tag nicht (weniger als MIN_TAGSUEBER der Werktagsstunden von 
 nichts zaehlt, die Uhr aber weiterlaeuft), trennen die Dateigrenzen den Aufenthalt in Teile ("dateigrenze", ungeprueft): Dann ist die Angabe
 der Verwaltung der einzige Hinweis.
 
-Zweite Spur: Hat ein Geraet auch den Gegenverkehr aufgezeichnet (Rueckseite, dsd2csv.gehend_einordnen), bekommt der Gesamtstrom eine zweite
+Zweite Spur: Hat ein Geraet auch den Gegenverkehr aufgezeichnet (dsd2csv.gehend_einordnen), bekommt der Gesamtstrom eine zweite
 Spur aus denselben Uhr-Segmenten (mit derselben Rekonstruktion), aber mit eigenen Spannen (die Gegenrichtung laesst sich ein- und
-ausschalten). Erkannt wird nur auf der Vorderseite; die Grenzen (Bewegungen, Brueche, Teile) gelten fuer beide. Je Aufenthalt stehen die
-Stunden der Rueckseite unter "rueckseite", je Bewegung die Zahl ihrer Fahrzeuge in der Luecke (rueckseite_in_luecke).
+ausschalten). Erkannt wird nur in Richtung kommend; die Grenzen (Bewegungen, Brueche, Teile) gelten fuer beide. Je Aufenthalt stehen die
+Stunden der Richtung gehend unter "gehend", je Bewegung die Zahl ihrer Fahrzeuge in der Luecke (gehend_in_luecke).
 
 Ablauf: erster Lauf nur mit gueltigen Uhren -> Montagetage -> Uhr-Rekonstruktion -> zweiter Lauf mit den rekonstruierten Segmenten.
 Reines Python. Aufruf ueber einsaetze.py."""
@@ -124,10 +124,10 @@ def fahrzeuge_der_datei(rel, datei, veh, segs, entscheidungen, jetzt):
     return out, spannen, rekon
 
 
-def rueckseite_der_datei(rel, datei, segs, gehend, entscheidungen, jetzt):
-    """(Fahrzeuge der Rueckseite [(Ortszeit, v)], Spannen [(von, bis)]) einer Datei: dieselben Uhr-Segmente wie fahrzeuge_der_datei (gueltig
-    mit genug Fahrzeugen der Vorderseite oder rekonstruiert), die Fahrzeuge ueber dsd2csv.gehend_einordnen. Die Spannen kommen aus den
-    Fahrzeugen der Rueckseite selbst (dsd2csv.spannen_aus_zeiten): Die Gegenrichtung laesst sich ein- und ausschalten."""
+def gehend_der_datei(rel, datei, segs, gehend, entscheidungen, jetzt):
+    """(Fahrzeuge der Richtung gehend [(Ortszeit, v)], Spannen [(von, bis)]) einer Datei: dieselben Uhr-Segmente wie fahrzeuge_der_datei (gueltig
+    mit genug Fahrzeugen der Richtung kommend oder rekonstruiert), die Fahrzeuge ueber dsd2csv.gehend_einordnen. Die Spannen kommen aus den
+    Fahrzeugen der Richtung gehend selbst (dsd2csv.spannen_aus_zeiten): Die Gegenrichtung laesst sich ein- und ausschalten."""
     out, spannen = [], []
     for nr, s in enumerate(segs):
         if not s["idx"] or not s.get("g_idx"):
@@ -144,14 +144,14 @@ def rueckseite_der_datei(rel, datei, segs, gehend, entscheidungen, jetzt):
     return out, spannen
 
 
-def strom_rueckseite(dateien, gelesen, gehend, entscheidungen, jetzt):
-    """Zweite Spur des Gesamtstroms: die Rueckseite ([(Ortszeit, v, Datei-Index)] sortiert, doppelte nur einmal; Spannen [(von, bis)])."""
+def strom_gehend(dateien, gelesen, gehend, entscheidungen, jetzt):
+    """Zweite Spur des Gesamtstroms: die Richtung gehend ([(Ortszeit, v, Datei-Index)] sortiert, doppelte nur einmal; Spannen [(von, bis)])."""
     alle, spannen = [], []
     for i, m in enumerate(dateien):
         k = (m["rel"], m["datei"])
         if k not in gelesen or not gehend.get(k):
             continue
-        fz, sp = rueckseite_der_datei(m["rel"], m["datei"], gelesen[k][1], gehend[k], entscheidungen, jetzt)
+        fz, sp = gehend_der_datei(m["rel"], m["datei"], gelesen[k][1], gehend[k], entscheidungen, jetzt)
         alle += [(t, v, i) for t, v in fz]
         spannen += sp
     alle.sort()
@@ -685,15 +685,15 @@ def aufenthalte(x, limits):
         out.append({"nr": len(out) + 1, "von": a, "bis": b, "beginn": _bewegung(kb), "ende": _bewegung(ke), "konfidenz": konfidenz(kb),
                     "tage": len({t.date() for t, _v, _i in teil}), "fahrzeuge": len(teil), "limit": lim, "dateien": _je_datei(teil, dateien, x["rekon"]),
                     "brueche": brueche, "teile": teile, "zeilen": zeilen, "voll_ohne_fahrzeuge": leer})
-        r = rueckseite_im_aufenthalt(x, a, b)
+        r = gehend_im_aufenthalt(x, a, b)
         if r:
-            out[-1]["rueckseite"] = r
+            out[-1]["gehend"] = r
     return out
 
 
-def rueckseite_im_aufenthalt(x, a, b):
-    """Zweite Spur eines Aufenthalts [a, b]: Stunden der Rueckseite im Format des Rohaggregats (wie "zeilen" und "voll_ohne_fahrzeuge" der
-    Vorderseite), mit ihren eigenen Spannen; None ohne Fahrzeuge der Rueckseite. Grenzen (Bewegungen, Brueche) kommen von der Vorderseite."""
+def gehend_im_aufenthalt(x, a, b):
+    """Zweite Spur eines Aufenthalts [a, b]: Stunden der Richtung gehend im Format des Rohaggregats (wie "zeilen" und "voll_ohne_fahrzeuge" der
+    Richtung kommend), mit ihren eigenen Spannen; None ohne Fahrzeuge der Richtung gehend. Grenzen (Bewegungen, Brueche) kommen von der Richtung kommend."""
     r = x.get("r") or []
     zeiten = [t for t, _v, _i in r]
     teil = r[bisect.bisect_left(zeiten, a):bisect.bisect_right(zeiten, b)]
@@ -704,9 +704,9 @@ def rueckseite_im_aufenthalt(x, a, b):
     return {"fahrzeuge": len(teil), "zeilen": zeilen, "voll_ohne_fahrzeuge": leer}
 
 
-def rueckseite_in_luecke(x, k):
-    """Fahrzeuge der Rueckseite in der Luecke einer Bewegung (zwischen letztem Fahrzeug der Vorderseite davor und erstem danach); None, wenn
-    die Rueckseite in den Tagen um die Bewegung nicht aufgezeichnet hat. Ein Geraet, das umgehaengt wird, zaehlt in keine Richtung."""
+def gehend_in_luecke(x, k):
+    """Fahrzeuge der Richtung gehend in der Luecke einer Bewegung (zwischen letztem Fahrzeug der Richtung kommend davor und erstem danach); None, wenn
+    die Richtung gehend in den Tagen um die Bewegung nicht aufgezeichnet hat. Ein Geraet, das umgehaengt wird, zaehlt in keine Richtung."""
     r = x.get("r") or []
     if not r:
         return None
@@ -797,7 +797,7 @@ def _bewegung(k):
     return {"stufe": k["stufe"], "art": k["art"], "von": k["von"], "bis": k["bis"], "z": k.get("z"), "konfidenz": konfidenz(k),
             "fz_h": a.get("fz_h"), "tempo_diff": a.get("tempo_diff"), "tvd": a.get("tvd"),
             **({"tagesprobe": tp["schnitt"]} if tp.get("stimmig") else {}), **({"mit": k["mit"]} if k.get("mit") else {}),
-            **({"rueckseite_in_luecke": k["rueckseite_in_luecke"]} if k.get("rueckseite_in_luecke") is not None else {})}
+            **({"gehend_in_luecke": k["gehend_in_luecke"]} if k.get("gehend_in_luecke") is not None else {})}
 
 
 # ------------------------------------------------------------------ Ablauf
@@ -818,15 +818,15 @@ def _laeufe(je_dateien, gelesen, entscheidungen, jetzt, gehend=None):
         s, spannen, rekon = strom(dateien, gelesen, entscheidungen, jetzt)
         if s:
             x = {"geraet": g, "dateien": dateien, "s": s, "spannen": spannen, "rekon": rekon}
-            if gehend:  # zweite Spur: Rueckseite (erkannt wird nur auf der Vorderseite, die Grenzen gelten fuer beide)
-                x["r"], x["spannen_r"] = strom_rueckseite(dateien, gelesen, gehend, entscheidungen, jetzt)
+            if gehend:  # zweite Spur: Richtung gehend (erkannt wird nur in Richtung kommend, die Grenzen gelten fuer beide)
+                x["r"], x["spannen_r"] = strom_gehend(dateien, gelesen, gehend, entscheidungen, jetzt)
             geraete.append(x)
     return geraete, erkennen(geraete)
 
 
 def rechnen(auswertung, gelesen, jetzt=None, gehend=None):
     """Bewegungen und Aufenthalte aller Geraete. gelesen: {(Ordner, Datei): (Fahrzeuge, Uhr-Segmente mit Bewertung)} aller DSD-Dateien,
-    gehend: {(Ordner, Datei): Fahrzeuge der Rueckseite} (die Segmente in gelesen dann mit dsd2csv.gehend_einordnen).
+    gehend: {(Ordner, Datei): Fahrzeuge der Richtung gehend} (die Segmente in gelesen dann mit dsd2csv.gehend_einordnen).
     Gibt ein JSON-faehiges dict zurueck (Zeiten als ISO-Text)."""
     jetzt = jetzt or dt.datetime.now()
     profile = [uhr_belege.merkmale(s, veh) for veh, segs in gelesen.values() for s in segs
@@ -853,9 +853,9 @@ def rechnen(auswertung, gelesen, jetzt=None, gehend=None):
 def geraet_ausgabe(x, rekon=()):
     """Ergebnis eines Geraets nach erkennen(): Bewegungen, Aufenthalte, Rekonstruktionen (Zeiten noch als datetime)."""
     for k in x["kandidaten"]:
-        k["rueckseite_in_luecke"] = rueckseite_in_luecke(x, k)
+        k["gehend_in_luecke"] = gehend_in_luecke(x, k)
     return {"geraet": x["geraet"], "dateien": [{k: m[k] for k in ("id", "rel", "datei")} for m in x["dateien"]], "fahrzeuge": len(x["s"]),
-            **({"fahrzeuge_rueckseite": len(x["r"])} if x.get("r") else {}),
+            **({"fahrzeuge_gehend": len(x["r"])} if x.get("r") else {}),
             "bewegungen": [_bewegung(k) for k in x["kandidaten"] if k["stufe"] in TRENNEN + ("eingriff", "pause_gleicher_ort", "moeglich")],
             "aufenthalte": aufenthalte(x, {i: m.get("limit") for i, m in enumerate(x["dateien"])}), "rekonstruktion": list(rekon)}
 

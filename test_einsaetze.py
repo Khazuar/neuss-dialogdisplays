@@ -188,8 +188,8 @@ class Gruppen(unittest.TestCase):
                          [(t(0), t(2), None), (t(2), t(4), "a"), (t(4), t(6), None), (t(6), t(10), "b")])
 
 
-class Rueckseite(unittest.TestCase):
-    """Die Rueckseite eines Einsatzes: dieselben Grenzen, eigene Stunden, getrennt gerechnet."""
+class RichtungGehend(unittest.TestCase):
+    """Die Richtung gehend eines Einsatzes: dieselben Grenzen, eigene Stunden, getrennt gerechnet."""
 
     @classmethod
     def setUpClass(cls):
@@ -201,30 +201,30 @@ class Rueckseite(unittest.TestCase):
         r += [(t, v, 1) for t, v in TB.verkehr(TB.um(30, 11), TB.um(60, 23, 59), TB.standort(70, 8, menge=30), rnd)]
         x["r"], x["spannen_r"] = sorted(r), [(r[0][0], TB.um(30, 9, 30)), (TB.um(30, 11), max(r)[0])]
         B.erkennen([x])
-        # die Grenzen kommen von der Vorderseite: vor ihrem ersten und nach ihrem letzten Fahrzeug liegt kein Aufenthalt
+        # die Grenzen kommen von der Richtung kommend: vor ihrem ersten und nach ihrem letzten Fahrzeug liegt kein Aufenthalt
         cls.r = [f for f in x["r"] if x["s"][0][0] <= f[0] <= x["s"][-1][0]]
         bew = B._json({"aktionstage": {}, "geraete": [B.geraet_ausgabe(x)]})
         cls.ein, _, _, cls.teile = E.einsaetze_bilden(bew["geraete"], [messung("m-a"), messung("m-b", brueche=[TB.tag(31)])], {})
 
-    def test_jedes_fahrzeug_der_rueckseite_in_genau_einem_einsatz(self):
+    def test_jedes_fahrzeug_der_richtung_gehend_in_genau_einem_einsatz(self):
         n = 0
         for e in self.ein:
             auftrag = E._auftrag(e, self.teile[e["id"]], None, (51.2, 6.7))
-            self.assertEqual(len(auftrag["rueckseite"]), len(auftrag["abschnitte"]))  # gleiche Abschnitte
-            n += sum(sum(z[4][1::2]) for a in auftrag["rueckseite"] for z in a["zeilen"])
+            self.assertEqual(len(auftrag["gehend"]), len(auftrag["abschnitte"]))  # gleiche Abschnitte
+            n += sum(sum(z[4][1::2]) for a in auftrag["gehend"] for z in a["zeilen"])
         self.assertEqual(n, len(self.r))
 
     def test_getrennt_gerechnet(self):
         e = [x for x in self.ein if x["messung"] == "m-b"][0]
         auftrag = E._auftrag(e, self.teile[e["id"]], None, (51.2, 6.7))
         erg = E.einsatz_rechnen(auftrag)
-        vorne, hinten = erg["kennzahlen"]["bereinigt"], erg["rueckseite"]["kennzahlen"]["bereinigt"]
+        vorne, hinten = erg["kennzahlen"]["bereinigt"], erg["gehend"]["kennzahlen"]["bereinigt"]
         self.assertLess(vorne["geschwindigkeit_kmh"]["mittel"], 40)  # Bo: 30 km/h im Mittel
-        self.assertGreater(hinten["geschwindigkeit_kmh"]["mittel"], 60)  # Rueckseite: 70 km/h, nie gemischt
-        self.assertTrue(erg["rueckseite"]["kennzahlen"]["verhalten"]["geprueft"])  # eigene Verhaltensgruppen der Rueckseite
-        ohne = E.einsatz_rechnen(dict(auftrag, rueckseite=None))
-        self.assertEqual(ohne["kennzahlen"], erg["kennzahlen"])  # die Vorderseite haengt nicht von der Rueckseite ab
-        self.assertNotIn("rueckseite", ohne)
+        self.assertGreater(hinten["geschwindigkeit_kmh"]["mittel"], 60)  # Richtung gehend: 70 km/h, nie gemischt
+        self.assertTrue(erg["gehend"]["kennzahlen"]["verhalten"]["geprueft"])  # eigene Verhaltensgruppen der Richtung gehend
+        ohne = E.einsatz_rechnen(dict(auftrag, gehend=None))
+        self.assertEqual(ohne["kennzahlen"], erg["kennzahlen"])  # die Richtung kommend haengt nicht von der Richtung gehend ab
+        self.assertNotIn("gehend", ohne)
 
 
 class Teile(unittest.TestCase):

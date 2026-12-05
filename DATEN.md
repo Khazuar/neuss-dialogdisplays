@@ -43,7 +43,7 @@ Detailseite (`#e-…`). `bereich` = `stadt` ist die Sicht der Verwaltung, `ausle
 | Kennzahlen je Kalendertag (Ferien, Feiertage, Wochentag) | `tage.csv` |
 | Eigene Zeitfenster (zum Beispiel 7–8 Uhr, nur Dienstage, nur Ferien), Verteilungen, jede andere Frage nach Stunde und Geschwindigkeit | `auswertungen-eigen-stunden.csv.gz`; je Auslesung `stunden/<standort_seite>.csv.gz` oder `stunden.csv.gz` |
 | War in einer Stunde nichts los oder wurde nichts aufgezeichnet? | `luecken.csv` zusammen mit den Stundenzeilen |
-| Wie fährt der Gegenverkehr, der die Anzeige nicht sieht (Rückseite des Geräts)? | dieselben Dateien unter `rueckseite/` (siehe unten) |
+| Wie fährt der Gegenverkehr (Richtung gehend, vom Display weg, sieht die Anzeige nicht)? | dieselben Dateien unter `gehend/` (siehe unten) |
 
 **Für Fragen nach Datum, Tageszeit oder Stunde nicht die rohen CSV-Dateien verwenden:** Sie haben die Gerätezeit (ohne Sommerzeit, bei vielen
 Geräten zurückgesetzt oder verstellt), keine Prüfung der Uhr und enthalten Rauschen, das keine Fahrzeuge sind.
@@ -85,8 +85,8 @@ begann mit `m-`), `eigen_id` (`e-…`) und `stadt_id` (`s-…`) die Kennungen de
 `manuell korrigiert`), `fahrtrichtung` (aus Ordnername und Mitteilung der Verwaltung), `verdeckte_messung` (1 = das Display zeigte nichts an, DSD-Flag; nur an der Villestraße, siehe docs/verdeckt.md),
 `beidseitige_messung` (1 = laut Mitteilung in beide
 Richtungen, leer = unbekannt), `messzeitraum_von`/`_bis`
-(erstes und letztes Fahrzeug mit nutzbarer Zeit), `fahrzeuge_in_datei` (Vorderseite, Richtung kommend), `fahrzeuge_gehend_in_datei`
-(Rückseite: Gegenverkehr, den 36 Geräte zusätzlich gemessen haben; seine Daten stehen unter `rueckseite/`, siehe unten; 0 = keine Rückseite),
+(erstes und letztes Fahrzeug mit nutzbarer Zeit), `fahrzeuge_in_datei` (Richtung kommend), `fahrzeuge_gehend_in_datei`
+(Richtung gehend: Gegenverkehr, den 36 Geräte zusätzlich gemessen haben; seine Daten stehen unter `gehend/`, siehe unten; 0 = nicht aufgezeichnet),
 `fahrzeuge_ohne_nutzbare_zeit`, `rauschen_abgezogen`,
 `regenanteil_abgezogen` (Anzahl; der Regenanteil ist in `rauschen_abgezogen` nicht enthalten), `wetterstation` und `wetterstation_abstand_km`
 (Station, deren Niederschlag für den Regenanteil gilt; leer ohne Regenanteil), `fahrzeuge_im_aggregat` (Summe aller
@@ -166,7 +166,7 @@ nicht bestätigt), `beginn`, `ende` (Bewegung mit Stufe und Zeit, oder `bruch`, 
 `messungswechsel_am_bruch`), `teile` (Auslesung#Abschnitt von..bis, Herkunft `eigen` oder `andere_messung`, Zuordnung `sicher` oder
 `unsicher`), `abgegeben` (Zeiträume der eigenen Datei in anderen eigenen Auswertungen), `nicht_beruecksichtigt` (Zeiträume der eigenen Datei
 ohne Auswertung), `ausgenommene_tage` (Wechsel am Bruch ohne Transportlücke), `fahrzeuge_rekonstruierte_uhr`, `auslesung_defekt` (PDF, mit
-dem die Verwaltung die Auswertung selbst als defekt bezeichnet), `rueckseite` (1 = Kennzahlen der Rückseite unter `rueckseite/kennzahlen.csv`),
+dem die Verwaltung die Auswertung selbst als defekt bezeichnet), `gehend` (1 = Kennzahlen der Richtung gehend unter `gehend/kennzahlen.csv`),
 `stadt_ids` (städtische Auswertungen derselben Auslesung, mit Leerzeichen getrennt).
 
 ### `auswertungen-stadt.csv` (eine Zeile je städtischer Auswertung)
@@ -183,7 +183,7 @@ Mitteilung; je Richtung als `kommend 123 | gehend 456`), `abschnitte` (je Abschn
 Fahrzeuge; `keine` = keiner zugeordnet), `eigen_ids` (eigene Auswertungen derselben Auslesungen),
 `fahrzeuge_ohne_eigene_auswertung_dieses_standorts` (Fahrzeuge im Zeitraum, die nach unserer Zuordnung zu einem anderen Standort oder zu
 keinem gehören), `fahrzeuge_der_eigenen_auswertung_ausserhalb` (Fahrzeuge der eigenen Auswertung, die außerhalb des Zeitraums liegen),
-`bewegungen_im_zeitraum` (trennende Bewegungen des Geräts im Zeitraum), `rueckseite`. Die Fahrzeugzahlen dieser Spalten sind nach Stunden
+`bewegungen_im_zeitraum` (trennende Bewegungen des Geräts im Zeitraum), `gehend`. Die Fahrzeugzahlen dieser Spalten sind nach Stunden
 gezählt und vor Abzug des Rauschbodens, also Näherungen. Die Software der Verwaltung rechnet in Gerätezeit ohne Sommerzeit; die Grenzen hier sind
 in Ortszeit.
 
@@ -199,9 +199,9 @@ Aus dem Gesamtstrom aller Dateien eines Geräts ([docs/auswertungen.md](docs/aus
 `inbetriebnahme`, `inbetriebnahme_ungeprueft` trennen Auswertungen; `eingriff`, `pause_gleicher_ort`, `moeglich` nicht), `art` (`luecke`, `pause`,
 `aktionstag`), `von`, `bis` (letztes Fahrzeug davor, erstes danach), `z` (Stärke der Änderung des Verkehrs), `fahrzeuge_je_stunde_vorher`,
 `fahrzeuge_je_stunde_nachher`, `tempo_diff_kmh`, `tvd` (Unterschied der Tempoverteilungen, Werktage 7–19 Uhr), `wechsel_im_tagesverlauf`
-(Zeitpunkt aus der Tagesprobe), `aktionstag_mit` (Geräte, die am selben Tag sicher umgehängt wurden), `rueckseite_in_luecke` (Fahrzeuge der
-Rückseite zwischen `von` und `bis`; leer, wenn die Rückseite um diese Zeit nicht aufgezeichnet hat. Beim Umhängen zählt das Gerät in keine
-Richtung; Fahrzeuge der Rückseite heißen, dass es in dieser Zeit lief).
+(Zeitpunkt aus der Tagesprobe), `aktionstag_mit` (Geräte, die am selben Tag sicher umgehängt wurden), `gehend_in_luecke` (Fahrzeuge der
+Richtung gehend zwischen `von` und `bis`; leer, wenn die Richtung gehend um diese Zeit nicht aufgezeichnet hat. Beim Umhängen zählt das Gerät in keine
+Richtung; Fahrzeuge der Richtung gehend heißen, dass es in dieser Zeit lief).
 
 ### `einschwingen.csv` (eine Zeile je Abschnitt einer eigenen Auswertung)
 
@@ -221,24 +221,26 @@ abends 15–18 Uhr), `tempo_median_diff_kmh`, `tempo_faktor`, `anteil_sofort` (A
 (Werktag, Samstag und Sonntag herausgerechnet, Quantile in der km/h-Klasse interpoliert), `abdeckung` (Anteil vollständig aufgezeichneter
 Stunden).
 
-### `rueckseite/`: die Rückseite der Geräte (Gegenverkehr)
+### `gehend/`: die Richtung gehend (Gegenverkehr)
 
-Alle Dateien oben zählen die **Vorderseite**: Fahrzeuge, die auf das Display zufahren und die Anzeige sehen (Richtung „kommend“ in den
-PDFs). 36 Auslesungen haben zusätzlich die **Rückseite** aufgezeichnet: den Gegenverkehr, der vom Gerät wegfährt und die Anzeige nicht sieht
-(„gehend“). Sie steht getrennt unter `rueckseite/`, mit **denselben Dateinamen und Spalten**, nur für Auslesungen und Auswertungen mit Rückseite:
+Alle Dateien oben zählen die **Richtung kommend**: Fahrzeuge, die auf das Display zufahren und die Anzeige sehen (Richtung „kommend“ in den
+PDFs). 36 Auslesungen haben zusätzlich die **Richtung gehend** aufgezeichnet: den Gegenverkehr, der vom Gerät wegfährt und die Anzeige nicht sieht
+(„gehend“). Sie steht getrennt unter `gehend/`, mit **denselben Dateinamen und Spalten**, nur für Auslesungen und Auswertungen, in denen sie aufgezeichnet ist:
 `kennzahlen.csv`, `tage.csv`, `luecken.csv`, `stunden.csv.gz`, `stunden/<standort_seite>.csv.gz`, `auswertungen-eigen-stunden.csv.gz`,
 `auswertungen-stadt-stunden.csv.gz`,
-`einschwingen.csv` und `einschwingen-schritte.csv`. Jede Auswertung, die mit den Dateien oben läuft, läuft so auch mit der Rückseite.
+`einschwingen.csv` und `einschwingen-schritte.csv`. Jede Auswertung, die mit den Dateien oben läuft, läuft so auch mit der Richtung gehend.
+Derselbe Radar misst beide Richtungen im selben Feld vor dem Display ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)).
+Bis Dezember 2026 hieß der Ordner `rueckseite/` und die Spalten `rueckseite` und `rueckseite_in_luecke`.
 
-- **Nie zusammenlegen.** Vorder- und Rückseite sind verschiedene Verkehre an derselben Stelle (andere Fahrtrichtung; die eine sieht die
+- **Nie zusammenlegen.** Beide Richtungen sind verschiedene Verkehre an derselben Stelle (andere Fahrtrichtung; die eine sieht die
   Anzeige, die andere nicht). Die „Querschnitt“-Zeile der DataCollect-PDFs fasst beide zusammen; hier gibt es keine solche Zeile.
-- **Gleiche Grenzen.** Uhr, Abschnitte, Brüche, Bewegungen und Auswertungen kommen von der Vorderseite ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)):
+- **Gleiche Grenzen.** Uhr, Abschnitte, Brüche, Bewegungen und Auswertungen kommen von der Richtung kommend ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)):
   die IDs und Abschnittsnummern bedeuten dasselbe wie oben, `auslesungen.csv`, `abschnitte.csv`, `auswertungen-eigen.csv`,
-  `auswertungen-stadt.csv`, `brueche.csv` und `bewegungen.csv` gelten für beide Seiten und stehen nur einmal da.
-- **Eigene Schätzungen.** Rauschboden und Regenanteil sind für die Rückseite eigens geschätzt; die aufgezeichnete Zeit (`voll`,
+  `auswertungen-stadt.csv`, `brueche.csv` und `bewegungen.csv` gelten für beide Richtungen und stehen nur einmal da.
+- **Eigene Schätzungen.** Rauschboden und Regenanteil sind für die Richtung gehend eigens geschätzt; die aufgezeichnete Zeit (`voll`,
   `luecken.csv`, Raten) kommt aus ihren eigenen Fahrzeugen, weil die Gegenrichtung sich am Gerät abschalten lässt.
 - **Tempolimit** ist das der Auslesung (`tempolimit_kmh` in `auslesungen.csv`); für die Gegenrichtung ist es nicht eigens belegt.
-- **Einschwingen** hat denselben Beginn wie vorne; die Art der Änderung (`aenderung` und ihre Merkmale) gibt es nur für die Vorderseite,
+- **Einschwingen** hat denselben Beginn wie in Richtung kommend; die Art der Änderung (`aenderung` und ihre Merkmale) gibt es nur für die Richtung kommend,
   diese Spalten sind leer.
 
 ### `luecken.csv`
@@ -295,8 +297,8 @@ Für ganze Auslesungen, Auswertungen, Abschnitte und die üblichen Zeiträume is
 
 ## Grenzen
 
-- **Vorder- und Rückseite getrennt.** Die Dateien im Hauptordner zählen nur Fahrzeuge, die auf das Display zufahren (Vorderseite). Den
-  Gegenverkehr (Rückseite) haben nur 36 Auslesungen aufgezeichnet; er steht unter `rueckseite/` und in den rohen CSV-Dateien (Spalte
+- **Beide Richtungen getrennt.** Die Dateien im Hauptordner zählen nur Fahrzeuge, die auf das Display zufahren (Richtung kommend). Den
+  Gegenverkehr (Richtung gehend) haben nur 36 Auslesungen aufgezeichnet; er steht unter `gehend/` und in den rohen CSV-Dateien (Spalte
   `richtung`). Die erste Zeile der DataCollect-PDFs („Querschnitt“) fasst bei diesen Geräten beide Richtungen zusammen
   ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)). Eintritts- und Austrittsgeschwindigkeit
   (Vin, Vout in den PDFs) gibt es in keiner Datei; die Geräte haben sie nicht gespeichert.

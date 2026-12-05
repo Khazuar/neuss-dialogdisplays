@@ -28,7 +28,7 @@ Die Hauptauswertung folgt den **eigenen Auswertungen** (`e-…`: wann ein Gerät
 | eigene Zeitfenster, Verteilungen | `auswertungen-eigen-stunden.csv.gz` |
 | Zeitraum und Zahlen der Verwaltung | `auswertungen-stadt.csv`, `kennzahlen.csv` mit `bereich` = `stadt` |
 | Umhängen, Inbetriebnahme (minutengenau) | `bewegungen.csv` |
-| Gegenverkehr (Rückseite des Geräts, sieht die Anzeige nicht) | dieselben Dateien unter `rueckseite/`; nie mit der Vorderseite zusammenzählen |
+| Gegenverkehr (sieht die Anzeige nicht) | dieselben Dateien unter `gehend/`; nie mit der Richtung kommend zusammenzählen |
 
 Die ID steht in der Adresse der Detailseite: `standorte/martinstrasse.html#e-116-martinstrasse-dsd16734-tempo30-8/allgemein`
 gehört zu `eigen_id` = `e-116-martinstrasse-dsd16734-tempo30-8`. Zeilen mit `bereich` = `auslesung` oder `abschnitt` und die

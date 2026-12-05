@@ -25,12 +25,12 @@ Für alle Fragen zu einem Standort die **eigenen Auswertungen** nehmen:
 Die Sicht der Verwaltung: [auswertungen-stadt.csv](https://khazuar.github.io/neuss-dialogdisplays/daten/auswertungen-stadt.csv) und `bereich` = `stadt`.
 Zeilen mit `bereich` = `auslesung` oder `abschnitt`, `summary.csv` und `auslesungen.yaml` gelten je Datei und nur dafür.
 
-## Vorderseite und Rückseite
+## Richtung kommend und gehend
 
-Alle Dateien direkt unter /daten/ zählen die Vorderseite des Geräts: Fahrzeuge, die auf das Display zufahren und die Anzeige sehen. Manche
-Auslesungen haben auch den Gegenverkehr aufgezeichnet (Rückseite, sieht die Anzeige nicht). Er steht getrennt unter /daten/rueckseite/ mit
-denselben Dateinamen und Spalten (zum Beispiel [rueckseite/kennzahlen.csv](https://khazuar.github.io/neuss-dialogdisplays/daten/rueckseite/kennzahlen.csv)).
-Beide Seiten nie zusammenzählen; Auswertungen, Abschnitte und Bewegungen gelten für beide.
+Alle Dateien direkt unter /daten/ zählen die Richtung kommend: Fahrzeuge, die auf das Display zufahren und die Anzeige sehen. Manche
+Auslesungen haben auch den Gegenverkehr aufgezeichnet (sieht die Anzeige nicht). Er steht getrennt unter /daten/gehend/ mit
+denselben Dateinamen und Spalten (zum Beispiel [gehend/kennzahlen.csv](https://khazuar.github.io/neuss-dialogdisplays/daten/gehend/kennzahlen.csv)).
+Beide Richtungen nie zusammenzählen; Auswertungen, Abschnitte und Bewegungen gelten für beide.
 
 ## Datenwörterbuch
 

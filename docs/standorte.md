@@ -189,7 +189,7 @@ an mehreren Orten (Brüche, [auswertungen.md](auswertungen.md)), sagt der Hinwei
 
 Ein Hinweis der Art `verkehr` in `belege/standort-hinweise.json` beschreibt, welcher Verkehr an der Messstelle in welcher Richtung fahren darf:
 Einbahnstraße, Freigabe der Gegenrichtung für Räder, getrennte Richtungsfahrbahnen, Radweg neben der Fahrbahn. Er bestimmt nicht die Lage, sondern
-wird als `standort.verkehr` (Text und Quelle) durchgereicht. Die Detailseiten zeigen ihn bei der Lage und auf der Rückseite, denn die Rückseite
+wird als `standort.verkehr` (Text und Quelle) durchgereicht. Die Detailseiten zeigen ihn bei der Lage und bei der Richtung gehend, denn die Richtung gehend
 zählt den Verkehr in Gegenrichtung ([auswertungen.md](auswertungen.md)). Quellen sind Mitteilungen der Verwaltung (`typ: mitteilung`, mit `zitat`) und
 OpenStreetMap (`typ: osm`, mit den abgefragten Wegen `wege` und dem Tag der Abfrage `stand`; © OpenStreetMap-Mitwirkende, ODbL). Ist die Lage
 unsicher und ändert sich die Verkehrsführung entlang der Straße, nennt der Text die Abschnitte; welcher davon gilt, bleibt dann offen.

@@ -245,8 +245,8 @@ class Stadtebene(unittest.TestCase):
         self.assertIsNotNone(stand["S-F1"]["erwartet_anteil"])
 
 
-    def test_rueckseiten_deutung_und_vergleichsprofil(self):
-        """Rueckseiten gehen mit eigenem Schluessel ein; eine A-Gruppe bekommt ihre feste Deutung aus dem Register; ihr Vergleichsprofil
+    def test_gehend_deutung_und_vergleichsprofil(self):
+        """Die Richtung gehend geht mit eigenem Schluessel ein; eine A-Gruppe bekommt ihre feste Deutung aus dem Register; ihr Vergleichsprofil
         hat das Verhalten an der Quelle (gegen die andere Seite) und das an den Fundstellen, ohne die Deutung zu uebertragen."""
         def abschnitt(h_eff, vorlagen=None):
             return {"geprueft": True, "abschnitte": [{"nr": 1, "geprueft": True, "K": 1, "tage": 30, "fahrzeuge": 10000, "stunden": 700,
@@ -259,26 +259,26 @@ class Stadtebene(unittest.TestCase):
                    "effekte_gegen_haupt": effekte(regen_0_5=-0.4 - 0.02 * i, regen_2=-0.6, ferien=0.1 * i),
                    "se_gegen_haupt": {c: 0.1 for c in stadtgruppen.MERKMALE}}]
             e = {"id": f"e-{i}", "messung": stadtgruppen.seiten_bauen.messung_id(f"Ort {i}", "a.dsd"), "kennzahlen": {"verhalten": abschnitt(effekte(), vl)}}
-            if i == 0:  # Quelle: Rueckseite, regenscheu gegenueber vorne
-                e["rueckseite"] = {"kennzahlen": {"verhalten": abschnitt(effekte(regen_0_5=-0.5, regen_2=-0.7), vl)}}
+            if i == 0:  # Quelle: Richtung gehend, regenscheu gegenueber kommend
+                e["gehend"] = {"kennzahlen": {"verhalten": abschnitt(effekte(regen_0_5=-0.5, regen_2=-0.7), vl)}}
             ein.append(e)
         reg = json.loads(json.dumps(self.REG))
-        quelle = {"auswertung": "e-0", "geraeteseite": "hinten", "abschnitt": 1, "klasse": "haupt"}
+        quelle = {"auswertung": "e-0", "richtung": "gehend", "abschnitt": 1, "klasse": "haupt"}
         reg["abschnittsdeutungen"] = [dict(quelle, deutung="Radverkehr", stufe="belegt", belege=["Einbahnstraße, Räder frei"])]
-        reg["vergleichsprofile"] = [{"id": "VP1", "name": "Rückseite Ort 0", "status": "aktiv", "quelle": quelle,
+        reg["vergleichsprofile"] = [{"id": "VP1", "name": "Ort 0, Richtung gehend", "status": "aktiv", "quelle": quelle,
                                      "vorlage": {"bezug": "absolut", "profil": [0.0] * stadtgruppen.NBIN}}]
         out = stadtgruppen.ausgabe({"standorte": rows}, {}, reg, {"einsaetze": ein})
-        hinten = out["abschnitte"]["Ort 0/a.dsd|hinten"][0]
-        self.assertEqual(hinten["geraeteseite"], "hinten")
+        hinten = out["abschnitte"]["Ort 0/a.dsd|gehend"][0]
+        self.assertEqual(hinten["richtung"], "gehend")
         self.assertEqual(hinten["gruppen"][0]["deutung"]["deutung"], "Radverkehr")
         self.assertEqual(hinten["gruppen"][0]["vergleichsprofil"], "VP1")
         self.assertNotIn("VP1", [x["stadt"] for x in hinten["stadtgruppen"]])  # an der Quelle selbst nicht als Sonde
-        self.assertNotIn("deutung", out["abschnitte"]["Ort 0/a.dsd"][0]["gruppen"][0])  # Vorderseite: keine Deutung
+        self.assertNotIn("deutung", out["abschnitte"]["Ort 0/a.dsd"][0]["gruppen"][0])  # Richtung kommend: keine Deutung
         s = {x["id"]: x for x in out["stadt"]}["VP1"]
         self.assertIsNone(s["deutung"])  # die Deutung bleibt bei der Quelle
-        self.assertEqual(s["anzeige"], "Vergleichsprofil Rückseite Ort 0 (VP1)")
+        self.assertEqual(s["anzeige"], "Vergleichsprofil Ort 0, Richtung gehend (VP1)")
         self.assertAlmostEqual(s["verhalten_quelle"]["effekte"]["regen_0_5"]["faktor"], round(math.exp(-0.5), 3))
-        self.assertEqual(s["gruppen"], 5)  # alle Vorderseiten; die Quelle selbst zaehlt nicht
+        self.assertEqual(s["gruppen"], 5)  # alle Abschnitte in Richtung kommend; die Quelle selbst zaehlt nicht
         self.assertTrue(s["effekte"]["regen_0_5"]["gesichert"])
         self.assertGreater(s["korrelation_quelle"], 0.5)
         stand = {v["stadt"]: v for v in out["abschnitte"]["Ort 1/a.dsd"][0]["stadtgruppen"]}
@@ -295,7 +295,7 @@ class Stadtebene(unittest.TestCase):
         self.assertEqual(h, "Hauptgruppe · Radverkehr (belegt)")
 
         # Deutung eines Tempobereichs: haengt an keiner Gruppe, steht beim Abschnitt
-        reg["abschnittsdeutungen"].append({"auswertung": "e-1", "geraeteseite": "vorne", "abschnitt": 1, "bereich_kmh": [0, 8],
+        reg["abschnittsdeutungen"].append({"auswertung": "e-1", "richtung": "kommend", "abschnitt": 1, "bereich_kmh": [0, 8],
                                            "deutung": "Fremdsignal", "stufe": "Hypothese", "kriterien": "Querverkehr?", "belege": ["Tagesgang"]})
         out = stadtgruppen.ausgabe({"standorte": rows}, {}, reg, {"einsaetze": ein})
         a1 = out["abschnitte"]["Ort 1/a.dsd"][0]

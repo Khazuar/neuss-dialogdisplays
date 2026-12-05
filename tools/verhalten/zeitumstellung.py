@@ -1,7 +1,7 @@
 """Menschlicher Kalender: Folgt ein Signal der Uhr (Ortszeit) oder dem Sonnenstand (UTC)? Test an der Zeitumstellung
 (docs/verhalten.md, Menschlicher Kalender).
 
-Fuer jeden Abschnitt (Vorder- und Rueckseite), der eine Zeitumstellung mit genug Tagen davor und danach enthaelt, und jeden Tempobereich:
+Fuer jeden Abschnitt (beide Richtungen), der eine Zeitumstellung mit genug Tagen davor und danach enthaelt, und jeden Tempobereich:
 Tagesgang in trockenen Stunden als Zwei-Wege-Modell Tag x Stunde (Poisson, je Tagtyp Werktag und Wochenende/Feiertag eine Form), einmal
 nach Ortszeit, einmal nach UTC-Stunde. Menschengemachter Verkehr (Kategorie 2) behaelt seine Form in Ortszeit; was am Sonnenstand
 haengt, behaelt sie in UTC; gleichmaessiges Rauschen (Kategorie 0) bevorzugt keine.

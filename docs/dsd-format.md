@@ -69,34 +69,55 @@ Konfiguration die Gegenrichtung als ausgeschaltet führt. Warum, ist offen; die 
 51.490 und 53.704). Auch die Höchstwerte je Richtung stimmen überein (z. B. `38_Konrad-Adenauer-Ring`: Vmax kommend 139, gehend 167 km/h). Wo
 die Zahlen weiter auseinanderliegen, fehlen im PDF langsame Fahrzeuge (siehe „Abweichung zu DataCollect“ unten).
 
-**Vorderseite und Rückseite.** Die Richtung kommend ist die **Vorderseite** des Geräts: Diese Fahrzeuge fahren auf die Anzeige zu und sehen
-sie. Die Richtung gehend ist die **Rückseite**: Gegenverkehr, der die Anzeige nicht sieht. Beide Seiten werden getrennt ausgewertet und nie
-zusammengelegt (anders als der „Querschnitt“ der PDFs). Die Vorderseite ist die Hauptauswertung; an ihr hängen die Fahrtrichtung aus dem
-Ordnernamen und der Mitteilung sowie die Übersicht. Für die Rückseite gilt:
+**Richtung kommend und gehend.** Ein Radar misst beide Richtungen im selben Feld vor dem Display (siehe „Ein Sensor, zwei Vorzeichen“
+unten). **Kommend** sind die Fahrzeuge, die auf das Display zufahren und die Anzeige sehen. **Gehend** sind die Fahrzeuge, die sich vom Display
+entfernen: der Gegenverkehr, nachdem er am Gerät vorbeigefahren ist; er sieht die Anzeige nicht. Beide Richtungen werden getrennt ausgewertet
+und nie zusammengelegt (anders als der „Querschnitt“ der PDFs). Die Richtung kommend ist die Hauptauswertung; an ihr hängen die Fahrtrichtung
+aus dem Ordnernamen und der Mitteilung sowie die Übersicht. Bis Dezember 2026 hießen die beiden Richtungen hier „Vorderseite“ und „Rückseite“
+(Ordner `/daten/rueckseite/`); die Namen unterstellten einen zweiten Sensor nach hinten, den es nicht gibt. Für die Richtung gehend gilt:
 
-- **Uhr:** Die Rückseite hat keine eigene Uhrprüfung. Beide Richtungen stehen in derselben Datei mit derselben Geräteuhr. Jedes Fahrzeug der
-  Rückseite gehört über seine Position in der Datei zum Uhr-Segment der Vorderseite, zwischen deren Fahrzeugen es steht
+- **Uhr:** Die Richtung gehend hat keine eigene Uhrprüfung. Beide Richtungen stehen in derselben Datei mit derselben Geräteuhr. Jedes Fahrzeug der
+  Richtung gehend gehört über seine Position in der Datei zum Uhr-Segment der Richtung kommend, zwischen deren Fahrzeugen es steht
   (`dsd2csv.gehend_einordnen`). Passt seine Zeit nicht zu diesem Segment (mehr als 2 Minuten vor dem Fahrzeug davor oder nach dem Ende des
   Segments), gilt das Segment danach; passt keins, hat es keine nutzbare Zeit. Außer in der Thywissenstraße-Datei mit unbrauchbarer Uhr
-  passen so bis auf 31 Fahrzeuge alle Fahrzeuge der Rückseite zu einem Segment (Stand Dezember 2026).
-- **Aufgezeichnete Zeit:** Die Gegenrichtung lässt sich am Gerät ein- und ausschalten. Die Spannen der Rückseite (Grundlage der Raten und der
-  vollständig aufgezeichneten Stunden) kommen darum aus ihren eigenen Fahrzeugen. Mehr als 3 Tage ohne Fahrzeug der Rückseite gelten als
-  nicht aufgezeichnet (`dsd2csv.spannen_aus_zeiten`, wie die Lücken der Uhr-Segmente). Erstes und letztes Fahrzeug der Rückseite liegen in
-  allen 36 Dateien höchstens 70 Minuten neben denen der Vorderseite, und keine Datei hat eine Lücke der Rückseite über 3 Tage. Kürzere
-  Lücken gibt es, auch tagsüber: `47_Bonner Straße` hat am 27.07.2023 acht Stunden ohne Fahrzeug der Rückseite, in denen die Vorderseite
+  passen so bis auf 31 Fahrzeuge alle Fahrzeuge der Richtung gehend zu einem Segment (Stand Dezember 2026).
+- **Aufgezeichnete Zeit:** Die Gegenrichtung lässt sich am Gerät ein- und ausschalten. Die Spannen der Richtung gehend (Grundlage der Raten und der
+  vollständig aufgezeichneten Stunden) kommen darum aus ihren eigenen Fahrzeugen. Mehr als 3 Tage ohne Fahrzeug der Richtung gehend gelten als
+  nicht aufgezeichnet (`dsd2csv.spannen_aus_zeiten`, wie die Lücken der Uhr-Segmente). Erstes und letztes Fahrzeug der Richtung gehend liegen in
+  allen 36 Dateien höchstens 70 Minuten neben denen der Richtung kommend, und keine Datei hat eine Lücke der Richtung gehend über 3 Tage. Kürzere
+  Lücken gibt es, auch tagsüber: `47_Bonner Straße` hat am 27.07.2023 acht Stunden ohne Fahrzeug der Richtung gehend, in denen die Richtung kommend
   1.266 zählte. Ob die Gegenrichtung dort aus war, ist offen; solche Stunden zählen als aufgezeichnet.
-- **Abschnitte, Bewegungen, Auswertungen:** Ein Umhängen oder ein Ortswechsel betrifft beide Seiten zugleich. Brüche und Bewegungen werden darum
-  nur auf der Vorderseite gesucht und gelten für beide ([auswertungen.md](auswertungen.md)).
-- **Eigene Schätzungen:** Rauschboden und Regenanteil schätzt jede Seite selbst (je Abschnitt einer Auslesung bzw. Auswertung). Das Tempolimit ist das
-  der Vorderseite.
-- **Verhaltensgruppen:** Die Rückseite hat je Abschnitt einer eigenen Auswertung ein eigenes Modell ([verhalten.md](verhalten.md)); ihre
-  Gruppen gehen wie die der Vorderseite in die Stadtgruppen ein. Die Hauptgruppe ist dabei die der Rückseite, nicht die der Vorderseite.
-- **Nicht für die Rückseite:** die Art der Änderung an einer Grenze (Einschwingen) gibt es nur für die Vorderseite.
+- **Abschnitte, Bewegungen, Auswertungen:** Ein Umhängen oder ein Ortswechsel betrifft beide Richtungen zugleich. Brüche und Bewegungen werden darum
+  nur in Richtung kommend gesucht und gelten für beide ([auswertungen.md](auswertungen.md)).
+- **Eigene Schätzungen:** Rauschboden und Regenanteil schätzt jede Richtung selbst (je Abschnitt einer Auslesung bzw. Auswertung). Das Tempolimit ist das
+  der Richtung kommend.
+- **Verhaltensgruppen:** Die Richtung gehend hat je Abschnitt einer eigenen Auswertung ein eigenes Modell ([verhalten.md](verhalten.md)); ihre
+  Gruppen gehen wie die der Richtung kommend in die Stadtgruppen ein. Die Hauptgruppe ist dabei die der Richtung gehend, nicht die der Richtung kommend.
+- **Nicht für die Richtung gehend:** die Art der Änderung an einer Grenze (Einschwingen) gibt es nur für die Richtung kommend.
 
-Wo sie stehen: in der YAML je Datei als Block `rueckseite` (gleicher Aufbau wie die Kennzahlen der Vorderseite), in `einsaetze.json` je
-eigener und städtischer Auswertung unter `rueckseite`, in den bereinigten Daten unter `/daten/rueckseite/` ([DATEN.md](../DATEN.md)) und auf den Detailseiten über die
-Auswahl „Seite des Geräts“. In der CSV je Datei steht sie mit `richtung` = `gehend`. `summary.csv` enthält nur die Vorderseite.
-`parse(buf, gehend)` in `dsd2csv.py` liefert die Fahrzeuge der Rückseite mit ihrer Position in der Datei.
+**Ein Sensor, zwei Vorzeichen.** Das Handbuch nennt einen Sensor (Mikrowelle 24,125 GHz) und unterscheidet im Online-Betrieb Fahrzeuge,
+„die sich dem DSD nähern“, und solche, „die sich vom DSD entfernen“. Die Dateien passen dazu, dass ein Radar nach vorn misst und nach dem
+Vorzeichen der Dopplerverschiebung trennt, nicht zu einem zweiten Sensor nach hinten (Stand Dezember 2026, alle 36 Dateien mit Richtung gehend):
+
+- **Einbahnstraßen:** Wo die Messstraße eine Einbahnstraße ist oder getrennte breite Richtungsfahrbahnen hat, ist die Richtung gehend klein:
+  `38_Konrad-Adenauer-Ring` 6,5 %, `41_Breite Straße` 8,6 %, `115_Breite Straße` 15,8 % der Richtung kommend. Ein Sensor nach hinten sähe dort die
+  Fahrzeuge der Richtung kommend davonfahren und käme auf etwa gleich viele. An den übrigen Stellen liegt die Richtung gehend meist bei 70–140 %.
+  Offen ist `55_Alte Uferstraße` (Einbahnstraße für Kraftfahrzeuge, Richtung gehend 65 %); die Blickrichtung ist dort nicht bekannt.
+- **Sperrzeit je Richtung:** Innerhalb einer Richtung folgen Fahrzeuge selten weniger als 5 Sekunden aufeinander (Summe aller Dateien,
+  Abstand 0, 1, 2, 3, 4, 5 s: gehend 20.221, 1.377, 59, 31, 30, 14.330; kommend 29.293, 2.280, 39, 22, 21, 20.383). Zwischen den
+  Richtungen gibt es diese Sperre nicht: Der Abstand eines Fahrzeugs der Richtung gehend zum nächsten der Richtung kommend ist ab 2 Sekunden so verteilt
+  wie in einer Gegenprobe mit um 300 Sekunden verschobener Richtung kommend.
+- **Kurze gegenseitige Lücke:** Innerhalb von etwa einer Sekunde nach einem Fahrzeug der anderen Richtung stehen weniger Fahrzeuge als in der
+  Gegenprobe (Abstand unter 1 s: 60.456 gegen 63.855; 1–2 s: 95.862 gegen 124.844). Das passt zu einer gemeinsamen Auswertung beider Richtungen.
+- **Offen:** In `47_Bonner Straße` und `46_Matthiasstraße` folgen 4–9 Sekunden nach einem Fahrzeug der Richtung kommend gehäuft Fahrzeuge der
+  Richtung gehend (bei 6 Sekunden 1,8- bzw. 1,7-mal so viele wie in der Gegenprobe). Es sind nicht dieselben Fahrzeuge: Die Paare haben in
+  Richtung kommend im Median 12, in Richtung gehend 33 km/h, die Geschwindigkeiten hängen kaum zusammen (Korrelation 0,16–0,23). In
+  `116_Martinstraße` und `115_Breite Straße` gibt es diese Häufung nicht.
+
+Wo sie stehen: in der YAML je Datei als Block `gehend` (gleicher Aufbau wie die Kennzahlen der Richtung kommend), in `einsaetze.json` je
+eigener und städtischer Auswertung unter `gehend`, in den bereinigten Daten unter `/daten/gehend/` ([DATEN.md](../DATEN.md)) und auf den Detailseiten über die
+Auswahl „Richtung“. In der CSV je Datei steht sie mit `richtung` = `gehend`. `summary.csv` enthält nur die Richtung kommend.
+`parse(buf, gehend)` in `dsd2csv.py` liefert die Fahrzeuge der Richtung gehend mit ihrer Position in der Datei.
 
 **Bis Dezember 2026** kannte der Parser `0x11` nicht. Die Records wurden Byte für Byte übersprungen. Dabei entstanden in den 36 Dateien
 zufällige Treffer mit gültiger CRC: netto 215 Schein-Fahrzeuge (teils mit Zeitstempeln wie 2012 oder 2055 und Geschwindigkeiten bis über

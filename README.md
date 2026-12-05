@@ -42,12 +42,15 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   die geschätzte Lage der Standortordner (`standorte.json`, bestimmt auch die Wetterstation je Messstelle) und das Register der
   Verhaltensgruppen der Stadt (`verhaltensgruppen-register.json`: feste Namen, Deutung mit Stufe, Vorlagen; Forschungsstand) und die
   stündlichen Zählungen zweier Radzählstellen (`zaehlstellen.json`, **CC BY-SA 4.0**, siehe [Lizenz](#lizenz))
-- `tools/osm_kreuzungen.py` – Kreuzungen einer Messstraße aus OpenStreetMap (Entfernung und Winkel zum Display), Hilfe für Standorthinweise
+- `tools/osm_kreuzungen.py` – Kreuzungen einer Messstraße aus OpenStreetMap (Entfernung und Winkel zum Display, Ströme je Richtung nach
+  `docs/kreuzungen.md`), Hilfe für Standorthinweise
 - `tools/` – holt die Mitteilungen der Verwaltung aus dem Ratsinformationssystem und zerlegt sie
   (`ris_sammeln.py`, `ris_auswerten.py`, `ris_messstellen.py`) und die Hauskoordinaten von Geobasis NRW (`adressen_laden.py`)
 - `docs/uhr-bewertung.md` – wie über die Zuverlässigkeit der Uhren entschieden wird, mit Grenzen
 - `docs/metadaten.md` – Herkunft, Zuordnung und Abdeckung der Metadaten
 - `docs/standorte.md` – Standort der Messstellen: Quellen, Verfahren, Annahmen für die Unsicherheit, Ergebnis und Grenzen
+- `docs/kreuzungen.md` – Ströme an einer Kreuzung (G, Einbieger L+/R+, Abbieger L−/R−, Querverkehr Q) und welche davon das Gerät
+  in Richtung kommend und gehend sieht
 - `docs/rauschen.md` – Modell, Regeln und Grenzen des Rauschbodenabzugs
 - `docs/gruppen.md` – Zeitscheiben, Zellen und die Auswahl auf den Detailseiten (dazu die früheren Formgruppen)
 - `docs/abschnitte.md` – Brüche in einer Auslesung (Geräte umgehängt?) und die getrennte Auswertung der Abschnitte
@@ -118,7 +121,7 @@ sinnvoll.
 ### Ausgabe
 
 - `<name>.csv` – ein Fahrzeug pro Zeile in der Reihenfolge der Datei: `zeitstempel` (Gerätezeit), `geschwindigkeit_kmh`, `richtung`
-  (`kommend` = auf das Display zu, Vorderseite; `gehend` = Gegenverkehr, Rückseite, nur bei Geräten mit zwei Richtungen; beide Seiten
+  (`kommend` = auf das Display zu; `gehend` = vom Display weg, Gegenverkehr, nur bei Geräten mit zwei Richtungen; beide Richtungen
   werden getrennt ausgewertet, siehe `docs/dsd-format.md`)
 - `<name>.yaml` – Auswertung je Auslesung (ganze Datei): Standort (relativer Ordnerpfad), Tempolimit samt Quelle,
   Anzahl Fahrzeuge, Messzeitraum, mittlere/maximale Geschwindigkeit, V85/V95/V99, Einhaltungsquote und
@@ -130,8 +133,8 @@ sinnvoll.
     `spektrum` (Fahrten je 1000 Stunden, verkehrsunabhängig und insgesamt) und `regen` (zusätzliche langsame Datensätze bei Regen,
     siehe `docs/wetter.md`); `fahrzeuge_in_datei` ist die Zahl vor dem Abzug (Richtung kommend),
     `fahrzeuge_gehend_in_datei` die Zahl der Gegenrichtung,
-  - `rueckseite` – nur bei Geräten mit zwei Richtungen: dieselben Kennzahlen und Blöcke für den Gegenverkehr (Rückseite des Geräts, sieht
-    die Anzeige nicht), getrennt gerechnet, mit Uhr und Abschnitten der Vorderseite und eigenem Rauschboden; nicht in `summary.csv`,
+  - `gehend` – nur bei Geräten mit zwei Richtungen: dieselben Kennzahlen und Blöcke für den Gegenverkehr (sieht
+    die Anzeige nicht), getrennt gerechnet, mit Uhr und Abschnitten der Richtung kommend und eigenem Rauschboden; nicht in `summary.csv`,
   - `bereinigt` – dieselben Kennzahlen nur für Fahrzeuge mit nutzbarer Zeit,
   - `teilzeitraeume` – dieselben Kennzahlen für `nacht` (22–6 Uhr), `vormittag` (6–12), `nachmittag` (12–19), `abend` (19–22)
     und `schulweg` (Mo–Fr 7–8 Uhr), jeweils in Ortszeit,

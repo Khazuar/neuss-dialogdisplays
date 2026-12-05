@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
-// Standortseiten: Reiter, Auswahl der Auswertung oder Auslesung, Auswahl des Abschnitts (Gefährdung, Lärm) und der Seite des Geräts
-// (Vorderseite oder Rückseite, auf allen Reitern dieselbe). Ohne JavaScript stehen alle Reiter, Einträge und Seiten untereinander. Adresse:
+// Standortseiten: Reiter, Auswahl der Auswertung oder Auslesung, Auswahl des Abschnitts (Gefährdung, Lärm) und der Richtung
+// (kommend oder gehend, auf allen Reitern dieselbe). Ohne JavaScript stehen alle Reiter, Einträge und Richtungen untereinander. Adresse:
 // #<eintrag> oder #<eintrag>/<reiter>, etwa #a-47-bonner-strasse-12/analyse (e-: eigene Auswertung, s-: städtische, a-: Auslesung); mit der
-// Rückseite #<eintrag>/<reiter>/rueckseite. Ältere Adressen (#m-... für eine Datei, Reiter "messung") führen zur Auslesung und zu "daten".
+// Richtung gehend #<eintrag>/<reiter>/gehend. Ältere Adressen (#m-... für eine Datei, Reiter "messung", "gehend" für gehend) führen
+// zur Auslesung, zu "daten" und zur Richtung gehend.
 (function () {
   "use strict";
   var d = document;
@@ -15,14 +16,14 @@
   var reiter = knoepfe.length ? knoepfe[0].getAttribute("data-ziel") : null;
   var messung = messwahl ? messwahl.value : null;
   var seitenwahlen = d.querySelectorAll("[data-seitenwahl]");
-  var seite = "vorne";  // Vorderseite (sieht die Anzeige) oder "hinten" (Rückseite, Gegenverkehr)
+  var seite = "kommend";  // "kommend" (auf das Display zu, sieht die Anzeige) oder "gehend" (vom Display weg)
   var i;
 
   function adresse() {
     var teile = [];
     if (messung && messwahl) { teile.push(messung); }
     if (reiter) { teile.push(reiter); }
-    if (seite === "hinten" && seitenwahlen.length) { teile.push("rueckseite"); }
+    if (seite === "gehend" && seitenwahlen.length) { teile.push("gehend"); }
     var neu = "#" + teile.join("/");
     if (window.history && window.history.replaceState && window.location.hash !== neu) { window.history.replaceState(null, "", neu); }
   }
@@ -63,7 +64,7 @@
     var h = decodeURIComponent((window.location.hash || "").replace(/^#/, ""));
     if (!h) { return; }
     var teile = h.split("/");
-    seite = teile.indexOf("rueckseite") >= 0 ? "hinten" : "vorne";
+    seite = teile.indexOf("gehend") >= 0 || teile.indexOf("gehend") >= 0 ? "gehend" : "kommend";
     for (var k = 0; k < teile.length; k++) {
       var t = teile[k];
       if (/^m-/.test(t)) { t = "a-" + t.slice(2); }

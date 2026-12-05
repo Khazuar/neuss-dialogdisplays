@@ -671,45 +671,45 @@ class Histogramme(unittest.TestCase):
         self.assertEqual(s.histogramm_abschnitt(row), "")
 
 
-class Rueckseite(unittest.TestCase):
-    """Vorder- und Rueckseite stehen in Analyse, Einschwingen, Gefaehrdung und Laerm nebeneinander zur Wahl, nie zusammengelegt."""
+class RichtungGehend(unittest.TestCase):
+    """Beide Richtungen stehen in Analyse, Einschwingen, Gefaehrdung und Laerm nebeneinander zur Wahl, nie zusammengelegt."""
 
-    def test_seitenwahl_nur_mit_rueckseite(self):
+    def test_richtungswahl_nur_mit_gehend(self):
         vorne = zeile()
         ohne = s.seite("07_2024_ Einsteinstraße", [vorne], {"messungen": []}, {})
         self.assertNotIn("data-seitenwahl", ohne)
         hinten = dict(zeile(n=500), geschwindigkeit_kmh={"mittel": 45.5, "maximal": 99, "v85": 57, "v95": 63, "v99": 70})
-        mit = dict(vorne, fahrzeuge_gehend_in_datei=600, rueckseite={k: v for k, v in hinten.items() if k not in ("standort", "datei", "seite")})
+        mit = dict(vorne, fahrzeuge_gehend_in_datei=600, gehend={k: v for k, v in hinten.items() if k not in ("standort", "datei", "seite")})
         h = s.seite("07_2024_ Einsteinstraße", [mit], {"messungen": []}, {})
         self.assertEqual(h.count("data-seitenwahl"), 5)  # Analyse, Einschwingen, Gefaehrdung, Laerm, Verhaltensgruppen
-        self.assertEqual(h.count('<div data-seite="hinten">'), 5)
-        self.assertIn(s.RUECKSEITE_TEXT, h)
-        self.assertIn("Rückseite (Gegenverkehr)", h)  # Reiter Daten nennt die Zahl
-        teil = h.split('<div data-seite="hinten">')[1]
-        self.assertIn(">57<", teil)  # V85 der Rueckseite
-        self.assertNotIn(">57<", h.split('<div data-seite="hinten">')[0])
+        self.assertEqual(h.count('<div data-seite="gehend">'), 5)
+        self.assertIn(s.GEHEND_TEXT, h)
+        self.assertIn("Richtung gehend (Gegenverkehr)", h)  # Reiter Daten nennt die Zahl
+        teil = h.split('<div data-seite="gehend">')[1]
+        self.assertIn(">57<", teil)  # V85 der Richtung gehend
+        self.assertNotIn(">57<", h.split('<div data-seite="gehend">')[0])
 
-    def test_verkehrsfuehrung_steht_bei_der_rueckseite(self):
+    def test_verkehrsfuehrung_steht_bei_der_richtung_gehend(self):
         vorne = zeile()
         hinten = dict(zeile(n=500), geschwindigkeit_kmh={"mittel": 15.5, "maximal": 30, "v85": 19, "v95": 22, "v99": 25})
-        mit = dict(vorne, fahrzeuge_gehend_in_datei=600, rueckseite={k: v for k, v in hinten.items() if k not in ("standort", "datei", "seite")})
+        mit = dict(vorne, fahrzeuge_gehend_in_datei=600, gehend={k: v for k, v in hinten.items() if k not in ("standort", "datei", "seite")})
         verkehr = [{"text": "Einbahnstraße, für Räder in Gegenrichtung frei", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [1]}},
                    {"text": "Radverkehr wird mitgemessen", "zitat": "wörtlich", "quelle": {"typ": "mitteilung", "dokument": "https://x/d.pdf",
                                                                                     "vorlage": "69/1/2026", "sitzung": "2026-12-03"}}]
         h = s.seite("07_2024_ Einsteinstraße", [mit], {"messungen": [], "standort": {
             "breite": 51.18, "laenge": 6.67, "utm32_ost": 336000, "utm32_nord": 5672000, "unsicherheit_m": 200, "methode": "strasse",
             "sicherheit": "benannt", "strasse": "Einsteinstraße", "beschreibung": "Mitte der Straße", "belege": [], "verkehr": verkehr}}, {})
-        teil = h.split('<div data-seite="hinten">')[1]
+        teil = h.split('<div data-seite="gehend">')[1]
         self.assertIn("Verkehrsführung an der Messstelle", teil)
         self.assertIn("Einbahnstraße, für Räder in Gegenrichtung frei", teil)
         self.assertIn("OpenStreetMap-Mitwirkende</a>, ODbL", teil)
         self.assertIn('<a href="https://x/d.pdf">Mitteilung der Verwaltung</a> (69/1/2026, 03.12.2026)', teil)
         self.assertIn("<q>wörtlich</q>", teil)
-        self.assertNotIn("Verkehrsführung an der Messstelle", h.split('<div data-seite="hinten">')[0])
+        self.assertNotIn("Verkehrsführung an der Messstelle", h.split('<div data-seite="gehend">')[0])
         self.assertEqual(s.verkehr_text({}), "")
 
-    def test_filterdaten_ohne_rueckseite(self):
-        self.assertNotIn("rueckseite", s.filter_daten({"z": [1], "rueckseite": {"z": [2]}}))
+    def test_filterdaten_ohne_gehend(self):
+        self.assertNotIn("gehend", s.filter_daten({"z": [1], "gehend": {"z": [2]}}))
 
 
 class FilterSeite(unittest.TestCase):

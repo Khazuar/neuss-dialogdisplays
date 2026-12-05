@@ -1,6 +1,6 @@
 """Wo traegt ein Vergleichsprofil, und verhaelt es sich dort wie an seiner Quelle? (docs/verhalten.md, Vergleichsprofile)
 
-Liest die Vorlagenpruefungen je Abschnitt aus einsaetze.json (einsaetze.py, Vorder- und Rueckseiten) und das Verhalten an der Quelle aus
+Liest die Vorlagenpruefungen je Abschnitt aus einsaetze.json (einsaetze.py, beide Richtungen) und das Verhalten an der Quelle aus
 verhaltensgruppen.json (stadtgruppen.py) und schluesselt auf nach Aehnlichkeit zur Quelle: Tempolimit, Verkehrsmenge der Hauptgruppe
 und Entfernung (zur Innenstadt und zur Quelle; Lage aus belege/metadaten.json). Je Schicht: wie oft die Vorlage lokal nachgewiesen ist,
 ihr Anteil, das gemittelte Verhalten gegenueber der Hauptgruppe (Random-Effects wie in stadtgruppen.py) und die Korrelation dieses Verhaltens
@@ -42,7 +42,7 @@ def zeilen(einsaetze, metadaten, vid, rel_von):
             lage[rel] = (s["breite"], s["laenge"])
     out = []
     for e in einsaetze.get("einsaetze", []):
-        for seite, k in (("vorne", e.get("kennzahlen")), ("hinten", (e.get("rueckseite") or {}).get("kennzahlen"))):
+        for seite, k in (("kommend", e.get("kennzahlen")), ("gehend", (e.get("gehend") or {}).get("kennzahlen"))):
             v = (k or {}).get("verhalten") or {}
             if not v.get("geprueft"):
                 continue
@@ -52,7 +52,7 @@ def zeilen(einsaetze, metadaten, vid, rel_von):
                     continue
                 haupt = next((g for g in a.get("gruppen") or [] if g.get("klasse") == "haupt"), None)
                 fz_h = a["fahrzeuge"] / max(a["stunden"], 1)
-                out.append({"auswertung": e["id"], "seite": e["seite"], "rel": rel_von.get(e["messung"]), "geraeteseite": seite, "nr": a["nr"], "limit": e["limit"],
+                out.append({"auswertung": e["id"], "seite": e["seite"], "rel": rel_von.get(e["messung"]), "richtung": seite, "nr": a["nr"], "limit": e["limit"],
                             "fz_je_stunde": fz_h, "haupt_modus": haupt["modus_kmh"] if haupt else None, "lage": lage.get(rel_von.get(e["messung"])),
                             "nachgewiesen": bool(t["nachgewiesen"]), "anteil": t.get("anteil"), "gewinn": t["gewinn"],
                             "d": t.get("effekte_gegen_haupt") or {}, "se": t.get("se_gegen_haupt") or {}})
@@ -99,23 +99,23 @@ def main():
     rel_ref = (ort.get("schluessel") or "").split("/")[0]
     st_ref = ((metadaten.get("standorte") or {}).get(rel_ref) or {}).get("standort") or {}
     lage_ref = (st_ref["breite"], st_ref["laenge"]) if "breite" in st_ref else INNENSTADT
-    lst = [z for z in zeilen(einsaetze, metadaten, ref["id"], rel_von) if not (z["rel"] == rel_ref and z["geraeteseite"] == "hinten")]
+    lst = [z for z in zeilen(einsaetze, metadaten, ref["id"], rel_von) if not (z["rel"] == rel_ref and z["richtung"] == "gehend")]
     for z in lst:
         z["km_innenstadt"] = abstand_km(z["lage"], INNENSTADT) if z["lage"] else None
         z["km_referenz"] = abstand_km(z["lage"], lage_ref) if z["lage"] else None
     fz_ref = next((z["fz_je_stunde"] for z in zeilen(einsaetze, metadaten, ref["id"], rel_von)
-                   if z["rel"] == rel_ref and z["geraeteseite"] == "vorne"), None)
+                   if z["rel"] == rel_ref and z["richtung"] == "kommend"), None)
 
     print(f'{ref["anzeige"]}: Quelle {ort.get("schluessel")} Abschnitt {ort.get("nr")}, Modus {ort.get("modus_kmh")} km/h')
-    print("Verhalten an der Quelle (gegen die Hauptgruppe der anderen Seite des Geraets):")
+    print("Verhalten an der Quelle (gegen die Hauptgruppe der anderen Richtung):")
     for c in MERKMALE_KURZ:
         v = (ort.get("effekte") or {}).get(c)
         if v:
             print(f'  {c:12} x{v["faktor"]:.2f} ({v["von"]:.2f}-{v["bis"]:.2f}) z={v["z"]}')
     schichten = collections.OrderedDict()
     schichten["alle"] = lst
-    schichten["Vorderseiten"] = [z for z in lst if z["geraeteseite"] == "vorne"]
-    schichten["Rueckseiten"] = [z for z in lst if z["geraeteseite"] == "hinten"]
+    schichten["kommend"] = [z for z in lst if z["richtung"] == "kommend"]
+    schichten["gehend"] = [z for z in lst if z["richtung"] == "gehend"]
     schichten["Tempo 30"] = [z for z in lst if z["limit"] == 30]
     schichten["Tempo 20"] = [z for z in lst if z["limit"] == 20]
     schichten["Tempo 40/50"] = [z for z in lst if z["limit"] in (40, 50)]
@@ -138,7 +138,7 @@ def main():
     print("Lokal nachgewiesen (nach Anteil):")
     for z in sorted((z for z in lst if z["nachgewiesen"]), key=lambda z: -(z["anteil"] or 0)):
         r5 = z["d"].get("regen_0_5")
-        print(f'  {z["auswertung"][:48]:48} {z["geraeteseite"]:6} A{z["nr"]} Tempo {z["limit"]} {z["fz_je_stunde"]:6.1f}/h '
+        print(f'  {z["auswertung"][:48]:48} {z["richtung"]:6} A{z["nr"]} Tempo {z["limit"]} {z["fz_je_stunde"]:6.1f}/h '
               f'{z["km_innenstadt"] if z["km_innenstadt"] is None else round(z["km_innenstadt"], 1)} km  Anteil {100 * z["anteil"]:.1f} %'
               + (f'  Regen 0,5-2 mm x{math.exp(r5):.2f}' if r5 is not None else ""))
     if a.json:

@@ -385,7 +385,7 @@ def lade_ris(pfad):
 def sammle(wurzel, gehend_aus=None):
     """Parst alle DSDs; gibt [(ordner, datei, segmente, veh, hb_vorhanden)] zurueck.
 
-    gehend_aus: ein dict, in das {(ordner, datei): Fahrzeuge der Rueckseite} kommt (dsd2csv.parse); die Segmente bekommen dann ihre
+    gehend_aus: ein dict, in das {(ordner, datei): Fahrzeuge der Richtung gehend} kommt (dsd2csv.parse); die Segmente bekommen dann ihre
     Zuordnung (dsd2csv.gehend_einordnen)."""
     ergebnis = []
     for ordner, _, dateien in sorted(os.walk(wurzel)):

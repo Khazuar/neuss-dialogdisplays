@@ -90,8 +90,8 @@ class ZweiRichtungen(unittest.TestCase):
                                   "2024-05-06 08:00:05,25,gehend", "2024-05-06 08:11:00,41,kommend", "2024-05-06 08:12:00,15,gehend"])
 
 
-class Rueckseite(unittest.TestCase):
-    """Die Rueckseite (0x11) hat keine eigene Uhr: Ihre Fahrzeuge gehoeren ueber die Position in der Datei zu den Uhr-Segmenten der Vorderseite."""
+class RichtungGehend(unittest.TestCase):
+    """Die Richtung gehend (0x11) hat keine eigene Uhr: Ihre Fahrzeuge gehoeren ueber die Position in der Datei zu den Uhr-Segmenten der Richtung kommend."""
 
     def segmente(self, veh):
         segs = d.uhr_segmente(veh, [])
@@ -112,7 +112,7 @@ class Rueckseite(unittest.TestCase):
         self.assertEqual(segs[0]["g_idx"], [0, 3])
         self.assertEqual(segs[1]["g_idx"], [1])
         self.assertEqual(segs[0]["g_ortszeit"][0], t0 + dt.timedelta(minutes=10, seconds=20))
-        uhr, bereinigt, teil, spannen, utc, _ = d.uhr_rueckseite(segs, gehend, ohne)
+        uhr, bereinigt, teil, spannen, utc, _ = d.uhr_gehend(segs, gehend, ohne)
         self.assertEqual([v for _, v in bereinigt], [25, 27])  # das Reset-Segment hat keine nutzbare Zeit
         self.assertEqual(uhr["fahrzeuge_ohne_nutzbare_zeit"], 2)
         self.assertEqual(utc[id(bereinigt[0])], t0 + dt.timedelta(minutes=10, seconds=20) - dt.timedelta(hours=2))
@@ -127,12 +127,12 @@ class Rueckseite(unittest.TestCase):
         gehend = [(t0 + dt.timedelta(minutes=3 * i, seconds=40), 50 + i % 5, i + 1) for i in range(1000)]
         ohne_r, _ = d.rechnen({}, vorne, [], [], "x", "x.dsd", 30, None, 0)
         mit_r, daten = d.rechnen({}, vorne, [], [], "x", "x.dsd", 30, None, 0, agg_aus={}, gehend=gehend)
-        r = mit_r.pop("rueckseite")
+        r = mit_r.pop("gehend")
         mit_r["fahrzeuge_gehend_in_datei"] = 0
-        self.assertEqual(mit_r, ohne_r)  # die Vorderseite aendert sich nicht
+        self.assertEqual(mit_r, ohne_r)  # die Richtung kommend aendert sich nicht
         self.assertEqual(r["fahrzeuge_in_datei"], 1000)
         self.assertEqual(r["anzahl_fahrzeuge"], 1000)
-        self.assertEqual(r["geschwindigkeit_kmh"]["v85"], 54)  # nur die Rueckseite, nie gemischt
+        self.assertEqual(r["geschwindigkeit_kmh"]["v85"], 54)  # nur die Richtung gehend, nie gemischt
         self.assertEqual(r["uhr"]["nutzbarkeit"], "nutzbar")
 
 
