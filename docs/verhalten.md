@@ -203,6 +203,281 @@ Von den 24 Abschnitten ohne eigenes Modell hat die Prüfung in 8 eine Stadtgrupp
 Stadtgruppen zeigen, wie oft eine Vorlage ohne eigenes Verhalten „trägt“ (8–10 %); bei S-F1 sind es 36 %. Einen Placebo-Durchgang für die
 Vorlagen gibt es noch nicht; „lokal nachgewiesen“ ist deshalb schwächer als eine eigene Gruppe.
 
+### Rückseiten, feste Deutungen, Vergleichsprofile und Reihen
+
+**Rückseiten.** Seit Dezember 2026 bekommt auch die Rückseite eines Geräts (Gegenverkehr, [dsd-format.md](dsd-format.md)) eigene
+Verhaltensgruppen, getrennt von der Vorderseite und mit eigener Hauptgruppe. Sie gehen in die Stadtgruppen ein wie jede andere Seite
+(Schlüssel mit `|hinten`). Stand 04.12.2026: 156 Abschnitte, 141 mit Modell, davon 38 Rückseiten.
+
+**Feste Deutung einer A-Gruppe** (`abschnittsdeutungen` im Register): Eine einzelne Gruppe bekommt von Hand eine Deutung mit Stufe
+„belegt“, wenn Tatsachen außerhalb der Messung sie tragen. Bisher eine: die Hauptgruppe der Rückseite der Breiten Straße 2026
+(`e-115-breite-strasse-20`, Abschnitt 1, 17 km/h, 77 %) als **Radverkehr**. Belege: Standort laut Beschluss des BZA I vom 05.03.2026
+„in Höhe Kreuzschule, FR Innenstadt“; dort laut OpenStreetMap Einbahnstraße mit Freigabe für Räder in Gegenrichtung; die Verwaltung
+schreibt in 69/0484/2026, dass der Radverkehr aus der Gegenrichtung mitgemessen wird. Die Deutung gilt nur für diese Gruppe.
+
+**Vergleichsprofil** (`vergleichsprofile`, bisher VP1): das Profil einer gedeuteten A-Gruppe, in allen Abschnitten als Vorlage geprüft
+wie die Stadt-Vorlagen. Wo es lokal nachgewiesen ist, gibt es dort Verkehr mit diesem Profil und eigenem Verhalten; die Deutung der
+Quelle überträgt das nicht. Ein Placebo für Vorlagen fehlt; „gesichert“ heißt hier nur deutlich von 1 verschieden. VP1 ist in 18 von
+143 geprüften Abschnitten nachgewiesen (15 Standorte, Anteil im Median 15 %), fast nur bei Tempo 30 (16 von 105; Tempo 40/50: 1 von 32),
+an keinem der 10 Abschnitte mit Tempo 30, höchstens 2 km Abstand zur Innenstadt und ähnlicher Verkehrsmenge
+(`tools/verhalten/radverkehr.py`). Wo die Vorlage nur wenige Prozent ausmacht, sind ihre Faktoren nicht verwertbar (etwa Regen ×0,02):
+Sie überlappt mit Rauschen und Hauptgruppe.
+
+**Reihen** (`reihen` im Register, Daten in `belege/zaehlstellen.json`, [zaehlstellen.md](zaehlstellen.md)): Radzählstellen, Deutung
+„Radverkehr“, Stufe „belegt“. Sie haben kein Profil, nur Verhalten, und sind Bezug für das Verhalten von Gruppen im selben Zeitraum.
+
+**Verkehrsdichte und absolutes Verhalten.** Das Merkmal `dichte_log` zählt die Fahrzeuge der eigenen Seite. Macht eine Gruppe den
+Großteil davon aus, erklärt die Dichte ihre Schwankung, und ihr Wettereffekt verschwindet: Die Radgruppe der Breiten Straße hat im
+Modell Regen 0,5–2 mm ×0,98. Für den Vergleich mit Zählstellen wird deshalb ohne Dichte gerechnet (feste Profile aus dem Modell, Mengen
+neu geschätzt, `tools/verhalten/reihen.py`). Im selben Zeitraum:
+
+| Reihe oder Gruppe | Zeitraum | Regen 0,1–0,5 mm | Regen 0,5–2 mm | Nacht | Werktag zu Sonntag |
+| --- | --- | --- | --- | --- | --- |
+| Breite Straße hinten, Hauptgruppe (17 km/h) | 15.04.–04.07.2026 | ×0,85 | ×0,69 (0,60–0,79) | ×1,03 | 2,3 |
+| Z-MEE Meerbusch | 15.04.–04.07.2026 | ×0,48 | ×0,30 | ×0,29 | 0,7 |
+| Breite Straße hinten, Hauptgruppe (17 km/h) | 03.07.–02.08.2026 | ×0,78 | ×0,45 (0,24–0,83) | ×0,86 | 2,4 |
+| Z-RS5 Hammer Landstraße | 03.07.–02.08.2026 | ×0,75 | ×0,50 (0,46–0,55) | ×0,79 | 1,1 |
+| Breite Straße hinten, Hauptgruppe (15 km/h) | 10.05.–18.07.2023 | ×0,97 | ×0,65 (0,52–0,82) | ×1,12 | 2,0 |
+| Breite Straße vorne, langsame Gruppe (17 km/h) | 10.05.–18.07.2023 | ×0,96 | ×0,67 | ×0,94 | 1,9 |
+| Z-MEE Meerbusch | 10.05.–18.07.2023 | ×0,69 | ×0,46 | ×0,39 | 0,5 |
+
+Regen ab 2 mm ist nicht vergleichbar: Die Zählstellen sinken auf ×0,23–0,29, die Radgruppe der Breiten Straße nicht (×0,94 und ×1,03).
+Dort wachsen zugleich die Regenphantome stark (2026 als Gruppe „langsam, 13 km/h“, weil das Gerät erst ab 8 km/h misst). Eine
+zusätzliche Gruppe mit der Form von S-R1 senkt den Effekt der Radgruppe ab 2 mm (×0,77), verschlechtert aber die Vorhersage ungesehener
+Wochen; sie wird deshalb nicht übernommen.
+
+Wie stark eine Gruppe an den Kfz-Verkehr gekoppelt ist (Faktor auf die Kfz-Menge derselben Stunde, Gegenprobe um eine Woche verschoben),
+trennt die Verkehrsmittel nicht: Auch die Hauptgruppen der Rückseiten sind an den Kfz-Verkehr der Vorderseite kaum gekoppelt (Median 0,08).
+Gegenrichtungen haben keinen Grund, über ihren eigenen Tagesgang hinaus gemeinsam zu schwanken. Der passende Bezug für Teilgruppen
+eines Stroms wäre dieselbe Fahrtrichtung, und dort verfälscht die Temposchwelle eines Kfz-Index das Ergebnis.
+
+### Signalquellen und Fremdsignale
+
+Eine Messung ist eine Mischung mehrerer Signalquellen, jede mit eigenem Profil, Tagesgang und Verhalten bei Wetter und Licht. Das
+Register ordnet Gruppen, Deutungen und Reihen einer **Kategorie** zu (Feld `kategorie`, von Hand gepflegt wie die Deutung, `null` = offen):
+
+| Kategorie | Quelle | Kennzeichen | Prüfung | Bisher |
+| --- | --- | --- | --- | --- |
+| 0 | Rauschen (Echos, Gerätefehler) | weder Tagesgang noch Wetter | gleichmäßige Rate aus trockenen Stunden ([rauschen.md](rauschen.md)) | Rauschboden, im Abzug |
+| 1 | Wetterphänomene (Regen, vielleicht Wind) | Wetter erklärt die Menge | Placebo mit verschobenem Wetter | S-R1 (Regenphantome) |
+| 2 | menschengemacht | folgt dem Kalender der Menschen: Uhrzeit statt Sonnenstand, Zeitumstellung, Ferien, Feiertage | Ferien- und Feiertagseffekt; Zeitumstellung ([Kalender](#menschlicher-kalender)) | – |
+| 2A | Kraftfahrzeuge der Messstraße, geradeaus | Menge kaum wetterabhängig (das Tempo kann es sein) | absoluter Regeneffekt nahe 1 | Kfz-Hauptgruppen (ohne Beleg, dass sie rein sind) |
+| 2B | Rad- und Fußverkehr | Menge hängt an Wetter und Licht | absoluter Regeneffekt deutlich unter 1 | Breite Straße hinten 2026 (Rad, belegt); Reihen Z-RS5, Z-MEE |
+| 2C | Abbieger, Zufluss aus Nebenstraßen | eigener Tagesgang, Profil verzerrt (schräg, beschleunigend) | Geometrie: Kreuzung im Radarfeld | – |
+| 2D | Querverkehr (Fremdsignal) | wie 2C, aber nicht auf der Messstraße | Geometrie, Wochenmuster, Stufen unten | Bauerbahn 2024 unter 8 km/h (Hypothese); Martinstraße 2026, 8–12 km/h (gestützt) |
+| F | Messfilter: Sperrzeit, Erfassungsgrenze `V(min)`, Reichweite | entfernen Signale, abhängig von der Dichte | negative Kopplung an den Verkehr ([totzeit.md](totzeit.md)) | – |
+| X | unbekannt | klares Verhalten, passt in keine Kategorie | – | – |
+
+Zwei Unterscheidungen sind dabei wichtig:
+
+- **Menge oder Tempo.** Wetter kann die Menge einer Quelle ändern (weniger Räder bei Regen, 2B) oder ihr Tempo (Kfz bei Nässe oder Glätte,
+  2A). Im Gruppenmodell erscheint ein langsameres Tempo als Verschiebung zwischen Gruppen, nicht als eigene Quelle.
+- **Absolut oder relativ.** Das Hauptmodell misst Wettereffekte bei gleicher Dichte, also relativ zum übrigen Verkehr derselben Seite. Für
+  die Kategorien 2A und 2B zählt die absolute Menge ([Absolutes Verhalten](#absolutes-verhalten)).
+
+Biegen Fahrzeuge im Radarfeld in die Straße ein, beginnt ihre Messung schon langsam und schräg (2C). Wer erst nach der Messung abbiegt,
+wurde vorher mit normalem Tempo erfasst. Querverkehr erscheint schräg zur Sichtlinie stark verlangsamt (v · cos Winkel,
+[dsd-format.md](dsd-format.md#gerät-laut-hersteller)).
+
+Welche Gruppe zu welcher Quelle gehört, ist eine Deutung. Sie hängt an Lage und Blickrichtung des Geräts, an der Geometrie der Straßen
+und am Verhalten der Gruppe. Besonders wertvoll sind gefilterte Messungen, in denen eine Quelle fehlt, wie die Rückseite der Breiten
+Straße ohne Kraftfahrzeuge.
+
+**Deutung eines Tempobereichs** (`abschnittsdeutungen` mit `bereich_kmh`): Trennt das Modell ein Signal nicht als eigene Gruppe ab
+(weil es zusammen mit Phantomen und Verkehr in einer Gruppe steckt), gilt die Deutung für einen Tempobereich des Abschnitts statt für eine
+Gruppe. Der Reiter „Gruppen“ zeigt sie unter der Tabelle des Abschnitts.
+
+**Fremdsignal, Stufen:**
+
+| Stufe | Bedingungen |
+| --- | --- |
+| Fundstelle | Messwerte unter 8 km/h (bei `V(min)` ab 8 km/h: `V(min)` bis `V(min)` + 4 km/h), im Mittel mindestens 1 je trockener Tagesstunde; Nacht (0–4 Uhr) zu Tag (10–18 Uhr) in trockenen Stunden unter 0,5; Sonntag zu Werktag weicht vom eigenen Verkehr (ab 14 km/h) um mindestens den Faktor 1,25 ab; Faktor auf den eigenen Verkehr derselben Stunde höchstens 0,3 (Gegenprobe um eine Woche verschoben) |
+| Hypothese | dazu eine benannte Quelle mit Mechanismus: eine Straße oder Kreuzung in Reichweite des Geräts, deren Verkehr im Tempobereich erscheinen kann |
+| gestützt | dazu die Geometrie mit Quelle (Standort, Blickrichtung, Entfernung): die Quelle liegt im Blickfeld, Winkel und Tempo passen zum Tempobereich; und unter den Erklärungen vor Ort passt die Quelle am besten (siehe unten) |
+| belegt | dazu eine gleichzeitige Messung auf der Quelle, deren Abweichungen vom üblichen Tagesgang (je Stunde und Tag) mit dem Signal mitgehen, gegen eine verschobene Gegenprobe |
+
+**Ein Fremdsignal braucht eine Herkunft.** Ohne Mechanismus kann keine andere Straße im Stadtgebiet ein Signal am Gerät erzeugen. Die
+Frage ist darum nie „welche Straße der Stadt hat diesen Tagesgang?“, sondern: Was erklärt das Signal vor Ort besser, die benannte Quelle
+(2D), eine andere Kategorie der Messstraße selbst (2B Rad- und Fußverkehr, 2C Abbieger) oder keines davon (X)? Als Formen dienen der
+Tagesgang einer Messung auf der Quelle (auch aus einer anderen Zeit), der eigene Verkehr (auch Stellvertreter für 2C, die nach dem
+Abbiegen zum eigenen Verkehr gehören) und belegter Radverkehr (Reihen, Radgruppe der Breiten Straße).
+
+Die Ähnlichkeit zweier Tagesgänge allein trägt wenig: Der Kfz-Verkehr hat an fast allen Messstellen eine ähnliche Form (Korrelation im
+Median 0,86). Der Index des eigenen Verkehrs muss oberhalb des Ausläufers des langsamen Signals liegen; sonst zählt der Ausläufer mit
+und erzeugt eine Scheinkopplung (Bauerbahn: 0,79 mit Index ab 8 km/h, −0,07 ab 14 km/h).
+
+**Kreuzungen aus OpenStreetMap** (`tools/osm_kreuzungen.py`): listet für einen Standort und die Messstraße die Kreuzungen mit
+Entfernung, Peilung und Winkel (Overpass API). Die Werte werden von Hand in `belege/standort-hinweise.json` übernommen, mit Quelle
+`osm`. Brauchbar ist das nur bei genauem Standort: Bei „Mitte der Straße“ ist die Entfernung zur Kreuzung offen.
+
+**Prüfung aller Abschnitte** (`tools/verhalten/fremdsignal.py`, Stand 05.12.2026): Misst ein Gerät erst ab `V(min)` von 8 km/h oder
+mehr, prüft das Werkzeug statt „unter 8 km/h“ den Bereich `V(min)` bis `V(min)` + 4 km/h und nimmt den eigenen Verkehr ab `V(min)` + 8 km/h.
+Von 141 Abschnitten haben 111 ein messbares Signal (63 davon ab `V(min)`). 109 haben einen Tagesgang, 67 ein anderes Wochenmuster als der
+eigene Verkehr, 86 sind nicht an ihn gekoppelt. **51 sind Fundstellen** (alle Bedingungen erfüllt), 29 davon ab `V(min)`. Zur Hypothese
+fehlt ihnen meist die benannte Quelle. Viele Fälle sind deutlich negativ an den eigenen Verkehr gekoppelt (bis −3,1): In vollen Stunden gibt es weniger langsame
+Werte. Das passt zur Sperrzeit des Geräts, die Ziele verschluckt (Kategorie F). Mit einer Kopplung zwischen −0,3 und 0,3 bleiben 22.
+Die Bedingungen trennen Querverkehr nicht von Fußverkehr (3–6 km/h, ebenfalls mit Tagesgang). Das bleibt eine Frage der Geometrie und
+des Tagesgangs der Quelle.
+
+Bisher als Deutung im Register: **Bauerbahn 2024, Messwerte unter 8 km/h, Fremdsignal, Hypothese** und **Martinstraße 2026, 8 bis 12 km/h, Fremdsignal, gestützt** (unten).
+
+| | unter 8 km/h | ab 8 km/h |
+| --- | --- | --- |
+| je Stunde | 14,8 | 7,6 |
+| Nacht zu Tag (trocken) | 0,10 | 0,02 |
+| Sonntag zu Werktag | 0,77 | 1,05 |
+| Regen 0,5–2 mm | ×8,8 (Phantome) | – |
+
+Die Kreuzung mit der Rheydter Straße (L 381, Ampel) liegt rund 75–90 m vom vermuteten Standort, im Winkel von etwa 63–70°. Das ist
+die Grenze der Reichweite laut Hersteller (min. 80 m, typ. 100 m). Bei diesem Winkel erscheinen 50 km/h als 17–22 km/h und 10–15 km/h
+(Bremsen und Anfahren an der Ampel) als 3–7 km/h. Für „gestützt“
+fehlen Blickrichtung und genauer Standort; Fußverkehr ist nicht ausgeschlossen. Der Rauschabzug nimmt an der Bauerbahn 54 % der
+Messwerte heraus (gleichmäßiger Boden und Regen). Was mit dem Tagesgang des eigenen Verkehrs geht, bleibt als „echte langsame Fahrer“ drin.
+
+**Martinstraße 2026** (`e-116-martinstrasse-dsd16734-tempo30-8`, vorne). Das Gerät misst ab 8 km/h. Bei 8–12 km/h liegt ein eigener
+Gipfel, durch eine Senke vom Verkehr der Martinstraße (18–24 km/h) getrennt. Es ist das stärkste Signal dieser Art in allen
+Abschnitten.
+
+| | 8 bis 12 km/h | ab 16 km/h |
+| --- | --- | --- |
+| je trockener Tagstunde | 30,9 | 51,9 |
+| Nacht zu Tag (trocken) | 0,13 | 0,04 |
+| Sonntag zu Werktag | 0,80 | 0,49 |
+| Kopplung an den Verkehr ab 16 km/h | 0,01 (Gegenprobe 0,01) | – |
+
+Der Standort (Laterne) und die Blickrichtung zur Vereinsstraße sind von Hand angegeben. Laut OpenStreetMap liegt die Kreuzung 48 m vor
+dem Display, die Straßen kreuzen sich im Winkel von 78° (`belege/standort-hinweise.json`, `tools/osm_kreuzungen.py`). Bei 78°
+erscheinen 30–50 km/h an der Kreuzung als 6–10 km/h, etwas neben der Sichtachse als mehr. Damit
+ist die Stufe **gestützt** erreicht.
+
+**Erklärungen vor Ort.** Das langsame Signal wird als Konstante plus Form des eigenen Verkehrs plus Kandidatenform angepasst (Poisson,
+72 Zellen Stunde × Tagtyp, trockene Stunden ohne Ferien). Die Vereinsstraße wurde im September und Oktober 2024 gemessen
+(`e-10-2024-vereinsstrasse-dsd14180-tempo40`, nicht gleichzeitig). Die Radformen stammen von anderen Orten.
+
+| Kandidat | Gewinn gegenüber nur eigenem Verkehr | Anteile Konstante / eigen / Kandidat | Sonntag zu Werktag der Form |
+| --- | --- | --- | --- |
+| Vereinsstraße (2D) | 1.740 nats | 13 % / 0 % / 87 % | 0,70 |
+| Radzählstelle RS5, Juli 2026 (2B) | 1.363 nats | 17 % / 13 % / 70 % | 0,92 |
+| Radzählstelle Meerbusch, April bis Juli 2026 (2B) | 1.150 nats | 28 % / 24 % / 48 % | 1,39 |
+| Breite Straße hinten 2026, Radverkehr (2B) | 291 nats | 31 % / 35 % / 34 % | 0,42 |
+| Vereinsstraße und RS5 zusammen | 1.810 nats | 12 % / 0 % / 64 % / 24 % | – |
+| Vereinsstraße und Meerbusch zusammen | 1.822 nats | 15 % / 0 % / 68 % / 17 % | – |
+
+Das Signal selbst hat Sonntag zu Werktag 0,85. Die Vereinsstraße erklärt es allein am besten. Der eigene Verkehr, und mit ihm Abbieger
+in die Martinstraße (2C), trägt daneben nichts bei. Eine Radform zusätzlich verbessert die Anpassung um 70–80 nats mit 17–24 % Anteil.
+Querverkehr der Vereinsstraße ist damit die plausibelste Erklärung, ein kleinerer Anteil Rad- oder Fußverkehr ist möglich. Für „belegt“
+fehlt eine gleichzeitige Messung auf der Vereinsstraße.
+
+Die Rückseite hat bei 8–12 km/h sogar 74 Werte je Stunde. Sie folgen aber dem Wochenmuster des eigenen Verkehrs (Sonntag 0,58 gegen
+0,56); sie sind keine Fundstelle.
+
+**Regen und Reichweite.** Im Gruppenmodell steckt das Signal vorne in der Gruppe „Rauschen“ (11 km/h, 33 %), die bei leichtem Regen
+absolut auf ×0,70 sinkt. Genauer: Je Regenklasse wird das Signal als Phantome ohne Tagesform plus Querverkehr mit der trockenen
+Tagesform angepasst (μ = p + q · Form je Stunde, ohne Ferien, Spanne 5–95 % aus 200 Bootstrap-Ziehungen über Tage):
+
+| Regen | Querverkehr 8–12 km/h | Phantome | eigener Verkehr ab 16 km/h | Querverkehr zu eigenem Verkehr |
+| --- | --- | --- | --- | --- |
+| 0,1–0,5 mm | ×0,95 (0,87–1,05) | 0 je Stunde | ×1,04 | ×0,92 (0,83–1,04) |
+| 0,5–2 mm | ×0,78 (0,71–0,83) | 0 je Stunde | ×1,03 | ×0,76 (0,69–0,83) |
+| ab 2 mm | ×0,45 (0,21–0,64) | 5,3 je Stunde | ×1,02 | ×0,44 (0,21–0,64) |
+
+Der Querverkehr sinkt mit der Regenmenge, der eigene Verkehr nicht. Mögliche Gründe:
+
+- *Radanteil:* Ein Anteil von 17–24 % Rad (oben), der bei starkem Regen wie an den Zählstellen auf etwa ×0,25 fällt, senkt das
+  Signal nur auf etwa ×0,85. Das reicht für ×0,45 nicht.
+- *Langsamer bei Nässe:* Rutschten Fahrzeuge unter die Messgrenze von 8 km/h, müsste der Anteil bei 8–10 km/h steigen. Er sinkt
+  leicht (8–10 zu 10–12 km/h tags: trocken 0,93, 0,5–2 mm 0,83).
+- *Kürzere Reichweite bei Nässe* (Wasserfilm auf der Abdeckung, Echos der Tropfen; die Dämpfung in der Luft ist bei 24 GHz auf
+  100 m sehr klein): träfe ferne, schräg gesehene Ziele wie den Querverkehr in 50 m, nicht aber Fahrzeuge, die bis vor das Gerät fahren.
+  Das passt zum Befund; ab 2 mm sähe das Gerät dann nur noch etwa die Hälfte des Querverkehrs.
+
+Das DSD-Format speichert nur Tempo und Zeitpunkt, keine Entfernung, Länge oder Klasse ([dsd-format.md](dsd-format.md)). Der
+Zusammenhang mit der Entfernung lässt sich nur über mehrere Quellen in bekanntem Abstand eingrenzen. An der Bauerbahn geht das
+nicht: Phantome und Querverkehr liegen dort im selben Tempobereich (2–6 km/h), und ab 0,5 mm Regen überdecken die Phantome den
+Querverkehr. Bei den übrigen Fundstellen unter 8 km/h ist es genauso. Brauchbar sind nur Bereiche ab `V(min)` mit wenig Phantomen.
+Mit Ortsangaben aus den Beschlüssen der Bezirksausschüsse (`belege/standort-hinweise.json`, Stand 05.12.2026) liegen drei davon nahe
+an einer Einmündung (OpenStreetMap, vom vermuteten Standort aus, ±60 m):
+
+| Fundstelle, 8–12 km/h | Einmündung | Werte je Stunde | Regen 0,1–0,5 mm | 0,5–2 mm | ab 2 mm |
+| --- | --- | --- | --- | --- | --- |
+| Martinstraße 2026 (zum Vergleich, Standort ±10 m) | Vereinsstraße, 48 m | 21,0 | ×0,95 (0,87–1,05) | ×0,78 (0,71–0,83) | ×0,45 (0,21–0,64) |
+| Steinhausstraße 2024 | Karl-Schorn-Straße, etwa 25 m | 1,8 | ×0,98 (0,85–1,07) | ×1,37 (0,78–1,87) | nicht trennbar |
+| Rosellener Kirchstraße 2025/26 | Rosellener Schulstraße, etwa 26 m | 2,5 | ×0,80 (0,66–0,88) | ×0,84 (0,65–1,04) | nicht trennbar |
+| Kaarster Straße 2025 | Brücke, etwa 29 m | 1,6 | ×0,55 (0–1,27) | nicht trennbar | nicht trennbar |
+
+Die nahen Einmündungen sind kleine Wohnstraßen mit wenig Verkehr; die Signale sind entsprechend schwach und die Spannen weit.
+Eine Abhängigkeit von der Entfernung lässt sich daraus nicht ablesen: Die Steinhausstraße sinkt nicht, die Rosellener Kirchstraße
+schon bei leichtem Regen. Für Mühlenstraße und Einsteinstraße nennen die Beschlüsse nur die Straße.
+
+### Absolutes Verhalten
+
+Seit 05.12.2026 schätzt `verhalten.py` für jede Gruppe zusätzlich die Faktoren **ohne Dichte** (`effekte_absolut`, `se_absolut`):
+Profile fest aus dem Modell, Merkmal `dichte_log` auf 0, Mengen neu geschätzt (`absolut()` in `verhalten.py`). Diese Faktoren
+beschreiben die Menge der Gruppe selbst, nicht ihren Anteil am Verkehr derselben Seite. Der Reiter „Gruppen“ zeigt Regen 0,5–2 mm
+und Ferien in der Spalte „Absolut“; die Stadtgruppen-Daten führen alle Faktoren je A-Gruppe (`effekte_absolut` mit Faktor und z).
+
+Stand 05.12.2026, 308 belastbare Gruppen in geprüften Abschnitten, Median (Quartile) der absoluten Faktoren:
+
+| Seite, Art | Gruppen | Regen 0,5–2 mm | Ferien | Nacht (Licht) |
+| --- | --- | --- | --- | --- |
+| vorne, Hauptgruppe | 103 | ×0,96 (0,89–1,06) | ×0,94 (0,86–1,00) | ×0,94 |
+| vorne, schnell | 48 | ×0,93 (0,83–1,00) | ×1,03 | ×0,93 |
+| vorne, langsam und etwas langsamer | 19 | ×1,01–1,02 | ×0,78–0,83 | ×0,93–1,20 |
+| hinten, Hauptgruppe | 38 | ×0,97 (0,87–1,24) | ×0,93 | ×0,91 |
+| Rauschen, beide Seiten | 78 | ×7,9–10,4 (Phantome) | ×0,78–0,93 | ×0,81 |
+
+Die Hauptgruppen ändern ihre Menge bei Regen kaum. Das passt zu Kategorie 2A, beweist aber nicht, dass sie rein sind.
+
+**Tempo statt Menge.** Ein absoluter Rückgang bei Regen heißt noch nicht 2B. An sieben Abschnitten sinkt die schnelle Gruppe bei Regen
+auf ×0,56–0,74. Gleichzeitig wächst die Hauptgruppe daneben (bis ×1,23). Die Summe der Gruppen ohne Rauschen bleibt dann bei
+×0,82–0,99: Die Fahrzeuge fahren bei Nässe langsamer und wechseln die Gruppe. Ein Hinweis auf 2B braucht deshalb einen Rückgang, den
+keine Nachbargruppe auffängt, und weitere Kennzeichen (Tempo, Ferien, Licht, Wochenmuster).
+
+**Gruppen langsamer als die Hauptgruppe, mit Mengenrückgang bei Regen und in den Ferien** (absolut, Regen höchstens ×0,8, beide
+mindestens zwei Standardfehler unter 1; die Hauptgruppe der Breiten Straße 2026 hinten zum Vergleich):
+
+| Gruppe | Modus | Regen 0,5–2 mm | Ferien | Stand |
+| --- | --- | --- | --- | --- |
+| Breite Straße 2026, hinten, Hauptgruppe | 17 km/h | ×0,65 | ×0,74 | Radverkehr, belegt |
+| Breite Straße 2023, vorne, langsam | 17 km/h | ×0,67 | ×0,78 | – |
+| Martinstraße 2026, vorne, etwas langsamer | 19 km/h | ×0,72 | ×0,71 | – |
+| Thywissenstraße 2022, vorne, Abschnitt 2, langsam | 17 km/h | ×0,79 | ×0,74 | – |
+| Preußenstraße 2025, hinten, etwas langsamer | 29 km/h | ×0,67 | ×0,71 | – |
+
+Diese Liste ist eine Fundstelle, keine Deutung. Ein Eintrag im Register braucht Tatsachen außerhalb der Messung (Lage, Radweg,
+Verwaltung).
+
+### Menschlicher Kalender
+
+Kategorie 2 folgt der Uhr der Menschen. Der schärfste Test dafür ist die **Zeitumstellung**: Der Sonnenstand springt nicht, die Uhr
+schon. `tools/verhalten/zeitumstellung.py` nimmt jeden Abschnitt (Vorder- und Rückseite), der eine Umstellung mit mindestens 10 Tagen
+davor und danach enthält. Je Tempobereich wird der Tagesgang in trockenen Stunden im Fenster von 28 Tagen um die Umstellung zweimal
+angepasst (Poisson, Tag × Stunde, je Tagtyp Werktag, Ferienwerktag, Wochenende/Feiertag eine Form): einmal nach Ortszeit, einmal nach
+UTC-Stunde. Beide Modelle haben gleich viele Parameter; der Unterschied der Log-Likelihood Δ sagt, welcher Takt besser passt.
+
+Als **Maßstab** dient dieselbe Rechnung an einem Scheindatum vier Wochen vorher. Dort springt keine Uhr, und jede ausgedachte
+Verschiebung verliert. Δ(Maßstab) zeigt, wie deutlich die Form eines Bereichs eine Stunde Versatz überhaupt verrät. Die Kennzahl
+`ortszeit` = Δ / Δ(Maßstab) ist 1, wenn ein Signal ganz der Uhr folgt, −1, wenn ganz dem Sonnenstand, und 0, wenn es keine
+Tagesform hat oder beides mischt.
+
+Stand 05.12.2026 (Stundentabellen aller Einsätze vor dem Rauschabzug):
+
+| Tempobereich | Fälle | Ortszeit besser | UTC besser | `ortszeit` Median (Quartile) |
+| --- | --- | --- | --- | --- |
+| ab 14 km/h | 48 | 46 | 2 | 0,86 (0,66–1,03) |
+| 8 bis 14 km/h | 47 | 38 | 6 | 0,72 (0,40–1,08) |
+| unter 8 km/h | 23 | 18 | 5 | 0,65 (0,37–1,23) |
+
+Der Verkehr ab 14 km/h folgt fast überall der Uhr. Die beiden Fälle mit UTC sind Vorder- und Rückseite der Kruppstraße 2022. Dort
+meldet schon die Uhrprüfung nach der Umstellung am 30.10.2022 eine Abweichung von −105 Minuten ([uhr-bewertung.md](uhr-bewertung.md)).
+Der Test findet also auch Uhrfehler. Die langsamen Bereiche folgen der Uhr schwächer: Sie mischen Signale mit Tagesgang (Kategorie 2)
+und ohne (Kategorie 0, Phantome sind durch die trockenen Stunden weitgehend draußen).
+
+Grenzen: Ein Fenster von vier Wochen enthält auch den Wechsel der Jahreszeit; im Frühjahr 2026 liegen die Osterferien direkt hinter der
+Umstellung, und dort liegt `ortszeit` auch für den Hauptverkehr nur bei 0,35–0,43. Gruppen haben keinen eigenen Stundenwert. Der
+Test läuft deshalb je Tempobereich, nicht je Gruppe. Ferien- und Feiertagseffekte im Modell sind ein zweites Kennzeichen von
+Kategorie 2. Sie hängen aber auch am Wetter der Ferienzeit und trennen schwächer.
+
 ### Auf den Seiten
 
 **Nur im Labor-Modus sichtbar.** Die Verhaltensgruppen sind Forschungsstand und für Besucher ausgeblendet: der Reiter „Gruppen“, die
@@ -253,6 +528,8 @@ NUMPY_PFAD=... VERHALTEN_DICHTE=1 python3 -I tools/verhalten/modell.py --jobs 8 
 NUMPY_PFAD=... python3 -I tools/verhalten/stadtweit.py modell_dichte.json
 NUMPY_PFAD=... python3 -I tools/verhalten/rauschboden.py                           # Vergleich mit rauschen.py
 NUMPY_PFAD=... VERHALTEN_DICHTE=1 VERHALTEN_PLACEBO=1 python3 -I tools/verhalten/modell.py --jobs 8
+NUMPY_PFAD=... python3 -I tools/verhalten/fremdsignal.py --auswertung _vorschau/auswertung.json     # Fremdsignale, Fundstellen
+NUMPY_PFAD=... python3 -I tools/verhalten/zeitumstellung.py --auswertung _vorschau/auswertung.json  # Ortszeit oder Sonnenstand
 ```
 
 Zwischenergebnisse liegen in `_verhalten/` (nicht im Repository).

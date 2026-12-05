@@ -40,7 +40,9 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   Wetterdaten des Deutschen Wetterdienstes je Tag (`wetter.json`, **CC BY 4.0**, siehe [Lizenz](#lizenz)), die Hauskoordinaten der
   Stadt Neuss (`neuss-adressen.csv`, Geobasis NRW, dl-de/zero-2-0), die Ortshinweise zu den Messstellen (`standort-hinweise.json`)
   die geschätzte Lage der Standortordner (`standorte.json`, bestimmt auch die Wetterstation je Messstelle) und das Register der
-  Verhaltensgruppen der Stadt (`verhaltensgruppen-register.json`: feste Namen, Deutung mit Stufe, Vorlagen; Forschungsstand)
+  Verhaltensgruppen der Stadt (`verhaltensgruppen-register.json`: feste Namen, Deutung mit Stufe, Vorlagen; Forschungsstand) und die
+  stündlichen Zählungen zweier Radzählstellen (`zaehlstellen.json`, **CC BY-SA 4.0**, siehe [Lizenz](#lizenz))
+- `tools/osm_kreuzungen.py` – Kreuzungen einer Messstraße aus OpenStreetMap (Entfernung und Winkel zum Display), Hilfe für Standorthinweise
 - `tools/` – holt die Mitteilungen der Verwaltung aus dem Ratsinformationssystem und zerlegt sie
   (`ris_sammeln.py`, `ris_auswerten.py`, `ris_messstellen.py`) und die Hauskoordinaten von Geobasis NRW (`adressen_laden.py`)
 - `docs/uhr-bewertung.md` – wie über die Zuverlässigkeit der Uhren entschieden wird, mit Grenzen
@@ -57,6 +59,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `docs/raten.md` – Raten statt Anteile: warum zu schnelle Fahrzeuge je Tag gezählt werden und was daraus folgt
 - `docs/gefaehrdung.md` – Modelle und Annahmen für Gefährdung (Nilsson, Restgeschwindigkeit), Lärm und Ereignisse pro Nacht
 - `docs/wetter.md` – Wetterdaten des DWD (Quelle, Lizenz, Stationswahl, Zeitangabe) und der Befund, dass Regen das Radar stört
+- `docs/zaehlstellen.md` – Radzählstellen als Reihen mit belegtem Radverkehr (Quelle, Lizenz, Zeitangabe, Verwendung)
 - `seiten_bauen.py` – baut je Standort (gleiche Straße, sich überlappende Lage; alle Auslesungen, Auswertungen und Fahrtrichtungen zusammen) eine Detailseite für die GitHub Pages (`standorte/<name>.html`) mit den Reitern Allgemein, Verwaltung, Daten, Analyse, Einschwingen, Gruppen, Vergleich, Gefährdung und Lärm, dazu Weiterleitungen von den alten Seiten je Ordner, `uebersicht.json` für die Übersicht und die Übersicht der Verhaltensgruppen (`verhaltensgruppen.html`);
   Geschwindigkeits-Histogrammen als Inline-SVG
 - `DATEN.md` – Datenwörterbuch der bereinigten Daten (welche Datei für welche Frage, Spalten, Bereinigung, Berechnung von V85 und Einhaltung, Grenzen); `site/llms.txt` verweist darauf
@@ -68,10 +71,10 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `tools/verhalten/` – Forschungsskripte der Verhaltensanalyse (brauchen numpy, nicht Teil der Auswertung)
 - `bruch.py` – erkennt Brüche in der Reihe einer Datei (Verhalten des Verkehrs ändert sich dauerhaft) und zerlegt sie in Abschnitte mit Begründung und Wahrscheinlichkeit; `dsd2csv.py` wertet jeden Abschnitt einzeln aus (YAML-Block `abschnitte`)
 - `gruppen.py` – Zeitscheiben und die Zellen für die Auswahl nach Tageszeit und Tagen auf den Detailseiten
-- `wetter.py` – erzeugt `belege/wetter.json` aus den Daten des Deutschen Wetterdienstes (Niederschlag je Stunde und Tag, Tageswerte von Temperatur, Wind und Schnee); `tageslicht.py` – Sonnenaufgang, Sonnenuntergang und Dämmerung für Neuss, rein rechnerisch
+- `wetter.py` – erzeugt `belege/wetter.json` aus den Daten des Deutschen Wetterdienstes (Niederschlag je Stunde und Tag, Tageswerte von Temperatur, Wind und Schnee); `zaehlstellen.py` – erzeugt `belege/zaehlstellen.json` aus dem Open-Data-Portal des Rhein-Kreises Neuss; `tageslicht.py` – Sonnenaufgang, Sonnenuntergang und Dämmerung für Neuss, rein rechnerisch
 - `zwischenspeicher.py` – Zwischenspeicher für Ergebnisse je Datei (nur geänderte Dateien oder Skripte werden neu gerechnet)
 - `lokal_bauen.py` – baut die GitHub-Pages-Seite lokal nach `_vorschau/` und startet auf Wunsch einen lokalen Server, um sie vor dem Push im Browser anzusehen (`docs/betrieb.md`)
-- `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
+- `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py`, `test_zaehlstellen.py`, `test_zeitumstellung.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
 - `docs/dsd-format.md` – Beschreibung des (undokumentierten) DSD-Formats und bekannte Datenprobleme
 - `site/` – GitHub Pages: Übersichtstabelle der YAML-Auswertungen, Datenschutz und Impressum-Vorlage (derzeit nicht veröffentlicht), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Reiter und Auswahl der Auswertung oder Auslesung; ohne JavaScript steht alles untereinander), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise eigene Auswertungen (`eigen-uebersicht.json`), städtische Auswertungen (`stadt-uebersicht.json`), Auslesungen oder Abschnitte (`abschnitte.json`)
 - `docs/betrieb.md` – Einrichtung von GitHub Pages und Impressum
@@ -173,18 +176,23 @@ prüfen.
 
 ## Lizenz
 
-In diesem Repository gelten drei Lizenzen:
+In diesem Repository gelten vier Lizenzen:
 
 | Was | Lizenz |
 |-----|--------|
-| Software: `dsd2csv.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `aggregat.py`, `daten_bauen.py`, Tests, `tools/`, `site/`, `.github/` | [MIT](LICENSE) |
-| Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
+| Software: `dsd2csv.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, Tests, `tools/`, `site/`, `.github/` | [MIT](LICENSE) |
+| Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json` und `belege/zaehlstellen.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
 | Wetterdaten: `belege/wetter.json` (Daten des Deutschen Wetterdienstes, ausgewählt, auf Ortszeit-Tage umgerechnet und zusammengefasst) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), **Quelle: Deutscher Wetterdienst** |
+| Radzählungen: `belege/zaehlstellen.json` (Zählstelle RS5 der Stadt Neuss und Zählstation Meerbusch des Rhein-Kreises Neuss, ausgewählt und auf Ortszeit-Stunden umgerechnet) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), **Quelle: Stadt Neuss, Rhein-Kreis Neuss** |
 
 Die Wetterdaten sind **nicht** CC0: Der Deutsche Wetterdienst gibt seine frei zugänglichen Wetter- und Klimadaten unter CC BY 4.0 mit
 Quellenvermerk frei (<https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html>). Wer `belege/wetter.json` oder
 Auswertungen verwendet, die darauf beruhen (zum Beispiel die Einteilung in Regentage), muss den Deutschen Wetterdienst nennen und
 Änderungen kenntlich machen; Einzelheiten in `docs/wetter.md`.
+
+Die Radzählungen sind **nicht** CC0: Die Zählstelle am Radschnellweg RS5 veröffentlicht die Stadt Neuss unter CC BY-SA 4.0
+(Namensnennung, Weitergabe unter gleichen Bedingungen), deshalb steht die ganze Datei `belege/zaehlstellen.json` unter dieser Lizenz; die
+Reihe aus Meerbusch (Rhein-Kreis Neuss) ist für sich CC0. Einzelheiten in `docs/zaehlstellen.md`.
 
 `belege/neuss-adressen.csv` enthält Hauskoordinaten der Stadt Neuss aus den Gebäudereferenzen von Geobasis NRW. Sie stehen unter der
 Datenlizenz Deutschland – Zero – Version 2.0 (<https://www.govdata.de/dl-de/zero-2-0>), also ohne Einschränkung und Bedingung und damit

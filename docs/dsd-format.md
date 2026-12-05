@@ -7,6 +7,27 @@ dokumentiert. Die folgende Beschreibung wurde durch Analyse der Dateien ermittel
 Kennzahlen aus DataCollect-Auswertungen gegengeprüft (Tempolimit, V85). Sie kann unvollständig sein.
 Die Referenzimplementierung ist `dsd2csv.py` (Funktion `parse`).
 
+## Gerät laut Hersteller
+
+Die Geräte sind DSD-Geschwindigkeitsanzeigen der DataCollect Traffic Systems GmbH (Kerpen). Das Benutzerhandbuch (Ausgabe 8.4,
+Kapitel 18 „Technische Daten des DSD“) und das Produktblatt nennen:
+
+| Angabe | Handbuch | Produktblatt |
+| --- | --- | --- |
+| Sensor | Mikrowelle, 24,125 GHz, 5 mW | Mikrowelle, typ. 24,125 GHz, 5 mW |
+| Reichweite | min. 80 m, typ. 100 m, max. 120 m („@ Standard Testing Conditions for passenger cars“) | min. 80 m, typ. 100 m, max. 250 m |
+| Messbereich | 3–199 km/h, Auflösung 1 km/h | Anzeige 3–199 km/h, Messung 3–255 km/h |
+| Installationswinkel | – | horizontal 0°–5°, vertikal 0° |
+| Daten | – | V-Eintritt, V-Austritt (optional), Datum, Uhrzeit je Fahrzeug |
+
+Den Öffnungswinkel der Radarkeule nennen beide nicht. Das Handbuch beschreibt die Einstellungen `V(min)` („Geschwindigkeit ab der
+erfasste Fahrzeuge abgespeichert und angezeigt werden“, in den Dateien `capture_min_speed`) und `V-Korrektur` (fester Zu- oder Abschlag,
+„sollte der Messort keine einwandfreie Montage ermöglichen“).
+
+Ein Radar misst nur den Anteil der Bewegung auf das Gerät zu oder von ihm weg: v · cos(Winkel zwischen Fahrtrichtung und Sichtlinie).
+Der vorgesehene Installationswinkel von 0–5° hält diesen Fehler unter 0,4 %. Fahrzeuge, die schräg durch das Radarfeld fahren (etwa auf
+einer kreuzenden Straße), erscheinen deutlich langsamer: bei 70° mit einem Drittel ihres Tempos, bei 85° mit weniger als einem Zehntel.
+
 ## Aufbau
 
 | Teil    | Inhalt |
@@ -68,7 +89,9 @@ Ordnernamen und der Mitteilung sowie die Übersicht. Für die Rückseite gilt:
   nur auf der Vorderseite gesucht und gelten für beide ([auswertungen.md](auswertungen.md)).
 - **Eigene Schätzungen:** Rauschboden und Regenanteil schätzt jede Seite selbst (je Abschnitt einer Auslesung bzw. Auswertung). Das Tempolimit ist das
   der Vorderseite.
-- **Nicht für die Rückseite:** Verhaltensgruppen und die Art der Änderung an einer Grenze (Einschwingen) gibt es nur für die Vorderseite.
+- **Verhaltensgruppen:** Die Rückseite hat je Abschnitt einer eigenen Auswertung ein eigenes Modell ([verhalten.md](verhalten.md)); ihre
+  Gruppen gehen wie die der Vorderseite in die Stadtgruppen ein. Die Hauptgruppe ist dabei die der Rückseite, nicht die der Vorderseite.
+- **Nicht für die Rückseite:** die Art der Änderung an einer Grenze (Einschwingen) gibt es nur für die Vorderseite.
 
 Wo sie stehen: in der YAML je Datei als Block `rueckseite` (gleicher Aufbau wie die Kennzahlen der Vorderseite), in `einsaetze.json` je
 eigener und städtischer Auswertung unter `rueckseite`, in den bereinigten Daten unter `/daten/rueckseite/` ([DATEN.md](../DATEN.md)) und auf den Detailseiten über die

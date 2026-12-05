@@ -1033,7 +1033,14 @@ def zwei_seiten(m, art, inhalt):
             + "".join(f'<option value="{v}">{e(t)}</option>' for v, t in SEITEN) + '</select></div></div>'
             f'<div data-seite="vorne"><p class="muted seite-titel" data-ohne-skript>{e(SEITEN[0][1])}</p>{vorne}</div>'
             f'<div data-seite="hinten"><p class="muted seite-titel" data-ohne-skript>{e(SEITEN[1][1])}</p>'
-            f'<p class="notice" role="note">{e(RUECKSEITE_TEXT)}</p>{hinten or "<p>Keine Werte.</p>"}</div>')
+            f'<p class="notice" role="note">{e(RUECKSEITE_TEXT)}</p>{_verkehr_hinweis(m)}{hinten or "<p>Keine Werte.</p>"}</div>')
+
+
+def _verkehr_hinweis(m):
+    """Bei der Rueckseite: die Verkehrsfuehrung an der Messstelle (welcher Verkehr dort in Gegenrichtung fahren darf)."""
+    st = (((m.get("metadaten") or {}).get("standorte") or {}).get(m["row"]["standort"]) or {}).get("standort")
+    vk = verkehr_text(st)
+    return f'<div class="notice" role="note"><p>Verkehrsführung an der Messstelle:</p>{vk}</div>' if vk else ""
 
 
 def analyse_teil(row, daten, mid, namen=None):
@@ -1057,7 +1064,25 @@ def gefaehrdung_teil(row):
 
 
 QUELLE_TEXT = {"ordnername": "Ordnername", "mitteilung": "Mitteilung der Verwaltung", "ris": "Ratsinformationssystem",
-               "datacollect": "Bericht der Messsoftware (DataCollect)", "manuell": "von Hand korrigiert"}
+               "datacollect": "Bericht der Messsoftware (DataCollect)", "manuell": "von Hand korrigiert", "osm": "OpenStreetMap"}
+OSM_LIZENZ = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>, ODbL'
+
+
+def verkehr_text(st):
+    """Verkehrsfuehrung an der Messstelle (belege/standort-hinweise.json, Art verkehr) als Liste mit Quellen, oder ""."""
+    zeilen = []
+    for v in (st or {}).get("verkehr") or []:
+        q = v.get("quelle") or {}
+        if q.get("typ") == "osm":
+            quelle = f'OpenStreetMap, Stand {e(iso_de(q.get("stand")))} ({OSM_LIZENZ})'
+        elif q.get("dokument"):
+            quelle = (f'<a href="{e(q["dokument"])}">{e(QUELLE_TEXT.get(q.get("typ"), q.get("typ") or ""))}</a>'
+                      + (f' ({e(q["vorlage"])}, {e(iso_de(q["sitzung"]))})' if q.get("sitzung") else ""))
+        else:
+            quelle = e(QUELLE_TEXT.get(q.get("typ"), q.get("typ") or ""))
+        zitat = f'<br><q>{e(v["zitat"])}</q>' if v.get("zitat") else ""
+        zeilen.append(f'<li>{e(v["text"])} <span class="muted">({quelle})</span>{zitat}</li>')
+    return "<ul>" + "".join(zeilen) + "</ul>" if zeilen else ""
 LAGE_METHODE_TEXT = {"punkt": "Koordinaten des Masts", "adresse": "Hausnummer", "zwischen_nr": "zwischen zwei Hausnummern", "kreuzung": "Kreuzung",
                 "zwischen_strassen": "Abschnitt zwischen zwei Querstraßen", "strasse": "nur die Straße"}
 
@@ -1116,6 +1141,9 @@ def standort_abschnitt(st, verz):
         t.append(f'<p class="muted">Ausrichtung (von Hand angegeben): Das Display blickt Richtung {e(au["blick_zu"])}, Kompassrichtung etwa '
                  f'{ganz(au["blick_grad"])}° (±{ganz(au["unsicherheit_grad"])}°); erfasst wird der Verkehr aus dieser Richtung '
                  f'(Fahrtrichtung etwa {ganz(au["verkehr_grad"])}°).</p>')
+    vk = verkehr_text(st)
+    if vk:
+        t.append("<h4>Verkehrsführung</h4>" + vk)
     zeilen = []
     for b in st["belege"]:
         q = b.get("quelle") or {}
@@ -1149,8 +1177,13 @@ def vg_stadt(vg):
 
 def vg_art(g, stadt, namen):
     """Bezeichnung der Art einer A-Gruppe: Hauptgruppe, die Stadtgruppe (wenn stadtweit gefunden, mit Deutung) oder die Tempolage."""
+    d = g.get("deutung")  # feste Deutung dieser Gruppe (Register, mit Belegen)
+    st = (d.get("stufe") or "Hypothese") + (f', Kategorie {d["kategorie"]}' if d and d.get("kategorie") else "") if d else ""
+    zusatz = f' · {d["deutung"]} ({st})' if d else ""
     if g["klasse"] == "haupt":
-        return "Hauptgruppe"
+        return "Hauptgruppe" + zusatz
+    if d:
+        return d["deutung"] + f' ({st})'
     s = stadt.get(g.get("stadt"))
     if s and s.get("gefunden"):
         return s["anzeige"]
@@ -1173,6 +1206,18 @@ def _merkmale_kurz(g, merkmale, n=3):
     eff = g.get("effekte_gegen_haupt") or {}
     liste = sorted(((abs(v["z"]), c, v["faktor"]) for c, v in eff.items() if v.get("z") is not None and abs(v["z"]) >= 3), reverse=True)[:n]
     return "; ".join(f'{e(merkmale.get(c, c))} ×{dez(f, 2)}' for _, c, f in liste) or "–"
+
+
+def _absolut_kurz(g):
+    """Faktoren ohne Dichte (Menge der Gruppe selbst) fuer leichten Regen und Ferien, als Text."""
+    eff = g.get("effekte_absolut") or {}
+    teile = []
+    for c, name in (("regen_0_5", "Regen"), ("ferien", "Ferien")):
+        v = eff.get(c)
+        if v:
+            t = f'{name} ×{dez(v["faktor"], 2)}'
+            teile.append(t if v.get("z") is not None and abs(v["z"]) >= 2 else f"({t})")
+    return "; ".join(teile) or "–"
 
 
 def vg_profil_svg(gruppen, breite=600, hoehe=220):
@@ -1241,6 +1286,16 @@ def stadtgruppen_im_abschnitt(a, stadt):
     for x in a.get("stadtgruppen") or []:
         s = stadt.get(x["stadt"]) or {}
         name = f'<a href="../verhaltensgruppen.html#{e(x["stadt"])}">{e(s.get("anzeige") or x["stadt"])}</a>'
+        if s.get("vergleich"):  # Sonde: Profil einer gedeuteten Gruppe anderswo; die Deutung wird nicht uebertragen
+            if x["stand"] == "nachgewiesen":
+                text = (f'trägt hier: ein Teil des Verkehrs mit diesem Profil, Anteil {dez(100 * x["anteil"], 1)}&nbsp;% (Vorhersage ungesehener Wochen '
+                        f'um {dez(1000 * x["gewinn"], 1)} Tausendstel nats je Fahrt besser). Das überträgt nicht die Deutung der Quelle.')
+            elif x["stand"] == "nicht_nachweisbar":
+                text = "geprüft, trägt hier nicht."
+            else:
+                continue
+            zeilen.append(f"<li>{name}: {text}</li>")
+            continue
         if x["stand"] == "nachgewiesen":
             text = (f'mit dem Profil der Stadtgruppe <strong>lokal nachgewiesen</strong>: Anteil {dez(100 * x["anteil"], 1)}&nbsp;% '
                     f'(Vorhersage ungesehener Wochen um {dez(1000 * x["gewinn"], 1)} Tausendstel nats je Fahrt besser).')
@@ -1260,7 +1315,7 @@ def gruppen_teil(m, vg):
     if not vg:
         return ("<p>Für diese Seite liegen keine Verhaltensgruppen vor: Sie werden nur mit numpy gerechnet "
                 f'(<a href="{REPO}/blob/main/docs/verhalten.md">Verfahren</a>).</p>')
-    eigene = vg_index(vg).get(f'{m["rel"]}/{m["row"]["datei"]}')
+    eigene = vg_index(vg).get(f'{m["rel"]}/{m["row"]["datei"]}' + ("|hinten" if m.get("rueckseite") else ""))
     if not eigene:
         return ("<p>Für diese Auslesung gibt es kein Verhaltensmodell: ohne Tempolimit, ohne Wetterdaten oder ohne vollständig aufgezeichnete "
                 "Stunden.</p>")
@@ -1286,12 +1341,20 @@ def gruppen_teil(m, vg):
                               f'<td>{e(vg_art(g, stadt, namen))}{vorbehalt}</td><td class="num">{ganz(int(g["modus_kmh"]))}</td>'
                               f'<td class="num">{dez(100 * g["anteil"], 1)}&nbsp;%</td><td class="num">{dez(g["stabil"], 2) if g["stabil"] is not None else "–"}</td>'
                               f'<td>{_merkmale_kurz(g, merkmale) if g["klasse"] != "haupt" else "Bezug"}</td>'
+                              f'<td>{_absolut_kurz(g)}</td>'
                               f'<td>{_beziehungen(g, stadt) if g["klasse"] != "haupt" else "–"}</td></tr>')
             z.append('<div class="tablewrap"><table><caption class="muted">Gruppen dieses Abschnitts. Modus: häufigstes Tempo (2-km/h-Klassen). Stabil: '
                      'Übereinstimmung des Profils zwischen geraden und ungeraden Wochen (1 = gleich). Verhalten: die deutlichsten Unterschiede zur '
-                     'Hauptgruppe am selben Ort (Faktor auf die Menge).</caption><thead><tr><th>Gruppe</th><th>Art</th><th class="num">Modus km/h</th>'
-                     '<th class="num">Anteil</th><th class="num">Stabil</th><th>Verhalten</th><th>Beziehungen</th></tr></thead><tbody>' +
+                     'Hauptgruppe am selben Ort (Faktor auf die Menge). Absolut: Faktor auf die Menge der Gruppe selbst bei leichtem Regen (0,5 bis 2 mm) und in '
+                     'Schulferien, ohne Bezug auf den übrigen Verkehr; in Klammern, wenn er weniger als zwei Standardfehler von 1 abweicht.</caption><thead><tr><th>Gruppe</th><th>Art</th><th class="num">Modus km/h</th>'
+                     '<th class="num">Anteil</th><th class="num">Stabil</th><th>Verhalten</th><th>Absolut</th><th>Beziehungen</th></tr></thead><tbody>' +
                      "".join(zeilen) + "</tbody></table></div>")
+        for d in a.get("bereichsdeutungen") or []:
+            v, b = d["bereich_kmh"]
+            z.append(f'<p><strong>Messwerte von {ganz(v)} bis unter {ganz(b)} km/h:</strong> {e(d["deutung"])} ({e(d.get("stufe") or "Hypothese")}{", Kategorie " + e(d["kategorie"]) if d.get("kategorie") else ""}). '
+                     f'{e(d.get("kriterien") or "")}</p>')
+            if d.get("belege"):
+                z.append("<ul>" + "".join(f"<li>{e(x)}</li>" for x in d["belege"]) + "</ul>")
         z.append(stadtgruppen_im_abschnitt(a, stadt))
     return "".join(z)
 
@@ -1378,6 +1441,10 @@ eine Stufe (Hypothese, gestützt, tragfähig); ab „tragfähig“ ersetzt sie d
         fakten = [("Tempolage", e(s["art"]))]
         if s.get("deutung"):
             fakten.append(("Deutung", f'{e(s["deutung"])} <span class="badge">{e(s.get("stufe") or "Hypothese")}</span>'))
+        vq = s.get("verhalten_quelle")
+        if s.get("vergleich"):
+            fakten.append(("Quelle", "Profil einer Abschnittsgruppe mit fester Deutung, als Sonde in allen Abschnitten geprüft; wo es trägt, wird die "
+                           "Deutung nicht übertragen" + (f' (Quelle: {e(vq["schluessel"])}, Abschnitt {vq["nr"]}, Modus {dez(vq["modus_kmh"], 0)}&nbsp;km/h)' if vq else "")))
         if s.get("kriterien"):
             fakten.append(("Kriterien", e(s["kriterien"])))
         if s.get("belege"):
@@ -1394,7 +1461,14 @@ eine Stufe (Hypothese, gestützt, tragfähig); ab „tragfähig“ ersetzt sie d
         z.append('<dl class="facts">' + "".join(f"<dt>{e(k)}</dt><dd>{v}</dd>" for k, v in fakten) + "</dl>")
         if not s.get("gefunden"):
             z.append("<p>Stadtweit nicht als eigene Gruppe gesichert: an weniger als 3 Standorten gefunden oder ohne gesichertes Verhalten.</p>")
+        if vq:
+            z.append('<p class="muted">Verhalten an der Quelle (gegen die Hauptgruppe der anderen Seite des Geräts, gleiche Stunden):</p>'
+                     + _effekte_tabelle({"effekte": {c: dict(v, placebo=None, gesichert=v["von"] > 1 or v["bis"] < 1) for c, v in vq["effekte"].items()}},
+                                        merkmale))
         if s.get("effekte"):
+            if s.get("vergleich"):
+                z.append(f'<p class="muted">Verhalten an den Fundstellen (ohne Placebo-Durchgang; Korrelation mit der Quelle: '
+                         f'{dez(100 * s["korrelation_quelle"], 0) + "&nbsp;%" if s.get("korrelation_quelle") is not None else "–"}):</p>')
             z.append(_effekte_tabelle(s, merkmale))
         if s["standorte"]:
             z.append("<p>Standorte: " + ", ".join(f'<a href="standorte/{e(x["seite"])}.html">{e(x["name"])}</a>' for x in s["standorte"]) + ".</p>")
@@ -2268,7 +2342,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
                  .replace("<h2>Einschwingen</h2>", "<h2>Einschwingen</h2>" + einschwingen_einleitung(), 1))
     teile.append(reiter_html("gruppen", "Verhaltensgruppen", lambda m: (
         "<p>Verhaltensgruppen gibt es je eigener Auswertung (Auswahl oben unter „Eigene Auswertungen“).</p>"
-        if m.get("einsatz_eintrag") or m.get("stadt") else gruppen_teil(m, vg)), alle)
+        if m.get("einsatz_eintrag") or m.get("stadt") else zwei_seiten(m, "gruppen", lambda x, sid: gruppen_teil(x, vg))), alle)
                  .replace("<h2>Verhaltensgruppen</h2>", "<h2>Verhaltensgruppen</h2>" + (gruppen_einleitung() if vg else ""), 1)
                  .replace("</section>", standort_gruppen(vg, slug, messungen) + "</section>"))
     if "vergleich" not in keiner:

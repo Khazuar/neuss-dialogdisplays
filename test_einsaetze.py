@@ -221,7 +221,7 @@ class Rueckseite(unittest.TestCase):
         vorne, hinten = erg["kennzahlen"]["bereinigt"], erg["rueckseite"]["kennzahlen"]["bereinigt"]
         self.assertLess(vorne["geschwindigkeit_kmh"]["mittel"], 40)  # Bo: 30 km/h im Mittel
         self.assertGreater(hinten["geschwindigkeit_kmh"]["mittel"], 60)  # Rueckseite: 70 km/h, nie gemischt
-        self.assertEqual(erg["rueckseite"]["kennzahlen"]["verhalten"]["geprueft"], False)
+        self.assertTrue(erg["rueckseite"]["kennzahlen"]["verhalten"]["geprueft"])  # eigene Verhaltensgruppen der Rueckseite
         ohne = E.einsatz_rechnen(dict(auftrag, rueckseite=None))
         self.assertEqual(ohne["kennzahlen"], erg["kennzahlen"])  # die Vorderseite haengt nicht von der Rueckseite ab
         self.assertNotIn("rueckseite", ohne)

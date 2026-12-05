@@ -118,11 +118,14 @@ def abschnitte_lesen(auswertung, seite_von):
         v = r.get("verhalten") or {}
         if not v.get("geprueft"):
             continue
+        hinten = r.get("geraeteseite") == "hinten"
         for a in v["abschnitte"]:
             a = dict(a)
-            a["schluessel"] = f'{r["standort"]}/{r["datei"]}'
+            a["schluessel"] = f'{r["standort"]}/{r["datei"]}' + ("|hinten" if hinten else "")
             a["rel"], a["datei"], a["seite"] = r["standort"], r["datei"], seite_von.get(r["standort"])
-            a["messung"] = seiten_bauen.messung_id(r["standort"], r["datei"])
+            a["geraeteseite"] = "hinten" if hinten else "vorne"
+            a["auswertung"] = r.get("auswertung")
+            a["messung"] = seiten_bauen.messung_id(r["standort"], r["datei"]) + ("/hinten" if hinten else "")
             a["mehrere"] = len(v["abschnitte"]) > 1
             if a.get("geprueft"):
                 h = next(g for g in a["gruppen"] if g["klasse"] == "haupt")
@@ -175,7 +178,7 @@ def stadtgruppen(abschnitte, register):
         s = {"id": sid, "klasse": k, "art": KLASSEN[k], "im_register": bool(reg), "gruppen": len(lst),
              "abschnitte": len({(a["schluessel"], a["nr"]) for a, _ in lst}), "standorte": sorted({a["seite"] for a, _ in lst if a["seite"]}),
              "placebo_gruppen": len(plac.get(k, [])), "effekte": collections.OrderedDict()}
-        for f in ("deutung", "stufe", "kriterien", "belege", "aufgenommen"):
+        for f in ("deutung", "stufe", "kategorie", "kriterien", "belege", "aufgenommen"):
             s[f] = (reg or {}).get(f)
         if lst:
             s["modus_median_kmh"] = statistics.median(g["modus_kmh"] for _, g in lst)
@@ -205,6 +208,87 @@ def stadtgruppen(abschnitte, register):
                 s["vorlage"] = {"bezug": "relativ", "profil_relativ": prof, "mitte": MITTE_REL}
             s["verhalten"] = {c: round(math.log(v["faktor"]), 3) for c, v in s["effekte"].items()}
         erg[k] = s
+    return erg
+
+
+def _passt(a, quelle):
+    """Ist Abschnitt a der in quelle genannte ({auswertung, geraeteseite, abschnitt})?"""
+    return (a.get("auswertung") == quelle.get("auswertung") and a.get("geraeteseite") == quelle.get("geraeteseite", "vorne")
+            and a.get("nr") == quelle.get("abschnitt", 1))
+
+
+def deutung_von(a, g, register):
+    """Feste Deutung einer A-Gruppe aus register["abschnittsdeutungen"] (von Hand, mit Belegen) oder None."""
+    for d in register.get("abschnittsdeutungen", []):
+        if d.get("bereich_kmh"):  # Deutung eines Tempobereichs, nicht einer Gruppe: bereichsdeutungen()
+            continue
+        if _passt(a, d) and d.get("klasse", "haupt") == g["klasse"]:
+            return {k: d.get(k) for k in ("deutung", "stufe", "kategorie", "belege")}
+    return None
+
+
+def bereichsdeutungen(a, register):
+    """Deutungen eines Tempobereichs in Abschnitt a (register["abschnittsdeutungen"] mit "bereich_kmh" [von, bis)): fuer Signale, die das
+    Modell nicht als eigene Gruppe trennt (etwa ein Fremdsignal, das mit Regenphantomen und Verkehr in einer Gruppe steckt)."""
+    return [{k: d.get(k) for k in ("bereich_kmh", "deutung", "stufe", "kategorie", "kriterien", "belege")}
+            for d in register.get("abschnittsdeutungen", []) if d.get("bereich_kmh") and _passt(a, d)]
+
+
+def vergleichsprofile(abschnitte, register):
+    """Vergleichsprofile (register["vergleichsprofile"]): das Profil einer gedeuteten A-Gruppe, in allen Abschnitten als Sonde geprueft.
+    Wo es lokal traegt, heisst das: ein Teil des Verkehrs mit diesem Profil und eigenem Verhalten, nicht: dieselbe Deutung.
+
+    Verhalten an der Quelle: die A-Gruppe gegen die Hauptgruppe der anderen Geraeteseite im selben Abschnitt (gleicher Ort, gleiche Stunden).
+    Fundstellen: Abschnitte, in denen das Profil lokal nachgewiesen ist, ihr Verhalten gegenueber der dortigen Hauptgruppe gemittelt wie bei
+    den Stadtgruppen. Einen Placebo-Durchgang fuer Vorlagen gibt es nicht: "gesichert" heisst hier nur deutlich von 1 verschieden.
+    {ID: Eintrag mit denselben Feldern wie eine Stadtgruppe, dazu "vergleich": true, "quelle", "verhalten_quelle"}."""
+    erg = collections.OrderedDict()
+    for reg in register.get("vergleichsprofile", []):
+        if reg.get("status", "aktiv") != "aktiv":
+            continue
+        q = reg["quelle"]
+        s = {"id": reg["id"], "klasse": "vergleich", "vergleich": True, "quelle": q, "name": reg.get("name") or reg["id"],
+             "art": "Vergleichsprofil", "im_register": True, "gefunden": True, "placebo_gruppen": None, "effekte": collections.OrderedDict(),
+             "deutung": None, "stufe": None, "kriterien": reg.get("kriterien"), "belege": reg.get("belege"), "aufgenommen": reg.get("aufgenommen"),
+             "vorlage": reg.get("vorlage")}
+        strom = next((a for a in abschnitte if a.get("geprueft") and _passt(a, q)), None)
+        gegen = next((a for a in abschnitte if a.get("geprueft") and strom and a.get("auswertung") == strom["auswertung"]
+                      and a.get("nr") == strom["nr"] and a.get("geraeteseite") != strom["geraeteseite"]), None)
+        if strom and gegen:
+            g1 = next(g for g in strom["gruppen"] if g["klasse"] == q.get("klasse", "haupt"))
+            h0 = next(g for g in gegen["gruppen"] if g["klasse"] == "haupt")
+            s["verhalten_quelle"] = {"seite": strom["seite"], "schluessel": strom["schluessel"], "nr": strom["nr"], "fahrzeuge": strom.get("fahrzeuge"),
+                                     "modus_kmh": g1["modus_kmh"], "mittel_kmh": g1["mittel_kmh"], "anteil": g1["anteil"],
+                                     "gegen": "Hauptgruppe der anderen Seite des Geräts",
+                                     "effekte": collections.OrderedDict((c, {"faktor": _exp(d), "von": _exp(d - 1.96 * se), "bis": _exp(d + 1.96 * se),
+                                                                             "z": round(d / se, 1) if se > 0 else None})
+                                                                        for c, (d, se) in gegen_haupt(g1, h0).items())}
+        fund = []
+        for a in abschnitte:
+            v = next((x for x in a.get("vorlagen") or [] if x.get("id") == reg["id"]), None)
+            if v and v["nachgewiesen"] and v.get("se_gegen_haupt") and not _passt(a, q):
+                fund.append((a, v))
+        s["gruppen"] = len(fund)
+        s["abschnitte"] = len(fund)
+        s["standorte"] = sorted({a["seite"] for a, _ in fund if a["seite"]})
+        if fund:
+            an = [v["anteil"] for _, v in fund]
+            s["anteil_median"], s["anteil_spanne"] = round(statistics.median(an), 4), [round(quantil(an, 0.25), 4), round(quantil(an, 0.75), 4)]
+        for c in MERKMALE:
+            m = meta([v["effekte_gegen_haupt"].get(c) for _, v in fund], [v["se_gegen_haupt"].get(c) for _, v in fund])
+            if not m:
+                continue
+            gesichert = m["mittel"] - 1.96 * m["se"] > 0 or m["mittel"] + 1.96 * m["se"] < 0
+            s["effekte"][c] = {"faktor": _exp(m["mittel"]), "von": _exp(m["mittel"] - 1.96 * m["se"]), "bis": _exp(m["mittel"] + 1.96 * m["se"]),
+                               "placebo": None, "gesichert": bool(gesichert), "_z": m["mittel"] / m["se"] if m["se"] > 0 else None}
+        if s.get("verhalten_quelle") and s["effekte"]:
+            r = korrelation({c: v["_z"] for c, v in s["effekte"].items()}, {c: v["z"] for c, v in s["verhalten_quelle"]["effekte"].items()})
+            s["korrelation_quelle"] = None if r is None else round(r, 2)
+        s["fundstellen"] = [{"schluessel": a["schluessel"], "nr": a["nr"], "seite": a["seite"], "geraeteseite": a["geraeteseite"],
+                             "anteil": v["anteil"], "gewinn": v["gewinn"]} for a, v in fund]
+        s["gefunden"] = len(s["standorte"]) >= MIN_STANDORTE  # wie bei den Stadtgruppen, aber ohne Placebo
+        s["anzeige"] = f'Vergleichsprofil {s["name"]} ({s["id"]})'
+        erg[reg["id"]] = s
     return erg
 
 
@@ -288,13 +372,22 @@ def standortgruppen_ms(abschnitte, stadt):
 
 # ------------------------------------------------------------------ Ausgabe
 
-def abschnitt_ausgabe(a, stadt):
-    e = {k: a.get(k) for k in ("nr", "geprueft", "grund", "tage", "fahrzeuge", "K", "cv_gewinn")}
+def abschnitt_ausgabe(a, stadt, register=None):
+    e = {k: a.get(k) for k in ("nr", "geprueft", "grund", "tage", "fahrzeuge", "K", "cv_gewinn", "geraeteseite", "auswertung")}
     e["placebo_K"] = (a.get("placebo") or {}).get("K")
     gr = []
     for g in a.get("gruppen") or []:
         x = {k: g.get(k) for k in ("name", "kennung", "klasse", "anteil", "fahrzeuge", "modus_kmh", "mittel_kmh", "streuung_kmh", "profil",
                                      "stabil", "belastbar", "tagesgang")}
+        if g.get("effekte_absolut"):  # Faktoren ohne Dichte: Menge der Gruppe selbst, nicht ihr Anteil (docs/verhalten.md, Absolutes Verhalten)
+            sa = g.get("se_absolut") or {}
+            x["effekte_absolut"] = {c: {"faktor": _exp(b), "z": round(b / sa[c], 1) if sa.get(c) else None} for c, b in g["effekte_absolut"].items()}
+        d = deutung_von(a, g, register or {})
+        if d:
+            x["deutung"] = d
+        q = next((s for s in stadt.values() if s.get("vergleich") and _passt(a, s["quelle"]) and s["quelle"].get("klasse", "haupt") == g["klasse"]), None)
+        if q:
+            x["vergleichsprofil"] = q["id"]
         if g["klasse"] != "haupt":
             s = stadt.get(g["klasse"])
             x["stadt"] = s["id"] if s else None
@@ -305,14 +398,17 @@ def abschnitt_ausgabe(a, stadt):
                 x["korrelation_stadt"] = None if r is None else round(r, 2)
         gr.append(x)
     e["gruppen"] = gr
+    bd = bereichsdeutungen(a, register or {})
+    if bd:
+        e["bereichsdeutungen"] = bd
     vorlagen = []
     eigene = {g["klasse"] for g in a.get("gruppen") or [] if g["belastbar"]}
-    geprueft = {v["klasse"]: v for v in a.get("vorlagen") or []}
+    geprueft = {v["id"]: v for v in a.get("vorlagen") or []}
     for k, s in stadt.items():  # Stadtgruppen, die der Abschnitt nicht selbst hat: lokal nachgewiesen, nicht nachweisbar oder nur erwartet
-        if k in eigene or not s["gefunden"]:
+        if (s["klasse"] in eigene and not s.get("vergleich")) or not s["gefunden"] or (s.get("vergleich") and _passt(a, s["quelle"])):
             continue
-        v = geprueft.get(k)
-        x = {"stadt": s["id"], "klasse": k, "erwartet_anteil": s.get("anteil_median"), "erwartet_spanne": s.get("anteil_spanne")}
+        v = geprueft.get(s["id"])
+        x = {"stadt": s["id"], "klasse": s["klasse"], "erwartet_anteil": s.get("anteil_median"), "erwartet_spanne": s.get("anteil_spanne")}
         if v is None:
             x["stand"] = "erwartet"
         else:
@@ -332,9 +428,14 @@ def einsatz_zeilen(auswertung, einsaetze):
     datei_von = {seiten_bauen.messung_id(r["standort"], r["datei"]): (r["standort"], r["datei"]) for r in auswertung["standorte"]}
     out = []
     for e in einsaetze.get("einsaetze", []):
-        if e["messung"] in datei_von and (e.get("kennzahlen") or {}).get("verhalten"):
-            rel, datei = datei_von[e["messung"]]
-            out.append({"standort": rel, "datei": datei, "verhalten": e["kennzahlen"]["verhalten"]})
+        if e["messung"] not in datei_von:
+            continue
+        rel, datei = datei_von[e["messung"]]
+        if (e.get("kennzahlen") or {}).get("verhalten"):
+            out.append({"standort": rel, "datei": datei, "auswertung": e["id"], "verhalten": e["kennzahlen"]["verhalten"]})
+        r = ((e.get("rueckseite") or {}).get("kennzahlen") or {}).get("verhalten")
+        if r:  # Rueckseite (Gegenverkehr): eigene Abschnitte, Schluessel 'Ordner/Datei|hinten'
+            out.append({"standort": rel, "datei": datei, "auswertung": e["id"], "geraeteseite": "hinten", "verhalten": r})
     return {"standorte": out}
 
 
@@ -345,18 +446,19 @@ def ausgabe(auswertung, metadaten, register, einsaetze=None):
     abschnitte = abschnitte_lesen(einsatz_zeilen(auswertung, einsaetze) if einsaetze else auswertung, seite_von)
     stadt = stadtgruppen(abschnitte, register)
     ms = standortgruppen_ms(abschnitte, stadt)
+    stadt.update(vergleichsprofile(abschnitte, register))  # nach den MS-Gruppen: Vergleichsprofile haben keine eigenen A-Gruppen
     mit = [a for a in abschnitte if a.get("geprueft")]
     je = collections.OrderedDict()
     for a in abschnitte:
-        je.setdefault(a["schluessel"], []).append(abschnitt_ausgabe(a, stadt))
+        je.setdefault(a["schluessel"], []).append(abschnitt_ausgabe(a, stadt, register))
     nachgewiesen = collections.Counter()
     geprueft_v = collections.Counter()
     for a in abschnitte:
         for v in a.get("vorlagen") or []:
-            geprueft_v[v["klasse"]] += 1
-            nachgewiesen[v["klasse"]] += bool(v["nachgewiesen"])
+            geprueft_v[v.get("id") or v["klasse"]] += 1
+            nachgewiesen[v.get("id") or v["klasse"]] += bool(v["nachgewiesen"])
     for k, s in stadt.items():
-        s["vorlagen_geprueft"], s["vorlagen_nachgewiesen"] = geprueft_v[k], nachgewiesen[k]
+        s["vorlagen_geprueft"], s["vorlagen_nachgewiesen"] = geprueft_v[s["id"]], nachgewiesen[s["id"]]
         s["standorte"] = [{"seite": x, "name": namen.get(x, x)} for x in s["standorte"]]
         for v in s["effekte"].values():
             v.pop("_z", None)
@@ -371,11 +473,14 @@ def ausgabe(auswertung, metadaten, register, einsaetze=None):
             "stadt": list(stadt.values()), "standorte": ms, "abschnitte": je}
 
 
+EINTRAGSLISTEN = ("gruppen", "abschnittsdeutungen", "vergleichsprofile", "reihen")  # im Register eine Zeile je Eintrag
+
+
 def register_schreiben(pfad, register, stadt):
     """Vorlagen und Verhalten der S-Gruppen ins Register; Arten ohne Eintrag bekommen eine neue, nie wiederverwendete ID."""
     eintraege = {g["klasse"]: g for g in register["gruppen"] if g.get("status", "aktiv") == "aktiv"}
     for s in stadt:
-        if not s.get("vorlage"):
+        if not s.get("vorlage") or s.get("vergleich"):  # Vergleichsprofile stehen unter "vergleichsprofile", nicht ueberschreiben
             continue
         g = eintraege.get(s["klasse"])
         if g is None and s["gefunden"]:
@@ -383,14 +488,14 @@ def register_schreiben(pfad, register, stadt):
             n = register["naechste_nummer"].get(b, 1)
             register["naechste_nummer"][b] = n + 1
             g = {"id": f"S-{b}{n}", "klasse": s["klasse"], "status": "aktiv", "aufgenommen": dt.date.today().isoformat(),
-                 "deutung": None, "stufe": None, "kriterien": None, "belege": []}
+                 "deutung": None, "stufe": None, "kategorie": None, "kriterien": None, "belege": []}
             register["gruppen"].append(g)
         if g is not None:
             g["vorlage"] = s["vorlage"]
             g["verhalten"] = s["verhalten"]
     with open(pfad, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("{\n" + ",\n".join(f' {json.dumps(k, ensure_ascii=False)}: ' + (
-            "[\n" + ",\n".join("  " + json.dumps(g, ensure_ascii=False) for g in v) + "\n ]" if k == "gruppen" else json.dumps(v, ensure_ascii=False))
+            "[\n" + ",\n".join("  " + json.dumps(g, ensure_ascii=False) for g in v) + "\n ]" if k in EINTRAGSLISTEN else json.dumps(v, ensure_ascii=False))
             for k, v in register.items()) + "\n}\n")
 
 

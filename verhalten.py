@@ -247,6 +247,16 @@ def kreuzvalidierung(M, X, K, gerade, fest=None):
     return ll
 
 
+def absolut(M, X, H):
+    """Absolutes Verhalten der Gruppen (docs/verhalten.md, Absolutes Verhalten): Profile H fest, Mengen ohne die Dichte der eigenen Seite neu
+    geschaetzt. Die Dichte trennt "wer faehrt" von "wie voll ist die Strasse"; macht eine Gruppe den Grossteil des Verkehrs aus, nimmt sie ihr
+    aber das Verhalten (Radverkehr auf der Rueckseite der Breiten Strasse: Regen x0,98 statt x0,65). (beta, se) wie anpassen/standardfehler."""
+    Xa = X.copy()
+    Xa[:, 72 + KOV.index("dichte_log")] = 0.0
+    beta, _ = anpassen(M, Xa, len(H), fest={k: H[k] for k in range(len(H))})
+    return beta, standardfehler(M, Xa, beta, H)
+
+
 def modell(M, c, lim, placebo=False):
     """Verhaltensgruppen eines Abschnitts. Gibt (Ergebnis, L [Stunden x K]) zurueck oder (None, None), wenn der Abschnitt zu klein ist."""
     tage = len(np.unique(c[:, 10]))
@@ -268,6 +278,7 @@ def modell(M, c, lim, placebo=False):
     order = np.argsort([(H[k] * mitte).sum() for k in range(K)])
     beta, H, se = beta[order], H[order], se[order]
     L = np.exp(np.clip(X @ beta.T, -30, 30))
+    beta_a, se_a = absolut(M, X, H)
     stab = [None] * K
     if K > 1:
         _, Ha = anpassen(M[gerade], X[gerade], K)
@@ -286,6 +297,8 @@ def modell(M, c, lim, placebo=False):
              "profil": [round(float(x), 5) for x in p], "stabil": stab[k],
              "effekte": {nme: round(float(beta[k, 72 + j]), 4) for j, nme in enumerate(KOV)},
              "se": {nme: round(float(se[k, 72 + j]), 4) for j, nme in enumerate(KOV)},
+             "effekte_absolut": {nme: round(float(beta_a[k, 72 + j]), 4) for j, nme in enumerate(KOV) if nme != "dichte_log"},
+             "se_absolut": {nme: round(float(se_a[k, 72 + j]), 4) for j, nme in enumerate(KOV) if nme != "dichte_log"},
              "tagesgang": [None if x is None else round(x, 3) for x in gang]}
         gruppen_.append(g)
     haupt = max(gruppen_, key=lambda g: g["anteil"])
@@ -321,8 +334,9 @@ def vorlagen(M, c, lim, liste, eigene=None):
     """Stadt-Vorlagen in einem Abschnitt pruefen: die eigenen Gruppen (frei) plus die Vorlage (feste Form) gegen die eigenen Gruppen allein,
     beides an der Vorhersage ungesehener Wochen. eigene: Ergebnis von modell() oder None (dann eine freie Gruppe als Vergleich).
 
-    liste: Vorlagen aus dem Register [{id, klasse, bezug, profil|profil_relativ, mitte}]; Arten, die der Abschnitt schon als belastbare
-    eigene Gruppe hat, werden nicht geprueft."""
+    liste: Vorlagen aus dem Register [{id, klasse, bezug, profil|profil_relativ, mitte, referenz}]; Arten, die der Abschnitt schon als
+    belastbare eigene Gruppe hat, werden nicht geprueft, ausser Vergleichsprofilen (referenz: true, Profil einer gedeuteten Abschnittsgruppe):
+    die werden immer geprueft, denn eine eigene Gruppe derselben Tempolage ist nicht dasselbe."""
     tage = len(np.unique(c[:, 10]))
     gerade = _haelften(c)
     if tage < VORLAGE_MIN_TAGE or M.sum() < VORLAGE_MIN_FAHRZEUGE or gerade.sum() < 48 or (~gerade).sum() < 48:
@@ -331,7 +345,7 @@ def vorlagen(M, c, lim, liste, eigene=None):
     K = eigene["K"] if eigene else 1
     kandidaten = []
     for v in liste:
-        p = None if v["klasse"] in vorhanden or v["klasse"] == "haupt" else vorlage_profil(v, M)
+        p = None if (v["klasse"] in vorhanden and not v.get("referenz")) or v["klasse"] == "haupt" else vorlage_profil(v, M)
         if p is not None:
             kandidaten.append((v, p))
     if not kandidaten:
@@ -359,19 +373,23 @@ def vorlagen(M, c, lim, liste, eigene=None):
         aktuell = ll
         kandidaten = [(w, q) for w, q in kandidaten if w is not v]
     if fest:  # Anteil und Verhalten nur, wo Vorlagen tragen; sonst gilt die Erwartung aus der Stadtebene
-        beta, _ = anpassen(M, X, K + len(fest), fest=fest)
+        beta, H = anpassen(M, X, K + len(fest), fest=fest)
         L = np.exp(np.clip(X @ beta.T, -30, 30))
+        se = standardfehler(M, X, beta, H)
         for i, vid in zip(sorted(fest), aufgenommen):
             erg[vid]["anteil"] = round(float(L[:, i].sum() / L.sum()), 4)
             erg[vid]["effekte_gegen_haupt"] = _gegen_haupt(beta, L, i)
+            erg[vid]["se_gegen_haupt"] = _gegen_haupt(beta, L, i, se)
             erg[vid]["nachgewiesen"] = erg[vid]["anteil"] >= MIN_ANTEIL  # wie bei eigenen Gruppen: winzige Gruppen zaehlen nicht
     return [erg[v["id"]] for v in liste if v["id"] in erg]
 
 
-def _gegen_haupt(beta, L, k):
-    """Verhaltensunterschied (log-Faktor je Merkmal) der Gruppe k zur groessten Gruppe."""
+def _gegen_haupt(beta, L, k, se=None):
+    """Verhaltensunterschied (log-Faktor je Merkmal) der Gruppe k zur groessten Gruppe; mit se: sein Standardfehler (ohne Kovarianz)."""
     h = int(np.argmax(np.delete(L.sum(0), k))) if L.shape[1] > 1 else 0
     h = h if h < k else h + 1
+    if se is not None:
+        return {nme: round(float(np.hypot(se[k, 72 + j], se[h, 72 + j])), 4) for j, nme in enumerate(KOV)}
     return {nme: round(float(beta[k, 72 + j] - beta[h, 72 + j]), 4) for j, nme in enumerate(KOV)}
 
 
@@ -383,6 +401,9 @@ def vorlagen_laden(pfad=REGISTER):
         reg = json.load(fh)
     liste = [dict(g["vorlage"], id=g["id"], klasse=g["klasse"]) for g in reg.get("gruppen", [])
              if g.get("vorlage") and g.get("status", "aktiv") == "aktiv"]
+    # Vergleichsprofile: Profil einer gedeuteten Abschnittsgruppe, ueberall als Sonde geprueft (docs/verhalten.md)
+    liste += [dict(g["vorlage"], id=g["id"], klasse="vergleich", referenz=True) for g in reg.get("vergleichsprofile", [])
+              if g.get("vorlage") and g.get("status", "aktiv") == "aktiv"]
     # nur die Vorlagen zaehlen: Aenderungen an Deutung oder Belegen rechnen nichts neu
     return liste, zwischenspeicher.inhalts_hash(json.dumps(liste, sort_keys=True).encode("utf-8")) if liste else ""
 
@@ -390,7 +411,8 @@ def vorlagen_laden(pfad=REGISTER):
 def _placebo_kurz(erg):
     if not erg:
         return None
-    return {"K": erg["K"], "gruppen": [{k: g[k] for k in ("klasse", "anteil", "stabil", "belastbar", "effekte", "se")}
+    return {"K": erg["K"], "gruppen": [{k: g[k] for k in ("klasse", "anteil", "stabil", "belastbar", "effekte", "se",
+                                                                         "effekte_absolut", "se_absolut")}
                                        for g in erg["gruppen"]]}
 
 

@@ -734,13 +734,13 @@ def einsatz_rechnen(auftrag, speicher=None):
     """Durchgang C fuer einen Einsatz: je Einsatz-Abschnitt Rauschboden und Regenanteil (bei unveraendertem Einsatz neben der Schaetzung der
     Messung), dann Kennzahlen, Gefaehrdung, Laerm, Naechte, Zellen (mit Rauschboden), Verhaltensgruppen und das bereinigte Aggregat.
 
-    Hat der Einsatz eine Rueckseite (auftrag["rueckseite"], Gegenverkehr), wird sie genauso, aber getrennt gerechnet (ohne Verhaltensgruppen)
-    und steht unter "rueckseite" im Ergebnis; die beiden Seiten werden nie zusammengelegt."""
+    Hat der Einsatz eine Rueckseite (auftrag["rueckseite"], Gegenverkehr), wird sie genauso, aber getrennt gerechnet (mit eigenen
+    Verhaltensgruppen) und steht unter "rueckseite" im Ergebnis; die beiden Seiten werden nie zusammengelegt."""
     erg = _einsatz_seite(auftrag, speicher, mit_verhalten=not auftrag.get("ohne_verhalten"))
     if auftrag.get("rueckseite"):
         zeile = auftrag["messung_zeile"]
         r = dict(auftrag, abschnitte=auftrag["rueckseite"], messung_zeile=(zeile or {}).get("rueckseite") if zeile else None)
-        erg["rueckseite"] = _einsatz_seite(r, speicher, mit_verhalten=False)
+        erg["rueckseite"] = _einsatz_seite(r, speicher, mit_verhalten=not auftrag.get("ohne_verhalten"))
     return erg
 
 
@@ -813,7 +813,7 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
     if daten and daten_abschnitte:
         daten["abschnitte"] = daten_abschnitte
     vb, vz = (dsd2csv.verhalten_auswerten(roh, sp_alle, grenzen, lim, ort, speicher) if mit_verhalten else
-              ({"geprueft": False, "grund": "Verhaltensgruppen gibt es nur für die Vorderseite"}, {}))
+              ({"geprueft": False, "grund": "ohne Verhaltensgruppen (städtische Auswertung)"}, {}))
     if daten:
         for d in daten.get("abschnitte") or [daten]:
             if vz.get(d.get("nr", 1)):
