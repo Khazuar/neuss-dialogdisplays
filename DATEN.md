@@ -81,7 +81,7 @@ begann mit `m-`), `eigen_id` (`e-…`) und `stadt_id` (`s-…`) die Kennungen de
 
 `auslesung_id`, `standort_seite`, `standort_name` (Name der Standortseite, meist die Straße), `ordner` (Ordner in der Lieferung der Stadt), `datei`,
 `geraet` (Konfigurationsnummer), `tempolimit_kmh` und `tempolimit_quelle` (`dsd_konfiguration`, `mitteilung_verwaltung` aus `belege/korrekturen.json`,
-`parameter`), `strasse`, `lage_breite`, `lage_laenge` (WGS 84), `lage_unsicherheit_m` und `lage_sicherheit` (`benannt`, `vermutet`, `widersprüchlich`,
+`parameter`), `strasse`, `lage_breite`, `lage_laenge` (WGS 84), `lage_unsicherheit_m` und `lage_sicherheit` (`benannt`, `berichtet`, `vermutet`, `widersprüchlich`,
 `manuell korrigiert`), `fahrtrichtung` (aus Ordnername und Mitteilung der Verwaltung), `verdeckte_messung` (1 = das Display zeigte nichts an, DSD-Flag; nur an der Villestraße, siehe docs/verdeckt.md),
 `beidseitige_messung` (1 = laut Mitteilung in beide
 Richtungen, leer = unbekannt), `messzeitraum_von`/`_bis`

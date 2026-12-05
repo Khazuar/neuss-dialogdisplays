@@ -1209,7 +1209,7 @@ def karte_svg(st, verz, breite=420, hoehe=300):
 
 def standort_abschnitt(st, verz):
     """Geschätzte Lage der Messstelle (metadaten.json, standorte.py) mit Skizze, Unsicherheit und Belegen."""
-    art = {"benannt": "ok", "manuell korrigiert": "ok", "vermutet": "mid", "widersprüchlich": "bad"}.get(st["sicherheit"], "mid")
+    art = {"benannt": "ok", "manuell korrigiert": "ok", "berichtet": "mid", "vermutet": "mid", "widersprüchlich": "bad"}.get(st["sicherheit"], "mid")
     lat, lon = st["breite"], st["laenge"]
     osm = f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=17/{lat}/{lon}"
     t = [f'<h3>Geschätzte Lage</h3><p>{dez(lat, 5)}° N, {dez(lon, 5)}° O, Unsicherheit ±{ganz(st["unsicherheit_m"])} m '

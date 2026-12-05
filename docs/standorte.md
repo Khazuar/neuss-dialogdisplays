@@ -16,11 +16,13 @@ die Rechnung sucht deshalb den Abschnitt der Straße, nicht den Mast.
 | **Ordnername** | Straße, oft Hausnummer („Hauptstraße 13a“, „Cyriakusstraße 86-88“), „ggü. Nr.“, „Ecke“, „Höhe“, „zwischen A und B“ | die Ordner |
 | **Mitteilungen der Verwaltung** | Bezeichnung der Messstelle („Kreitzweg (Höhe Ludgerusring)“), Fahrtrichtung („FR Hertzstraße“), „beidseitige Messung“ | `metadaten.yaml`, `verwaltung[].bezeichnung` |
 | **Berichte der Messsoftware** (DataCollect-PDF der Verwaltung, nicht im Repository) | Name der Messstelle mit Hausnummer („Bataverstr. 103“) und die Querstraßen an den Enden der Messstrecke | `belege/standort-hinweise.json`, Quelle `datacollect` |
-| **Manuelle Korrektur** | Angaben des Betreibers, die in den Unterlagen fehlen (Anschrift einer Schule) | elege/standort-hinweise.json, Stufe manuell |
-| **Vorlagen und Anträge** im Ratsinformationssystem | Standortvorschläge der Bezirksausschüsse („Kaarster Straße, Höhe Nr. 71, FR Kaarst“) und ein Antrag mit der Fahrtrichtung zur Daimlerstraße 140 | `belege/standort-hinweise.json`, Quelle `ris`, mit Vorlage, Sitzung und Link |
+| **Manuelle Korrektur** | Angaben des Betreibers, die in den Unterlagen fehlen (Anschrift einer Schule) | `belege/standort-hinweise.json`, Stufe `manuell` |
+| **Vorlagen, Niederschriften und Anträge** im Ratsinformationssystem | Standortvorschläge und -beschlüsse der Bezirksausschüsse („Lüttenglehner Straße vor der Einmündung Vockrather Straße, FR Neuss“), Anträge und Aussagen in der Sitzung, wo ein Gerät tatsächlich hing („gut 200 Meter von der Grundschule entfernt“) | `belege/standort-hinweise.json`, Quelle `ris`, mit Vorlage, Sitzung und Link |
 
-In den Beschlussvorlagen der Bezirksausschüsse, die festlegen sollen, welche der Vorschläge umgesetzt werden, sind die Plätze für die
-gewählten Standorte nicht ausgefüllt („1. …“). Ein Vorschlag belegt also nicht, dass dort gemessen wurde.
+Seit 2024 beschließt jeder Bezirksausschuss einmal im Jahr, wo die Geräte hängen sollen. Der Wortlaut steht in der **Niederschrift**
+(TOP „Beschluss über den Einsatz von Dialog-Displays im Bezirk“, ab 2025 „Einsatz von Dialog Displays im Bezirk …“); die Beschlussvorlage
+lässt die Plätze offen („1. …“), ihre Anlage listet die offenen Vorschläge. Ein Beschluss belegt nicht, dass dort gemessen wurde: Er ist
+ein Plan (Stufe `vorschlag`).
 
 ## Verfahren
 
@@ -41,10 +43,36 @@ verläuft, und aufeinanderfolgende Adressen entlang der Straße
 sind im Median 6 m (90 %: 19 m) voneinander entfernt. Ein Mast „in Höhe“ eines Hauses steht also meist innerhalb von 20 bis 30 m
 neben dessen Koordinate; die Gegenseite kommt mit 15 m dazu. Wer andere Werte für richtig hält, ändert `ANNAHMEN` in `standorte.py`.
 
-**Entscheidung.** Das Ergebnis ist der Hinweis mit dem kleinsten Radius. Die übrigen werden gegengeprüft: Liegt das Ergebnis
+**Stufen.** Jeder Hinweis hat eine Stufe:
+
+| Stufe | Bedeutung |
+|-------|-----------|
+| `manuell` | vom Betreiber dieses Repositories von Hand angegeben; geht allem anderen vor |
+| `benannt` | die Verwaltung nennt den Ort der Messung (Ordnername, Mitteilung, Bericht der Messsoftware) |
+| `berichtet` | eine Aussage, wo das Gerät **tatsächlich** hing, etwa in einer Niederschrift oder einem Antrag, auch wenn sie von der Planung abweicht |
+| `vorschlag` | Standortvorschlag oder Beschluss: der Plan, nicht die Ausführung |
+
+**Entscheidung.** `benannt` und `berichtet` sind feste Angaben. Das Ergebnis ist die feste Angabe mit dem kleinsten Radius. Die übrigen werden gegengeprüft: Liegt das Ergebnis
 innerhalb ihres Bereichs (bei einer ganzen Straße: bei einem ihrer Häuser), bestätigen sie es; sonst steht `widerspricht: true` in
 `belege`. Ein Hinweis zählt nicht, wenn sich die Straße nicht finden lässt oder eine Querstraße nicht an der Straße beginnt
-(`nicht_verwendet` nennt den Grund). Die Straßennamen werden ohne Rücksicht auf ß/ss, Umlaute, Leerzeichen und „Str.“ verglichen;
+(`nicht_verwendet` nennt den Grund). Schließen sich zwei feste Angaben aus, umfasst der Kreis beide (`widersprüchlich`).
+
+Ein **Vorschlag** macht die Lage nur genauer, wenn er im Kreis der festen Angaben liegt und auch mit seinem Mindestradius von 60 m kleiner
+ist. Gibt es eine berichtete Lage, zählt kein Vorschlag: Wer berichtet, wo das Gerät hing, beschreibt die Ausführung, und die kann vom Plan
+abweichen. Unter mehreren Vorschlägen gilt der **neueste** (Datum der Sitzung, `quelle.sitzung`); die älteren stehen mit `widerspricht` in
+den Belegen, wenn sie woanders liegen. Widersprechen sich gleich alte Vorschläge, umfasst der Kreis beide.
+
+**Zeit.** Ein Hinweis gilt für eine bestimmte Zeit, der Ordner hat eine Messzeit (erster bis letzter Tag mit Messwerten, glaubwürdige Uhr,
+aller Dateien des Ordners). Ein Hinweis mit `zeitraum` (`["2023-09-01", "2023-12-15"]`, zum Beispiel ein früherer Einsatz am selben Ort)
+zählt nur, wenn er die Messzeit berührt; ein Vorschlag, der erst nach dem Ende der Messung beschlossen wurde, zählt nicht. Beide stehen dann
+mit Grund unter `nicht_verwendet`. Weil der Anfang einer Datei oft noch zum vorigen Standort gehört ([auswertungen.md](auswertungen.md)),
+ist die Messzeit eher zu lang; ein Hinweis wird also eher behalten als verworfen.
+
+**Abstand.** Eine Angabe wie „gut 200 Meter von der Grundschule entfernt“ nennt einen Bezugspunkt, aber keine Richtung. Sie steht als Hinweis
+auf den Bezugspunkt mit `abstand_m: 200`; der Kreis wird um diesen Abstand größer. Er enthält dann auch den Bezugspunkt selbst, der laut
+Aussage gerade nicht der Ort war; genauer lässt sich das mit einem Kreis nicht fassen.
+
+Die Straßennamen werden ohne Rücksicht auf ß/ss, Umlaute, Leerzeichen und „Str.“ verglichen;
 eine Abweichung um einen Buchstaben („Eichendorfstraße“ statt „Eichendorffstraße“) gilt bei genau einem Treffer.
 
 **`sicherheit`:**
@@ -53,9 +81,10 @@ eine Abweichung um einen Buchstaben („Eichendorfstraße“ statt „Eichendorf
 - `manuell korrigiert` – der Betreiber dieses Repositories hat die Lage von Hand angegeben (Stufe `manuell` in `belege/standort-hinweise.json`); sie geht
   allen anderen Angaben vor. Bisher zwei Ordner: `38_Konrad-Adenauer-Ring (Görresschule)`, Konrad-Adenauer-Ring 67 (die Anschrift der Schule; die
   Unterlagen der Verwaltung nennen sie nicht), und `116_Martinstraße`, Koordinaten der Laterne mit Blickrichtung (Hinweis `punkt`, siehe unten).
-- `vermutet` – nur ein Standortvorschlag oder Antrag nennt die Hausnummer, und sie liegt auf der Straße des Ordners. Der Radius ist dann
-  mindestens 60 m. Das trifft sieben Ordner; ob der Vorschlag umgesetzt wurde, steht nirgends.
-- `widersprüchlich` – zwei gleichrangige Angaben schließen sich aus. Das ist nur `07_Lupinen_Nierenhofstraße`: der Ordner nennt beide Straßen,
+- `berichtet` – eine Aussage, wo das Gerät tatsächlich hing, ist die genaueste feste Angabe.
+- `vermutet` – nur ein Standortvorschlag oder Beschluss nennt den Ort (Hausnummer, Querstraße, Abschnitt), und er liegt auf der Straße des
+  Ordners. Der Radius ist dann mindestens 60 m; ob der Vorschlag so umgesetzt wurde, steht nirgends.
+- `widersprüchlich` – zwei gleichrangige feste Angaben schließen sich aus, etwa bei `07_Lupinen_Nierenhofstraße`: der Ordner nennt beide Straßen,
   sie liegen 600 m auseinander. Der Kreis umfasst beide.
 
 **`mehrdeutig`** steht, wenn die Straße aus getrennten Abschnitten besteht (mehr als 400 m ohne Haus) und die Angabe nicht klärt,
@@ -108,7 +137,7 @@ standort:
   utm32_nord: 5670298
   unsicherheit_m: 30         # Radius um den Punkt, ungefähr 90 %
   methode: "adresse"         # adresse | zwischen_nr | kreuzung | zwischen_strassen | strasse
-  sicherheit: "benannt"      # benannt | manuell korrigiert | vermutet | widersprüchlich
+  sicherheit: "benannt"      # benannt | berichtet | manuell korrigiert | vermutet | widersprüchlich
   strasse: "Hauptstraße"
   beschreibung: "Hausnummer 13a im Verzeichnis"
   mehrdeutig: "…"            # nur wenn die Straße aus getrennten Abschnitten besteht
@@ -124,7 +153,7 @@ standort:
   belege:                    # alle Hinweise, auch die nicht verwendeten, mit Quelle
     - art: "adresse"
       text: "Hauptstraße 13a"
-      stufe: "benannt"       # manuell | benannt | vorschlag
+      stufe: "benannt"       # manuell | benannt | berichtet | vorschlag
       quelle: {typ: "ordnername", name: "03_2024_Hauptstraße 13a"}
       ort: "Hausnummer 13a im Verzeichnis"
       radius_m: 30
@@ -144,12 +173,14 @@ laden keine Kartenkacheln und verweisen nur auf OpenStreetMap.
 - **Straßenseite und Mast** sind nicht bekannt. Hauskoordinaten liegen im Gebäude, nicht an der Straße; eine Straßenachse gibt es in den Daten nicht.
 - **Ein Ordner kann mehrere Positionen enthalten.** Die Verwaltung nennt für jeden Standort 4 bis 6 Wochen bis rund 3 Monate; das Gerät kann in
   dieser Zeit versetzt worden sein, und ein Ordner enthält mitunter mehrere Dateien aus verschiedenen Zeiträumen. Der Standort gilt für den Ordner
-  als Ganzes. Ein Beispiel für Abweichungen vom Plan ist der Lanzerather Buschweg: Laut Antrag der Fraktionen (März 2024) wurde das Gerät im September 2023
-  am Straßenende statt in Höhe der Nr. 101 aufgehängt. Die Messung im Ordner stammt von April bis Juli 2024; ob sie an der geplanten Stelle stand, ist
-  offen (Vorschlag, `vermutet`).
+  als Ganzes. Ein Beispiel für Abweichungen vom Plan ist der Lanzerather Buschweg: Laut Antrag der Fraktionen (März 2024) hing das Gerät von September
+  bis Dezember 2023 „entgegen des geplanten Standortes in Höhe der Hausnummer 101 kurz vor Ende der Straße“ (Nr. 101 ist das vorletzte Haus) und
+  war dort nicht im Einsatz. Die Messung im Ordner stammt von April bis September 2024; der Hinweis gilt für den früheren Einsatz (`zeitraum`) und
+  bestimmt die Lage nicht. Wo das Gerät 2024 hing, steht nirgends.
 - **Gleichnamige Straßen** in anderen Stadtteilen sind nur dort getrennt, wo die Häuser mehr als 400 m auseinander liegen. Eine Hausnummer, die in zwei
   Abschnitten vorkommt, wird als `mehrdeutig` mit einem entsprechend großen Kreis geführt.
-- **Orte** („Pomona“, „Görresschule“, „Stiftskeller“, „Stadion“) stehen nicht im Verzeichnis und ergeben keine Koordinate.
+- **Orte** („Pomona“, „Görresschule“, „Stiftskeller“, „Stadion“) stehen nicht im Verzeichnis und ergeben von selbst keine Koordinate; siehe
+  [Orte ohne Hausnummer](#orte-ohne-hausnummer).
 - Die **Fahrtrichtung** aus den Mitteilungen bezeichnet das Ziel („FR Kaarst“); bei „beidseitig“ ist sie nur ein Name.
 
 ## Erzeugen
@@ -186,6 +217,23 @@ Ist bekannt, an welchem Mast das Display hing, steht in `belege/standort-hinweis
 Daraus wird wie bei der Fahrtrichtung die Kompassrichtung der Straße an dieser Stelle bestimmt (`ausrichtung.blick_grad`); erfasst wird der Verkehr,
 der aus dieser Richtung kommt (`ausrichtung.verkehr_grad`, Gegenrichtung). Die Angabe gilt für den ganzen Ordner; hing das Gerät während der Messung
 an mehreren Orten (Brüche, [auswertungen.md](auswertungen.md)), sagt der Hinweis in `quelle.angabe`, wofür sie belegt ist.
+
+## Orte ohne Hausnummer
+
+Viele Beschlüsse nennen statt einer Hausnummer einen Ort: „Höhe Kita Kückennest“, „Ortseinfahrt Grimlinghausen“, „Höhe Sportanlage“.
+`tools/ort_hausnummer.py` sucht den Ort in OpenStreetMap im Umkreis der Straße und nennt das nächste Haus der Straße, bei einer Fläche
+(Schulgelände) vom Rand aus gemessen:
+
+```sh
+python3 -I tools/ort_hausnummer.py --strasse Konradstraße --tag amenity=school
+python3 -I tools/ort_hausnummer.py --strasse Rheinfährstraße --name "Kückennest"
+python3 -I tools/ort_hausnummer.py --strasse "Bonner Straße" --tag traffic_sign=city_limit
+```
+
+Daraus wird ein gewöhnlicher Hinweis der Art `adresse` mit Hausnummer; `ort` nennt den Ort, OpenStreetMap als Quelle der Zuordnung und den
+Abstand („Sankt-Konrad-Schule (OpenStreetMap): nächstes Haus der Konradstraße bei Nr. 22–30, 77 m“). Koordinaten aus OpenStreetMap werden
+nicht übernommen; die Lage rechnet `standorte.py` wie immer aus den Hauskoordinaten der Stadt. Welcher Treffer gemeint ist, entscheidet der
+Mensch: Ein Name kann mehrfach vorkommen, eine Schule an zwei Straßen liegen.
 
 ## Verkehrsführung (`verkehr`)
 

@@ -46,6 +46,8 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   heute, Änderungen der Verkehrsführung)
 - `tools/osm_kreuzungen.py` – Kreuzungen einer Messstraße aus OpenStreetMap (Entfernung und Winkel zum Display, Ströme je Richtung nach
   `docs/kreuzungen.md`), Hilfe für Standorthinweise
+- `tools/ort_hausnummer.py` – bildet Ortsangaben ohne Hausnummer („Höhe Kita“, „Ortseinfahrt“) über OpenStreetMap auf die Hausnummern der
+  Straße ab; ergibt einen Standorthinweis ohne Koordinaten aus OpenStreetMap (`docs/standorte.md`)
 - `tools/` – holt die Mitteilungen der Verwaltung aus dem Ratsinformationssystem und zerlegt sie
   (`ris_sammeln.py`, `ris_auswerten.py`, `ris_messstellen.py`) und die Hauskoordinaten von Geobasis NRW (`adressen_laden.py`)
 - `docs/uhr-bewertung.md` – wie über die Zuverlässigkeit der Uhren entschieden wird, mit Grenzen

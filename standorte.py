@@ -20,9 +20,17 @@ kein gemessener Wert: es gibt keine Vergleichskoordinaten. Das Ergebnis ist der 
 anderen Hinweise werden gegengeprueft (liegen sie im Kreis?) und bei Widerspruch vermerkt.
 
 Hinweise aus dem Ordnernamen liest der Code selbst; weitere (Mitteilungen, Antraege, Berichte der Verwaltung) stehen
-mit Zitat und Quelle in belege/standort-hinweise.json. Eine Hausnummer in einem blossen Standortvorschlag der
-Bezirksausschuesse ("vorschlag") wird nur uebernommen, wenn sie innerhalb des Kreises der belegten Angaben liegt; das
-Ergebnis gilt dann als "vermutet".
+mit Zitat und Quelle in belege/standort-hinweise.json. Stufen (BEWERTUNG):
+  manuell    von Hand korrigiert, geht allem vor
+  benannt    die Verwaltung nennt den Ort der Messung (Ordnername, Mitteilung, Bericht der Messsoftware)
+  berichtet  eine Aussage, wo das Geraet tatsaechlich hing (Niederschrift, Antrag), auch abweichend von der Planung
+  vorschlag  Standortvorschlag oder Beschluss: geplant, nicht belegt
+Gleichrangige feste Angaben (benannt, berichtet), die sich ausschliessen, ergeben einen Kreis um beide. Ein Vorschlag
+verfeinert die Lage nur, wenn er im Kreis der festen Angaben liegt und kleiner ist, und nie gegen eine berichtete Lage;
+das Ergebnis gilt dann als "vermutet". Unter mehreren Vorschlaegen gilt der neueste (quelle.sitzung); widersprechen sich
+gleich alte, umfasst der Kreis beide. Ein Hinweis mit "zeitraum" zaehlt nur, wenn er die Messzeit des Ordners beruehrt;
+ein Vorschlag, der erst nach dem Ende der Messung beschlossen wurde, zaehlt nicht. "abstand_m": der Ort liegt bis zu so
+weit vom genannten entfernt, Richtung unbekannt ("gut 200 m von der Schule").
 
 Aufruf:
   python3 -I standorte.py [--adressen belege/neuss-adressen.csv] [--hinweise belege/standort-hinweise.json]
@@ -58,7 +66,7 @@ ANNAHMEN = {
     "cluster_m": 400,            # Haeuser gleichen Namens mit mehr Abstand sind getrennte Strassenabschnitte
     "peilung_max_radius_m": 300,  # die Fahrtrichtung wird nur angegeben, wenn der Standort so genau bekannt ist
 }
-BEWERTUNG = {"manuell": 0, "belegt": 1, "benannt": 2, "vorschlag": 3}  # manuell: vom Betreiber dieses Repositories korrigiert
+BEWERTUNG = {"manuell": 0, "belegt": 1, "benannt": 2, "berichtet": 2, "vorschlag": 3}  # manuell: vom Betreiber dieses Repositories korrigiert
 
 
 # ------------------------------------------------------------------ Koordinaten (ETRS89 / UTM 32 <-> WGS84)
@@ -495,12 +503,43 @@ def _abstand_zum_bereich(e, xy):
     return abstand((e["ost"], e["nord"]), xy) - e["radius_m"]
 
 
-def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
+def _datum(e):
+    return (e.get("quelle") or {}).get("sitzung") or ""
+
+
+def _zeitlich_unpassend(h, messzeit):
+    """Grund, warum der Hinweis nicht zur Messzeit (von, bis; ISO-Daten) des Ordners gehoert, sonst None."""
+    if not messzeit:
+        return None
+    z = h.get("zeitraum")
+    if z and (z[1] < messzeit[0] or z[0] > messzeit[1]):
+        return "gilt für %s bis %s, gemessen wurde %s bis %s" % (z[0], z[1], messzeit[0], messzeit[1])
+    if h.get("stufe") == "vorschlag" and _datum(h) > messzeit[1]:
+        return "beschlossen am %s, nach dem Ende der Messung (%s)" % (_datum(h), messzeit[1])
+    return None
+
+
+def _waehle_vorschlag(kandidaten):
+    """Unter mehreren Vorschlaegen: der neueste (quelle.sitzung) mit dem kleinsten Radius; gleich alte, die ihm
+    widersprechen, kommen in einen gemeinsamen Kreis. Ergebnis: (Kreis, benutzte Hinweise, Texte der Widersprueche)."""
+    neueste = max(_datum(v) for v in kandidaten)
+    oben = sorted([v for v in kandidaten if _datum(v) == neueste], key=lambda v: v["radius_m"])
+    gewaehlt, benutzt, widerspruch = oben[0], [oben[0]], []
+    for v in oben[1:]:
+        if _abstand_zum_bereich(v, (gewaehlt["ost"], gewaehlt["nord"])) > gewaehlt["radius_m"]:
+            gewaehlt = _vereinigung(gewaehlt, v)
+            benutzt.append(v)
+            widerspruch.append(v["text"])
+    return gewaehlt, benutzt, widerspruch
+
+
+def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=(), messzeit=None):
     """Standort eines Ordners.
 
     hinweise        weitere Hinweise (belege/standort-hinweise.json): Dicts wie von hinweise_aus_text, mit "stufe" und "quelle"
     fahrtrichtungen Namen der Fahrtrichtung aus den Mitteilungen ("Kaarst", "Hertzstraße")
     texte           Bezeichnungen der Messstelle aus den Mitteilungen ("Kreitzweg (Höhe Ludgerusring)")
+    messzeit        (von, bis) als ISO-Daten: Tage mit Messwerten im Ordner; ohne Angabe zaehlen alle Hinweise
     Ergebnis: dict fuer die metadaten.yaml (siehe docs/standorte.md) oder None, wenn keine Strasse bekannt ist.
     """
     alle, unbekannt = hinweise_aus_ordner(rel, verz)
@@ -520,6 +559,15 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
             gesehen.add(k)
             eindeutig.append(h)
     alle = eindeutig
+    bewertet, verworfen = [], []
+    passend = []
+    for h in alle:
+        grund = None if h["art"] == "verkehr" else _zeitlich_unpassend(h, messzeit)
+        if grund:
+            verworfen.append({"hinweis": h.get("text"), "art": h["art"], "grund": grund})
+        else:
+            passend.append(h)
+    alle = passend
     beidseitig = any("beidseitig" in t.lower() for t in list(texte) + [rel])
     fr_belege = {}
     for h in alle:
@@ -527,7 +575,6 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
             fr_belege.setdefault(h["ziel"], h.get("quelle"))
     fahrtrichtungen = list(fahrtrichtungen) + [z for z in fr_belege if z not in fahrtrichtungen]
 
-    bewertet, verworfen = [], []
     for h in alle:
         fn = BEWERTER.get(h["art"])
         if fn is None:
@@ -536,6 +583,9 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
         if e is None:
             verworfen.append({"hinweis": h.get("text"), "art": h["art"], "grund": grund})
             continue
+        if h.get("abstand_m"):  # "gut 200 m von X entfernt": Richtung unbekannt, der Kreis wird um den Abstand groesser
+            e["radius_m"] += int(h["abstand_m"])
+            e["beschreibung"] += ", Abstand bis %d m" % int(h["abstand_m"])
         e["stufe"] = h.get("stufe", "benannt")
         e["quelle"] = h.get("quelle")
         e["text"] = h.get("text")
@@ -546,14 +596,23 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
     manuell = [e for e in bewertet if e["stufe"] == "manuell"]  # von Hand korrigiert: geht allem anderen vor
     fest = [e for e in bewertet if e["stufe"] not in ("vorschlag", "manuell")]
     vorschlaege = [e for e in bewertet if e["stufe"] == "vorschlag"]
-    haupt = min(manuell or fest or vorschlaege, key=lambda e: (e["radius_m"], BEWERTUNG[e["stufe"]]))
-    gewaehlt, vermutet, benutzt = haupt, haupt["stufe"] == "vorschlag", [haupt]
-    for v in sorted([] if manuell else vorschlaege, key=lambda e: e["radius_m"]):
-        if fest and v["radius_m"] < haupt["radius_m"] and _abstand_zum_bereich(haupt, (v["ost"], v["nord"])) <= 0:
-            gewaehlt = dict(v, radius_m=max(v["radius_m"], ANNAHMEN["vorschlag_min_m"]))
-            vermutet, benutzt = True, [v]
-            break
+    haupt = min(manuell or fest, key=lambda e: (e["radius_m"], BEWERTUNG[e["stufe"]])) if manuell or fest else None
+    if manuell or any(e["stufe"] == "berichtet" for e in fest):
+        kandidaten = []  # eine berichtete Lage (auch eine Abweichung vom Plan) geht jedem Vorschlag vor
+    elif haupt is None:
+        kandidaten = vorschlaege
+    else:
+        kandidaten = [v for v in vorschlaege if max(v["radius_m"], ANNAHMEN["vorschlag_min_m"]) < haupt["radius_m"]
+                      and _abstand_zum_bereich(haupt, (v["ost"], v["nord"])) <= 0]
     widerspruch = []
+    if kandidaten:
+        gewaehlt, benutzt, widerspruch = _waehle_vorschlag(kandidaten)
+        gewaehlt = dict(gewaehlt, radius_m=max(gewaehlt["radius_m"], ANNAHMEN["vorschlag_min_m"]))
+        vermutet = True
+        if haupt is None:
+            haupt = benutzt[0]
+    else:
+        gewaehlt, vermutet, benutzt = haupt, False, [haupt]
     if not vermutet and not manuell:
         # zwei gleichrangige Angaben, die sich ausschliessen ("Lupinen_Nierenhofstraße"): beide Kreise zusammenfassen
         for e in sorted(fest, key=lambda e: e["radius_m"]):
@@ -577,11 +636,12 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
     erg["utm32_nord"] = round(gewaehlt["nord"])
     erg["unsicherheit_m"] = gewaehlt["radius_m"]
     erg["methode"] = gewaehlt["art"]
-    erg["sicherheit"] = ("manuell korrigiert" if manuell else "vermutet" if vermutet else "widersprüchlich" if widerspruch else "benannt")
+    erg["sicherheit"] = ("manuell korrigiert" if manuell else "vermutet" if vermutet else "widersprüchlich" if widerspruch
+                         else "berichtet" if gewaehlt["stufe"] == "berichtet" else "benannt")
     erg["strasse"] = gewaehlt.get("strasse")
     erg["beschreibung"] = gewaehlt["beschreibung"]
     if widerspruch:
-        erg["widerspruch"] = "Angaben schließen sich aus (%s); der Kreis umfasst beide" % "; ".join([haupt["text"]] + widerspruch)
+        erg["widerspruch"] = "Angaben schließen sich aus (%s); der Kreis umfasst beide" % "; ".join([benutzt[0]["text"]] + widerspruch)
     if gewaehlt.get("mehrdeutig") or gewaehlt.get("abschnitte", 1) > 1:
         erg["mehrdeutig"] = "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen"
     if gewaehlt.get("blick_zu") and not beidseitig:

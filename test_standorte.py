@@ -288,7 +288,7 @@ class Entscheidung(unittest.TestCase):
 
     def test_vorschlag_ohne_belegte_angabe_bleibt_vermutet(self):
         h = [{"art": "adresse", "strasse": "Fernweg", "nr": "3", "stufe": "vorschlag", "text": "x", "quelle": {"typ": "ris"}}]
-        v = s.Verzeichnis(list(self.v.je_name["fernweg"]))
+        v = s.Verzeichnis([haus("Fernweg", i, 5000 + 15 * i, 5000) for i in range(1, 31)])
         self.assertIsNone(s.bestimme("00_Ohneweg", v, []))
         e = s.bestimme("00_Fernweg", v, h)
         self.assertEqual(e["methode"], "adresse")
@@ -326,6 +326,74 @@ class Entscheidung(unittest.TestCase):
                                                            "text": "Fernweg", "quelle": {"typ": "x"}}])
         self.assertEqual(e["nicht_auswertbar"], ["Eingang"])
         self.assertEqual(e["nicht_verwendet"][0]["art"], "kreuzung")
+
+    @staticmethod
+    def vorschlag(nr, sitzung, **kw):
+        return dict({"art": "adresse", "strasse": "Teststraße", "nr": str(nr), "stufe": "vorschlag", "text": "Höhe Nr. %s" % nr,
+                     "quelle": {"typ": "ris", "sitzung": sitzung}}, **kw)
+
+    def test_neuester_vorschlag_gilt(self):
+        e = s.bestimme("05_Teststraße", self.v, [self.vorschlag(10, "2024-07-02"), self.vorschlag(35, "2025-02-12")])
+        self.assertEqual((e["sicherheit"], e["utm32_nord"]), ("vermutet", 350))
+        alt = [b for b in e["belege"] if b["text"] == "Höhe Nr. 10"][0]
+        self.assertEqual((alt["verwendet"], alt["widerspricht"]), (False, True))
+        self.assertNotIn("widerspruch", e)
+
+    def test_gleich_alte_widersprechende_vorschlaege_ergeben_einen_kreis(self):
+        e = s.bestimme("05_Teststraße", self.v, [self.vorschlag(10, "2025-02-12"), self.vorschlag(30, "2025-02-12")])
+        self.assertEqual(e["sicherheit"], "vermutet")
+        self.assertAlmostEqual(e["utm32_nord"], 200, delta=5)
+        self.assertGreaterEqual(e["unsicherheit_m"], 100 + s.ANNAHMEN["adresse_m"])
+        self.assertIn("Höhe Nr. 30", e["widerspruch"])
+        self.assertEqual(sum(1 for b in e["belege"] if b["verwendet"]), 2)
+
+    def test_nahe_gleich_alte_vorschlaege_sind_kein_widerspruch(self):
+        e = s.bestimme("05_Teststraße", self.v, [self.vorschlag(30, "2025-02-12"), self.vorschlag(32, "2025-02-12")])
+        self.assertNotIn("widerspruch", e)
+        self.assertEqual(e["unsicherheit_m"], s.ANNAHMEN["vorschlag_min_m"])
+
+    def test_vorschlag_nach_dem_ende_der_messung_zaehlt_nicht(self):
+        h = [self.vorschlag(10, "2024-07-02"), self.vorschlag(35, "2026-03-12")]
+        e = s.bestimme("05_Teststraße", self.v, h, messzeit=("2025-01-03", "2025-04-14"))
+        self.assertEqual(e["utm32_nord"], 100)
+        self.assertIn("nach dem Ende der Messung", e["nicht_verwendet"][0]["grund"])
+        # ohne Messzeit zaehlen alle Hinweise
+        self.assertEqual(s.bestimme("05_Teststraße", self.v, h)["utm32_nord"], 350)
+
+    def test_vorschlag_muss_mit_mindestradius_genauer_sein(self):
+        # kurze Strasse (Radius unter 60 m): ein Vorschlag macht die Lage nicht genauer
+        v = s.Verzeichnis([haus("Kurzweg", i, 10 * i, 0) for i in range(1, 9)])
+        e = s.bestimme("05_Kurzweg", v, [dict(self.vorschlag(3, "2025-01-01"), strasse="Kurzweg")])
+        self.assertLess(e["unsicherheit_m"], s.ANNAHMEN["vorschlag_min_m"])
+        self.assertEqual((e["methode"], e["sicherheit"]), ("strasse", "benannt"))
+
+    def test_berichtete_lage_geht_dem_vorschlag_vor(self):
+        # Vorschlag "Höhe Schule" (Nr. 30), berichtet: "gut 100 m von der Schule entfernt"
+        h = [self.vorschlag(30, "2025-03-11"),
+             {"art": "adresse", "strasse": "Teststraße", "nr": "30", "abstand_m": 100, "stufe": "berichtet",
+              "text": "nicht auf Höhe der Schule, sondern gut 100 m entfernt", "quelle": {"typ": "ris", "sitzung": "2026-03-26"}}]
+        e = s.bestimme("05_Teststraße", self.v, h)
+        self.assertEqual((e["methode"], e["sicherheit"]), ("adresse", "berichtet"))
+        self.assertEqual(e["unsicherheit_m"], s.ANNAHMEN["adresse_m"] + 100)
+        self.assertIn("Abstand bis 100 m", e["beschreibung"])
+        self.assertFalse([b for b in e["belege"] if b["stufe"] == "vorschlag"][0]["verwendet"])
+
+    def test_berichtet_und_benannt_widersprechen_sich_ergibt_einen_kreis(self):
+        h = [{"art": "adresse", "strasse": "Teststraße", "nr": "35", "stufe": "berichtet", "text": "hing bei Nr. 35",
+              "quelle": {"typ": "ris"}}]
+        e = s.bestimme("03_Teststraße 5", self.v, h)
+        self.assertEqual(e["sicherheit"], "widersprüchlich")
+        self.assertAlmostEqual(e["utm32_nord"], 200, delta=5)
+        self.assertEqual(sum(1 for b in e["belege"] if b["verwendet"]), 2)
+
+    def test_hinweis_fuer_einen_anderen_zeitraum_zaehlt_nicht(self):
+        h = [{"art": "adresse", "strasse": "Teststraße", "nr": "35", "stufe": "berichtet", "zeitraum": ["2023-09-01", "2023-12-15"],
+              "text": "hing 2023 bei Nr. 35", "quelle": {"typ": "ris"}}]
+        e = s.bestimme("05_Teststraße", self.v, h, messzeit=("2024-04-22", "2024-09-04"))
+        self.assertEqual((e["methode"], e["sicherheit"]), ("strasse", "benannt"))
+        self.assertEqual(e["nicht_verwendet"][0]["grund"], "gilt für 2023-09-01 bis 2023-12-15, gemessen wurde 2024-04-22 bis 2024-09-04")
+        e = s.bestimme("05_Teststraße", self.v, h, messzeit=("2023-10-01", "2023-11-30"))
+        self.assertEqual((e["methode"], e["sicherheit"]), ("adresse", "berichtet"))
 
     def test_vereinigung_zweier_kreise(self):
         a = {"ost": 0.0, "nord": 0.0, "radius_m": 10, "beschreibung": "a"}

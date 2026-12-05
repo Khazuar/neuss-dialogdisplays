@@ -49,6 +49,10 @@ def _post(q):
             if e.code not in (429, 502, 503, 504) or versuch == 3:
                 raise
             time.sleep(20 * (versuch + 1))
+        except (urllib.error.URLError, ConnectionError):  # Verbindung abgebrochen (kommt beim öffentlichen Server vor)
+            if versuch == 3:
+                raise
+            time.sleep(20 * (versuch + 1))
 
 
 def abfragen(punkt, radius):

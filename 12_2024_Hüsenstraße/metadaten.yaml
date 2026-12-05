@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "12_2024_Hüsenstraße"
 standort:
-  breite: 51.178226
-  laenge: 6.741171
-  utm32_ost: 342116
-  utm32_nord: 5672070
-  unsicherheit_m: 60
-  methode: "adresse"
-  sicherheit: "vermutet"
+  breite: 51.178273
+  laenge: 6.741476
+  utm32_ost: 342137
+  utm32_nord: 5672074
+  unsicherheit_m: 52
+  methode: "strasse"
+  sicherheit: "benannt"
   strasse: "Hüsenstraße"
-  beschreibung: "Hausnummer 11 im Verzeichnis"
+  beschreibung: "Mitte der Straße (12 Hausnummern)"
   beidseitige_messung: true
   belege:
     - art: "strasse"
@@ -27,8 +27,8 @@ standort:
         name: "12_2024_Hüsenstraße"
       ort: "Mitte der Straße (12 Hausnummern)"
       radius_m: 52
-      abstand_zum_ergebnis_m: 22
-      verwendet: false
+      abstand_zum_ergebnis_m: 0
+      verwendet: true
       widerspricht: false
     - art: "adresse"
       text: "Hüsenstraße in Höhe Nr. 11 - FR Kreuzung Bonner Straße/Norfer Straße/Hüsenstraße"
@@ -42,8 +42,8 @@ standort:
         angabe: "Niederschrift, Beschluss TOP 5"
       ort: "Hausnummer 11 im Verzeichnis"
       radius_m: 30
-      abstand_zum_ergebnis_m: 0
-      verwendet: true
+      abstand_zum_ergebnis_m: 22
+      verwendet: false
       widerspricht: false
 messungen:
   - datei: "_6.dsd"

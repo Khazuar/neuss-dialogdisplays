@@ -411,14 +411,16 @@ def eintrag(block, bew, datei=None):
     return e
 
 
-def standort_von(rel, messungen, verz, hinweise):
-    """Koordinaten und Unsicherheit des Standortordners (standorte.py), aus Ordnername, Mitteilungen und weiteren Hinweisen."""
+def standort_von(rel, messungen, verz, hinweise, tage=()):
+    """Koordinaten und Unsicherheit des Standortordners (standorte.py), aus Ordnername, Mitteilungen und weiteren Hinweisen.
+    tage: Tage mit Messwerten (glaubwuerdige Uhr) aller Dateien des Ordners; Hinweise fuer einen anderen Zeitraum zaehlen nicht."""
     if verz is None:
         return None
     ver = [v for m in messungen for v in m["verwaltung"]]
     fr = sorted({v["fahrtrichtung"] for v in ver if v.get("fahrtrichtung")})
     texte = sorted({v["bezeichnung"] for v in ver if v.get("bezeichnung")})
-    return standorte.bestimme(rel, verz, hinweise.get(rel, []), fr, texte)
+    messzeit = (min(tage).isoformat(), max(tage).isoformat()) if tage else None
+    return standorte.bestimme(rel, verz, hinweise.get(rel, []), fr, texte, messzeit=messzeit)
 
 
 def schreibe(wurzel, dateien, zugeordnet, doppelt=None, verz=None, hinweise=None):
@@ -447,7 +449,7 @@ def schreibe(wurzel, dateien, zugeordnet, doppelt=None, verz=None, hinweise=None
             if doppelt.get((rel, f["datei"])):
                 m["doppelte_daten"] = doppelt[(rel, f["datei"])]
             messungen.append(m)
-        standort = standort_von(rel, messungen, verz, hinweise)
+        standort = standort_von(rel, messungen, verz, hinweise, set().union(*(f.get("tage", ()) for f in liste)))
         if standort:
             zeilen += d.yaml_zeilen({"standort": standort})
         zeilen.append("messungen:")
