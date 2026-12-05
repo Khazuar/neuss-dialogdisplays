@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "111_Weckhovener Straße"
 standort:
-  breite: 51.153664
-  laenge: 6.703711
-  utm32_ost: 339412
-  utm32_nord: 5669420
-  unsicherheit_m: 844
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.153777
+  laenge: 6.704359
+  utm32_ost: 339458
+  utm32_nord: 5669431
+  unsicherheit_m: 60
+  methode: "kreuzung"
+  sicherheit: "vermutet"
   strasse: "Weckhovener Straße"
-  beschreibung: "Mitte der Straße (78 Hausnummern)"
+  beschreibung: "an der Kreuzung mit Nikolaus-Gross-Straße"
   belege:
     - art: "strasse"
       text: "Weckhovener Straße"
@@ -26,6 +26,21 @@ standort:
         name: "111_Weckhovener Straße"
       ort: "Mitte der Straße (78 Hausnummern)"
       radius_m: 844
+      abstand_zum_ergebnis_m: 47
+      verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Weckhovener Straße nach der Nikolaus-Groß-Straße, FR Klärwerk"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/349/2025"
+        gremium: "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten"
+        sitzung: "2025-02-13"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=228545&type=do"
+        angabe: "Niederschrift, Beschluss TOP 5"
+      ort: "an der Kreuzung mit Nikolaus-Gross-Straße"
+      radius_m: 56
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

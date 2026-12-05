@@ -182,6 +182,53 @@
     "quelle": {"typ": "ris", "vorlage": "Antrag UWG/Aktiv", "gremium": "Bezirksausschuss II - Nordstadt", "sitzung": "2023-12-06",
                "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=198032&type=do",
                "titel": "Anbringung der Dialogdisplays auf der Daimlerstraße zur Geschwindigkeitsreduzierung"}}
+  ],
+  "10_2024_Vereinsstraße": [
+   {"art": "zwischen_strassen", "strasse": "Vereinsstraße", "a": "Weimarer Straße", "b": "Reuschenberger Straße", "stufe": "vorschlag", "text": "Vereinsstraße im Bereich zwischen der Weimarer Straße und der Reuschenberger Straße, FR Reuschenberger Straße", "quelle": {"typ": "ris", "vorlage": "69/294/2024", "gremium": "Bezirksausschuss IV - Holzheim", "sitzung": "2024-07-02", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210972&type=do", "angabe": "Niederschrift, Beschluss TOP 7"}},
+   {"art": "fahrtrichtung", "ziel": "Reuschenberger Straße", "stufe": "vorschlag", "text": "Vereinsstraße im Bereich zwischen der Weimarer Straße und der Reuschenberger Straße, FR Reuschenberger Straße", "quelle": {"typ": "ris", "vorlage": "69/294/2024", "gremium": "Bezirksausschuss IV - Holzheim", "sitzung": "2024-07-02", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210972&type=do", "angabe": "Niederschrift, Beschluss TOP 7"}}
+  ],
+  "09_2024_Hoistener Schulstraße": [
+   {"art": "zwischen_nr", "strasse": "Hoistener Schulstraße", "von": 5, "bis": 7, "stufe": "vorschlag", "text": "Hoistener Schulstraße zwischen Nr. 5 und Nr. 7", "quelle": {"typ": "ris", "vorlage": "69/287/2024", "gremium": "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten", "sitzung": "2024-06-27", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210883&type=do", "angabe": "Niederschrift, Beschluss TOP 4"}}
+  ],
+  "12_2024_Hüsenstraße": [
+   {"art": "adresse", "strasse": "Hüsenstraße", "nr": "11", "rolle": "hoehe", "stufe": "vorschlag", "text": "Hüsenstraße in Höhe Nr. 11 - FR Kreuzung Bonner Straße/Norfer Straße/Hüsenstraße", "quelle": {"typ": "ris", "vorlage": "69/295/2024", "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal", "sitzung": "2024-07-03", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211056&type=do", "angabe": "Niederschrift, Beschluss TOP 5"}}
+  ],
+  "81_Gohrer Straße": [
+   {"art": "adresse", "strasse": "Gohrer Straße", "nr": "10", "rolle": "hoehe", "stufe": "vorschlag", "text": "Gohrer Straße Höhe Nr. 10", "quelle": {"typ": "ris", "vorlage": "69/287/2024", "gremium": "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten", "sitzung": "2024-06-27", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210883&type=do", "angabe": "Niederschrift, Beschluss TOP 4"}}
+  ],
+  "82_Lüttenglehner Straße": [
+   {"art": "kreuzung", "strasse": "Lüttenglehner Straße", "quer": "Vockrather Straße", "stufe": "vorschlag", "text": "Lüttenglehner Straße vor der Einmündung Vockrather Straße, FR Neuss", "quelle": {"typ": "ris", "vorlage": "69/294/2024", "gremium": "Bezirksausschuss IV - Holzheim", "sitzung": "2024-07-02", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210972&type=do", "angabe": "Niederschrift, Beschluss TOP 7"}},
+   {"art": "fahrtrichtung", "ziel": "Neuss", "stufe": "vorschlag", "text": "Lüttenglehner Straße vor der Einmündung Vockrather Straße, FR Neuss", "quelle": {"typ": "ris", "vorlage": "69/294/2024", "gremium": "Bezirksausschuss IV - Holzheim", "sitzung": "2024-07-02", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210972&type=do", "angabe": "Niederschrift, Beschluss TOP 7"}}
+  ],
+  "85_Berghäuschensweg": [
+   {"art": "zwischen_strassen", "strasse": "Berghäuschensweg", "a": "Grüner Weg", "b": "Konradstraße", "stufe": "vorschlag", "text": "Ortsfahrbahn Berghäuschensweg zwischen Grüner Weg und Konradstraße – FR Zentrum", "quelle": {"typ": "ris", "vorlage": "69/295/2024", "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal", "sitzung": "2024-07-03", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211056&type=do", "angabe": "Niederschrift, Beschluss TOP 5"}}
+  ],
+  "91_Am Reckberg": [
+   {"art": "kreuzung", "strasse": "Am Reckberg", "quer": "Macherscheider Straße", "stufe": "vorschlag", "text": "Am Reckberg/ Macherscheider Straße im Bereich Ortseinfahrt Uedesheim in FR Rheinfährstraße (Übergang zwischen 70, 50 und 30)", "quelle": {"typ": "ris", "vorlage": "69/350/2025", "gremium": "Bezirksausschuss VII - Uedesheim", "sitzung": "2025-02-20", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229461&type=do", "angabe": "Niederschrift, Beschluss TOP 5"}},
+   {"art": "fahrtrichtung", "ziel": "Rheinfährstraße", "stufe": "vorschlag", "text": "Am Reckberg/ Macherscheider Straße im Bereich Ortseinfahrt Uedesheim in FR Rheinfährstraße (Übergang zwischen 70, 50 und 30)", "quelle": {"typ": "ris", "vorlage": "69/350/2025", "gremium": "Bezirksausschuss VII - Uedesheim", "sitzung": "2025-02-20", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229461&type=do", "angabe": "Niederschrift, Beschluss TOP 5"}}
+  ],
+  "108_Deichstraße": [
+   {"art": "fahrtrichtung", "ziel": "Rheinfährstraße", "stufe": "vorschlag", "text": "Deichstraße, FR Rheinfährstraße, Höhe Übergang Reitschule", "quelle": {"typ": "ris", "vorlage": "69/350/2025", "gremium": "Bezirksausschuss VII - Uedesheim", "sitzung": "2025-02-20", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229461&type=do", "angabe": "Niederschrift, Beschluss TOP 5"}}
+  ],
+  "106_Düsseldorfer Straße": [
+   {"art": "kreuzung", "strasse": "Düsseldorfer Straße", "quer": "Yorckstraße", "stufe": "vorschlag", "text": "Düsseldorfer Straße Höhe Yorkstraße", "quelle": {"typ": "ris", "vorlage": "69/351/2025", "gremium": "Bezirksausschuss II - Nordstadt", "sitzung": "2025-02-18", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=223129&type=do", "angabe": "Niederschrift, Diskussion zu TOP 7: zur Abstimmung gestellter Wortlaut (der Beschluss nennt nur die Straße)"}}
+  ],
+  "98_Erprather Straße": [
+   {"art": "fahrtrichtung", "ziel": "Weckhoven", "stufe": "vorschlag", "text": "Erprather Straße in Reuschenberg, FR Weckhoven", "quelle": {"typ": "ris", "vorlage": "69/349/2025", "gremium": "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten", "sitzung": "2025-02-13", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=228545&type=do", "angabe": "Niederschrift, Beschluss TOP 5"}}
+  ],
+  "111_Weckhovener Straße": [
+   {"art": "kreuzung", "strasse": "Weckhovener Straße", "quer": "Nikolaus-Gross-Straße", "stufe": "vorschlag", "text": "Weckhovener Straße nach der Nikolaus-Groß-Straße, FR Klärwerk", "quelle": {"typ": "ris", "vorlage": "69/349/2025", "gremium": "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten", "sitzung": "2025-02-13", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=228545&type=do", "angabe": "Niederschrift, Beschluss TOP 5"}},
+   {"art": "fahrtrichtung", "ziel": "Klärwerk", "stufe": "vorschlag", "text": "Weckhovener Straße nach der Nikolaus-Groß-Straße, FR Klärwerk", "quelle": {"typ": "ris", "vorlage": "69/349/2025", "gremium": "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten", "sitzung": "2025-02-13", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=228545&type=do", "angabe": "Niederschrift, Beschluss TOP 5"}}
+  ],
+  "117_Euskirchener Straße": [
+   {"art": "adresse", "strasse": "Euskirchener Straße", "nr": "34", "bis": "36", "rolle": "hoehe", "stufe": "vorschlag", "text": "Euskirchener Straße Höhe Hausnummer 34/36, FR Ortsausgang", "quelle": {"typ": "ris", "vorlage": "69/0429/2026", "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal", "sitzung": "2026-03-26", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=243952&type=do", "angabe": "Niederschrift, Beschluss TOP 7"}}
+  ],
+  "118_Ruhrstraße": [
+   {"art": "fahrtrichtung", "ziel": "Am Sandhof", "stufe": "vorschlag", "text": "Ruhrstraße Höhe Grundschule, FR „Am Sandhof“", "quelle": {"typ": "ris", "vorlage": "69/0428/2026", "gremium": "Bezirksausschuss V - Norf", "sitzung": "2026-03-18", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=243950&type=do", "angabe": "Niederschrift, Beschluss TOP 6"}}
+  ],
+  "105_An der Obererft": [
+   {"art": "zwischen_nr", "strasse": "An der Obererft", "von": 1, "bis": 52, "stufe": "vorschlag", "text": "An der Obererft, zwischen Haus Obererft und Nordkanalallee, FR Stadthalle", "ort": "Haus Obererft (OpenStreetMap) liegt bei Nr. 52, die Nordkanalallee bei Nr. 1/2", "quelle": {"typ": "ris", "vorlage": "69/353/2025", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2025-02-26", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do", "angabe": "Niederschrift, Beschluss TOP 9"}},
+   {"art": "fahrtrichtung", "ziel": "Stadthalle", "stufe": "vorschlag", "text": "An der Obererft, zwischen Haus Obererft und Nordkanalallee, FR Stadthalle", "quelle": {"typ": "ris", "vorlage": "69/353/2025", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2025-02-26", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do", "angabe": "Niederschrift, Beschluss TOP 9"}}
   ]
  }
 }

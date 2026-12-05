@@ -69,10 +69,10 @@
    "sicherheit": "benannt"
   },
   "09_2024_Hoistener Schulstraße": {
-   "breite": 51.140624,
-   "laenge": 6.701675,
-   "unsicherheit_m": 97,
-   "sicherheit": "benannt"
+   "breite": 51.140685,
+   "laenge": 6.702778,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "09_Schellbergstraße": {
    "breite": 51.166659,
@@ -111,16 +111,16 @@
    "sicherheit": "benannt"
   },
   "105_An der Obererft": {
-   "breite": 51.18708,
-   "laenge": 6.6978,
-   "unsicherheit_m": 413,
-   "sicherheit": "benannt"
+   "breite": 51.189346,
+   "laenge": 6.698146,
+   "unsicherheit_m": 231,
+   "sicherheit": "vermutet"
   },
   "106_Düsseldorfer Straße": {
-   "breite": 51.215668,
-   "laenge": 6.693942,
-   "unsicherheit_m": 990,
-   "sicherheit": "benannt"
+   "breite": 51.216757,
+   "laenge": 6.695026,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "107_Konradstraße": {
    "breite": 51.183468,
@@ -141,10 +141,10 @@
    "sicherheit": "benannt"
   },
   "10_2024_Vereinsstraße": {
-   "breite": 51.163333,
-   "laenge": 6.669517,
-   "unsicherheit_m": 375,
-   "sicherheit": "benannt"
+   "breite": 51.161226,
+   "laenge": 6.67312,
+   "unsicherheit_m": 105,
+   "sicherheit": "vermutet"
   },
   "10_Holzbüttgener Straße": {
    "breite": 51.209003,
@@ -159,10 +159,10 @@
    "sicherheit": "vermutet"
   },
   "111_Weckhovener Straße": {
-   "breite": 51.153664,
-   "laenge": 6.703711,
-   "unsicherheit_m": 844,
-   "sicherheit": "benannt"
+   "breite": 51.153777,
+   "laenge": 6.704359,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "112_Liedberger Straße": {
    "breite": 51.174622,
@@ -195,10 +195,10 @@
    "sicherheit": "manuell korrigiert"
   },
   "117_Euskirchener Straße": {
-   "breite": 51.168494,
-   "laenge": 6.724994,
-   "unsicherheit_m": 502,
-   "sicherheit": "benannt"
+   "breite": 51.167942,
+   "laenge": 6.725014,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "118_Ruhrstraße": {
    "breite": 51.161842,
@@ -213,10 +213,10 @@
    "sicherheit": "benannt"
   },
   "12_2024_Hüsenstraße": {
-   "breite": 51.178273,
-   "laenge": 6.741476,
-   "unsicherheit_m": 52,
-   "sicherheit": "benannt"
+   "breite": 51.178226,
+   "laenge": 6.741171,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "12_Berghäuschensweg": {
    "breite": 51.179178,
@@ -447,16 +447,16 @@
    "sicherheit": "vermutet"
   },
   "81_Gohrer Straße": {
-   "breite": 51.158884,
-   "laenge": 6.696596,
-   "unsicherheit_m": 258,
-   "sicherheit": "benannt"
+   "breite": 51.160122,
+   "laenge": 6.695739,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "82_Lüttenglehner Straße": {
-   "breite": 51.171311,
-   "laenge": 6.633996,
-   "unsicherheit_m": 1107,
-   "sicherheit": "benannt"
+   "breite": 51.170287,
+   "laenge": 6.63074,
+   "unsicherheit_m": 60,
+   "sicherheit": "vermutet"
   },
   "84_Am Alten Bach": {
    "breite": 51.140473,
@@ -465,10 +465,10 @@
    "sicherheit": "vermutet"
   },
   "85_Berghäuschensweg": {
-   "breite": 51.179178,
-   "laenge": 6.715559,
-   "unsicherheit_m": 1104,
-   "sicherheit": "benannt"
+   "breite": 51.181249,
+   "laenge": 6.714598,
+   "unsicherheit_m": 217,
+   "sicherheit": "vermutet"
   },
   "86_Rheinfährstraße": {
    "breite": 51.16266,

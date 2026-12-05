@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "85_Berghäuschensweg"
 standort:
-  breite: 51.179178
-  laenge: 6.715559
-  utm32_ost: 340329
-  utm32_nord: 5672231
-  unsicherheit_m: 1104
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.181249
+  laenge: 6.714598
+  utm32_ost: 340269
+  utm32_nord: 5672463
+  unsicherheit_m: 217
+  methode: "zwischen_strassen"
+  sicherheit: "vermutet"
   strasse: "Berghäuschensweg"
-  beschreibung: "Mitte der Straße (242 Hausnummern)"
+  beschreibung: "zwischen Grüner Weg und Konradstraße"
   belege:
     - art: "strasse"
       text: "Berghäuschensweg"
@@ -26,6 +26,21 @@ standort:
         name: "85_Berghäuschensweg"
       ort: "Mitte der Straße (242 Hausnummern)"
       radius_m: 1104
+      abstand_zum_ergebnis_m: 240
+      verwendet: false
+      widerspricht: false
+    - art: "zwischen_strassen"
+      text: "Ortsfahrbahn Berghäuschensweg zwischen Grüner Weg und Konradstraße – FR Zentrum"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/295/2024"
+        gremium: "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal"
+        sitzung: "2024-07-03"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211056&type=do"
+        angabe: "Niederschrift, Beschluss TOP 5"
+      ort: "zwischen Grüner Weg und Konradstraße"
+      radius_m: 217
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

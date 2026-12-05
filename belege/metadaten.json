@@ -951,15 +951,15 @@
   "09_2024_Hoistener Schulstraße": {
    "ordner": "09_2024_Hoistener Schulstraße",
    "standort": {
-    "breite": 51.140624,
-    "laenge": 6.701675,
-    "utm32_ost": 339225,
-    "utm32_nord": 5667975,
-    "unsicherheit_m": 97,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.140685,
+    "laenge": 6.702778,
+    "utm32_ost": 339302,
+    "utm32_nord": 5667979,
+    "unsicherheit_m": 60,
+    "methode": "zwischen_nr",
+    "sicherheit": "vermutet",
     "strasse": "Hoistener Schulstraße",
-    "beschreibung": "Mitte der Straße (20 Hausnummern)",
+    "beschreibung": "zwischen Nr. 5 und 7",
     "belege": [
      {
       "art": "strasse",
@@ -971,6 +971,24 @@
       },
       "ort": "Mitte der Straße (20 Hausnummern)",
       "radius_m": 97,
+      "abstand_zum_ergebnis_m": 77,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "zwischen_nr",
+      "text": "Hoistener Schulstraße zwischen Nr. 5 und Nr. 7",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/287/2024",
+       "gremium": "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten",
+       "sitzung": "2024-06-27",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210883&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "zwischen Nr. 5 und 7",
+      "radius_m": 47,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -1562,15 +1580,15 @@
   "105_An der Obererft": {
    "ordner": "105_An der Obererft",
    "standort": {
-    "breite": 51.18708,
-    "laenge": 6.6978,
-    "utm32_ost": 339115,
-    "utm32_nord": 5673148,
-    "unsicherheit_m": 413,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.189346,
+    "laenge": 6.698146,
+    "utm32_ost": 339147,
+    "utm32_nord": 5673400,
+    "unsicherheit_m": 231,
+    "methode": "zwischen_nr",
+    "sicherheit": "vermutet",
     "strasse": "An der Obererft",
-    "beschreibung": "Mitte der Straße (122 Hausnummern)",
+    "beschreibung": "zwischen Nr. 1 und 52",
     "belege": [
      {
       "art": "strasse",
@@ -1582,6 +1600,24 @@
       },
       "ort": "Mitte der Straße (122 Hausnummern)",
       "radius_m": 413,
+      "abstand_zum_ergebnis_m": 253,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "zwischen_nr",
+      "text": "An der Obererft, zwischen Haus Obererft und Nordkanalallee, FR Stadthalle",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/353/2025",
+       "gremium": "Bezirksausschuss I - Innenstadt",
+       "sitzung": "2025-02-26",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 9"
+      },
+      "ort": "zwischen Nr. 1 und 52",
+      "radius_m": 231,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -1659,15 +1695,15 @@
   "106_Düsseldorfer Straße": {
    "ordner": "106_Düsseldorfer Straße",
    "standort": {
-    "breite": 51.215668,
-    "laenge": 6.693942,
-    "utm32_ost": 338946,
-    "utm32_nord": 5676336,
-    "unsicherheit_m": 990,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.216757,
+    "laenge": 6.695026,
+    "utm32_ost": 339025,
+    "utm32_nord": 5676454,
+    "unsicherheit_m": 60,
+    "methode": "kreuzung",
+    "sicherheit": "vermutet",
     "strasse": "Düsseldorfer Straße",
-    "beschreibung": "Mitte der Straße (78 Hausnummern)",
+    "beschreibung": "an der Kreuzung mit Yorckstraße",
     "beidseitige_messung": true,
     "belege": [
      {
@@ -1680,6 +1716,24 @@
       },
       "ort": "Mitte der Straße (78 Hausnummern)",
       "radius_m": 990,
+      "abstand_zum_ergebnis_m": 143,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Düsseldorfer Straße Höhe Yorkstraße",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/351/2025",
+       "gremium": "Bezirksausschuss II - Nordstadt",
+       "sitzung": "2025-02-18",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=223129&type=do",
+       "angabe": "Niederschrift, Diskussion zu TOP 7: zur Abstimmung gestellter Wortlaut (der Beschluss nennt nur die Straße)"
+      },
+      "ort": "an der Kreuzung mit Yorckstraße",
+      "radius_m": 49,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -1987,15 +2041,15 @@
   "10_2024_Vereinsstraße": {
    "ordner": "10_2024_Vereinsstraße",
    "standort": {
-    "breite": 51.163333,
-    "laenge": 6.669517,
-    "utm32_ost": 337055,
-    "utm32_nord": 5670570,
-    "unsicherheit_m": 375,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.161226,
+    "laenge": 6.67312,
+    "utm32_ost": 337300,
+    "utm32_nord": 5670328,
+    "unsicherheit_m": 105,
+    "methode": "zwischen_strassen",
+    "sicherheit": "vermutet",
     "strasse": "Vereinsstraße",
-    "beschreibung": "Mitte der Straße (61 Hausnummern)",
+    "beschreibung": "zwischen Weimarer Straße und Reuschenberger Straße",
     "belege": [
      {
       "art": "strasse",
@@ -2007,6 +2061,24 @@
       },
       "ort": "Mitte der Straße (61 Hausnummern)",
       "radius_m": 375,
+      "abstand_zum_ergebnis_m": 344,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "zwischen_strassen",
+      "text": "Vereinsstraße im Bereich zwischen der Weimarer Straße und der Reuschenberger Straße, FR Reuschenberger Straße",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/294/2024",
+       "gremium": "Bezirksausschuss IV - Holzheim",
+       "sitzung": "2024-07-02",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210972&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 7"
+      },
+      "ort": "zwischen Weimarer Straße und Reuschenberger Straße",
+      "radius_m": 105,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -2295,15 +2367,15 @@
   "111_Weckhovener Straße": {
    "ordner": "111_Weckhovener Straße",
    "standort": {
-    "breite": 51.153664,
-    "laenge": 6.703711,
-    "utm32_ost": 339412,
-    "utm32_nord": 5669420,
-    "unsicherheit_m": 844,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.153777,
+    "laenge": 6.704359,
+    "utm32_ost": 339458,
+    "utm32_nord": 5669431,
+    "unsicherheit_m": 60,
+    "methode": "kreuzung",
+    "sicherheit": "vermutet",
     "strasse": "Weckhovener Straße",
-    "beschreibung": "Mitte der Straße (78 Hausnummern)",
+    "beschreibung": "an der Kreuzung mit Nikolaus-Gross-Straße",
     "belege": [
      {
       "art": "strasse",
@@ -2315,6 +2387,24 @@
       },
       "ort": "Mitte der Straße (78 Hausnummern)",
       "radius_m": 844,
+      "abstand_zum_ergebnis_m": 47,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Weckhovener Straße nach der Nikolaus-Groß-Straße, FR Klärwerk",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/349/2025",
+       "gremium": "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten",
+       "sitzung": "2025-02-13",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=228545&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 5"
+      },
+      "ort": "an der Kreuzung mit Nikolaus-Gross-Straße",
+      "radius_m": 56,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -2964,15 +3054,15 @@
   "117_Euskirchener Straße": {
    "ordner": "117_Euskirchener Straße",
    "standort": {
-    "breite": 51.168494,
-    "laenge": 6.724994,
-    "utm32_ost": 340952,
-    "utm32_nord": 5671023,
-    "unsicherheit_m": 502,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.167942,
+    "laenge": 6.725014,
+    "utm32_ost": 340951,
+    "utm32_nord": 5670961,
+    "unsicherheit_m": 60,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Euskirchener Straße",
-    "beschreibung": "Mitte der Straße (81 Hausnummern)",
+    "beschreibung": "Hausnummer 34–36 im Verzeichnis",
     "belege": [
      {
       "art": "strasse",
@@ -2984,6 +3074,24 @@
       },
       "ort": "Mitte der Straße (81 Hausnummern)",
       "radius_m": 502,
+      "abstand_zum_ergebnis_m": 62,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Euskirchener Straße Höhe Hausnummer 34/36, FR Ortsausgang",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/0429/2026",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2026-03-26",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=243952&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 7"
+      },
+      "ort": "Hausnummer 34–36 im Verzeichnis",
+      "radius_m": 48,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -3223,15 +3331,15 @@
   "12_2024_Hüsenstraße": {
    "ordner": "12_2024_Hüsenstraße",
    "standort": {
-    "breite": 51.178273,
-    "laenge": 6.741476,
-    "utm32_ost": 342137,
-    "utm32_nord": 5672074,
-    "unsicherheit_m": 52,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.178226,
+    "laenge": 6.741171,
+    "utm32_ost": 342116,
+    "utm32_nord": 5672070,
+    "unsicherheit_m": 60,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Hüsenstraße",
-    "beschreibung": "Mitte der Straße (12 Hausnummern)",
+    "beschreibung": "Hausnummer 11 im Verzeichnis",
     "beidseitige_messung": true,
     "belege": [
      {
@@ -3244,6 +3352,24 @@
       },
       "ort": "Mitte der Straße (12 Hausnummern)",
       "radius_m": 52,
+      "abstand_zum_ergebnis_m": 22,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Hüsenstraße in Höhe Nr. 11 - FR Kreuzung Bonner Straße/Norfer Straße/Hüsenstraße",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/295/2024",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2024-07-03",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211056&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 5"
+      },
+      "ort": "Hausnummer 11 im Verzeichnis",
+      "radius_m": 30,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -6024,20 +6150,15 @@
   "81_Gohrer Straße": {
    "ordner": "81_Gohrer Straße",
    "standort": {
-    "breite": 51.158884,
-    "laenge": 6.696596,
-    "utm32_ost": 338933,
-    "utm32_nord": 5670016,
-    "unsicherheit_m": 258,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.160122,
+    "laenge": 6.695739,
+    "utm32_ost": 338877,
+    "utm32_nord": 5670156,
+    "unsicherheit_m": 60,
+    "methode": "adresse",
+    "sicherheit": "vermutet",
     "strasse": "Gohrer Straße",
-    "beschreibung": "Mitte der Straße (43 Hausnummern)",
-    "fahrtrichtung": {
-     "ziel": "Maximilian-Kolbe-Straße",
-     "peilung_grad": 151,
-     "unsicherheit_grad": 27
-    },
+    "beschreibung": "Hausnummer 10 im Verzeichnis",
     "belege": [
      {
       "art": "strasse",
@@ -6049,6 +6170,24 @@
       },
       "ort": "Mitte der Straße (43 Hausnummern)",
       "radius_m": 258,
+      "abstand_zum_ergebnis_m": 150,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Gohrer Straße Höhe Nr. 10",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/287/2024",
+       "gremium": "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten",
+       "sitzung": "2024-06-27",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210883&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 4"
+      },
+      "ort": "Hausnummer 10 im Verzeichnis",
+      "radius_m": 43,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -6119,16 +6258,15 @@
   "82_Lüttenglehner Straße": {
    "ordner": "82_Lüttenglehner Straße",
    "standort": {
-    "breite": 51.171311,
-    "laenge": 6.633996,
-    "utm32_ost": 334601,
-    "utm32_nord": 5671537,
-    "unsicherheit_m": 1107,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.170287,
+    "laenge": 6.63074,
+    "utm32_ost": 334369,
+    "utm32_nord": 5671430,
+    "unsicherheit_m": 60,
+    "methode": "kreuzung",
+    "sicherheit": "vermutet",
     "strasse": "Lüttenglehner Straße",
-    "beschreibung": "Mitte der Straße (67 Hausnummern)",
-    "mehrdeutig": "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen",
+    "beschreibung": "an der Kreuzung mit Vockrather Straße",
     "belege": [
      {
       "art": "strasse",
@@ -6140,6 +6278,24 @@
       },
       "ort": "Mitte der Straße (67 Hausnummern)",
       "radius_m": 1107,
+      "abstand_zum_ergebnis_m": 255,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Lüttenglehner Straße vor der Einmündung Vockrather Straße, FR Neuss",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/294/2024",
+       "gremium": "Bezirksausschuss IV - Holzheim",
+       "sitzung": "2024-07-02",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210972&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 7"
+      },
+      "ort": "an der Kreuzung mit Vockrather Straße",
+      "radius_m": 54,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -6288,15 +6444,15 @@
   "85_Berghäuschensweg": {
    "ordner": "85_Berghäuschensweg",
    "standort": {
-    "breite": 51.179178,
-    "laenge": 6.715559,
-    "utm32_ost": 340329,
-    "utm32_nord": 5672231,
-    "unsicherheit_m": 1104,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.181249,
+    "laenge": 6.714598,
+    "utm32_ost": 340269,
+    "utm32_nord": 5672463,
+    "unsicherheit_m": 217,
+    "methode": "zwischen_strassen",
+    "sicherheit": "vermutet",
     "strasse": "Berghäuschensweg",
-    "beschreibung": "Mitte der Straße (242 Hausnummern)",
+    "beschreibung": "zwischen Grüner Weg und Konradstraße",
     "belege": [
      {
       "art": "strasse",
@@ -6308,6 +6464,24 @@
       },
       "ort": "Mitte der Straße (242 Hausnummern)",
       "radius_m": 1104,
+      "abstand_zum_ergebnis_m": 240,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "zwischen_strassen",
+      "text": "Ortsfahrbahn Berghäuschensweg zwischen Grüner Weg und Konradstraße – FR Zentrum",
+      "stufe": "vorschlag",
+      "quelle": {
+       "typ": "ris",
+       "vorlage": "69/295/2024",
+       "gremium": "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal",
+       "sitzung": "2024-07-03",
+       "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=211056&type=do",
+       "angabe": "Niederschrift, Beschluss TOP 5"
+      },
+      "ort": "zwischen Grüner Weg und Konradstraße",
+      "radius_m": 217,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
@@ -6833,6 +7007,13 @@
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false
+     }
+    ],
+    "nicht_verwendet": [
+     {
+      "hinweis": "Am Reckberg/ Macherscheider Straße im Bereich Ortseinfahrt Uedesheim in FR Rheinfährstraße (Übergang zwischen 70, 50 und 30)",
+      "art": "kreuzung",
+      "grund": "Querstraße „Macherscheider Straße“ beginnt nicht an dieser Straße (nächstes Haus 471 m entfernt)"
      }
     ]
    },

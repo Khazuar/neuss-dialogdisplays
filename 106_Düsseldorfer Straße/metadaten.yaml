@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "106_Düsseldorfer Straße"
 standort:
-  breite: 51.215668
-  laenge: 6.693942
-  utm32_ost: 338946
-  utm32_nord: 5676336
-  unsicherheit_m: 990
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.216757
+  laenge: 6.695026
+  utm32_ost: 339025
+  utm32_nord: 5676454
+  unsicherheit_m: 60
+  methode: "kreuzung"
+  sicherheit: "vermutet"
   strasse: "Düsseldorfer Straße"
-  beschreibung: "Mitte der Straße (78 Hausnummern)"
+  beschreibung: "an der Kreuzung mit Yorckstraße"
   beidseitige_messung: true
   belege:
     - art: "strasse"
@@ -27,6 +27,21 @@ standort:
         name: "106_Düsseldorfer Straße"
       ort: "Mitte der Straße (78 Hausnummern)"
       radius_m: 990
+      abstand_zum_ergebnis_m: 143
+      verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Düsseldorfer Straße Höhe Yorkstraße"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/351/2025"
+        gremium: "Bezirksausschuss II - Nordstadt"
+        sitzung: "2025-02-18"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=223129&type=do"
+        angabe: "Niederschrift, Diskussion zu TOP 7: zur Abstimmung gestellter Wortlaut (der Beschluss nennt nur die Straße)"
+      ort: "an der Kreuzung mit Yorckstraße"
+      radius_m: 49
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

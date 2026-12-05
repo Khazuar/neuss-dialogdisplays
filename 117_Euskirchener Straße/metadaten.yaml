@@ -8,15 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "117_Euskirchener Straße"
 standort:
-  breite: 51.168494
-  laenge: 6.724994
-  utm32_ost: 340952
-  utm32_nord: 5671023
-  unsicherheit_m: 502
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.167942
+  laenge: 6.725014
+  utm32_ost: 340951
+  utm32_nord: 5670961
+  unsicherheit_m: 60
+  methode: "adresse"
+  sicherheit: "vermutet"
   strasse: "Euskirchener Straße"
-  beschreibung: "Mitte der Straße (81 Hausnummern)"
+  beschreibung: "Hausnummer 34–36 im Verzeichnis"
   belege:
     - art: "strasse"
       text: "Euskirchener Straße"
@@ -26,6 +26,21 @@ standort:
         name: "117_Euskirchener Straße"
       ort: "Mitte der Straße (81 Hausnummern)"
       radius_m: 502
+      abstand_zum_ergebnis_m: 62
+      verwendet: false
+      widerspricht: false
+    - art: "adresse"
+      text: "Euskirchener Straße Höhe Hausnummer 34/36, FR Ortsausgang"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/0429/2026"
+        gremium: "Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal"
+        sitzung: "2026-03-26"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=243952&type=do"
+        angabe: "Niederschrift, Beschluss TOP 7"
+      ort: "Hausnummer 34–36 im Verzeichnis"
+      radius_m: 48
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

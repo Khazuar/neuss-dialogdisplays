@@ -30,6 +30,10 @@ standort:
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false
+  nicht_verwendet:
+    - hinweis: "Am Reckberg/ Macherscheider Straße im Bereich Ortseinfahrt Uedesheim in FR Rheinfährstraße (Übergang zwischen 70, 50 und 30)"
+      art: "kreuzung"
+      grund: "Querstraße „Macherscheider Straße“ beginnt nicht an dieser Straße (nächstes Haus 471 m entfernt)"
 messungen:
   - datei: "DSD14180 Tempo50_3.dsd"
     geraet:

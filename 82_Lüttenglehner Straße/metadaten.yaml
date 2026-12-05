@@ -8,16 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "82_Lüttenglehner Straße"
 standort:
-  breite: 51.171311
-  laenge: 6.633996
-  utm32_ost: 334601
-  utm32_nord: 5671537
-  unsicherheit_m: 1107
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.170287
+  laenge: 6.63074
+  utm32_ost: 334369
+  utm32_nord: 5671430
+  unsicherheit_m: 60
+  methode: "kreuzung"
+  sicherheit: "vermutet"
   strasse: "Lüttenglehner Straße"
-  beschreibung: "Mitte der Straße (67 Hausnummern)"
-  mehrdeutig: "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen"
+  beschreibung: "an der Kreuzung mit Vockrather Straße"
   belege:
     - art: "strasse"
       text: "Lüttenglehner Straße"
@@ -27,6 +26,21 @@ standort:
         name: "82_Lüttenglehner Straße"
       ort: "Mitte der Straße (67 Hausnummern)"
       radius_m: 1107
+      abstand_zum_ergebnis_m: 255
+      verwendet: false
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Lüttenglehner Straße vor der Einmündung Vockrather Straße, FR Neuss"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/294/2024"
+        gremium: "Bezirksausschuss IV - Holzheim"
+        sitzung: "2024-07-02"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210972&type=do"
+        angabe: "Niederschrift, Beschluss TOP 7"
+      ort: "an der Kreuzung mit Vockrather Straße"
+      radius_m: 54
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

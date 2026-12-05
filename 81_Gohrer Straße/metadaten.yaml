@@ -8,19 +8,15 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "81_Gohrer Straße"
 standort:
-  breite: 51.158884
-  laenge: 6.696596
-  utm32_ost: 338933
-  utm32_nord: 5670016
-  unsicherheit_m: 258
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.160122
+  laenge: 6.695739
+  utm32_ost: 338877
+  utm32_nord: 5670156
+  unsicherheit_m: 60
+  methode: "adresse"
+  sicherheit: "vermutet"
   strasse: "Gohrer Straße"
-  beschreibung: "Mitte der Straße (43 Hausnummern)"
-  fahrtrichtung:
-    ziel: "Maximilian-Kolbe-Straße"
-    peilung_grad: 151
-    unsicherheit_grad: 27
+  beschreibung: "Hausnummer 10 im Verzeichnis"
   belege:
     - art: "strasse"
       text: "Gohrer Straße"
@@ -30,6 +26,21 @@ standort:
         name: "81_Gohrer Straße"
       ort: "Mitte der Straße (43 Hausnummern)"
       radius_m: 258
+      abstand_zum_ergebnis_m: 150
+      verwendet: false
+      widerspricht: false
+    - art: "adresse"
+      text: "Gohrer Straße Höhe Nr. 10"
+      stufe: "vorschlag"
+      quelle:
+        typ: "ris"
+        vorlage: "69/287/2024"
+        gremium: "Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten"
+        sitzung: "2024-06-27"
+        dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=210883&type=do"
+        angabe: "Niederschrift, Beschluss TOP 4"
+      ort: "Hausnummer 10 im Verzeichnis"
+      radius_m: 43
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false
