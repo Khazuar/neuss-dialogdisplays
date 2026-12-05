@@ -179,6 +179,8 @@ def kreuzungen(wege, punkt, strasse, radius, blick=None):
                 continue
             p = round(peilung(punkt, k))
             nah, fern, quer = messarme(al, strasse, punkt, k)
+            for arm_ in al:  # Winkel alpha zu N (docs/kreuzungen.md, Vorzeichen und Winkel)
+                arm_["alpha_grad"] = round(_abw(arm_["peilung_grad"], nah["peilung_grad"])) if nah else None
             mess = [a for a in (nah, fern) if a]
             if not quer:  # nur Namenswechsel der Messstraße
                 continue
@@ -202,7 +204,7 @@ def eintrag(k, strasse, punkt, meta):
             "punkt": list(punkt), "knoten": {"id": k["knoten"], "version": m.get("version"), "zeitstempel": m.get("timestamp")},
             "entfernung_m": k["entfernung_m"], "peilung_grad": k["peilung_grad"], "winkel_grad": k["winkel_grad"],
             "form": (k["stroeme"] or {}).get("form"), "fall": k.get("fall"), "fortsetzung": k["fortsetzung"],
-            "arme": [{x: a[x] for x in ("weg", "version", "zeitstempel", "name", "art", "peilung_grad", "zufluss", "abfluss")} for a in k["arme"]],
+            "arme": [{x: a[x] for x in ("weg", "version", "zeitstempel", "name", "art", "peilung_grad", "alpha_grad", "zufluss", "abfluss")} for a in k["arme"]],
             "stroeme": {f: {r: [x["strom"] + ": " + x["von"] + " → " + x["nach"] for x in st[r]] for r in ("kommend", "gehend")}
                         for f, st in (k["stroeme"] or {}).items() if f != "form" and (not k.get("fall") or f == k["fall"])}}
 

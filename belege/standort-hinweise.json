@@ -11,6 +11,7 @@
    {"art": "verkehr", "osm": "osm-02-2024-bauerbahn-ggue-nr-3-verkehr"}
   ],
   "110_Rosellener Kirchstraße": [
+   {"art": "verkehr", "osm": "osm-110-rosellener-kirchstrasse-einmuendung-rosellener-schulstrasse"},
    {"art": "kreuzung", "strasse": "Rosellener Kirchstraße", "quer": "Rosellener Schulstraße", "stufe": "vorschlag",
     "text": "Rosellener Kirchstraße / Ecke Rosellener Schulstraße",
     "quelle": {"typ": "ris", "vorlage": "69/346/2025", "gremium": "Bezirksausschuss VIII - Rosellen", "sitzung": "2025-02-05",
@@ -68,6 +69,7 @@
    {"art": "verkehr", "osm": "osm-38-konrad-adenauer-ring-goerresschule-verkehr"}
   ],
   "116_Martinstraße": [
+   {"art": "verkehr", "osm": "osm-116-martinstrasse-kreuzung-vereinsstrasse"},
    {"art": "punkt", "strasse": "Martinstraße", "breite": 51.1622501, "laenge": 6.6703125, "blick_zu": "Vereinsstraße", "stufe": "manuell",
     "text": "Laterne bei 51,1622501, 6,6703125, Display über dem Gefahrzeichen „Kinder“, Blick Richtung Vereinsstraße",
     "ort": "Laterne, Display über dem Gefahrzeichen „Kinder“",
@@ -108,6 +110,7 @@
    {"art": "verkehr", "osm": "osm-19-bataverstrasse-verkehr"}
   ],
   "80_Kaarster Straße": [
+   {"art": "verkehr", "osm": "osm-80-kaarster-strasse-einmuendung-bruecke"},
    {"art": "adresse", "strasse": "Kaarster Straße", "nr": "125", "rolle": "hoehe", "stufe": "vorschlag",
     "text": "Kaarster Straße Höhe Nr. 125, Kita Blaues Haus, Fahrtrichtung Kaarst",
     "quelle": {"typ": "ris", "vorlage": "69/286/2024", "gremium": "Bezirksausschuss II - Nordstadt", "sitzung": "2024-06-26",
@@ -127,6 +130,7 @@
                "titel": "Offene Standortvorschläge für Dialog-Displays im Stadtbezirk II - Nordstadt"}}
   ],
   "08_2024_Steinhausstraße": [
+   {"art": "verkehr", "osm": "osm-08-2024-steinhausstrasse-einmuendung-karl-schorn-strasse"},
    {"art": "adresse", "strasse": "Steinhausstraße", "nr": "126", "rolle": "hoehe", "stufe": "vorschlag",
     "text": "Steinhausstraße Höhe Nr. 126",
     "quelle": {"typ": "ris", "vorlage": "69/286/2024", "gremium": "Bezirksausschuss II - Nordstadt", "sitzung": "2024-06-26",

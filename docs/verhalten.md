@@ -263,8 +263,8 @@ Register ordnet Gruppen, Deutungen und Reihen einer **Kategorie** zu (Feld `kate
 | 2 | menschengemacht | folgt dem Kalender der Menschen: Uhrzeit statt Sonnenstand, Zeitumstellung, Ferien, Feiertage | Ferien- und Feiertagseffekt; Zeitumstellung ([Kalender](#menschlicher-kalender)) | – |
 | 2A | Kraftfahrzeuge der Messstraße, geradeaus | Menge kaum wetterabhängig (das Tempo kann es sein) | absoluter Regeneffekt nahe 1 | Kfz-Hauptgruppen (ohne Beleg, dass sie rein sind) |
 | 2B | Rad- und Fußverkehr | Menge hängt an Wetter und Licht | absoluter Regeneffekt deutlich unter 1 | Breite Straße gehend 2026 (Rad, belegt); Reihen Z-RS5, Z-MEE |
-| 2C | Abbieger, Zufluss aus Nebenstraßen | eigener Tagesgang, Profil verzerrt (schräg, beschleunigend) | Geometrie: Kreuzung im Radarfeld | – |
-| 2D | Querverkehr (Fremdsignal) | wie 2C, aber nicht auf der Messstraße | Geometrie, Wochenmuster, Stufen unten | Bauerbahn 2024 unter 8 km/h (Hypothese); Martinstraße 2026, 8–12 km/h (gestützt) |
+| 2C | Abbieger, Zufluss aus Nebenstraßen | eigener Tagesgang, Profil verzerrt (schräg, beschleunigend) | Geometrie: Kreuzung im Radarfeld ([kreuzungen.md](kreuzungen.md)) | Steinhausstraße, Rosellener Kirchstraße, Kaarster Straße, 8–12 km/h (Hypothesen) |
+| 2D | Querverkehr (Fremdsignal) | wie 2C, aber nicht auf der Messstraße | Geometrie, Wochenmuster, Stufen unten | Bauerbahn 2024 unter 8 km/h (Hypothese); Martinstraße 2026, 8–12 km/h kommend (gestützt), gehend als Mischung mit 2C (Hypothese) |
 | F | Messfilter: Sperrzeit, Erfassungsgrenze `V(min)`, Reichweite | entfernen Signale, abhängig von der Dichte | negative Kopplung an den Verkehr ([totzeit.md](totzeit.md)) | – |
 | X | unbekannt | klares Verhalten, passt in keine Kategorie | – | – |
 
@@ -319,7 +319,7 @@ Werte. Das passt zur Sperrzeit des Geräts, die Ziele verschluckt (Kategorie F).
 Die Bedingungen trennen Querverkehr nicht von Fußverkehr (3–6 km/h, ebenfalls mit Tagesgang). Das bleibt eine Frage der Geometrie und
 des Tagesgangs der Quelle.
 
-Bisher als Deutung im Register: **Bauerbahn 2024, Messwerte unter 8 km/h, Fremdsignal, Hypothese** und **Martinstraße 2026, 8 bis 12 km/h, Fremdsignal, gestützt** (unten).
+Bisher als Deutung im Register: **Bauerbahn 2024, Messwerte unter 8 km/h, Fremdsignal, Hypothese** und **Martinstraße 2026, 8 bis 12 km/h, Fremdsignal, gestützt** (unten). Dazu als Hypothesen: Martinstraße 2026 in Richtung gehend, 8–12 km/h (Mischung aus Querverkehr und Verkehr der Martinstraße), sowie die Einmündungen an Steinhausstraße, Rosellener Kirchstraße und Kaarster Straße (Einbieger und Abbieger, 2C).
 
 | | unter 8 km/h | ab 8 km/h |
 | --- | --- | --- |

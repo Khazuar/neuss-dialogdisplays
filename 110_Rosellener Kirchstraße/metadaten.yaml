@@ -17,6 +17,11 @@ standort:
   sicherheit: "vermutet"
   strasse: "Rosellener Kirchstraße"
   beschreibung: "an der Kreuzung mit Rosellener Schulstraße"
+  verkehr:
+    - osm: "osm-110-rosellener-kirchstrasse-einmuendung-rosellener-schulstrasse"
+      quelle:
+        typ: "osm"
+        datei: "belege/osm.json"
   belege:
     - art: "strasse"
       text: "Rosellener Kirchstraße"

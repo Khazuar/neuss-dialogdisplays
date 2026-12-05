@@ -22,6 +22,10 @@ standort:
     peilung_grad: 127
     unsicherheit_grad: 14
   verkehr:
+    - osm: "osm-08-2024-steinhausstrasse-einmuendung-karl-schorn-strasse"
+      quelle:
+        typ: "osm"
+        datei: "belege/osm.json"
     - osm: "osm-08-2024-steinhausstrasse-verkehr"
       quelle:
         typ: "osm"

@@ -23,6 +23,10 @@ standort:
     verkehr_grad: 223
     unsicherheit_grad: 11
   verkehr:
+    - osm: "osm-116-martinstrasse-kreuzung-vereinsstrasse"
+      quelle:
+        typ: "osm"
+        datei: "belege/osm.json"
     - text: "Kreuzung mit der Vereinsstraße rund 50 m vor dem Display, in seiner Blickrichtung"
       quelle:
         typ: "manuell"

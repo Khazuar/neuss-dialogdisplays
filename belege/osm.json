@@ -491,6 +491,500 @@
     }
    ],
    "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-116-martinstrasse-kreuzung-vereinsstrasse",
+   "standort": "116_Martinstraße",
+   "art": "kreuzung",
+   "text": "Kreuzung Vereinsstraße 48 m vom von Hand angegebenen Standort (±10 m), Blickrichtung von Hand angegeben; Winkel zur Messstraße 77°; im Blickfeld (Fall 1); geradeaus weiter als Am Sandberg",
+   "stand": "2026-12-05",
+   "messzeit": [
+    "2026-04-21",
+    "2026-08-02"
+   ],
+   "kreuzung": {
+    "punkt": [
+     51.16225,
+     6.670312
+    ],
+    "entfernung_m": 48,
+    "peilung_grad": 51,
+    "winkel_grad": 77,
+    "form": "X",
+    "fall": "auf_die_kreuzung",
+    "fortsetzung": "Am Sandberg",
+    "arme": [
+     {
+      "weg": 41078075,
+      "version": 11,
+      "zeitstempel": "2025-05-09T09:34:30Z",
+      "name": "Am Sandberg",
+      "art": "residential",
+      "peilung_grad": 41,
+      "alpha_grad": 169,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 153023621,
+      "version": 8,
+      "zeitstempel": "2023-06-10T08:20:24Z",
+      "name": "Martinstraße",
+      "art": "residential",
+      "peilung_grad": 232,
+      "alpha_grad": 0,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 813381520,
+      "version": 6,
+      "zeitstempel": "2025-04-28T17:43:55Z",
+      "name": "Vereinsstraße",
+      "art": "secondary",
+      "peilung_grad": 130,
+      "alpha_grad": 102,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 813381521,
+      "version": 7,
+      "zeitstempel": "2026-11-20T18:06:43Z",
+      "name": "Vereinsstraße",
+      "art": "secondary",
+      "peilung_grad": 309,
+      "alpha_grad": 77,
+      "zufluss": true,
+      "abfluss": true
+     }
+    ],
+    "stroeme": {
+     "auf_die_kreuzung": {
+      "kommend": [
+       "G: Am Sandberg → Martinstraße",
+       "R+: Vereinsstraße → Martinstraße",
+       "L+: Vereinsstraße → Martinstraße",
+       "R-: Am Sandberg → Vereinsstraße",
+       "L-: Am Sandberg → Vereinsstraße",
+       "Q_RL: Vereinsstraße → Vereinsstraße",
+       "Q_LR: Vereinsstraße → Vereinsstraße"
+      ],
+      "gehend": [
+       "G: Martinstraße → Am Sandberg",
+       "R-: Martinstraße → Vereinsstraße",
+       "L-: Martinstraße → Vereinsstraße",
+       "R+: Vereinsstraße → Am Sandberg",
+       "L+: Vereinsstraße → Am Sandberg",
+       "Q_RL: Vereinsstraße → Vereinsstraße",
+       "Q_LR: Vereinsstraße → Vereinsstraße"
+      ]
+     }
+    },
+    "blick_grad": 51
+   },
+   "elemente": [
+    {
+     "typ": "node",
+     "id": 269338015,
+     "version_zur_messung": 8,
+     "zeitstempel_zur_messung": "2016-08-20T13:02:47Z",
+     "version_aktuell": 8,
+     "zeitstempel_aktuell": "2016-08-20T13:02:47Z"
+    },
+    {
+     "typ": "way",
+     "id": 41078075,
+     "version_zur_messung": 11,
+     "zeitstempel_zur_messung": "2025-05-09T09:34:30Z",
+     "version_aktuell": 11,
+     "zeitstempel_aktuell": "2025-05-09T09:34:30Z"
+    },
+    {
+     "typ": "way",
+     "id": 153023621,
+     "version_zur_messung": 8,
+     "zeitstempel_zur_messung": "2023-06-10T08:20:24Z",
+     "version_aktuell": 8,
+     "zeitstempel_aktuell": "2023-06-10T08:20:24Z"
+    },
+    {
+     "typ": "way",
+     "id": 813381520,
+     "version_zur_messung": 6,
+     "zeitstempel_zur_messung": "2025-04-28T17:43:55Z",
+     "version_aktuell": 6,
+     "zeitstempel_aktuell": "2025-04-28T17:43:55Z"
+    },
+    {
+     "typ": "way",
+     "id": 813381521,
+     "version_zur_messung": 6,
+     "zeitstempel_zur_messung": "2025-04-28T17:43:55Z",
+     "version_aktuell": 7,
+     "zeitstempel_aktuell": "2026-11-20T18:06:43Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-08-2024-steinhausstrasse-einmuendung-karl-schorn-strasse",
+   "standort": "08_2024_Steinhausstraße",
+   "art": "kreuzung",
+   "text": "Einmündung Karl-Schorn-Straße 25 m vom vermuteten Standort (±60 m), Blickrichtung zur Geulenstraße von Hand angegeben; Winkel zur Messstraße 84°; im Blickfeld (Fall 1)",
+   "stand": "2026-12-05",
+   "messzeit": [
+    "2024-09-04",
+    "2024-12-04"
+   ],
+   "kreuzung": {
+    "punkt": [
+     51.209557,
+     6.660541
+    ],
+    "entfernung_m": 25,
+    "peilung_grad": 273,
+    "winkel_grad": 84,
+    "form": "T",
+    "fall": "auf_die_kreuzung",
+    "fortsetzung": null,
+    "arme": [
+     {
+      "weg": 23235946,
+      "version": 18,
+      "zeitstempel": "2026-10-06T01:32:22Z",
+      "name": "Steinhausstraße",
+      "art": "residential",
+      "peilung_grad": 312,
+      "alpha_grad": 180,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 23235946,
+      "version": 18,
+      "zeitstempel": "2026-10-06T01:32:22Z",
+      "name": "Steinhausstraße",
+      "art": "residential",
+      "peilung_grad": 132,
+      "alpha_grad": 0,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 23377853,
+      "version": 15,
+      "zeitstempel": "2026-05-28T17:57:31Z",
+      "name": "Karl-Schorn-Straße",
+      "art": "living_street",
+      "peilung_grad": 36,
+      "alpha_grad": 96,
+      "zufluss": true,
+      "abfluss": true
+     }
+    ],
+    "stroeme": {
+     "auf_die_kreuzung": {
+      "kommend": [
+       "G: Steinhausstraße → Steinhausstraße",
+       "R+: Karl-Schorn-Straße → Steinhausstraße",
+       "R-: Steinhausstraße → Karl-Schorn-Straße"
+      ],
+      "gehend": [
+       "G: Steinhausstraße → Steinhausstraße",
+       "R-: Steinhausstraße → Karl-Schorn-Straße",
+       "R+: Karl-Schorn-Straße → Steinhausstraße"
+      ]
+     }
+    },
+    "blick_grad": 306
+   },
+   "elemente": [
+    {
+     "typ": "node",
+     "id": 253117775,
+     "version_zur_messung": 6,
+     "zeitstempel_zur_messung": "2013-02-16T20:28:06Z",
+     "version_aktuell": 6,
+     "zeitstempel_aktuell": "2013-02-16T20:28:06Z"
+    },
+    {
+     "typ": "way",
+     "id": 23235946,
+     "version_zur_messung": 17,
+     "zeitstempel_zur_messung": "2023-12-23T13:08:03Z",
+     "version_aktuell": 18,
+     "zeitstempel_aktuell": "2026-10-06T01:32:22Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    },
+    {
+     "typ": "way",
+     "id": 23377853,
+     "version_zur_messung": 13,
+     "zeitstempel_zur_messung": "2024-02-29T05:14:54Z",
+     "version_aktuell": 15,
+     "zeitstempel_aktuell": "2026-05-28T17:57:31Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-110-rosellener-kirchstrasse-einmuendung-rosellener-schulstrasse",
+   "standort": "110_Rosellener Kirchstraße",
+   "art": "kreuzung",
+   "text": "Einmündung Rosellener Schulstraße 26 m vom vermuteten Standort (±60 m), Blickrichtung nicht bekannt; Winkel zur Messstraße 74°; Fall 1 oder 2 je nach Blickrichtung",
+   "stand": "2026-12-05",
+   "messzeit": [
+    "2025-12-03",
+    "2026-04-21"
+   ],
+   "kreuzung": {
+    "punkt": [
+     51.129993,
+     6.728421
+    ],
+    "entfernung_m": 26,
+    "peilung_grad": 112,
+    "winkel_grad": 74,
+    "form": "T",
+    "fall": null,
+    "fortsetzung": null,
+    "arme": [
+     {
+      "weg": 157693643,
+      "version": 7,
+      "zeitstempel": "2023-05-03T17:11:34Z",
+      "name": "Rosellener Schulstraße",
+      "art": "residential",
+      "peilung_grad": 239,
+      "alpha_grad": 84,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 958112427,
+      "version": 5,
+      "zeitstempel": "2025-04-01T15:54:53Z",
+      "name": "Rosellener Kirchstraße",
+      "art": "tertiary",
+      "peilung_grad": 133,
+      "alpha_grad": 170,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 958112427,
+      "version": 5,
+      "zeitstempel": "2025-04-01T15:54:53Z",
+      "name": "Rosellener Kirchstraße",
+      "art": "tertiary",
+      "peilung_grad": 323,
+      "alpha_grad": 0,
+      "zufluss": true,
+      "abfluss": true
+     }
+    ],
+    "stroeme": {
+     "auf_die_kreuzung": {
+      "kommend": [
+       "G: Rosellener Kirchstraße → Rosellener Kirchstraße",
+       "R+: Rosellener Schulstraße → Rosellener Kirchstraße",
+       "R-: Rosellener Kirchstraße → Rosellener Schulstraße"
+      ],
+      "gehend": [
+       "G: Rosellener Kirchstraße → Rosellener Kirchstraße",
+       "R-: Rosellener Kirchstraße → Rosellener Schulstraße",
+       "R+: Rosellener Schulstraße → Rosellener Kirchstraße"
+      ]
+     },
+     "von_der_kreuzung_weg": {
+      "kommend": [
+       "G: Rosellener Kirchstraße → Rosellener Kirchstraße",
+       "L-: Rosellener Kirchstraße → Rosellener Schulstraße"
+      ],
+      "gehend": [
+       "G: Rosellener Kirchstraße → Rosellener Kirchstraße",
+       "L+: Rosellener Schulstraße → Rosellener Kirchstraße"
+      ]
+     }
+    }
+   },
+   "elemente": [
+    {
+     "typ": "node",
+     "id": 1699527799,
+     "version_zur_messung": 2,
+     "zeitstempel_zur_messung": "2016-06-02T21:44:45Z",
+     "version_aktuell": 2,
+     "zeitstempel_aktuell": "2016-06-02T21:44:45Z"
+    },
+    {
+     "typ": "way",
+     "id": 157693643,
+     "version_zur_messung": 7,
+     "zeitstempel_zur_messung": "2023-05-03T17:11:34Z",
+     "version_aktuell": 7,
+     "zeitstempel_aktuell": "2023-05-03T17:11:34Z"
+    },
+    {
+     "typ": "way",
+     "id": 958112427,
+     "version_zur_messung": 5,
+     "zeitstempel_zur_messung": "2025-04-01T15:54:53Z",
+     "version_aktuell": 5,
+     "zeitstempel_aktuell": "2025-04-01T15:54:53Z"
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-80-kaarster-strasse-einmuendung-bruecke",
+   "standort": "80_Kaarster Straße",
+   "art": "kreuzung",
+   "text": "Einmündung Brücke 29 m vom vermuteten Standort (±60 m), Blickrichtung nicht bekannt; Winkel zur Messstraße 80°; Fall 1 oder 2 je nach Blickrichtung",
+   "stand": "2026-12-05",
+   "messzeit": [
+    "2025-01-03",
+    "2025-02-26"
+   ],
+   "kreuzung": {
+    "punkt": [
+     51.224322,
+     6.653046
+    ],
+    "entfernung_m": 29,
+    "peilung_grad": 102,
+    "winkel_grad": 80,
+    "form": "T",
+    "fall": null,
+    "fortsetzung": null,
+    "arme": [
+     {
+      "weg": 53501925,
+      "version": 9,
+      "zeitstempel": "2025-04-04T18:50:36Z",
+      "name": "Brücke",
+      "art": "residential",
+      "peilung_grad": 71,
+      "alpha_grad": 100,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 1582466150,
+      "version": 1,
+      "zeitstempel": "2026-11-20T19:01:53Z",
+      "name": "Kaarster Straße",
+      "art": "secondary",
+      "peilung_grad": 331,
+      "alpha_grad": 0,
+      "zufluss": true,
+      "abfluss": true
+     },
+     {
+      "weg": 1582466151,
+      "version": 1,
+      "zeitstempel": "2026-11-20T19:01:53Z",
+      "name": "Kaarster Straße",
+      "art": "secondary",
+      "peilung_grad": 156,
+      "alpha_grad": 175,
+      "zufluss": true,
+      "abfluss": true
+     }
+    ],
+    "stroeme": {
+     "auf_die_kreuzung": {
+      "kommend": [
+       "G: Kaarster Straße → Kaarster Straße",
+       "L+: Brücke → Kaarster Straße",
+       "L-: Kaarster Straße → Brücke"
+      ],
+      "gehend": [
+       "G: Kaarster Straße → Kaarster Straße",
+       "L-: Kaarster Straße → Brücke",
+       "L+: Brücke → Kaarster Straße"
+      ]
+     },
+     "von_der_kreuzung_weg": {
+      "kommend": [
+       "G: Kaarster Straße → Kaarster Straße",
+       "R-: Kaarster Straße → Brücke"
+      ],
+      "gehend": [
+       "G: Kaarster Straße → Kaarster Straße",
+       "R+: Brücke → Kaarster Straße"
+      ]
+     }
+    }
+   },
+   "elemente": [
+    {
+     "typ": "node",
+     "id": 124533835,
+     "version_zur_messung": 14,
+     "zeitstempel_zur_messung": "2016-08-29T19:38:19Z",
+     "version_aktuell": 15,
+     "zeitstempel_aktuell": "2026-11-20T19:01:53Z",
+     "geaendert": {
+      "lage": [
+       [
+        51.2242684,
+        6.6534623
+       ],
+       [
+        51.2242661,
+        6.6534579
+       ]
+      ]
+     }
+    },
+    {
+     "typ": "way",
+     "id": 53501925,
+     "version_zur_messung": 8,
+     "zeitstempel_zur_messung": "2023-11-25T19:47:45Z",
+     "version_aktuell": 9,
+     "zeitstempel_aktuell": "2025-04-04T18:50:36Z"
+    },
+    {
+     "typ": "way",
+     "id": 1582466150,
+     "version_zur_messung": null,
+     "zeitstempel_zur_messung": null,
+     "version_aktuell": 1,
+     "zeitstempel_aktuell": "2026-11-20T19:01:53Z",
+     "geaendert": {
+      "vorhanden": [
+       false,
+       true
+      ]
+     }
+    },
+    {
+     "typ": "way",
+     "id": 1582466151,
+     "version_zur_messung": null,
+     "zeitstempel_zur_messung": null,
+     "version_aktuell": 1,
+     "zeitstempel_aktuell": "2026-11-20T19:01:53Z",
+     "geaendert": {
+      "vorhanden": [
+       false,
+       true
+      ]
+     }
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
   }
  ]
 }

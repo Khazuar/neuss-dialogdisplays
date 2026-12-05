@@ -17,6 +17,11 @@ standort:
   sicherheit: "vermutet"
   strasse: "Kaarster Straße"
   beschreibung: "Hausnummer 125 im Verzeichnis"
+  verkehr:
+    - osm: "osm-80-kaarster-strasse-einmuendung-bruecke"
+      quelle:
+        typ: "osm"
+        datei: "belege/osm.json"
   belege:
     - art: "strasse"
       text: "Kaarster Straße"

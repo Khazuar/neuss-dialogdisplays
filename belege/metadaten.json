@@ -792,6 +792,13 @@
     },
     "verkehr": [
      {
+      "osm": "osm-08-2024-steinhausstrasse-einmuendung-karl-schorn-strasse",
+      "quelle": {
+       "typ": "osm",
+       "datei": "belege/osm.json"
+      }
+     },
+     {
       "osm": "osm-08-2024-steinhausstrasse-verkehr",
       "quelle": {
        "typ": "osm",
@@ -2173,6 +2180,15 @@
     "sicherheit": "vermutet",
     "strasse": "Rosellener Kirchstraße",
     "beschreibung": "an der Kreuzung mit Rosellener Schulstraße",
+    "verkehr": [
+     {
+      "osm": "osm-110-rosellener-kirchstrasse-einmuendung-rosellener-schulstrasse",
+      "quelle": {
+       "typ": "osm",
+       "datei": "belege/osm.json"
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",
@@ -2827,6 +2843,13 @@
      "unsicherheit_grad": 11
     },
     "verkehr": [
+     {
+      "osm": "osm-116-martinstrasse-kreuzung-vereinsstrasse",
+      "quelle": {
+       "typ": "osm",
+       "datei": "belege/osm.json"
+      }
+     },
      {
       "text": "Kreuzung mit der Vereinsstraße rund 50 m vor dem Display, in seiner Blickrichtung",
       "quelle": {
@@ -5893,6 +5916,15 @@
     "sicherheit": "vermutet",
     "strasse": "Kaarster Straße",
     "beschreibung": "Hausnummer 125 im Verzeichnis",
+    "verkehr": [
+     {
+      "osm": "osm-80-kaarster-strasse-einmuendung-bruecke",
+      "quelle": {
+       "typ": "osm",
+       "datei": "belege/osm.json"
+      }
+     }
+    ],
     "belege": [
      {
       "art": "strasse",

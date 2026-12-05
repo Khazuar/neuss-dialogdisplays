@@ -68,13 +68,48 @@ Fahrzeuge fahren nach unten, gehende nach oben.
 Damit sind alle zwölf Paare einer Kreuzung mit vier Armen verteilt (Wenden nicht gezählt): fünf in Richtung kommend, fünf in Richtung gehend,
 zwei als Querverkehr in beiden.
 
-**Querverkehr** fährt quer zur Sichtlinie. Das Radar sieht davon nur den Anteil auf das Gerät zu oder von ihm weg; bei einer Querstraße im
-rechten Winkel ist das v · x / √(x² + d²), mit x dem seitlichen Abstand von der Achse des Feldes. Auf der Achse ist er null, daneben wenige km/h. Ein Fahrzeug, das von der Seite auf die Achse des Feldes zufährt, nähert sich dem Display
-(kommend); hinter der Achse entfernt es sich (gehend). Q_LR und Q_RL können darum in **beiden** Richtungen erscheinen, langsam und nur,
-wenn ihr Anteil über V(min) des Geräts liegt.
+**Querverkehr** fährt quer zur Sichtlinie und erscheint langsam, oft nur zum Teil über V(min) des Geräts. In welcher Richtung er
+erscheint, hängt von den Winkeln der Arme ab (Abschnitt „Vorzeichen und Winkel“ unten). Q_LR und Q_RL sind zwei Ströme, die sich in
+Menge, Tagesgang und Verkehrsmitteln unterscheiden dürfen.
 
 **Einbieger und Abbieger** fahren nur auf einem Teil des Feldes auf der Messstraße und biegen dort mit wenig Tempo ab oder ein. Wie viel
 das Gerät von ihnen sieht, hängt von d ab: Liegt die Kreuzung nah am Display, ist das Stück zwischen beiden kurz.
+
+## Vorzeichen und Winkel
+
+Das Radar misst nur den Anteil der Bewegung entlang der Sichtlinie: v · cos β, mit β dem Winkel zwischen Fahrtrichtung und Sichtlinie.
+Auf jedem Arm gibt es einen Punkt **P**, an dem der Arm dem Display am nächsten kommt. Wer auf P zufährt, nähert sich dem Display
+(kommend), wer sich von P entfernt, entfernt sich (gehend). In P selbst ist der Anteil null, daneben klein.
+
+Jeder Arm hat seinen eigenen Winkel **α** zu N (0–180°; die Querarme L und R müssen nicht in einer Linie liegen, auch F nicht):
+
+- **α ≥ 90°** (der Arm neigt sich von der Kreuzung aus vom Display weg): P ist die Kreuzung. Wer über diesen Arm zur Kreuzung fährt, ist
+  kommend; wer die Kreuzung über ihn verlässt, gehend.
+- **α < 90°** (der Arm neigt sich zum Display hin): P liegt auf dem Arm, d · cos α von der Kreuzung. Zwischen Kreuzung und P ist es
+  umgekehrt (zur Kreuzung hin gehend, von ihr weg kommend), jenseits von P wieder wie oben.
+
+Damit gilt für den Querverkehr Q_LR (für Q_RL entsprechend):
+
+| Lage der Querarme | Q_LR auf L (zur Kreuzung) | Q_LR auf R (von der Kreuzung weg) | gemessen |
+| --- | --- | --- | --- |
+| „V“: L und R neigen sich beide vom Display weg | kommend | gehend | je einmal in beiden Richtungen |
+| gerade Querstraße, schräg: L weg vom Display, R zum Display hin | kommend | kommend bis P, danach gehend | meist einmal (kommend) |
+| gerade Querstraße, rechtwinklig | kommend | gehend | bis zu zweimal, beide Male sehr langsam |
+| „Λ“: L und R neigen sich beide zum Display hin | kommend bis P, dann gehend | kommend bis P, dann gehend | je nach Lage von P |
+
+Die Sperrzeit von etwa 5 Sekunden gilt je Richtung ([dsd-format.md](dsd-format.md)). Wechselt ein Fahrzeug von kommend zu gehend, kann
+es in beiden Richtungen gezählt werden. Bleibt es in derselben Richtung, wird es meist nur einmal gezählt, auch wenn der Anteil zwischendurch
+klein wird.
+
+Auf einer geraden Strecke wechselt das Vorzeichen genau in P. Einen kleinen Anteil **ohne** Wechsel des Vorzeichens gibt es nur auf
+gekrümmten Wegen, also beim Abbiegen. Ein Einbieger von L in N (Fall 1, Richtung kommend) mit α ≥ 90° ist auf L kommend und auf N
+kommend: Beim Abbiegen wird er langsam, bleibt aber in derselben Richtung und wird darum meist nur einmal gezählt. Mit α < 90° fährt er
+auf L zunächst vom Display weg (gehend) und nach dem Abbiegen darauf zu (kommend).
+
+Je näher der Winkel zwischen Fahrtrichtung und Sichtlinie an 90° liegt, desto kleiner die gemessene Geschwindigkeit. Was das Gerät von
+einem Arm überhaupt sieht, begrenzen der Öffnungswinkel der Radarkeule (vom Hersteller nicht angegeben) und die Reichweite. Q_LR und Q_RL
+bestehen aus verschiedenen Verkehrsmitteln mit verschiedenen Tempi; zerlegen lässt sich das in der Regel nicht. Ein Rest an Streuung
+bleibt darum, und manche Anteile lassen sich nur der Größe nach abschätzen.
 
 ## Fall 2: Das Display blickt von der Kreuzung weg
 
