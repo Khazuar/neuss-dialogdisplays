@@ -715,6 +715,28 @@ class RichtungGehend(unittest.TestCase):
         self.assertIn("OpenStreetMap, Stand 04.12.2026", h)
         self.assertEqual(h.count("<li>"), 1)  # unbekannter Verweis: nichts anzeigen
 
+    def test_kreuzungen_im_feld_und_stroeme(self):
+        osm = {"osm-k": {"id": "osm-k", "art": "kreuzung", "text": "Einmündung W 25 m", "stand": "2026-12-05",
+                         "kreuzung": {"strasse": "M", "form": "T", "entfernung_m": 25, "fall": "auf_die_kreuzung",
+                                      "arme": [{"name": "M", "peilung_grad": 180, "alpha_grad": 0, "zufluss": True, "abfluss": True},
+                                               {"name": "W", "peilung_grad": 84, "alpha_grad": 96, "zufluss": True, "abfluss": False}],
+                                      "stroeme": {"auf_die_kreuzung": {"kommend": ["G: M → M", "R+: W → M"], "gehend": ["R-: M → W"]}}}},
+               "osm-v": {"id": "osm-v", "art": "verkehr", "text": "Einbahnstraße", "stand": "2026-12-04"}}
+        st = {"verkehr": [{"osm": "osm-k"}, {"osm": "osm-v"}]}
+        h = s.kreuzungen_html(st, osm)
+        self.assertIn("Kreuzungen im Feld", h)
+        self.assertIn("R+ (W → M)", h)
+        self.assertIn("R− (M → W)", h)  # Abbieger mit Minuszeichen
+        self.assertIn("W (R, α 96°, nur zur Kreuzung hin)", h)  # Blick nach Norden: Osten ist rechts
+        self.assertIn("ODbL", h)
+        self.assertNotIn("Einbahnstraße", h)  # Verkehrsführung steht in verkehr_text
+        self.assertNotIn("Einmündung W", s.verkehr_text(st, osm))  # und die Kreuzung nicht dort
+        self.assertEqual(s.kreuzungen_html({"verkehr": [{"osm": "osm-v"}]}, osm), "")
+        t = s.stroeme_text({"osm": "osm-k", "stroeme": ["R+", "R-"]}, osm)
+        self.assertIn("R+, R− an der Einmündung W (25 m", t)
+        t = s.stroeme_text({"osm": "osm-k", "stroeme": {"auf_die_kreuzung": ["R+"], "von_der_kreuzung_weg": ["L-"]}}, osm)
+        self.assertIn("Display blickt auf die Kreuzung: R+; Display blickt von ihr weg: L−", t)
+
     def test_filterdaten_ohne_gehend(self):
         self.assertNotIn("gehend", s.filter_daten({"z": [1], "gehend": {"z": [2]}}))
 

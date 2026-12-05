@@ -55,6 +55,36 @@ class Belege(unittest.TestCase):
             for h in liste:
                 self.assertNotEqual((h.get("quelle") or {}).get("typ"), "osm", h)
 
+    def test_stroeme_im_register_sind_an_der_kreuzung_moeglich(self):
+        """Eine Deutung mit quelle = {osm, stroeme}: Kreuzung vorhanden, am selben Standort, Ströme in dieser Richtung und diesem Fall
+        möglich (docs/kreuzungen.md); die Kategorie nennt die Kategorien der Ströme (G 2A/2B, Einbieger/Abbieger 2C, Q 2D)."""
+        with open(os.path.join(HIER, "belege", "osm.json"), encoding="utf-8") as fh:
+            osm = {e["id"]: e for e in json.load(fh)["eintraege"]}
+        with open(os.path.join(HIER, "belege", "verhaltensgruppen-register.json"), encoding="utf-8") as fh:
+            reg = json.load(fh)
+        n = 0
+        for d in reg["abschnittsdeutungen"]:
+            q = d.get("quelle")
+            if not q:
+                continue
+            n += 1
+            x = osm.get(q["osm"])
+            self.assertTrue(x and x["art"] == "kreuzung", q["osm"])
+            self.assertTrue(d["auswertung"].startswith("e-" + x["standort"].split("_")[0] + "-"), (d["auswertung"], x["standort"]))
+            k = x["kreuzung"]
+            je_fall = q["stroeme"] if isinstance(q["stroeme"], dict) else {k.get("fall"): q["stroeme"]}
+            self.assertNotIn(None, je_fall, f'{q["osm"]}: Blickrichtung offen, Ströme je Fall angeben')
+            for fall, liste in je_fall.items():
+                moeglich = {t.split(":")[0] for t in k["stroeme"][fall][d["richtung"]]}
+                self.assertLessEqual(set(liste), moeglich, (d["auswertung"], d["richtung"], fall))
+                for t in liste:
+                    kat = "2D" if t.startswith("Q") else "2C" if t[-1] in "+-" else None
+                    if kat:
+                        self.assertIn(kat, d.get("kategorie") or "", (d["auswertung"], t))
+                    else:
+                        self.assertTrue(any(c in (d.get("kategorie") or "") for c in ("2A", "2B")), (d["auswertung"], t))
+        self.assertGreaterEqual(n, 5)
+
 
 if __name__ == "__main__":
     unittest.main()

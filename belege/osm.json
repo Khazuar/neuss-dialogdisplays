@@ -503,6 +503,7 @@
     "2026-08-02"
    ],
    "kreuzung": {
+    "strasse": "Martinstraße",
     "punkt": [
      51.16225,
      6.670312
@@ -641,6 +642,7 @@
     "2024-12-04"
    ],
    "kreuzung": {
+    "strasse": "Steinhausstraße",
     "punkt": [
      51.209557,
      6.660541
@@ -747,6 +749,7 @@
     "2026-04-21"
    ],
    "kreuzung": {
+    "strasse": "Rosellener Kirchstraße",
     "punkt": [
      51.129993,
      6.728421
@@ -856,6 +859,7 @@
     "2025-02-26"
    ],
    "kreuzung": {
+    "strasse": "Kaarster Straße",
     "punkt": [
      51.224322,
      6.653046

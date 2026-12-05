@@ -158,6 +158,23 @@ Die Paare stammen aus der Verkehrsführung der Kreuzung (OpenStreetMap, `tools/o
 
 Freigaben für Räder (etwa gegen eine Einbahnstraße) sind eigene Paare für den Radverkehr und stehen getrennt in der Verkehrsführung.
 
+## Fakten, Möglichkeiten, Deutungen
+
+Drei Ebenen bleiben getrennt:
+
+1. **Fakten:** die Kreuzung in `belege/osm.json` (Art `kreuzung`: Arme mit Winkel α, Einbahnregeln, Entfernung, Fall), dazu die
+   Blickrichtung des Displays als Standortangabe ([standorte.md](standorte.md)).
+2. **Möglichkeiten:** Welche Ströme das Gerät in welcher Richtung sehen kann, folgt daraus nach den Regeln oben. Die Detailseite zeigt
+   das im Reiter „Allgemein“ unter „Kreuzungen im Feld“: je Fall eine Zeile mit den Strömen in Richtung kommend und gehend. Ist die
+   Blickrichtung offen, stehen beide Fälle da.
+3. **Deutungen:** Erst die Zuordnung eines gemessenen Signals (Gruppe oder Tempobereich) zu bestimmten Strömen ist eine Deutung. Sie steht
+   im Register (`belege/verhaltensgruppen-register.json`, [verhalten.md](verhalten.md)) mit Stufe und Belegen und nennt ihre Quelle als
+   `"quelle": {"osm": "<Kreuzung>", "stroeme": ["R+", "R-"]}`, bei offener Blickrichtung je Fall
+   (`{"auf_die_kreuzung": [...], "von_der_kreuzung_weg": [...]}`). Die Seite nennt die vermuteten Ströme bei der Deutung.
+
+`test_osm_belege.py` prüft, dass die genannten Ströme an der Kreuzung in der Richtung der Deutung möglich sind und die Kategorie dazu
+passt: G ist 2A oder 2B, Einbieger und Abbieger sind 2C, Querverkehr ist 2D.
+
 ## Werkzeug
 
 `tools/osm_kreuzungen.py` sucht die Kreuzungen einer Messstraße um einen Standort, bestimmt Arme, Seiten und Einbahnregeln und gibt je

@@ -223,14 +223,14 @@ def deutung_von(a, g, register):
         if d.get("bereich_kmh"):  # Deutung eines Tempobereichs, nicht einer Gruppe: bereichsdeutungen()
             continue
         if _passt(a, d) and d.get("klasse", "haupt") == g["klasse"]:
-            return {k: d.get(k) for k in ("deutung", "stufe", "kategorie", "belege")}
+            return {k: d.get(k) for k in ("deutung", "stufe", "kategorie", "quelle", "belege") if k != "quelle" or d.get(k)}
     return None
 
 
 def bereichsdeutungen(a, register):
     """Deutungen eines Tempobereichs in Abschnitt a (register["abschnittsdeutungen"] mit "bereich_kmh" [von, bis)): fuer Signale, die das
     Modell nicht als eigene Gruppe trennt (etwa ein Fremdsignal, das mit Regenphantomen und Verkehr in einer Gruppe steckt)."""
-    return [{k: d.get(k) for k in ("bereich_kmh", "deutung", "stufe", "kategorie", "kriterien", "belege")}
+    return [{k: d.get(k) for k in ("bereich_kmh", "deutung", "stufe", "kategorie", "kriterien", "quelle", "belege") if k != "quelle" or d.get(k)}
             for d in register.get("abschnittsdeutungen", []) if d.get("bereich_kmh") and _passt(a, d)]
 
 

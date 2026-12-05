@@ -1090,7 +1090,7 @@ def verkehr_text(st, osm=None):
         q = v.get("quelle") or {}
         if v.get("osm"):
             x = (osm if osm is not None else osm_eintraege()).get(v["osm"])
-            if not x:
+            if not x or x.get("art") == "kreuzung":  # Kreuzungen stehen in kreuzungen_html
                 continue
             v = dict(v, text=x["text"])
             q = {"typ": "osm", "stand": x.get("stand")}
@@ -1104,6 +1104,75 @@ def verkehr_text(st, osm=None):
         zitat = f'<br><q>{e(v["zitat"])}</q>' if v.get("zitat") else ""
         zeilen.append(f'<li>{e(v["text"])} <span class="muted">({quelle})</span>{zitat}</li>')
     return "<ul>" + "".join(zeilen) + "</ul>" if zeilen else ""
+FALL_TEXT = {"auf_die_kreuzung": "Display blickt auf die Kreuzung", "von_der_kreuzung_weg": "Display blickt von ihr weg"}
+FORM_TEXT = {"X": "Kreuzung", "T": "Einmündung"}
+
+
+def _strom(s):
+    """'L-' -> 'L−' (Abbieger mit echtem Minuszeichen)."""
+    return s[:-1] + "−" if s.endswith("-") else s
+
+
+def kreuzung_name(x):
+    """'Einmündung Karl-Schorn-Straße' aus einem Kreuzungseintrag von belege/osm.json."""
+    k = x["kreuzung"]
+    quer = sorted({a["name"] for a in k["arme"] if a["name"] not in (k.get("strasse"), k.get("fortsetzung"))})
+    return f'{FORM_TEXT.get(k.get("form"), "Kreuzung")} {", ".join(quer)}'
+
+
+def kreuzungen_html(st, osm=None):
+    """Kreuzungen im Feld (belege/osm.json, art kreuzung): Arme und die Ströme, die das Gerät je Richtung sehen kann (docs/kreuzungen.md).
+    Fakten und Geometrie, keine Deutung der Messwerte."""
+    osm = osm if osm is not None else osm_eintraege()
+    eintr = [osm[v["osm"]] for v in (st or {}).get("verkehr") or [] if osm.get(v.get("osm"), {}).get("art") == "kreuzung"]
+    if not eintr:
+        return ""
+    z = ['<h4>Kreuzungen im Feld</h4><p class="muted">Welche Ströme das Gerät an einer Kreuzung in Richtung kommend und gehend sehen kann, '
+         'folgt aus Lage, Armen und Einbahnregeln: G geradeaus, L+ und R+ Einbieger, L− und R− Abbieger, Q Querverkehr; links und rechts in '
+         'Blickrichtung des Displays; α ist der Winkel eines Arms zum Arm der Messstraße am Display (Erklärung im Repository unter '
+         'docs/kreuzungen.md). Das beschreibt, was möglich ist, nicht, was gemessen wurde.</p>']
+    for x in eintr:
+        k = x["kreuzung"]
+        nah = next((a for a in k["arme"] if a.get("alpha_grad") == 0), None)
+
+        def seite(a):  # L oder R in Blickrichtung (Fall 1: vom Display zur Kreuzung, Fall 2: von der Kreuzung weg), nur für Querarme
+            if not nah or a is nah or a["name"] in (k.get("strasse"), k.get("fortsetzung")) or "peilung_grad" not in a:
+                return ""
+            faelle = [k["fall"]] if k.get("fall") else ["auf_die_kreuzung", "von_der_kreuzung_weg"]
+            t = []
+            for f in faelle:
+                blick = (nah["peilung_grad"] + (180 if f == "auf_die_kreuzung" else 0)) % 360
+                t.append(("R" if 0 < (a["peilung_grad"] - blick) % 360 < 180 else "L") + ("" if len(faelle) == 1 else
+                         (" in Fall 1" if f == "auf_die_kreuzung" else " in Fall 2")))
+            return ", ".join(t) + ", "
+        arme = "; ".join(f'{e(a["name"])} ({seite(a)}α {ganz(a.get("alpha_grad"))}°' + ("" if a["zufluss"] and a["abfluss"] else
+                         ", nur zur Kreuzung hin" if a["zufluss"] else ", nur von der Kreuzung weg" if a["abfluss"] else ", gesperrt") + ")"
+                         for a in k["arme"])
+        zeilen = []
+        for fall, st_ in (k.get("stroeme") or {}).items():
+            zellen = ["<br>".join(e(_strom(t.split(": ", 1)[0]) + " (" + t.split(": ", 1)[1] + ")") for t in st_.get(r) or []) or "–"
+                      for r in ("kommend", "gehend")]
+            zeilen.append(f'<tr><th>{e(FALL_TEXT.get(fall, fall))}</th><td>{zellen[0]}</td><td>{zellen[1]}</td></tr>')
+        z.append(f'<div class="table-wrap"><table><caption>{e(x["text"])}. '
+                 f'Arme: {arme}. <span class="muted">(OpenStreetMap, Stand {e(iso_de(x.get("stand")))}, {OSM_LIZENZ})</span></caption>'
+                 '<thead><tr><th>Fall</th><th>kommend</th><th>gehend</th></tr></thead><tbody>' + "".join(zeilen) + "</tbody></table></div>")
+    return "".join(z)
+
+
+def stroeme_text(q, osm=None):
+    """Vermutete Ströme einer Deutung (Register, quelle = {osm, stroeme}) als Satz, oder ""."""
+    x = (osm if osm is not None else osm_eintraege()).get((q or {}).get("osm"))
+    if not x or x.get("art") != "kreuzung":
+        return ""
+    s = q.get("stroeme") or []
+    if isinstance(s, dict):
+        liste = "; ".join(f'{FALL_TEXT.get(f, f)}: {", ".join(_strom(t) for t in v)}' for f, v in s.items())
+    else:
+        liste = ", ".join(_strom(t) for t in s)
+    return (f'Vermutete Ströme: {liste} an der {kreuzung_name(x)} ({ganz(x["kreuzung"].get("entfernung_m"))} m; '
+            'Tabelle „Kreuzungen im Feld“ im Reiter Allgemein).')
+
+
 LAGE_METHODE_TEXT = {"punkt": "Koordinaten des Masts", "adresse": "Hausnummer", "zwischen_nr": "zwischen zwei Hausnummern", "kreuzung": "Kreuzung",
                 "zwischen_strassen": "Abschnitt zwischen zwei Querstraßen", "strasse": "nur die Straße"}
 
@@ -1165,6 +1234,7 @@ def standort_abschnitt(st, verz):
     vk = verkehr_text(st)
     if vk:
         t.append("<h4>Verkehrsführung</h4>" + vk)
+    t.append(kreuzungen_html(st))
     zeilen = []
     for b in st["belege"]:
         q = b.get("quelle") or {}
@@ -1374,6 +1444,8 @@ def gruppen_teil(m, vg):
             v, b = d["bereich_kmh"]
             z.append(f'<p><strong>Messwerte von {ganz(v)} bis unter {ganz(b)} km/h:</strong> {e(d["deutung"])} ({e(d.get("stufe") or "Hypothese")}{", Kategorie " + e(d["kategorie"]) if d.get("kategorie") else ""}). '
                      f'{e(d.get("kriterien") or "")}</p>')
+            if d.get("quelle"):
+                z.append(f'<p class="muted">{e(stroeme_text(d["quelle"]))}</p>' if stroeme_text(d["quelle"]) else "")
             if d.get("belege"):
                 z.append("<ul>" + "".join(f"<li>{e(x)}</li>" for x in d["belege"]) + "</ul>")
         z.append(stadtgruppen_im_abschnitt(a, stadt))
