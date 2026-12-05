@@ -4,11 +4,11 @@
  "quellen": {
   "datacollect": "Auswertungs-PDF der Verwaltung (DataCollect Webreporter), liegt neben den DSD-Dateien, ist nicht im Repository. Felder 'Rtg. kommend (Name)' und 'Rtg. gehend (Name)' nennen die Querstraßen an den Enden der Messstrecke.",
   "ris": "Ratsinformationssystem der Stadt Neuss (https://ris-neuss.itk-rheinland.de/sessionnetneubi/)",
-  "osm": "OpenStreetMap, abgefragt über die Overpass API (© OpenStreetMap-Mitwirkende, ODbL, https://www.openstreetmap.org/copyright); 'wege' nennt die OSM-Wege, 'stand' den Tag der Abfrage"
+  "osm": "OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL, https://www.openstreetmap.org/copyright). Angaben daraus stehen nicht hier, sondern in belege/osm.json (ODbL); ein Hinweis {\"art\": \"verkehr\", \"osm\": <id>} verweist auf einen Eintrag dort"
  },
  "hinweise": {
   "02_2024_Bauerbahn, ggü. Nr. 3": [
-   {"art": "verkehr", "text": "Kreuzung mit der Rheydter Straße (L 381, Ampel) rund 75–90 m vom vermuteten Standort des Displays; die Straßen kreuzen sich nicht rechtwinklig (etwa 63–70°)", "quelle": {"typ": "osm", "stand": "2026-12-05", "angabe": "Entfernung und Winkel vom Betreiber dieses Repositorys nach OpenStreetMap angegeben (75 m, 70°) und am Kartenausschnitt mit Maßstab nachgemessen (85–91 m, 63°)"}}
+   {"art": "verkehr", "osm": "osm-02-2024-bauerbahn-ggue-nr-3-verkehr"}
   ],
   "110_Rosellener Kirchstraße": [
    {"art": "kreuzung", "strasse": "Rosellener Kirchstraße", "quer": "Rosellener Schulstraße", "stufe": "vorschlag",
@@ -47,16 +47,16 @@
    {"art": "fahrtrichtung", "ziel": "Stadthalle", "stufe": "vorschlag", "text": "An der Obererft, zwischen Haus Obererft und Nordkanalallee, FR Stadthalle", "quelle": {"typ": "ris", "vorlage": "69/353/2025", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2025-02-26", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=229824&type=do", "angabe": "Niederschrift, Beschluss TOP 9"}}
   ],
   "55_Alte Uferstraße": [
-   {"art": "verkehr", "text": "Einbahnstraße für Kraftfahrzeuge, für Räder in Gegenrichtung frei", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [4816111]}}
+   {"art": "verkehr", "osm": "osm-55-alte-uferstrasse-verkehr"}
   ],
   "41_Breite Straße": [
-   {"art": "verkehr", "text": "Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost). Für Räder in Gegenrichtung frei im nordwestlichen Teil (Richtung Hermannsplatz); im mittleren Teil Fahrradstraße, als Einbahn ohne Freigabe der Gegenrichtung erfasst; im südöstlichen Teil (bis zur Friedrichstraße) als Einbahn auch für Räder erfasst. Wo an der Straße das Gerät hing, ist nicht bekannt.", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [37804734, 1482447639, 83020281, 83020277, 48546265, 18510963, 157796507, 157796504, 33061784, 1523985888, 1523985889, 846731889, 846731890]}}
+   {"art": "verkehr", "osm": "osm-41-breite-strasse-verkehr"}
   ],
   "115_Breite Straße": [
    {"art": "verkehr", "stufe": "benannt", "text": "Einbahnstraße für Kraftfahrzeuge; der Radverkehr aus der Gegenrichtung wird mitgemessen (Stellungnahme der Verwaltung)", "zitat": "Hier sollte erwähnt werden, dass die Breite Straße zwar eine Einbahnstraße für Kraftfahrzeuge ist, aber der Radverkehr aus der Gegenrichtung kommend auch gemessen wird.", "quelle": {"typ": "mitteilung", "vorlage": "69/0484/2026", "sitzung": "2026-12-03", "gremium": "Bezirksausschuss I - Innenstadt", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=255434&type=do"}},
    {"art": "adresse", "strasse": "Breite Straße", "nr": "132", "rolle": "hoehe", "stufe": "vorschlag", "text": "Breite Straße in Höhe Kreuzschule, FR Innenstadt", "ort": "Kreuzschule (Sternstraße 43, OpenStreetMap): nächster Punkt der Breiten Straße bei Nr. 128–136 und 171–177", "quelle": {"typ": "ris", "vorlage": "69/0424/2026", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2026-03-05", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/to0050.asp?__ktonr=264466", "angabe": "Beschluss TOP 8; Wortlaut aus der Niederschrift, vom Betreiber dieses Repositories am 2026-12-04 übermittelt (im RIS noch nicht veröffentlicht)"}},
    {"art": "fahrtrichtung", "ziel": "Innenstadt", "stufe": "vorschlag", "text": "Breite Straße in Höhe Kreuzschule, FR Innenstadt", "quelle": {"typ": "ris", "vorlage": "69/0424/2026", "gremium": "Bezirksausschuss I - Innenstadt", "sitzung": "2026-03-05", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/to0050.asp?__ktonr=264466", "angabe": "Beschluss TOP 8; Wortlaut aus der Niederschrift, vom Betreiber dieses Repositories am 2026-12-04 übermittelt (im RIS noch nicht veröffentlicht)"}},
-   {"art": "verkehr", "text": "Auf Höhe der Kreuzschule (Abschnitt Richtung Hermannsplatz): Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost), für Räder in Gegenrichtung frei", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [37804734, 1482447639, 83020281, 83020277]}}
+   {"art": "verkehr", "osm": "osm-115-breite-strasse-verkehr"}
   ],
   "38_Konrad-Adenauer-Ring (Görresschule)": [
    {"art": "adresse", "strasse": "Konrad-Adenauer-Ring", "nr": "67", "rolle": "hoehe", "stufe": "manuell",
@@ -65,7 +65,7 @@
    {"art": "zwischen_strassen", "strasse": "Konrad-Adenauer-Ring", "a": "Jülicher Straße", "b": "Rheydter Straße", "stufe": "benannt",
     "text": "Rtg. kommend: Jülicher Straße, Rtg. gehend: Rheydter Straße",
     "quelle": {"typ": "datacollect", "datei": "2023_07_27_Auswertung.dsd.pdf"}},
-   {"art": "verkehr", "text": "Zwei getrennte Richtungsfahrbahnen mit je zwei bis drei Fahrstreifen; daneben je ein Radweg in Fahrtrichtung und Gehwege", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [398418236, 436933600, 183058630, 1077142469]}}
+   {"art": "verkehr", "osm": "osm-38-konrad-adenauer-ring-goerresschule-verkehr"}
   ],
   "116_Martinstraße": [
    {"art": "punkt", "strasse": "Martinstraße", "breite": 51.1622501, "laenge": 6.6703125, "blick_zu": "Vereinsstraße", "stufe": "manuell",
@@ -74,8 +74,7 @@
     "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-11-26, nach einem Hinweis zum Aufhängeort; die Unterlagen der Verwaltung nennen nur die Straße. gilt für den Einsatz ab dem Umhängen am 21.04.2026 (e-116-martinstrasse-dsd16734-tempo30-8); der Anfang der Datei davor gehört zur Deichstraße (docs/auswertungen.md)"}},
    {"art": "verkehr", "text": "Kreuzung mit der Vereinsstraße rund 50 m vor dem Display, in seiner Blickrichtung",
     "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-12-05: Entfernung zur Kreuzung und Blickrichtung des Displays bestätigt"}},
-   {"art": "verkehr", "text": "Kreuzung mit der Vereinsstraße (secondary) 48 m vom Display, Winkel zwischen den Straßen 78°",
-    "quelle": {"typ": "osm", "stand": "2026-12-05", "wege": [153023621, 813381520], "angabe": "Knoten 269338015, vom Standort des Displays aus gerechnet (tools/osm_kreuzungen.py)"}}
+   {"art": "verkehr", "osm": "osm-116-martinstrasse-verkehr"}
   ],
   "53_Feldstraße": [
    {"art": "zwischen_strassen", "strasse": "Feldstraße", "a": "Lange Hecke", "b": "Lauvenburger Straße", "stufe": "benannt",
@@ -106,7 +105,7 @@
    {"art": "adresse", "strasse": "Bataverstraße", "nr": "103", "rolle": "hoehe", "stufe": "benannt",
     "text": "Name der Messstelle: Bataverstr. 103",
     "quelle": {"typ": "datacollect", "datei": "2023_05_04_Bataverstr. 103.pdf"}},
-   {"art": "verkehr", "text": "Zwei getrennte Richtungsfahrbahnen mit je einem Fahrstreifen; Radweg getrennt neben der Fahrbahn", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [23231513, 1050874122]}}
+   {"art": "verkehr", "osm": "osm-19-bataverstrasse-verkehr"}
   ],
   "80_Kaarster Straße": [
    {"art": "adresse", "strasse": "Kaarster Straße", "nr": "125", "rolle": "hoehe", "stufe": "vorschlag",
@@ -136,8 +135,7 @@
    {"art": "fahrtrichtung", "ziel": "Broichstraße", "stufe": "manuell",
     "text": "Display blickt Richtung Geulenstraße; erfasst wird der Verkehr von dort, Fahrtrichtung Broichstraße",
     "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-12-05: Blickrichtung des Displays sicher bekannt"}},
-   {"art": "verkehr", "text": "Ab der Einmündung Broichstraße Einbahnstraße in Richtung Südosten (weg vom Display), für Räder in beide Richtungen frei; Einmündung Karl-Schorn-Straße (verkehrsberuhigt) in Blickrichtung",
-    "quelle": {"typ": "osm", "stand": "2026-12-05", "wege": [15989071, 23235946, 23377853]}}
+   {"art": "verkehr", "osm": "osm-08-2024-steinhausstrasse-verkehr"}
   ],
   "14_2024_Salzstraße": [
    {"art": "adresse", "strasse": "Salzstraße", "nr": "41", "rolle": "hoehe", "stufe": "vorschlag",

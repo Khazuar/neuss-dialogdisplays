@@ -26,11 +26,10 @@ standort:
         sitzung: "2026-12-03"
         gremium: "Bezirksausschuss I - Innenstadt"
         dokument: "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=255434&type=do"
-    - text: "Auf Höhe der Kreuzschule (Abschnitt Richtung Hermannsplatz): Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost), für Räder in Gegenrichtung frei"
+    - osm: "osm-115-breite-strasse-verkehr"
       quelle:
         typ: "osm"
-        stand: "2026-12-04"
-        wege: [37804734, 1482447639, 83020281, 83020277]
+        datei: "belege/osm.json"
   belege:
     - art: "strasse"
       text: "Breite Straße"

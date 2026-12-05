@@ -17,6 +17,7 @@ Daten werden maskiert. Der Wortlaut der Verwaltung steht als Auszug da; massgebl
 import argparse
 import collections
 import datetime
+import functools
 import html
 import json
 import math
@@ -1069,11 +1070,30 @@ QUELLE_TEXT = {"ordnername": "Ordnername", "mitteilung": "Mitteilung der Verwalt
 OSM_LIZENZ = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>, ODbL'
 
 
-def verkehr_text(st):
-    """Verkehrsfuehrung an der Messstelle (belege/standort-hinweise.json, Art verkehr) als Liste mit Quellen, oder ""."""
+OSM_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "osm.json")
+
+
+@functools.lru_cache(maxsize=None)
+def osm_eintraege(pfad=OSM_BELEGE):
+    """Eintraege aus belege/osm.json (ODbL) nach id; {} ohne Datei."""
+    if not os.path.exists(pfad):
+        return {}
+    with open(pfad, encoding="utf-8") as fh:
+        return {x["id"]: x for x in json.load(fh)["eintraege"]}
+
+
+def verkehr_text(st, osm=None):
+    """Verkehrsfuehrung an der Messstelle (belege/standort-hinweise.json, Art verkehr) als Liste mit Quellen, oder "". Verweise auf
+    belege/osm.json ({"osm": id}) werden dort aufgeloest (osm: {id: Eintrag}, sonst die Datei des Repositories)."""
     zeilen = []
     for v in (st or {}).get("verkehr") or []:
         q = v.get("quelle") or {}
+        if v.get("osm"):
+            x = (osm if osm is not None else osm_eintraege()).get(v["osm"])
+            if not x:
+                continue
+            v = dict(v, text=x["text"])
+            q = {"typ": "osm", "stand": x.get("stand")}
         if q.get("typ") == "osm":
             quelle = f'OpenStreetMap, Stand {e(iso_de(q.get("stand")))} ({OSM_LIZENZ})'
         elif q.get("dokument"):

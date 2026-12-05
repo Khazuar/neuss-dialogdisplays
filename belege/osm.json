@@ -1,0 +1,496 @@
+{
+ "lizenz": "Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Diese Datei ist aus OpenStreetMap abgeleitet (© OpenStreetMap-Mitwirkende, https://www.openstreetmap.org/copyright) und steht als Ganzes unter der ODbL, getrennt von den übrigen Belegen (CC0). Wer sie verändert weitergibt, muss sie wieder unter der ODbL freigeben.",
+ "erzeugt_von": "von Hand aus OpenStreetMap (Overpass API, tools/osm_kreuzungen.py); Versionen der Elemente mit tools/osm_belege.py",
+ "hinweis": "Je Eintrag eine Angabe zur Verkehrsführung an einer Messstelle. 'text' beschreibt den Stand zur Messzeit ('messzeit', Tage in Ortszeit); 'stand' ist der Tag der Abfrage. 'elemente' nennt die OSM-Elemente, aus denen die Angabe stammt, mit der Version, die am Ende der Messzeit galt, und der heutigen (tools/osm_belege.py, 'stand_geprueft'); 'geaendert' listet Änderungen der Verkehrsführung seit der Messung, 'waehrend_messung' solche während der Messung. belege/standort-hinweise.json verweist mit {\"art\": \"verkehr\", \"osm\": <id>} auf einen Eintrag.",
+ "eintraege": [
+  {
+   "id": "osm-02-2024-bauerbahn-ggue-nr-3-verkehr",
+   "standort": "02_2024_Bauerbahn, ggü. Nr. 3",
+   "art": "verkehr",
+   "text": "Kreuzung mit der Rheydter Straße (L 381, Ampel) rund 75–90 m vom vermuteten Standort des Displays; die Straßen kreuzen sich nicht rechtwinklig (etwa 63–70°)",
+   "stand": "2026-12-05",
+   "messzeit": [
+    "2024-04-25",
+    "2024-07-24"
+   ],
+   "elemente": [
+    {
+     "typ": "node",
+     "id": 247387702,
+     "version_zur_messung": 9,
+     "zeitstempel_zur_messung": "2022-08-17T19:57:58Z",
+     "version_aktuell": 9,
+     "zeitstempel_aktuell": "2022-08-17T19:57:58Z"
+    },
+    {
+     "typ": "way",
+     "id": 35324161,
+     "version_zur_messung": 15,
+     "zeitstempel_zur_messung": "2014-01-10T10:36:22Z",
+     "version_aktuell": 15,
+     "zeitstempel_aktuell": "2014-01-10T10:36:22Z"
+    },
+    {
+     "typ": "way",
+     "id": 74196902,
+     "version_zur_messung": 6,
+     "zeitstempel_zur_messung": "2022-08-17T19:57:58Z",
+     "version_aktuell": 7,
+     "zeitstempel_aktuell": "2025-01-05T22:22:44Z",
+     "ergaenzt": {
+      "bicycle": [
+       null,
+       "use_sidepath"
+      ]
+     }
+    },
+    {
+     "typ": "way",
+     "id": 766205337,
+     "version_zur_messung": 3,
+     "zeitstempel_zur_messung": "2023-12-23T13:13:50Z",
+     "version_aktuell": 4,
+     "zeitstempel_aktuell": "2025-01-05T22:22:44Z",
+     "ergaenzt": {
+      "bicycle": [
+       null,
+       "use_sidepath"
+      ]
+     }
+    },
+    {
+     "typ": "way",
+     "id": 60198138,
+     "version_zur_messung": 3,
+     "zeitstempel_zur_messung": "2018-02-14T10:06:16Z",
+     "version_aktuell": 3,
+     "zeitstempel_aktuell": "2018-02-14T10:06:16Z"
+    }
+   ],
+   "angabe": "Entfernung und Winkel vom Betreiber dieses Repositorys nach OpenStreetMap angegeben (75 m, 70°) und am Kartenausschnitt mit Maßstab nachgemessen (85–91 m, 63°); Knoten der Kreuzung 247387702 (tools/osm_kreuzungen.py: 96 m vom vermuteten Standort)",
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-55-alte-uferstrasse-verkehr",
+   "standort": "55_Alte Uferstraße",
+   "art": "verkehr",
+   "text": "Einbahnstraße für Kraftfahrzeuge, für Räder in Gegenrichtung frei",
+   "stand": "2026-12-04",
+   "messzeit": [
+    "2023-05-09",
+    "2023-07-19"
+   ],
+   "elemente": [
+    {
+     "typ": "way",
+     "id": 4816111,
+     "version_zur_messung": 6,
+     "zeitstempel_zur_messung": "2020-01-16T22:03:35Z",
+     "version_aktuell": 7,
+     "zeitstempel_aktuell": "2024-05-01T18:22:28Z",
+     "ergaenzt": {
+      "maxspeed": [
+       null,
+       "30"
+      ]
+     }
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-41-breite-strasse-verkehr",
+   "standort": "41_Breite Straße",
+   "art": "verkehr",
+   "text": "Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost). Für Räder in Gegenrichtung frei im nordwestlichen Teil (Richtung Hermannsplatz); im mittleren Teil Fahrradstraße, als Einbahn ohne Freigabe der Gegenrichtung erfasst; im südöstlichen Teil (bis zur Friedrichstraße) als Einbahn auch für Räder erfasst. Wo an der Straße das Gerät hing, ist nicht bekannt.",
+   "stand": "2026-12-04",
+   "messzeit": [
+    "2023-05-10",
+    "2023-07-18"
+   ],
+   "elemente": [
+    {
+     "typ": "way",
+     "id": 37804734,
+     "version_zur_messung": 13,
+     "zeitstempel_zur_messung": "2019-04-14T06:53:51Z",
+     "version_aktuell": 16,
+     "zeitstempel_aktuell": "2026-02-24T08:14:57Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    },
+    {
+     "typ": "way",
+     "id": 1482447639,
+     "version_zur_messung": null,
+     "zeitstempel_zur_messung": null,
+     "version_aktuell": 1,
+     "zeitstempel_aktuell": "2026-02-24T08:00:25Z",
+     "geaendert": {
+      "vorhanden": [
+       false,
+       true
+      ]
+     }
+    },
+    {
+     "typ": "way",
+     "id": 83020281,
+     "version_zur_messung": 8,
+     "zeitstempel_zur_messung": "2021-05-06T11:12:04Z",
+     "version_aktuell": 10,
+     "zeitstempel_aktuell": "2026-04-27T17:51:42Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    },
+    {
+     "typ": "way",
+     "id": 83020277,
+     "version_zur_messung": 9,
+     "zeitstempel_zur_messung": "2021-05-06T11:12:04Z",
+     "version_aktuell": 10,
+     "zeitstempel_aktuell": "2025-03-27T12:33:28Z"
+    },
+    {
+     "typ": "way",
+     "id": 48546265,
+     "version_zur_messung": 17,
+     "zeitstempel_zur_messung": "2022-05-23T17:10:49Z",
+     "version_aktuell": 17,
+     "zeitstempel_aktuell": "2022-05-23T17:10:49Z"
+    },
+    {
+     "typ": "way",
+     "id": 18510963,
+     "version_zur_messung": 25,
+     "zeitstempel_zur_messung": "2022-11-18T19:51:41Z",
+     "version_aktuell": 25,
+     "zeitstempel_aktuell": "2022-11-18T19:51:41Z"
+    },
+    {
+     "typ": "way",
+     "id": 157796507,
+     "version_zur_messung": 7,
+     "zeitstempel_zur_messung": "2022-05-23T17:10:49Z",
+     "version_aktuell": 7,
+     "zeitstempel_aktuell": "2022-05-23T17:10:49Z"
+    },
+    {
+     "typ": "way",
+     "id": 157796504,
+     "version_zur_messung": 6,
+     "zeitstempel_zur_messung": "2023-01-25T21:51:17Z",
+     "version_aktuell": 6,
+     "zeitstempel_aktuell": "2023-01-25T21:51:17Z"
+    },
+    {
+     "typ": "way",
+     "id": 33061784,
+     "version_zur_messung": 9,
+     "zeitstempel_zur_messung": "2023-01-25T21:51:17Z",
+     "version_aktuell": 9,
+     "zeitstempel_aktuell": "2023-01-25T21:51:17Z"
+    },
+    {
+     "typ": "way",
+     "id": 1523985888,
+     "version_zur_messung": null,
+     "zeitstempel_zur_messung": null,
+     "version_aktuell": 1,
+     "zeitstempel_aktuell": "2026-05-28T09:47:31Z",
+     "geaendert": {
+      "vorhanden": [
+       false,
+       true
+      ]
+     }
+    },
+    {
+     "typ": "way",
+     "id": 1523985889,
+     "version_zur_messung": null,
+     "zeitstempel_zur_messung": null,
+     "version_aktuell": 1,
+     "zeitstempel_aktuell": "2026-05-28T09:47:31Z",
+     "geaendert": {
+      "vorhanden": [
+       false,
+       true
+      ]
+     }
+    },
+    {
+     "typ": "way",
+     "id": 846731889,
+     "version_zur_messung": 2,
+     "zeitstempel_zur_messung": "2020-09-14T17:13:30Z",
+     "version_aktuell": 8,
+     "zeitstempel_aktuell": "2026-05-28T09:47:31Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    },
+    {
+     "typ": "way",
+     "id": 846731890,
+     "version_zur_messung": 2,
+     "zeitstempel_zur_messung": "2020-09-14T17:13:30Z",
+     "version_aktuell": 4,
+     "zeitstempel_aktuell": "2025-09-25T08:50:33Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-115-breite-strasse-verkehr",
+   "standort": "115_Breite Straße",
+   "art": "verkehr",
+   "text": "Auf Höhe der Kreuzschule (Abschnitt Richtung Hermannsplatz): Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost), für Räder in Gegenrichtung frei",
+   "stand": "2026-12-04",
+   "messzeit": [
+    "2026-04-15",
+    "2026-08-02"
+   ],
+   "elemente": [
+    {
+     "typ": "way",
+     "id": 37804734,
+     "version_zur_messung": 16,
+     "zeitstempel_zur_messung": "2026-02-24T08:14:57Z",
+     "version_aktuell": 16,
+     "zeitstempel_aktuell": "2026-02-24T08:14:57Z"
+    },
+    {
+     "typ": "way",
+     "id": 1482447639,
+     "version_zur_messung": 1,
+     "zeitstempel_zur_messung": "2026-02-24T08:00:25Z",
+     "version_aktuell": 1,
+     "zeitstempel_aktuell": "2026-02-24T08:00:25Z"
+    },
+    {
+     "typ": "way",
+     "id": 83020281,
+     "version_zur_messung": 10,
+     "zeitstempel_zur_messung": "2026-04-27T17:51:42Z",
+     "version_aktuell": 10,
+     "zeitstempel_aktuell": "2026-04-27T17:51:42Z",
+     "waehrend_messung": {
+      "geaendert": {
+       "knoten": "geändert"
+      }
+     }
+    },
+    {
+     "typ": "way",
+     "id": 83020277,
+     "version_zur_messung": 10,
+     "zeitstempel_zur_messung": "2025-03-27T12:33:28Z",
+     "version_aktuell": 10,
+     "zeitstempel_aktuell": "2025-03-27T12:33:28Z"
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-38-konrad-adenauer-ring-goerresschule-verkehr",
+   "standort": "38_Konrad-Adenauer-Ring (Görresschule)",
+   "art": "verkehr",
+   "text": "Zwei getrennte Richtungsfahrbahnen mit je zwei bis drei Fahrstreifen; daneben je ein Radweg in Fahrtrichtung und Gehwege",
+   "stand": "2026-12-04",
+   "messzeit": [
+    "2023-05-11",
+    "2023-09-05"
+   ],
+   "elemente": [
+    {
+     "typ": "way",
+     "id": 398418236,
+     "version_zur_messung": 6,
+     "zeitstempel_zur_messung": "2023-02-04T13:25:30Z",
+     "version_aktuell": 7,
+     "zeitstempel_aktuell": "2025-07-12T16:38:52Z"
+    },
+    {
+     "typ": "way",
+     "id": 436933600,
+     "version_zur_messung": 4,
+     "zeitstempel_zur_messung": "2023-02-04T13:25:30Z",
+     "version_aktuell": 5,
+     "zeitstempel_aktuell": "2024-10-13T12:08:07Z"
+    },
+    {
+     "typ": "way",
+     "id": 183058630,
+     "version_zur_messung": 2,
+     "zeitstempel_zur_messung": "2019-07-13T18:21:40Z",
+     "version_aktuell": 3,
+     "zeitstempel_aktuell": "2025-03-11T16:24:26Z",
+     "ergaenzt": {
+      "oneway": [
+       null,
+       "yes"
+      ]
+     }
+    },
+    {
+     "typ": "way",
+     "id": 1077142469,
+     "version_zur_messung": 2,
+     "zeitstempel_zur_messung": "2022-07-14T18:44:05Z",
+     "version_aktuell": 4,
+     "zeitstempel_aktuell": "2025-08-20T14:11:50Z"
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-116-martinstrasse-verkehr",
+   "standort": "116_Martinstraße",
+   "art": "verkehr",
+   "text": "Kreuzung mit der Vereinsstraße (secondary) 48 m vom Display, Winkel zwischen den Straßen 78°",
+   "stand": "2026-12-05",
+   "messzeit": [
+    "2026-04-21",
+    "2026-08-02"
+   ],
+   "elemente": [
+    {
+     "typ": "node",
+     "id": 269338015,
+     "version_zur_messung": 8,
+     "zeitstempel_zur_messung": "2016-08-20T13:02:47Z",
+     "version_aktuell": 8,
+     "zeitstempel_aktuell": "2016-08-20T13:02:47Z"
+    },
+    {
+     "typ": "way",
+     "id": 153023621,
+     "version_zur_messung": 8,
+     "zeitstempel_zur_messung": "2023-06-10T08:20:24Z",
+     "version_aktuell": 8,
+     "zeitstempel_aktuell": "2023-06-10T08:20:24Z"
+    },
+    {
+     "typ": "way",
+     "id": 813381520,
+     "version_zur_messung": 6,
+     "zeitstempel_zur_messung": "2025-04-28T17:43:55Z",
+     "version_aktuell": 6,
+     "zeitstempel_aktuell": "2025-04-28T17:43:55Z"
+    }
+   ],
+   "angabe": "Knoten 269338015, vom Standort des Displays aus gerechnet (tools/osm_kreuzungen.py)",
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-19-bataverstrasse-verkehr",
+   "standort": "19_Bataverstraße",
+   "art": "verkehr",
+   "text": "Zwei getrennte Richtungsfahrbahnen mit je einem Fahrstreifen; Radweg getrennt neben der Fahrbahn",
+   "stand": "2026-12-04",
+   "messzeit": [
+    "2023-03-21",
+    "2023-05-08"
+   ],
+   "elemente": [
+    {
+     "typ": "way",
+     "id": 23231513,
+     "version_zur_messung": 37,
+     "zeitstempel_zur_messung": "2023-04-24T10:57:51Z",
+     "version_aktuell": 42,
+     "zeitstempel_aktuell": "2024-10-21T18:40:06Z",
+     "geaendert": {
+      "knoten": "geändert"
+     },
+     "waehrend_messung": {
+      "ergaenzt": {
+       "lanes": [
+        null,
+        "1"
+       ],
+       "cycleway:right": [
+        null,
+        "separate"
+       ]
+      }
+     }
+    },
+    {
+     "typ": "way",
+     "id": 1050874122,
+     "version_zur_messung": 4,
+     "zeitstempel_zur_messung": "2023-04-24T10:57:56Z",
+     "version_aktuell": 9,
+     "zeitstempel_aktuell": "2024-10-21T18:40:06Z",
+     "geaendert": {
+      "knoten": "geändert"
+     },
+     "waehrend_messung": {
+      "ergaenzt": {
+       "lanes": [
+        null,
+        "1"
+       ],
+       "cycleway:right": [
+        null,
+        "separate"
+       ]
+      }
+     }
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  },
+  {
+   "id": "osm-08-2024-steinhausstrasse-verkehr",
+   "standort": "08_2024_Steinhausstraße",
+   "art": "verkehr",
+   "text": "Ab der Einmündung Broichstraße Einbahnstraße in Richtung Südosten (weg vom Display), für Räder in beide Richtungen frei; Einmündung Karl-Schorn-Straße (verkehrsberuhigt) in Blickrichtung",
+   "stand": "2026-12-05",
+   "messzeit": [
+    "2024-09-04",
+    "2024-12-04"
+   ],
+   "elemente": [
+    {
+     "typ": "way",
+     "id": 15989071,
+     "version_zur_messung": 30,
+     "zeitstempel_zur_messung": "2023-12-23T13:09:08Z",
+     "version_aktuell": 32,
+     "zeitstempel_aktuell": "2026-10-24T16:34:30Z"
+    },
+    {
+     "typ": "way",
+     "id": 23235946,
+     "version_zur_messung": 17,
+     "zeitstempel_zur_messung": "2023-12-23T13:08:03Z",
+     "version_aktuell": 18,
+     "zeitstempel_aktuell": "2026-10-06T01:32:22Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    },
+    {
+     "typ": "way",
+     "id": 23377853,
+     "version_zur_messung": 13,
+     "zeitstempel_zur_messung": "2024-02-29T05:14:54Z",
+     "version_aktuell": 15,
+     "zeitstempel_aktuell": "2026-05-28T17:57:31Z",
+     "geaendert": {
+      "knoten": "geändert"
+     }
+    }
+   ],
+   "stand_geprueft": "2026-12-05"
+  }
+ ]
+}

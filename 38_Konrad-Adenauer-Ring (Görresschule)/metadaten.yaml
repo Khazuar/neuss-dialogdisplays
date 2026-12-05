@@ -18,11 +18,10 @@ standort:
   strasse: "Konrad-Adenauer-Ring"
   beschreibung: "Hausnummer 67 im Verzeichnis"
   verkehr:
-    - text: "Zwei getrennte Richtungsfahrbahnen mit je zwei bis drei Fahrstreifen; daneben je ein Radweg in Fahrtrichtung und Gehwege"
+    - osm: "osm-38-konrad-adenauer-ring-goerresschule-verkehr"
       quelle:
         typ: "osm"
-        stand: "2026-12-04"
-        wege: [398418236, 436933600, 183058630, 1077142469]
+        datei: "belege/osm.json"
   belege:
     - art: "strasse"
       text: "Konrad-Adenauer-Ring"

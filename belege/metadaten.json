@@ -15,11 +15,10 @@
     "beschreibung": "Hausnummer 3 im Verzeichnis, gegenüber",
     "verkehr": [
      {
-      "text": "Kreuzung mit der Rheydter Straße (L 381, Ampel) rund 75–90 m vom vermuteten Standort des Displays; die Straßen kreuzen sich nicht rechtwinklig (etwa 63–70°)",
+      "osm": "osm-02-2024-bauerbahn-ggue-nr-3-verkehr",
       "quelle": {
        "typ": "osm",
-       "stand": "2026-12-05",
-       "angabe": "Entfernung und Winkel vom Betreiber dieses Repositorys nach OpenStreetMap angegeben (75 m, 70°) und am Kartenausschnitt mit Maßstab nachgemessen (85–91 m, 63°)"
+       "datei": "belege/osm.json"
       }
      }
     ],
@@ -793,15 +792,10 @@
     },
     "verkehr": [
      {
-      "text": "Ab der Einmündung Broichstraße Einbahnstraße in Richtung Südosten (weg vom Display), für Räder in beide Richtungen frei; Einmündung Karl-Schorn-Straße (verkehrsberuhigt) in Blickrichtung",
+      "osm": "osm-08-2024-steinhausstrasse-verkehr",
       "quelle": {
        "typ": "osm",
-       "stand": "2026-12-05",
-       "wege": [
-        15989071,
-        23235946,
-        23377853
-       ]
+       "datei": "belege/osm.json"
       }
      }
     ],
@@ -2702,16 +2696,10 @@
       }
      },
      {
-      "text": "Auf Höhe der Kreuzschule (Abschnitt Richtung Hermannsplatz): Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost), für Räder in Gegenrichtung frei",
+      "osm": "osm-115-breite-strasse-verkehr",
       "quelle": {
        "typ": "osm",
-       "stand": "2026-12-04",
-       "wege": [
-        37804734,
-        1482447639,
-        83020281,
-        83020277
-       ]
+       "datei": "belege/osm.json"
       }
      }
     ],
@@ -2847,15 +2835,10 @@
       }
      },
      {
-      "text": "Kreuzung mit der Vereinsstraße (secondary) 48 m vom Display, Winkel zwischen den Straßen 78°",
+      "osm": "osm-116-martinstrasse-verkehr",
       "quelle": {
        "typ": "osm",
-       "stand": "2026-12-05",
-       "wege": [
-        153023621,
-        813381520
-       ],
-       "angabe": "Knoten 269338015, vom Standort des Displays aus gerechnet (tools/osm_kreuzungen.py)"
+       "datei": "belege/osm.json"
       }
      }
     ],
@@ -3944,14 +3927,10 @@
     "beschreibung": "Hausnummer 103 im Verzeichnis",
     "verkehr": [
      {
-      "text": "Zwei getrennte Richtungsfahrbahnen mit je einem Fahrstreifen; Radweg getrennt neben der Fahrbahn",
+      "osm": "osm-19-bataverstrasse-verkehr",
       "quelle": {
        "typ": "osm",
-       "stand": "2026-12-04",
-       "wege": [
-        23231513,
-        1050874122
-       ]
+       "datei": "belege/osm.json"
       }
      }
     ],
@@ -4690,16 +4669,10 @@
     "beschreibung": "Hausnummer 67 im Verzeichnis",
     "verkehr": [
      {
-      "text": "Zwei getrennte Richtungsfahrbahnen mit je zwei bis drei Fahrstreifen; daneben je ein Radweg in Fahrtrichtung und Gehwege",
+      "osm": "osm-38-konrad-adenauer-ring-goerresschule-verkehr",
       "quelle": {
        "typ": "osm",
-       "stand": "2026-12-04",
-       "wege": [
-        398418236,
-        436933600,
-        183058630,
-        1077142469
-       ]
+       "datei": "belege/osm.json"
       }
      }
     ],
@@ -4815,25 +4788,10 @@
     "beschreibung": "Mitte der Straße (145 Hausnummern)",
     "verkehr": [
      {
-      "text": "Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost). Für Räder in Gegenrichtung frei im nordwestlichen Teil (Richtung Hermannsplatz); im mittleren Teil Fahrradstraße, als Einbahn ohne Freigabe der Gegenrichtung erfasst; im südöstlichen Teil (bis zur Friedrichstraße) als Einbahn auch für Räder erfasst. Wo an der Straße das Gerät hing, ist nicht bekannt.",
+      "osm": "osm-41-breite-strasse-verkehr",
       "quelle": {
        "typ": "osm",
-       "stand": "2026-12-04",
-       "wege": [
-        37804734,
-        1482447639,
-        83020281,
-        83020277,
-        48546265,
-        18510963,
-        157796507,
-        157796504,
-        33061784,
-        1523985888,
-        1523985889,
-        846731889,
-        846731890
-       ]
+       "datei": "belege/osm.json"
       }
      }
     ],
@@ -5367,13 +5325,10 @@
     "beschreibung": "Mitte der Straße (25 Hausnummern)",
     "verkehr": [
      {
-      "text": "Einbahnstraße für Kraftfahrzeuge, für Räder in Gegenrichtung frei",
+      "osm": "osm-55-alte-uferstrasse-verkehr",
       "quelle": {
        "typ": "osm",
-       "stand": "2026-12-04",
-       "wege": [
-        4816111
-       ]
+       "datei": "belege/osm.json"
       }
      }
     ],

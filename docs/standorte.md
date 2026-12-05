@@ -116,9 +116,11 @@ standort:
   fahrtrichtung: {ziel: "Neumarkt", peilung_grad: 159, unsicherheit_grad: 29}
   ausrichtung: {blick_zu: "Vereinsstraße", blick_grad: 43, verkehr_grad: 223, unsicherheit_grad: 11}  # nur bei Hinweis punkt mit blick_zu
   verkehr:                   # nur mit Hinweis der Art verkehr: Verkehrsführung an der Messstelle
-    - text: "Einbahnstraße für Kraftfahrzeuge, für Räder in Gegenrichtung frei"
+    - text: "Einbahnstraße für Kraftfahrzeuge; der Radverkehr aus der Gegenrichtung wird mitgemessen"
       zitat: "…"             # nur wenn der Hinweis eine Stelle wörtlich wiedergibt
-      quelle: {typ: "osm", stand: "2026-12-04", wege: [4816111]}
+      quelle: {typ: "mitteilung", vorlage: "69/0484/2026", ...}
+    - osm: "osm-115-breite-strasse-verkehr"   # Angabe aus OpenStreetMap: nur der Verweis auf belege/osm.json (ODbL)
+      quelle: {typ: "osm", datei: "belege/osm.json"}
   belege:                    # alle Hinweise, auch die nicht verwendeten, mit Quelle
     - art: "adresse"
       text: "Hauptstraße 13a"
@@ -191,5 +193,16 @@ Ein Hinweis der Art `verkehr` in `belege/standort-hinweise.json` beschreibt, wel
 Einbahnstraße, Freigabe der Gegenrichtung für Räder, getrennte Richtungsfahrbahnen, Radweg neben der Fahrbahn. Er bestimmt nicht die Lage, sondern
 wird als `standort.verkehr` (Text und Quelle) durchgereicht. Die Detailseiten zeigen ihn bei der Lage und bei der Richtung gehend, denn die Richtung gehend
 zählt den Verkehr in Gegenrichtung ([auswertungen.md](auswertungen.md)). Quellen sind Mitteilungen der Verwaltung (`typ: mitteilung`, mit `zitat`) und
-OpenStreetMap (`typ: osm`, mit den abgefragten Wegen `wege` und dem Tag der Abfrage `stand`; © OpenStreetMap-Mitwirkende, ODbL). Ist die Lage
+OpenStreetMap.
+
+**Angaben aus OpenStreetMap** stehen nicht in den Standorthinweisen, sondern getrennt in `belege/osm.json`. Diese Datei ist aus OpenStreetMap
+abgeleitet und steht als Ganzes unter der Open Database License (ODbL, © OpenStreetMap-Mitwirkende); die übrigen Belege bleiben CC0. Ein
+Hinweis verweist nur auf einen Eintrag (`{"art": "verkehr", "osm": "osm-55-alte-uferstrasse-verkehr"}`), ebenso `standort.verkehr` in den
+`metadaten.yaml`. Die Detailseiten holen den Text aus `belege/osm.json` und nennen OpenStreetMap als Quelle.
+
+Jeder Eintrag beschreibt den Stand **zur Messzeit** (`messzeit`) und nennt die OSM-Elemente, aus denen er stammt. `tools/osm_belege.py` holt
+deren Versionsgeschichte und trägt ein, welche Version am Ende der Messzeit galt und welche heute gilt, wie eine Paketsperre. Ändert sich
+später die Verkehrsführung (etwa eine neue Einbahnregel oder ein anderes Tempolimit), meldet das Skript es unter `geaendert`; der Text wird
+dann nicht angepasst, sondern geprüft, ob er den Stand zur Messzeit noch richtig wiedergibt. Änderungen während der Messung stehen unter
+`waehrend_messung`. Ist die Lage
 unsicher und ändert sich die Verkehrsführung entlang der Straße, nennt der Text die Abschnitte; welcher davon gilt, bleibt dann offen.

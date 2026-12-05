@@ -307,8 +307,8 @@ Median 0,86). Der Index des eigenen Verkehrs muss oberhalb des Ausläufers des l
 und erzeugt eine Scheinkopplung (Bauerbahn: 0,79 mit Index ab 8 km/h, −0,07 ab 14 km/h).
 
 **Kreuzungen aus OpenStreetMap** (`tools/osm_kreuzungen.py`): listet für einen Standort und die Messstraße die Kreuzungen mit
-Entfernung, Peilung und Winkel (Overpass API), dazu je Richtung die möglichen Ströme nach [kreuzungen.md](kreuzungen.md). Die Werte werden von Hand in `belege/standort-hinweise.json` übernommen, mit Quelle
-`osm`. Brauchbar ist das nur bei genauem Standort: Bei „Mitte der Straße“ ist die Entfernung zur Kreuzung offen.
+Entfernung, Peilung und Winkel (Overpass API), dazu je Richtung die möglichen Ströme nach [kreuzungen.md](kreuzungen.md). Die Werte werden von Hand in `belege/osm.json` übernommen
+(ODbL, getrennt von den übrigen Belegen; [standorte.md](standorte.md)). Brauchbar ist das nur bei genauem Standort: Bei „Mitte der Straße“ ist die Entfernung zur Kreuzung offen.
 
 **Prüfung aller Abschnitte** (`tools/verhalten/fremdsignal.py`, Stand 05.12.2026): Misst ein Gerät erst ab `V(min)` von 8 km/h oder
 mehr, prüft das Werkzeug statt „unter 8 km/h“ den Bereich `V(min)` bis `V(min)` + 4 km/h und nimmt den eigenen Verkehr ab `V(min)` + 8 km/h.
@@ -346,7 +346,7 @@ Abschnitten.
 | Kopplung an den Verkehr ab 16 km/h | 0,01 (Gegenprobe 0,01) | – |
 
 Der Standort (Laterne) und die Blickrichtung zur Vereinsstraße sind von Hand angegeben. Laut OpenStreetMap liegt die Kreuzung 48 m vor
-dem Display, die Straßen kreuzen sich im Winkel von 78° (`belege/standort-hinweise.json`, `tools/osm_kreuzungen.py`). Bei 78°
+dem Display, die Straßen kreuzen sich im Winkel von 78° (© OpenStreetMap-Mitwirkende, `belege/osm.json`, `tools/osm_kreuzungen.py`). Bei 78°
 erscheinen 30–50 km/h an der Kreuzung als 6–10 km/h, etwas neben der Sichtachse als mehr. Damit
 ist die Stufe **gestützt** erreicht.
 

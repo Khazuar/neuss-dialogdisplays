@@ -128,6 +128,7 @@ Freigaben für Räder (etwa gegen eine Einbahnstraße) sind eigene Paare für de
 `tools/osm_kreuzungen.py` sucht die Kreuzungen einer Messstraße um einen Standort, bestimmt Arme, Seiten und Einbahnregeln und gibt je
 Richtung die möglichen Ströme mit Zufluss und Abfluss aus. Mit `--blick` (Blickrichtung des Displays in Grad) sagt es auch, ob eine Kreuzung im
 Feld liegt (Fall 1) oder dahinter (Fall 2); ohne Blickrichtung nennt es beide Fälle. Die Entfernung ist nur so gut wie der Standort des
-Displays ([standorte.md](standorte.md)).
+Displays ([standorte.md](standorte.md)). Übernommene Ergebnisse stehen in `belege/osm.json` (ODbL); `tools/osm_belege.py` hält fest, welche Version der
+OSM-Elemente zur Messzeit galt.
 
 Daten: © OpenStreetMap-Mitwirkende, ODbL.

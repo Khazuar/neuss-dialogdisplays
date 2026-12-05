@@ -22,11 +22,10 @@ standort:
     peilung_grad: 127
     unsicherheit_grad: 14
   verkehr:
-    - text: "Ab der Einmündung Broichstraße Einbahnstraße in Richtung Südosten (weg vom Display), für Räder in beide Richtungen frei; Einmündung Karl-Schorn-Straße (verkehrsberuhigt) in Blickrichtung"
+    - osm: "osm-08-2024-steinhausstrasse-verkehr"
       quelle:
         typ: "osm"
-        stand: "2026-12-05"
-        wege: [15989071, 23235946, 23377853]
+        datei: "belege/osm.json"
   belege:
     - art: "strasse"
       text: "Steinhausstraße"

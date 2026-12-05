@@ -708,6 +708,13 @@ class RichtungGehend(unittest.TestCase):
         self.assertNotIn("Verkehrsführung an der Messstelle", h.split('<div data-seite="gehend">')[0])
         self.assertEqual(s.verkehr_text({}), "")
 
+    def test_verkehrsfuehrung_aus_osm_verweis(self):
+        osm = {"osm-1": {"id": "osm-1", "text": "Einbahnstraße", "stand": "2026-12-04"}}
+        h = s.verkehr_text({"verkehr": [{"osm": "osm-1", "quelle": {"typ": "osm"}}, {"osm": "fehlt", "quelle": {"typ": "osm"}}]}, osm)
+        self.assertIn("Einbahnstraße", h)
+        self.assertIn("OpenStreetMap, Stand 04.12.2026", h)
+        self.assertEqual(h.count("<li>"), 1)  # unbekannter Verweis: nichts anzeigen
+
     def test_filterdaten_ohne_gehend(self):
         self.assertNotIn("gehend", s.filter_daten({"z": [1], "gehend": {"z": [2]}}))
 

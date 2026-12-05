@@ -18,11 +18,10 @@ standort:
   strasse: "Bataverstraße"
   beschreibung: "Hausnummer 103 im Verzeichnis"
   verkehr:
-    - text: "Zwei getrennte Richtungsfahrbahnen mit je einem Fahrstreifen; Radweg getrennt neben der Fahrbahn"
+    - osm: "osm-19-bataverstrasse-verkehr"
       quelle:
         typ: "osm"
-        stand: "2026-12-04"
-        wege: [23231513, 1050874122]
+        datei: "belege/osm.json"
   belege:
     - art: "strasse"
       text: "Bataverstraße"

@@ -18,11 +18,10 @@ standort:
   strasse: "Breite Straße"
   beschreibung: "Mitte der Straße (145 Hausnummern)"
   verkehr:
-    - text: "Einbahnstraße für Kraftfahrzeuge (von Nordwest nach Südost). Für Räder in Gegenrichtung frei im nordwestlichen Teil (Richtung Hermannsplatz); im mittleren Teil Fahrradstraße, als Einbahn ohne Freigabe der Gegenrichtung erfasst; im südöstlichen Teil (bis zur Friedrichstraße) als Einbahn auch für Räder erfasst. Wo an der Straße das Gerät hing, ist nicht bekannt."
+    - osm: "osm-41-breite-strasse-verkehr"
       quelle:
         typ: "osm"
-        stand: "2026-12-04"
-        wege: [37804734, 1482447639, 83020281, 83020277, 48546265, 18510963, 157796507, 157796504, 33061784, 1523985888, 1523985889, 846731889, 846731890]
+        datei: "belege/osm.json"
   belege:
     - art: "strasse"
       text: "Breite Straße"

@@ -268,6 +268,11 @@ class Entscheidung(unittest.TestCase):
                          (ohne["utm32_ost"], ohne["utm32_nord"], ohne["unsicherheit_m"], ohne["belege"]))
         self.assertNotIn("verkehr", ohne)
 
+    def test_verkehrsfuehrung_aus_osm_nur_als_verweis(self):
+        # Angaben aus OpenStreetMap stehen in belege/osm.json (ODbL); in die Metadaten kommt nur der Verweis, nie der Text
+        e = s.bestimme("05_Teststraße", self.v, [{"art": "verkehr", "osm": "osm-05-test"}])
+        self.assertEqual(e["verkehr"], [{"osm": "osm-05-test", "quelle": {"typ": "osm", "datei": "belege/osm.json"}}])
+
     def test_punkt_abseits_der_strasse_wird_verworfen(self):
         breite, laenge = s.utm32_zu_wgs84(3000.0, 3000.0)
         h = [{"art": "punkt", "strasse": "Teststraße", "breite": breite, "laenge": laenge, "stufe": "manuell", "text": "x", "quelle": {"typ": "manuell"}}]
@@ -371,6 +376,8 @@ class EchteDaten(unittest.TestCase):
         for rel, liste in hinweise.items():
             self.assertIn(rel, meta, rel)
             for h in liste:
+                if h["art"] == "verkehr" and h.get("osm"):  # Verweis auf belege/osm.json (test_osm_belege prueft ihn)
+                    continue
                 self.assertTrue(h.get("quelle", {}).get("typ"), rel)
                 if h["art"] == "verkehr":  # Verkehrsfuehrung: kein Ort, nur Text mit Quelle
                     self.assertTrue(h.get("text"), rel)

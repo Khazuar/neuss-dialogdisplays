@@ -42,6 +42,8 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   die geschätzte Lage der Standortordner (`standorte.json`, bestimmt auch die Wetterstation je Messstelle) und das Register der
   Verhaltensgruppen der Stadt (`verhaltensgruppen-register.json`: feste Namen, Deutung mit Stufe, Vorlagen; Forschungsstand) und die
   stündlichen Zählungen zweier Radzählstellen (`zaehlstellen.json`, **CC BY-SA 4.0**, siehe [Lizenz](#lizenz))
+- `tools/osm_belege.py` – prüft die Einträge in `belege/osm.json` gegen die Versionsgeschichte von OpenStreetMap (Version zur Messzeit und
+  heute, Änderungen der Verkehrsführung)
 - `tools/osm_kreuzungen.py` – Kreuzungen einer Messstraße aus OpenStreetMap (Entfernung und Winkel zum Display, Ströme je Richtung nach
   `docs/kreuzungen.md`), Hilfe für Standorthinweise
 - `tools/` – holt die Mitteilungen der Verwaltung aus dem Ratsinformationssystem und zerlegt sie
@@ -179,19 +181,25 @@ prüfen.
 
 ## Lizenz
 
-In diesem Repository gelten vier Lizenzen:
+In diesem Repository gelten fünf Lizenzen:
 
 | Was | Lizenz |
 |-----|--------|
 | Software: `dsd2csv.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, Tests, `tools/`, `site/`, `.github/` | [MIT](LICENSE) |
-| Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json` und `belege/zaehlstellen.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
+| Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json`, `belege/zaehlstellen.json` und `belege/osm.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
 | Wetterdaten: `belege/wetter.json` (Daten des Deutschen Wetterdienstes, ausgewählt, auf Ortszeit-Tage umgerechnet und zusammengefasst) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), **Quelle: Deutscher Wetterdienst** |
+| Angaben aus OpenStreetMap: `belege/osm.json` (Verkehrsführung und Kreuzungen an den Messstellen, mit Versionen der OSM-Elemente) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **© OpenStreetMap-Mitwirkende** |
 | Radzählungen: `belege/zaehlstellen.json` (Zählstelle RS5 der Stadt Neuss und Zählstation Meerbusch des Rhein-Kreises Neuss, ausgewählt und auf Ortszeit-Stunden umgerechnet) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), **Quelle: Stadt Neuss, Rhein-Kreis Neuss** |
 
 Die Wetterdaten sind **nicht** CC0: Der Deutsche Wetterdienst gibt seine frei zugänglichen Wetter- und Klimadaten unter CC BY 4.0 mit
 Quellenvermerk frei (<https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html>). Wer `belege/wetter.json` oder
 Auswertungen verwendet, die darauf beruhen (zum Beispiel die Einteilung in Regentage), muss den Deutschen Wetterdienst nennen und
 Änderungen kenntlich machen; Einzelheiten in `docs/wetter.md`.
+
+Die Angaben aus OpenStreetMap sind **nicht** CC0: Sie sind aus der Datenbank von OpenStreetMap abgeleitet, die unter der Open
+Database License steht (<https://www.openstreetmap.org/copyright>). Darum stehen sie getrennt in `belege/osm.json`, die als Ganzes unter der ODbL
+steht; die übrigen Dateien verweisen nur auf ihre Einträge. Wer `belege/osm.json` verändert weitergibt, muss sie wieder unter der ODbL
+freigeben. Die Detailseiten zeigen die Angaben mit Quellenvermerk. Einzelheiten in `docs/standorte.md`.
 
 Die Radzählungen sind **nicht** CC0: Die Zählstelle am Radschnellweg RS5 veröffentlicht die Stadt Neuss unter CC BY-SA 4.0
 (Namensnennung, Weitergabe unter gleichen Bedingungen), deshalb steht die ganze Datei `belege/zaehlstellen.json` unter dieser Lizenz; die

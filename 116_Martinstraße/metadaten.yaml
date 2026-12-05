@@ -27,12 +27,10 @@ standort:
       quelle:
         typ: "manuell"
         angabe: "Betreiber dieses Repositories, 2026-12-05: Entfernung zur Kreuzung und Blickrichtung des Displays bestätigt"
-    - text: "Kreuzung mit der Vereinsstraße (secondary) 48 m vom Display, Winkel zwischen den Straßen 78°"
+    - osm: "osm-116-martinstrasse-verkehr"
       quelle:
         typ: "osm"
-        stand: "2026-12-05"
-        wege: [153023621, 813381520]
-        angabe: "Knoten 269338015, vom Standort des Displays aus gerechnet (tools/osm_kreuzungen.py)"
+        datei: "belege/osm.json"
   belege:
     - art: "strasse"
       text: "Martinstraße"

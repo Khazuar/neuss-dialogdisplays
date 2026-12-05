@@ -605,7 +605,9 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=()):
                 fr.append(f)
         if fr:
             erg["fahrtrichtung"] = fr[0] if len(fr) == 1 else fr
-    verkehr = [dict({"text": h["text"]}, **({"zitat": h["zitat"]} if h.get("zitat") else {}), quelle=h.get("quelle"))
+    # Angaben aus OpenStreetMap stehen in belege/osm.json (ODbL, getrennt von den CC0-Belegen); hier nur der Verweis
+    verkehr = [{"osm": h["osm"], "quelle": {"typ": "osm", "datei": "belege/osm.json"}} if h.get("osm") else
+               dict({"text": h["text"]}, **({"zitat": h["zitat"]} if h.get("zitat") else {}), quelle=h.get("quelle"))
                for h in alle if h["art"] == "verkehr"]
     if verkehr:  # Verkehrsfuehrung an der Messstelle (Einbahnstrasse, Freigabe fuer Raeder, getrennte Fahrbahnen); bestimmt nicht die Lage
         erg["verkehr"] = verkehr
