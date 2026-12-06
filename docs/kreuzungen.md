@@ -205,7 +205,8 @@ Deutung mit Geometrie und Tempo der beteiligten Straßen.
 `tools/osm_kreuzungen.py` sucht die Kreuzungen einer Messstraße um einen Standort, bestimmt Arme, Seiten und Einbahnregeln und gibt je
 Richtung die möglichen Ströme mit Zufluss und Abfluss aus. Getrennte Richtungsfahrbahnen (zwei Knoten bis 40 m auseinander, durch die
 Querstraße verbunden) ergeben eine Kreuzung; die beiden Einbahn-Fahrbahnen einer Straße sind dann ein Arm. Dazu nennt es Ampeln (Signalanlage
-bis 60 m auf einem Arm), Wartepflicht (Stopp- oder Vorfahrt-gewähren-Schild bis 40 m) und eine abknickende Messstraße (geradeaus geht es in
+bis 60 m auf einem Arm der Messstraße; eine Signalanlage nur an der Querstraße steht getrennt als `ampel_quer`; jede Anlage und jedes
+Schild zählt nur zur nächsten Kreuzung), Wartepflicht (Stopp- oder Vorfahrt-gewähren-Schild bis 40 m) und eine abknickende Messstraße (geradeaus geht es in
 eine andere Straße; ob sie Vorfahrt hat, steht in OpenStreetMap oft nicht). Mit `--blick` (Blickrichtung des Displays in Grad) sagt es auch, ob eine Kreuzung im
 Feld liegt (Fall 1) oder dahinter (Fall 2); ohne Blickrichtung nennt es beide Fälle. Die Entfernung ist nur so gut wie der Standort des
 Displays ([standorte.md](standorte.md)). Übernommene Ergebnisse stehen in `belege/osm.json` (ODbL); `tools/osm_belege.py` hält fest, welche Version der
