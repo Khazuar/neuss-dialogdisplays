@@ -44,6 +44,8 @@ def befehle(eingabe, ziel, cache, jobs):
     return [auswerten,
             py + [os.path.join(HIER, "einsaetze.py"), "--auswertung", auswertung, "--aggregat", zwischen, "--daten", eingabe, "--jobs", str(jobs)]
             + (["--cache", cache] if cache else []),
+            py + [os.path.join(HIER, "ampelphasen.py"), "--auswertung", auswertung, "--aggregat", zwischen, "--daten", eingabe]
+            + (["--cache", cache] if cache else []),
             py + [os.path.join(HIER, "daten_bauen.py"), "--auswertung", auswertung, "--aggregat", zwischen, "--ziel", os.path.join(ziel, "daten")],
             py + [os.path.join(HIER, "stadtgruppen.py"), "--auswertung", auswertung],
             py + [os.path.join(HIER, "seiten_bauen.py"), "--auswertung", auswertung, "--ziel", ziel]]

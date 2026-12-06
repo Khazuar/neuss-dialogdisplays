@@ -594,6 +594,9 @@ TAGE_OPTIONEN = [("alle", "Alle Tage"), ("werktag", "Werktage (Mo–Fr)"), ("sam
 
 
 WETTER_OPTIONEN = [("alle", "Alle Stunden"), ("trocken", "Nur trockene Stunden")]
+AMPEL_OPTIONEN = [("alle", "Alle Fahrzeuge"), ("takt", "Alle Phasen"),
+                  ("gruen", "Grünphase (geschätzt)"), ("kern", "Grünphase ohne die ersten 10 und letzten 5 s"),
+                  ("rot", "Rotphase (außerhalb der geschätzten Grünphase)")]
 
 
 def json_in_html(obj):
@@ -614,6 +617,13 @@ def filter_daten(daten, namen=None):
     if daten.get("abschnitte"):
         out["abschnitte"] = [teil(a, a["nr"]) for a in daten["abschnitte"]]
     return out
+
+
+def ampel_optionen(daten):
+    """Optionen der Auswahl Ampelphase: nur Zeitscheiben mit Fahrzeugen (im Ganzen oder in einem Abschnitt); etwa ohne „Grünphase ohne Ränder“,
+    wenn die geschätzte Grünphase kürzer als die Ränder ist."""
+    da = {k for d in [daten] + list(daten.get("abschnitte") or ()) for k, x in (d.get("ampel") or {}).items() if x.get("z")}
+    return [(v, t) for v, t in AMPEL_OPTIONEN if v == "alle" or v in da]
 
 
 def filter_abschnitt(row, daten, sid, namen=None):
@@ -643,8 +653,10 @@ def filter_abschnitt(row, daten, sid, namen=None):
                 "".join(f'<option value="{e(v)}">{e(t)}</option>' for v, t in opts) + "</select></div>")
 
     mit_trocken = bool(daten.get("trocken") or any(a.get("trocken") for a in abschnitte_))
+    mit_ampel = bool(daten.get("ampel") or any(a.get("ampel") for a in abschnitte_))
     felder = (auswahl("zeit", "Tageszeit", ZEIT_OPTIONEN) + auswahl("tage", "Tage", TAGE_OPTIONEN) +
               (auswahl("wetter", "Wetter", WETTER_OPTIONEN) if mit_trocken else "") +
+              (auswahl("ampel", "Ampelphase", ampel_optionen(daten)) if mit_ampel else "") +
               (auswahl("abschnitt", "Abschnitt", abschnitt_opt) if abschnitt_opt else "") +
               (auswahl("gruppe", "Gruppe", gruppen_opt) if gruppen_opt else ""))
     return ('<noscript><p class="muted">Die Auswahl nach Tageszeit, Wochentag, Abschnitt und Gruppe benötigt JavaScript. Ohne JavaScript zeigt diese Seite '
@@ -658,6 +670,13 @@ def filter_abschnitt(row, daten, sid, namen=None):
             (' Mit „nur trockene Stunden“ fallen Stunden mit Regen weg, dazu die drei Stunden davor und die Stunde danach: Bei Regen erzeugt '
                'das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass in Regenstunden Fahrzeuge fehlen '
                f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). Der Vergleich zeigt, wie stark das die Zahlen bewegt.' if mit_trocken else '') +
+            (' „Ampelphase“ teilt die Fahrzeuge nach ihrer Lage im Umlauf des Ampeltakts (Reiter „Verkehrstaktung“): Die Grünphase ist aus den '
+             'Daten geschätzt, als der Teil des Umlaufs, in dem der schnelle Verkehr mit hoher Rate am Display ankommt; die Signalzeiten selbst '
+             'sind nicht bekannt. „Ohne die ersten 10 und letzten 5 s“ lässt Anfahren und Bremsen am Rand weg. Mit '
+             'einer Ampelphase zählen nur Stunden der Programmzeiten, deren Tag eine Phase hat; zum Vergleich zu denselben Stunden dient „Alle Phasen“. '
+             'Jede Zeitscheibe zählt von einer Stunde nur ihren Anteil am Umlauf; Raten je Stunde gelten darum je Stunde dieser Phase. '
+             'Der Rauschboden ist je Stunde geschätzt; jede Zeitscheibe verliert davon ebenso ihren Anteil. '
+             f'<a href="{REPO}/blob/main/docs/kreuzungen.md#verkehrstaktung">Verfahren</a>.' if mit_ampel else '') +
             ' Die graue Gesamtkurve zeigt alle Fahrzeuge des ganzen Zeitraums, farbig ist die Auswahl, in derselben Höhenskala (Autos / h, bezogen auf alle aufgezeichneten Stunden): '
             'So sieht man, wie viel kleiner oder größer die Auswahl ist.'
             '</p><div class="controls">' + felder +
@@ -1173,6 +1192,53 @@ def stroeme_text(q, osm=None):
             'Tabelle „Kreuzungen im Feld“ im Reiter Allgemein).')
 
 
+UMFELD_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "osm-umfeld.json")
+
+
+@functools.lru_cache(maxsize=None)
+def umfeld_eintraege(pfad=UMFELD_BELEGE):
+    """Kreuzungen um jedes Display aus belege/osm-umfeld.json (ODbL, tools/osm_umfeld.py) nach Ordner; {} ohne Datei."""
+    if not os.path.exists(pfad):
+        return {}
+    with open(pfad, encoding="utf-8") as fh:
+        return {x["standort"]: x for x in json.load(fh)["standorte"]}
+
+
+def umfeld_html(rel, umfeld=None):
+    """Kreuzungen und Einmündungen der Messstraße in der Nähe des geschätzten Standorts, mit Ampel und Wartepflicht laut OpenStreetMap."""
+    x = (umfeld if umfeld is not None else umfeld_eintraege()).get(rel)
+    if not x:
+        return ""
+    kopf = "<h4>Kreuzungen und Einmündungen in der Nähe</h4>"
+    if x.get("lage_zu_ungenau"):
+        return (kopf + f'<p class="muted">Die Lage ist nur auf ±{ganz(x["unsicherheit_m"])} m bekannt. Welche Kreuzungen nahe am Display liegen, '
+                f'lässt sich daraus nicht sagen (erst ab ±100 m).</p>')
+    if x.get("ohne_strasse") or not x.get("messstrasse_gefunden", True):
+        return kopf + '<p class="muted">Die Messstraße ist in OpenStreetMap unter diesem Namen nicht zu finden.</p>'
+    ende = (x.get("messzeit") or [None, None])[1]
+    stand = (f'Stand von OpenStreetMap am {e(iso_de(x["stand_osm"]))}' + (", dem letzten Tag der Messzeit" if x["stand_osm"] == ende else "")
+             if x.get("stand_osm") else "heutiger Stand von OpenStreetMap")
+    fuss = (f'<p class="muted">Bis {ganz(x["radius_m"])} m vom geschätzten Standort (±{ganz(x["unsicherheit_m"])} m); die Entfernung ist nur so genau '
+            f'wie der Standort. {stand}. Ampel: Signalanlage bis 60 m auf einem Arm der Messstraße; „nur über die Querstraße“: Signalanlage nur auf '
+            f'einem Querarm, oft eine Fußgängerampel; „ohne Kreuzung“: Signalanlage auf der Messstraße weiter als 60 m von jeder Kreuzung. Wartepflicht: Stopp- oder Vorfahrt-gewähren-Schild bis 40 m. Unbenannte Zufahrten (Parkplatz, Hof) sind nicht aufgeführt. Was in OpenStreetMap fehlt, fehlt '
+            f'auch hier ({OSM_LIZENZ}, <a href="{REPO}/blob/main/tools/osm_umfeld.py">tools/osm_umfeld.py</a>).</p>')
+    if not x.get("kreuzungen") and not x.get("ampeln_ohne_kreuzung"):
+        return kopf + f'<p>Keine Kreuzung oder Einmündung der Messstraße bis {ganz(x["radius_m"])} m.</p>' + fuss
+    zeilen = []
+    for k in x["kreuzungen"]:
+        name = f'{FORM_TEXT.get(k.get("form"), "Kreuzung")} {", ".join(k["quer"])}'
+        if k.get("abknickend"):
+            name += f' (die Messstraße knickt ab, geradeaus {k["abknickend"]["geradeaus"]})'
+        ampel = ("ja (in OpenStreetMap als Fußgängerampel)" if k.get("fussgaengerampel") else "ja") if k.get("ampel") else             "nur über die Querstraße" if k.get("ampel_quer") else "nein"
+        warte = ", ".join(k.get("wartepflicht") or ()) or "–"
+        zeilen.append(f'<tr><td>{e(name)}</td><td class="num">{ganz(k["entfernung_m"])} m</td><td>{e(ampel)}</td><td>{e(warte)}</td></tr>')
+    for a in x.get("ampeln_ohne_kreuzung") or ():
+        art = "Fußgängerampel" if a.get("fussgaenger") else "Ampel"
+        zeilen.append(f'<tr><td>{art} ohne Kreuzung</td><td class="num">{ganz(a["entfernung_m"])} m</td><td>ja</td><td>–</td></tr>')
+    return (kopf + '<table><thead><tr><th>Kreuzung</th><th>Entfernung</th><th>Ampel</th><th>Wartepflicht</th></tr></thead><tbody>' +
+            "".join(zeilen) + "</tbody></table>" + fuss)
+
+
 LAGE_METHODE_TEXT = {"punkt": "Koordinaten des Masts", "adresse": "Hausnummer", "zwischen_nr": "zwischen zwei Hausnummern", "kreuzung": "Kreuzung",
                 "zwischen_strassen": "Abschnitt zwischen zwei Querstraßen", "strasse": "nur die Straße"}
 
@@ -1207,7 +1273,7 @@ def karte_svg(st, verz, breite=420, hoehe=300):
     return "".join(s)
 
 
-def standort_abschnitt(st, verz):
+def standort_abschnitt(st, verz, rel=None):
     """Geschätzte Lage der Messstelle (metadaten.json, standorte.py) mit Skizze, Unsicherheit und Belegen."""
     art = {"benannt": "ok", "manuell korrigiert": "ok", "berichtet": "mid", "vermutet": "mid", "widersprüchlich": "bad"}.get(st["sicherheit"], "mid")
     lat, lon = st["breite"], st["laenge"]
@@ -1234,6 +1300,8 @@ def standort_abschnitt(st, verz):
     vk = verkehr_text(st)
     if vk:
         t.append("<h4>Verkehrsführung</h4>" + vk)
+    if rel:
+        t.append(umfeld_html(rel))
     t.append(kreuzungen_html(st))
     zeilen = []
     for b in st["belege"]:
@@ -1587,7 +1655,7 @@ def verhaltensgruppen_kurz(vg):
 
 
 REITER = [("allgemein", "Allgemein"), ("verwaltung", "Verwaltung"), ("daten", "Daten"), ("analyse", "Analyse"), ("einschwingen", "Einschwingen"),
-          ("gruppen", "Gruppen"), ("vergleich", "Vergleich"),
+          ("gruppen", "Gruppen"), ("taktung", "Verkehrstaktung"), ("vergleich", "Vergleich"),
           ("gefaehrdung", "Gefährdung"), ("laerm", "Lärm")]
 
 
@@ -1657,6 +1725,21 @@ def standortgruppen(auswertung, metadaten):
     return out
 
 
+def eintrag_ids(messungen, rel):
+    """IDs aller Einträge der Auswahl (Auslesung, eigene und städtische Auswertungen), die zu Auslesungen des Ordners rel gehören."""
+    out = []
+    for m in messungen:
+        if m["rel"] != rel:
+            continue
+        out.append(m["id"])
+        if m.get("einsatz_eintrag"):
+            out.append(m["einsatz_eintrag"]["id"])
+        if m.get("einsatz_daten"):
+            out.append(m["einsatz_daten"]["id"])
+        out += [s["id"] for s in m.get("stadt_eintraege") or ()]
+    return list(dict.fromkeys(out))
+
+
 def allgemein_teil(name, messungen, verz):
     """Reiter Allgemein: nur Fakten über den Standort (Lage, Straße, Tempolimit, Auswertungen, Auslesungen, Quellen)."""
     z = []
@@ -1684,19 +1767,23 @@ def allgemein_teil(name, messungen, verz):
     if fr:
         fakten.append(("Fahrtrichtungen", e(", ".join(fr))))
     z.append('<dl class="facts">' + "".join(f"<dt>{e(k)}</dt><dd>{v}</dd>" for k, v in fakten) + "</dl>")
-    # Lage je Ordner (gleiche Lage nur einmal)
-    gesehen = set()
+    # Lage je Ordner (gleiche Lage nur einmal); mit mehreren Ordnern zeigt seite.js nur die Lage der gewählten Auswertung oder Auslesung
+    bloecke = {}
     for rel in rels:
         st = ((messungen[0]["metadaten"] or {}).get("standorte") or {}).get(rel, {}).get("standort")
         if not st:
             continue
         k = (st["utm32_ost"], st["utm32_nord"], st["unsicherheit_m"])
-        if k in gesehen:
-            continue
-        gesehen.add(k)
+        if k not in bloecke:
+            bloecke[k] = {"rels": [], "st": st, "ids": []}
+        bloecke[k]["rels"].append(rel)
+        bloecke[k]["ids"] += eintrag_ids(messungen, rel)
+    for b in bloecke.values():
+        inhalt = standort_abschnitt(b["st"], verz, b["rels"][0])
         if len(rels) > 1:
-            z.append(f'<p class="muted">Ordner {e(rel)}:</p>')
-        z.append(standort_abschnitt(st, verz))
+            inhalt = (f'<div class="ordner-teil" data-messungen="{e(" ".join(b["ids"]))}"><p class="muted">Ordner {e(", ".join(b["rels"]))}:</p>'
+                      + inhalt + "</div>")
+        z.append(inhalt)
     z.append(auswertungen_tabellen(messungen))
     zeilen = []
     for m in messungen:
@@ -2334,11 +2421,251 @@ LABOR_REITER = {"gruppen"}  # Forschungsstand: nur im Labor-Modus sichtbar (site
 
 def ohne_reiter(m):
     """Reiter, die es fuer diesen Eintrag nicht gibt: Den Vergleich mit der Verwaltung gibt es nur fuer eine staedtische Auswertung mit Zahlen
-    der Verwaltung (Mitteilung); eigene Auswertungen und Auslesungen haben keinen."""
+    der Verwaltung (Mitteilung); eigene Auswertungen und Auslesungen haben keinen. Die Verkehrstaktung gibt es nur fuer eine eigene Auswertung,
+    in der tools/verhalten/ampeltakt.py einen Takt gefunden hat."""
     s = m.get("stadt")
     v = (s or {}).get("verwaltung") or {}
     hat_zahlen = any(v.get(k) is not None for k in ("v85_kmh", "mittel_kmh")) or v.get("fahrzeuge_je_tag")
-    return [] if s and hat_zahlen else ["vergleich"]
+    out = [] if s and hat_zahlen else ["vergleich"]
+    if not takt_abschnitte(eigen_id(m)):
+        out.append("taktung")
+    return out
+
+
+AMPELTAKT_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "ampeltakt.json")
+
+
+@functools.lru_cache(maxsize=None)
+def ampeltakt_eintraege(pfad=AMPELTAKT_BELEGE):
+    """{eigen_id: [Abschnitte mit Takt]} aus belege/ampeltakt.json (tools/verhalten/ampeltakt.py); {} ohne Datei."""
+    if not os.path.exists(pfad):
+        return {}
+    out = collections.defaultdict(list)
+    with open(pfad, encoding="utf-8") as fh:
+        for x in json.load(fh)["abschnitte"]:
+            if x.get("takte"):
+                out[x["eigen_id"]].append(x)
+    return dict(out)
+
+
+def mit_ampelscheiben(zellen, ez):
+    """Zellen einer Auslesung mit den Zeitscheiben ("ampel") der gleichen eigenen Auswertung ez, im Ganzen, je Abschnitt und gehend."""
+    def teil(z, e_):
+        if not e_ or not z:
+            return z
+        z = dict(z)
+        if e_.get("ampel"):
+            z["ampel"] = e_["ampel"]
+        if z.get("abschnitte"):
+            ea = {a.get("nr"): a for a in e_.get("abschnitte") or ()}
+            z["abschnitte"] = [dict(a, ampel=ea[a["nr"]]["ampel"]) if (ea.get(a["nr"]) or {}).get("ampel") else a for a in z["abschnitte"]]
+        return z
+    out = teil(zellen, ez)
+    if out.get("gehend") and ez.get("gehend"):
+        out["gehend"] = teil(out["gehend"], ez["gehend"])
+    return out
+
+
+def eigen_id(m):
+    """Kennung der eigenen Auswertung eines Eintrags: eigener Eintrag (einsatz) oder Auslesung, die mit ihr zusammenfaellt; sonst None."""
+    if m.get("einsatz"):
+        return m["einsatz"]["id"]
+    if m.get("einsatz_daten") and not m.get("einsatz_eintrag") and not m.get("stadt"):
+        return m["einsatz_daten"]["id"]
+    return None
+
+
+def takt_abschnitte(eid, takt=None):
+    return (takt if takt is not None else ampeltakt_eintraege()).get(eid) or [] if eid else []
+
+
+def stunden_text(stunden):
+    """[{tagestyp, stunde}] -> 'werktags 6–8 und 16–19 Uhr; samstags 9–15 Uhr' (Ende ausschliesslich)."""
+    teile = []
+    for typ in ("werktags", "samstags"):
+        hs = sorted(x["stunde"] for x in stunden if x["tagestyp"] == typ)
+        if not hs:
+            continue
+        bloecke, a = [], hs[0]
+        for x, y in zip(hs, hs[1:] + [None]):
+            if y != x + 1:
+                bloecke.append(f"{a}–{x + 1}")
+                a = y
+        teile.append(f'{typ} {" und ".join(bloecke)} Uhr')
+    return "; ".join(teile)
+
+
+def programmstunden(t):
+    """Programmstunden an den Tagen mit Phase (je Tag die Stunden seines Tagestyps): Bezug für 'Fahrzeuge je Stunde' im Phasenbild."""
+    je_typ = collections.Counter(x["tagestyp"] for x in t["stunden"])
+    typ = lambda d: "werktags" if d.weekday() < 5 else "samstags" if d.weekday() == 5 else "sonntags"  # noqa: E731
+    return sum(je_typ[typ(datetime.date.fromisoformat(d))] for d in t["tage"])
+
+
+def phasen_nullpunkt(t, richtung):
+    """Sekunde im Umlauf, die im Phasenbild 0 ist: Beginn des Zeitfensters des schnellen Verkehrs dieser Richtung, sonst der Bezugsrichtung,
+    sonst der Schwerpunkt des schnellen Verkehrs der Bezugsrichtung (0 im Beleg). (Sekunde, Art)"""
+    f = (t.get("fenster") or {}).get(richtung)
+    if f:
+        return f["von_s"], "eigen"
+    fb = (t.get("fenster") or {}).get(t["bezug"])
+    if fb:
+        return fb["von_s"], "bezug"
+    return 0, "schwerpunkt"
+
+
+def phasenbild_svg(t, richtung, breite=560, hoehe=220, mit_fenster=True):
+    """Phasenbild eines Takts: Sekunde im Umlauf (waagerecht, 0 = Beginn des Zeitfensters des schnellen Verkehrs, phasen_nullpunkt) und Tempo
+    (senkrecht); Deckkraft nach der Wurzel der Fahrzeuge je Programmstunde, damit eine Spitze die übrigen Felder nicht verdeckt; gestrichelt das
+    Ende des Zeitfensters."""
+    pr, baender, k, U = t["profil"][richtung], t["baender_kmh"], t["profil_klasse_s"], float(t["umlauf_s"])
+    tage, stunden = len(t["tage"]), programmstunden(t)
+    je_h = tage / stunden * float(t["umlauf_s"]) / 36 if stunden else 0  # Fahrzeuge je 100 Umläufe (eine Stunde hat 3600/Umlauf Umläufe)
+    nb = len(baender)
+    mx = max((max(z) for z in pr), default=0) * je_h or 1
+    l, r, o, u = 44, 10, 10, 34
+    null, _ = phasen_nullpunkt(t, richtung)
+    if (t.get("profil_null_s") or {}).get(richtung) is not None:  # Klassen schon ab dem Nullpunkt gebildet (ampeltakt.py)
+        null = 0
+    sx = (breite - l - r) / U
+    h = (hoehe - o - u) / nb
+    X = lambda s_: l + s_ * sx  # noqa: E731
+    s = [f'<svg class="hist" viewBox="0 0 {breite} {hoehe}" role="img" aria-label="Phasenbild Richtung {richtung}, Umlauf {t["umlauf_s"]} s">']
+    for i, z in enumerate(pr):
+        a0 = (i * k - null) % U
+        a1 = a0 + min(k, U - i * k)
+        stuecke = [(a0, min(a1, U))] + ([(0.0, a1 - U)] if a1 > U else [])  # eine Klasse über das Ende des Umlaufs: zwei Stücke
+        for j, n in enumerate(z):
+            if n <= 0:
+                continue
+            n_h = n * je_h
+            titel = (f'{ganz(round(a0))} bis {ganz(round(a1 % U if a1 > U else a1))} s, {baender[j]}{"–" + str(baender[j + 1]) if j + 1 < nb else "+"} km/h: '
+                     f'{dez(n_h, 1)} Fahrzeuge je 100 Umläufe')
+            for x0, x1 in stuecke:
+                s.append(f'<rect class="hist-ok" x="{X(x0):.1f}" y="{o + (nb - 1 - j) * h:.1f}" width="{(x1 - x0) * sx + 0.3:.1f}" '
+                         f'height="{h + 0.3:.1f}" data-anteil="{n_h / mx:.4f}" fill-opacity="{0.04 + 0.96 * math.sqrt(n_h / mx):.2f}">'
+                         f'<title>{titel}</title></rect>')
+    for j, b_ in enumerate(baender):
+        if j % 2 == 0:
+            s.append(f'<text class="hist-text" x="{l - 4}" y="{o + (nb - j) * h + 4:.1f}" text-anchor="end">{b_}</text>')
+    for sek in range(0, int(U) + 1, 10):
+        s.append(f'<text class="hist-text" x="{X(sek):.1f}" y="{hoehe - u + 16}" text-anchor="middle">{sek}</text>')
+    s.append(f'<text class="hist-text" x="{l + (breite - l - r) / 2:.0f}" y="{hoehe - 4}" text-anchor="middle">Sekunden im Umlauf von '
+             f'{ganz(t["umlauf_s"])} s</text>')
+    s.append(f'<text class="hist-text" x="4" y="{o + 8}">km/h</text>')
+    f = (t.get("fenster") or {}).get(richtung)
+    if f and mit_fenster:
+        s.append(f'<path class="hist-limit" d="M{X(f["laenge_s"]):.1f} {o}V{hoehe - u}"/>')
+    s.append("</svg>")
+    return "".join(s)
+
+
+def taktung_richtung(ab_liste, r, limit_text, mit_ampel=True):
+    """Der Inhalt einer Richtung im Reiter Verkehrstaktung: je Abschnitt und Umlauf das Phasenbild mit Erklärung. Ohne Ampel in der Nähe
+    (mit_ampel False) ist der Takt nur ein zyklisches Muster: kein Zeitfenster, 0 ist der Beginn der Häufung des schnellen Verkehrs."""
+    z = []
+    for ab in ab_liste:
+        if len(ab_liste) > 1:
+            z.append(f'<h3>Abschnitt {ab["abschnitt"]}: {e(iso_de(ab["von"]))} bis {e(iso_de(ab["bis"]))}</h3>')
+        for t in ab["takte"]:
+            z.append(f'<h4>Umlauf {ganz(t["umlauf_s"])} s</h4><p>{e(stunden_text(t["stunden"]))}; Phase an {len(t["tage"])} Tagen bestimmt '
+                     f'(aus der Richtung {e(t["bezug"])}).</p>')
+            if not any(any(x) for x in t["profil"][r]):
+                z.append("<p>Keine Fahrzeuge in dieser Richtung.</p>")
+                continue
+            tz = (t.get("takt_z") or {}).get(r)
+            if tz is not None:
+                z.append(f'<p class="muted">Taktmaß Z dieser Richtung: {dez(tz, 1)} (Median über die Tage; ohne Takt um 1, ab 2 getaktet).</p>')
+            f = t["fenster"].get(r)
+            U = t["umlauf_s"]
+            null, art = phasen_nullpunkt(t, r)
+            if not mit_ampel:
+                tz = (t.get("takt_z") or {}).get(r)
+                eigen = tz is None or tz >= 2
+                txt = ((f'0 ist der Beginn des Abschnitts im Umlauf, in dem der schnelle Verkehr ({limit_text(ab)}) '
+                        f'{"dieser Richtung" if art == "eigen" else "der Richtung " + e(t["bezug"])} gehäuft ankommt; ein Bezugspunkt, '
+                        'kein Signalwechsel. Eine Grünphase gibt es hier nicht, weil laut OpenStreetMap keine Ampel an einer '
+                        'Kreuzung in der Nähe liegt.') + ("" if eigen else
+                       f' Diese Richtung zeigt den Takt nicht selbst (Taktmaß Z {dez(tz, 1)}).'))
+            elif art == "eigen":
+                andere = [x for x in ("kommend", "gehend") if x != r and (t["fenster"].get(x))]
+                bez = ""
+                vs = t.get("versatz_gehend_s")
+                vs = vs if vs and vs["tage"] >= 7 else None  # an wenigen Tagen kein belastbarer Versatz
+                if andere:
+                    d = (t["fenster"][andere[0]]["von_s"] - null) % U
+                    bez = f' Die geschätzte Grünphase der Richtung {andere[0]} beginnt {ganz(d)} s nach der dieser Richtung.'
+                if vs:
+                    bez = (f' Beide Richtungen zeigen den Takt: Der Pulk der Richtung gehend liegt im Mittel {ganz(round(abs(vs["median"])))} s '
+                           f'{"nach" if vs["median"] >= 0 else "vor"} dem der Richtung kommend (an {vs["tage"]} Tagen; die mittlere Hälfte der '
+                           f'Tage liegt in einer Spanne von {dez(vs["iqr"], 1)} s).')
+                un = (f' (± {dez(f["von_unsicher_s"], 1)} s Beginn, ± {dez(f["laenge_unsicher_s"], 1)} s Länge über die Tage)'
+                      if f.get("von_unsicher_s") is not None else "")
+                txt = (f'0 ist der Beginn der geschätzten Grünphase, die gestrichelte Linie ihr Ende nach {f["laenge_s"]} s{un}. Geschätzt ist sie '
+                       f'aus dem schnellen Verkehr dieser Richtung ({limit_text(ab)}) als der Block des Umlaufs, für den „innen eine hohe, außen '
+                       f'eine niedrige Ankunftsrate“ die Ankünfte am besten erklärt; innen kommen '
+                       f'{dez(f["kontrast"], 1) if f.get("kontrast") else "deutlich mehr"}-mal so viele schnelle Fahrzeuge je Sekunde an wie außen. '
+                       f'Bei einer Ampel davor ist das ihre Grün- und Gelbzeit, versetzt um die Fahrzeit bis zum Display. Die Auswahl „Ampelphase“ '
+                       f'im Reiter Analyse zeigt die Grünphase, dieselbe ohne die ersten 10 und letzten 5 s und die Rotphase.{bez}')
+            elif art == "bezug":
+                tz = (t.get("takt_z") or {}).get(r)
+                txt = ((f'Diese Richtung zeigt den Takt nicht selbst (Taktmaß Z {dez(tz, 1)}; ohne Takt liegt es um 1, ab 2 gilt eine Richtung als '
+                        f'getaktet); darum gibt es für sie keine geschätzte Grünphase und keine Auswahl „Ampelphase“. ' if tz is not None and
+                        tz < 2 else 'Für den schnellen Verkehr dieser Richtung ergibt sich keine abgegrenzte Grünphase. ')
+                       + f'0 ist der Beginn der geschätzten Grünphase der Richtung {e(t["bezug"])}.')
+            else:
+                txt = ('Für den schnellen Verkehr ergibt sich keine abgegrenzte Grünphase. 0 ist der Schwerpunkt der Ankunftszeiten des schnellen '
+                       f'Verkehrs der Richtung {e(t["bezug"])}.')
+            z.append(f'<figure class="histfig"><div class="check" hidden><label><input type="checkbox" data-wurzel checked> '
+                     f'Helligkeit nach der Wurzel (kleine Werte sichtbarer; aus: proportional)</label></div>{phasenbild_svg(t, r, mit_fenster=mit_ampel)}'
+                     f'<figcaption class="muted">Jedes Feld zählt, wie viele Fahrzeuge in 100 Umläufen der '
+                     f'Programmzeit in diesen 5 Sekunden des Umlaufs mit diesem Tempo am Display vorbeifahren; je dunkler, desto mehr '
+                     f'(die genaue Zahl steht beim Zeigen auf ein Feld). Der Umlauf wiederholt sich: Nach {ganz(U)} s beginnt er wieder '
+                     f'bei 0. {txt} Wann die Ampel schaltet, ist nicht bekannt; die Uhr des Geräts geht nur auf etwa 10 bis 30 s genau.</figcaption></figure>')
+    return "".join(z)
+
+
+def taktung_teil(m, takt=None, umfeld=None):
+    """Reiter Verkehrstaktung einer eigenen Auswertung (belege/ampeltakt.json): Programme, Phasenbild je Richtung (Auswahl wie bei den anderen
+    Reitern), Zeitfenster, Gang der Uhr. Beschreibt den Takt in den Daten; woher er kommt, sagt er nicht."""
+    abschnitte = takt_abschnitte(eigen_id(m), takt)
+    if not abschnitte:
+        return None
+    z = ['<p>Viele Ampeln fahren feste Signalprogramme: Der Umlauf ist eine ganze Zahl von Sekunden, und er liegt jeden Tag zur selben '
+         'Uhrzeit. Dann kommt der Verkehr gebündelt, im selben Takt. Diese Auswertung zeigt einen solchen Takt. Woher er kommt, sagt das nicht: '
+         'Er kann von einer Ampel nahe am Display stammen oder von einer weiter entfernten, deren Pulks bis hierher reichen.</p>']
+    u = (umfeld if umfeld is not None else umfeld_eintraege()).get(m.get("rel"))
+    mit_ampel = bool(u and any(k.get("ampel") for k in u.get("kreuzungen") or ()))
+    if u and u.get("lage_zu_ungenau"):
+        z.append(f'<p class="muted">Ob eine Ampel in der Nähe liegt, ist offen: Die Lage ist nur auf ±{ganz(u["unsicherheit_m"])} m bekannt.</p>')
+    elif u:
+        amp = [k for k in u.get("kreuzungen") or () if k.get("ampel")]
+        z.append('<p class="muted">Laut OpenStreetMap ' + (
+            "Ampel bis " + ganz(u["radius_m"]) + " m: " + ", ".join(f'{FORM_TEXT.get(k.get("form"), "Kreuzung")} {e(", ".join(k["quer"]))} '
+                                                               f'({ganz(k["entfernung_m"])} m)' for k in amp)
+            if amp else f'keine Ampel an einer Kreuzung der Messstraße bis {ganz(u["radius_m"])} m') + " (Reiter Allgemein, Lage).</p>")
+
+    def limit_text(ab):
+        return f'ab {ganz(round(max(20, 0.6 * (ab.get("limit") or 0))))} km/h'
+    mit = [(r, titel) for r, titel in SEITEN if any(any(any(x) for x in t["profil"][r]) for ab in abschnitte for t in ab["takte"])]
+    if len(mit) > 1:  # Auswahl der Richtung wie in den anderen Reitern (seite.js)
+        sid = f'{m["id"]}-taktung-seite'
+        z.append(f'<div class="controls" data-seitenwahl hidden><div><label for="{e(sid)}">Richtung</label><select id="{e(sid)}">'
+                 + "".join(f'<option value="{v}">{e(t_)}</option>' for v, t_ in SEITEN) + '</select></div></div>')
+        for r, titel in mit:
+            z.append(f'<div data-seite="{r}"><p class="muted seite-titel" data-ohne-skript>{e(titel)}</p>'
+                     + (f'<p class="notice" role="note">{e(GEHEND_TEXT)}</p>' if r == "gehend" else "")
+                     + taktung_richtung(abschnitte, r, limit_text, mit_ampel) + '</div>')
+    else:
+        z.append(taktung_richtung(abschnitte, "kommend", limit_text, mit_ampel))
+    gang = [g for ab in abschnitte for g in ab.get("gang") or ()]
+    if gang:
+        z.append('<p class="muted">Gang der Geräteuhr aus diesem Takt: ' + "; ".join(
+            f'{e(iso_de(g["von"]))} bis {e(iso_de(g["bis"]))}: {dez(g["gang_s_je_tag"], 2)} s je Tag' for g in gang) + '.</p>')
+    z.append(f'<p class="muted">Verfahren: <a href="{REPO}/blob/main/docs/kreuzungen.md#verkehrstaktung">docs/kreuzungen.md</a> (Abschnitt '
+             f'„Verkehrstaktung“), <a href="{REPO}/blob/main/tools/verhalten/ampeltakt.py">tools/verhalten/ampeltakt.py</a>. Gezählt sind nur die '
+             'Stunden des jeweiligen Programms, an Tagen mit bestimmter Phase; der Rauschboden ist im Phasenbild nicht abgezogen.</p>')
+    return "".join(z)
 
 
 def reiter_html(reiter_id, titel, teile, messungen):
@@ -2438,6 +2765,8 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
         if m.get("einsatz_eintrag") or m.get("stadt") else zwei_seiten(m, "gruppen", lambda x, sid: gruppen_teil(x, vg))), alle)
                  .replace("<h2>Verhaltensgruppen</h2>", "<h2>Verhaltensgruppen</h2>" + (gruppen_einleitung() if vg else ""), 1)
                  .replace("</section>", standort_gruppen(vg, slug, messungen) + "</section>"))
+    if "taktung" not in keiner:
+        teile.append(reiter_html("taktung", "Verkehrstaktung", taktung_teil, alle))
     if "vergleich" not in keiner:
         teile.append(reiter_html("vergleich", "Vergleich mit der Verwaltung", lambda m: (
             None if "vergleich" in ohne_reiter(m) else vergleich_teil(m["row"], {"verwaltung": [m["stadt"]["verwaltung"]],
@@ -2622,6 +2951,8 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
                         m["zellen"]["abschnitte"] = [dict(d, verhalten=vz[d["nr"]]) if d["nr"] in vz else d for d in m["zellen"]["abschnitte"]]
                     elif vz.get(1):
                         m["zellen"]["verhalten"] = vz[1]
+            if x and not m.get("einsatz_eintrag") and m["zellen"]:  # eigene Auswertung = Auslesung: ihre Zeitscheiben nach dem Ampeltakt
+                m["zellen"] = mit_ampelscheiben(m["zellen"], ein_zellen.get(x["id"]) or {})
         with open(os.path.join(ziel, "standorte", slug + ".html"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(standortseite(name, messungen, verz, gleich, vg, slug, index, brueche))
         seiten[slug] = rels

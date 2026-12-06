@@ -177,6 +177,29 @@ class FilterJs(unittest.TestCase):
         self.assertEqual(out["c"], [False, True, False])  # ohne Wetterauswahl alles wie bisher
         self.assertIn("Nur trockene Stunden: 2 von", out["html"])
 
+    def test_ampelphase(self):
+        """Die Auswahl 'Ampelphase' nimmt die Zellen der Zeitscheibe (auch nur trocken), ohne Rauschboden und Verhaltensgruppen."""
+        daten = mit_verhalten(self.daten)
+        daten["trocken"] = {"tage": {"0|7": 2}, "z": {"0|7": [30, 4]}, "r": {}}
+        daten["ampel"] = {"kern": {"tage": {"0|7": 3}, "z": {"0|7": [45, 2]}, "r": {},
+                                      "trocken": {"tage": {"0|7": 1}, "z": {"0|7": [45, 1]}, "r": {}}}}
+        skript = ("const f=require(process.argv[1]); const d=JSON.parse(require('fs').readFileSync(process.argv[2],'utf8'));"
+                  "const a=f.datenFuer(d,'alle','alle','kern'), b=f.datenFuer(d,'alle','trocken','kern'), c=f.datenFuer(d,'alle','alle','rot'),"
+                  " n=f.datenFuer(d,'alle','alle','alle');"
+                  "console.log(JSON.stringify({a:[a.z,a.tage,a.r,a.verhalten], b:[b.z,b.tage], c:[c.z,c.tage], n:[!!n.ampel===!!d.ampel, !!n.verhalten],"
+                  " html: f.ergebnisHtml(a,{zeit:'alle',tage:'alle',gruppe:'alle'})}));")
+        with tempfile.TemporaryDirectory() as t:
+            p = os.path.join(t, "d.json")
+            with open(p, "w", encoding="utf-8") as fh:
+                json.dump(daten, fh)
+            out = json.loads(subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js"), p], stdout=subprocess.PIPE, check=True,
+                                            timeout=60).stdout.decode("utf-8"))
+        self.assertEqual(out["a"], [{"0|7": [45, 2]}, {"0|7": 3}, {}, None])  # r der Scheibe (hier leer)
+        self.assertEqual(out["b"], [{"0|7": [45, 1]}, {"0|7": 1}])
+        self.assertEqual(out["c"], [{}, {}])  # Scheibe ohne Zellen: leer
+        self.assertEqual(out["n"], [True, True])  # 'alle' wie bisher
+        self.assertIn("Ampelphase: nur Stunden", out["html"])
+
     def test_rauschboden(self):
         """Der Rauschboden zeigt alle aufgezeichneten Fahrten grau und nur den herausgerechneten Rauschboden farbig."""
         daten = copy.deepcopy(self.daten)

@@ -62,16 +62,21 @@ def _post(q):
             time.sleep(20 * (versuch + 1))
 
 
-def abfragen(punkt, radius):
+def _kopf(datum=None):
+    """Kopf einer Overpass-Abfrage; mit datum (JJJJ-MM-TT) der Stand von OpenStreetMap an diesem Tag."""
+    return '[out:json][timeout:90]' + (f'[date:"{datum}T00:00:00Z"]' if datum else '') + ';'
+
+
+def abfragen(punkt, radius, datum=None):
     d_b, d_l = (radius + 300) / 110540, (radius + 300) / (111320 * math.cos(math.radians(punkt[0])))
-    return _post(f'[out:json][timeout:60];way({punkt[0] - d_b},{punkt[1] - d_l},{punkt[0] + d_b},{punkt[1] + d_l})["highway"];out meta geom;')
+    return _post(f'{_kopf(datum)}way({punkt[0] - d_b},{punkt[1] - d_l},{punkt[0] + d_b},{punkt[1] + d_l})["highway"];out meta geom;')
 
 
-def knoten_abfragen(punkt, radius):
+def knoten_abfragen(punkt, radius, datum=None):
     """Ampeln und Vorfahrtschilder im selben Ausschnitt wie abfragen()."""
     d_b, d_l = (radius + 300) / 110540, (radius + 300) / (111320 * math.cos(math.radians(punkt[0])))
     bb = f'{punkt[0] - d_b},{punkt[1] - d_l},{punkt[0] + d_b},{punkt[1] + d_l}'
-    return _post(f'[out:json][timeout:60];(node({bb})["highway"~"^(traffic_signals|stop|give_way)$"];node({bb})["crossing"="traffic_signals"];);out;')
+    return _post(f'{_kopf(datum)}(node({bb})["highway"~"^(traffic_signals|stop|give_way)$"];node({bb})["crossing"="traffic_signals"];);out meta;')
 
 
 def knoten_meta(ids):
@@ -258,6 +263,12 @@ def regelung(k, arme_, knoten, wege):
     return sorted(set(signale))
 
 
+def nur_zufahrt(arme_, strasse):
+    """Alle Arme außer der Messstraße sind unbenannte Zufahrten (highway=service: Parkplatz, Hof, Tankstelle)."""
+    quer = [a for a in arme_ if a["name"] != strasse]
+    return bool(quer) and all(a["art"] == "service" and a["name"].startswith("(ohne Namen") for a in quer)
+
+
 def kreuzungen(wege, punkt, strasse, radius, blick=None, knoten=()):
     """Kreuzungen der Messstraße im Umkreis radius um den Standort; knoten: Ampeln und Schilder aus knoten_abfragen() (sonst ohne Regelung)."""
     haupt = [w for w in wege if w.get("tags", {}).get("name") == strasse]
@@ -276,10 +287,11 @@ def kreuzungen(wege, punkt, strasse, radius, blick=None, knoten=()):
             kand[n] = (k, al, {w["id"] for w in wege if n in w["nodes"]})
     out = []
     gruppen = [(g, (sum(kand[n][0][0] for n in g) / len(g), sum(kand[n][0][1] for n in g) / len(g))) for g in _gruppen(kand, wege, strasse)]
-    eigene = {}  # Ampeln und Schilder: jeweils nur für die nächste Kreuzung
+    eigene = {}  # Ampeln und Schilder: jeweils nur für die nächste Kreuzung mit einer Querstraße (nicht für reine Zufahrten)
+    echte = [i for i, (g, _k) in enumerate(gruppen) if not nur_zufahrt(_arme_der_gruppe(g, kand), strasse)]
     for n in knoten:
-        if gruppen:
-            g = min(range(len(gruppen)), key=lambda i: math.hypot(*meter(gruppen[i][1], (n["lat"], n["lon"]))))
+        if echte:
+            g = min(echte, key=lambda i: math.hypot(*meter(gruppen[i][1], (n["lat"], n["lon"]))))
             eigene.setdefault(g, []).append(n)
     for gi, (gruppe, k) in enumerate(gruppen):
         dist = math.hypot(*meter(punkt, k))

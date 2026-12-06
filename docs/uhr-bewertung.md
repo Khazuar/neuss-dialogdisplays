@@ -104,7 +104,7 @@ Sommerzeit. Ändert sich die Phase von Tag zu Tag gleichmäßig, ist das der Gan
 
 `tools/verhalten/ampeltakt.py` sucht in jedem Abschnitt einer eigenen Auswertung den Umlauf (ganzzahlig, 50 bis 150 s, je
 Richtung, Tagestyp und Stunde) und schätzt je DSD-Datei den Gang in Sekunden je Tag (negativ: Die Uhr geht nach). Ergebnis
-in `belege/uhr-gang.json`, lesbar in den `uhr-analyse.md` unter „Gang der Uhr (Ampeltakt)“. Der Gang wird nur berichtet und
+in `belege/ampeltakt.json`, lesbar in den `uhr-analyse.md` unter „Gang der Uhr (Ampeltakt)“. Der Gang wird nur berichtet und
 nicht angewendet; er macht über eine Messung von drei Monaten wenige Minuten aus.
 
 - **Der Gang gehört zum Gerät.** Dasselbe Gerät zeigt an verschiedenen Ampeln und in verschiedenen Jahren fast denselben Gang,
@@ -154,7 +154,7 @@ PYPDF_PFAD=<Ordner mit pypdf> python3 -I tools/ris_auswerten.py ris_roh . belege
 # Urteile berechnen: belege/uhr-bewertung.json und <Standortordner>/uhr-analyse.md
 python3 -I uhr_belege.py .
 
-# Gang der Uhr aus dem Ampeltakt (numpy, Ortszeit der Pipeline; ca. 12 Minuten): belege/uhr-gang.json, danach uhr_belege.py erneut
+# Gang der Uhr aus dem Ampeltakt (numpy, Ortszeit der Pipeline; ca. 12 Minuten): belege/ampeltakt.json, danach uhr_belege.py erneut
 NUMPY_PFAD=... python3 -I tools/verhalten/ampeltakt.py --auswertung _vorschau/auswertung.json
 ```
 

@@ -16,6 +16,17 @@
   var reiter = knoepfe.length ? knoepfe[0].getAttribute("data-ziel") : null;
   var messung = messwahl ? messwahl.value : null;
   var seitenwahlen = d.querySelectorAll("[data-seitenwahl]");
+  var wurzeln = d.querySelectorAll("input[data-wurzel]");  // Phasenbild: Helligkeit nach der Wurzel oder proportional
+  for (i = 0; i < wurzeln.length; i++) {
+    wurzeln[i].closest(".check").hidden = false;  // ohne JavaScript bleibt die Checkbox verborgen
+    wurzeln[i].addEventListener("change", function () {
+      var felder = this.closest("figure").querySelectorAll("rect[data-anteil]"), w = this.checked;
+      for (var j = 0; j < felder.length; j++) {
+        var a = parseFloat(felder[j].getAttribute("data-anteil"));
+        felder[j].setAttribute("fill-opacity", (0.04 + 0.96 * (w ? Math.sqrt(a) : a)).toFixed(2));
+      }
+    });
+  }
   var seite = "kommend";  // "kommend" (auf das Display zu, sieht die Anzeige) oder "gehend" (vom Display weg)
   var i;
 
@@ -50,6 +61,8 @@
         if (teile[i].classList.contains("messung-teil")) { teile[i].hidden = teile[i].getAttribute("data-messung") !== messung; }
       }
       messwahl.value = messung;
+      var ordner = d.querySelectorAll("[data-messungen]");  // Teile eines Ordners (Lage im Reiter Allgemein): nur zur gewählten Auswahl
+      for (i = 0; i < ordner.length; i++) { ordner[i].hidden = (ordner[i].getAttribute("data-messungen") || "").split(" ").indexOf(messung) < 0; }
     }
     for (i = 0; i < seitenwahlen.length; i++) {
       var w = seitenwahlen[i], bloecke = w.parentNode.querySelectorAll(":scope > [data-seite]");

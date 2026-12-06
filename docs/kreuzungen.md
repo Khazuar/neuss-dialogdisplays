@@ -200,13 +200,65 @@ Gegenphase einer Ampel. Über 1 fährt es mit ihm. Ohne Kreuzung liegt der Wert 
 ein Fahrzeug einige Sekunden im Feld ist und langsame Ziele verdeckt. Welcher Strom ein Band füllt, sagt das Maß nicht; das bleibt eine
 Deutung mit Geometrie und Tempo der beteiligten Straßen.
 
+## Kreuzungen in der Nähe
+
+Der Abschnitt „Lage“ im Reiter „Allgemein“ nennt die Kreuzungen und Einmündungen der Messstraße bis 150 m vom geschätzten Standort, mit
+Entfernung, Ampel und Wartepflicht (`tools/osm_umfeld.py`, `belege/osm-umfeld.json`, ODbL). Grundlage ist OpenStreetMap, keine Beobachtung
+vor Ort: Fehlt dort eine Ampel oder ein Schild, fehlt es auch hier. Der Stand steht je Standort dabei; für einen Teil der Standorte ist es der
+letzte Tag der Messzeit (Overpass-Abfrage mit Datum), sonst der Tag der Abfrage, weil Kreuzungen und Ampeln sich selten ändern.
+Einmündungen, deren Querarme nur unbenannte Zufahrten sind (Parkplatz, Hof), fehlen; sie bekommen auch keine Ampel und kein Schild
+zugeordnet. Signalanlagen auf der Messstraße weiter als 60 m von jeder Kreuzung stehen als „Ampel ohne Kreuzung“ dabei (meist Fußgängerampeln,
+oft auf Anforderung; einen festen Takt erzeugen sie selten). Sind alle Signale einer Kreuzung in OpenStreetMap als Fußgängerampel
+eingetragen (`traffic_signals=pedestrian_crossing`), steht das dabei. Ist die Lage eines Standorts ungenauer als
+±100 m, steht dort keine Liste, weil Entfernungen dann nichts aussagen.
+
+## Verkehrstaktung
+
+Viele Ampeln in Neuss fahren feste Signalprogramme mit ganzzahligem Umlauf (oft 85 s oder 95 s), ausgerichtet nach der Tageszeit:
+Gerechnet in Sekunden ab Mitternacht modulo Umlauf, kommt der Pulk jeden Tag zur selben Phase. `tools/verhalten/ampeltakt.py` sucht je
+Abschnitt einer eigenen Auswertung, Tagestyp und Stunde diesen Umlauf (Programmplan), bestimmt je Tag die Phase aus diesem und den
+benachbarten Tagen (die Geräteuhr hat einen Gang von einigen Sekunden je Tag, [uhr-bewertung.md](uhr-bewertung.md)) und zählt die Fahrzeuge
+je Richtung nach Lage im Umlauf und Tempo (Phasenbild, Reiter „Verkehrstaktung“). Ein Takt sagt nicht, woher er kommt: Er kann von einer
+Ampel in der Nähe stammen oder von einer weiter entfernten, deren Pulks bis zum Display zusammenbleiben.
+
+**Je Richtung.** Der Programmplan nimmt je Stunde den Umlauf der Richtung mit dem stärksten Takt; die Phase je Tag kommt aus dieser
+Bezugsrichtung. Ob die andere Richtung den Takt selbst zeigt, sagt das Taktmaß Z je Richtung (Median über die Tage in den Programmstunden;
+ohne Takt um 1): Erst ab Z = 2 gilt eine Richtung als getaktet. Liegt ein Abschnitt zwischen zwei Ampeln, müssen die beiden Richtungen nicht
+denselben Takt zeigen. Zeigen beide ihn, steht der Versatz ihrer Pulks dabei (Median über die Tage, mit der Spanne der mittleren Hälfte).
+
+**Geschätzte Grünphase.** Ein Takt ist zunächst nur ein zyklisches Muster des Verkehrs. Eine Grünphase gibt es nur, wo laut
+`belege/osm-umfeld.json` eine Ampel an einer Kreuzung der Messstraße in der Nähe liegt und die Richtung selbst getaktet ist. Geschätzt wird
+sie aus den Ankünften des schnellen Verkehrs dieser Richtung (ab 60 % des Tempolimits, mindestens 20 km/h) mit einem Stufenmodell: Gesucht
+ist der zusammenhängende Block des Umlaufs (15 bis 85 % lang), für den die Annahme „innen eine konstante hohe, außen eine konstante niedrige
+Ankunftsrate“ die Ankünfte am besten erklärt (größte Poisson-Likelihood, sekundengenau). Eine Schwelle wie „halbe Höhe“ braucht das nicht.
+Die Rate innen muss mindestens das 1,5-Fache der Rate außen sein. Wie genau Beginn und Länge bestimmt sind, zeigt der Vergleich über die
+Tage: 100 Ziehungen der Tage mit Zurücklegen, Standardabweichung von Beginn und Länge. Bei einer Ampel davor entspricht der Block ihrer
+Grün- und Gelbzeit, versetzt um die Fahrzeit bis zum Display; die Signalzeiten selbst sind nicht bekannt. Eigene Beobachtungen der
+Grünzeiten (Stoppuhr) oder Angaben der Stadt könnten die Schätzung prüfen; dafür genügen Dauern, die Geräteuhr spielt keine Rolle.
+
+**Phasenbild.** Fahrzeuge je Programmstunde nach Sekunde im Umlauf (5-s-Klassen) und Tempo. Die Klassen beginnen bei der geschätzten
+Grünphase der Richtung, sonst bei der der Bezugsrichtung: 0 ist ihr Beginn, die gestrichelte Linie ihr Ende. Die Felder zählen Fahrzeuge je
+100 Umläufe. Ohne Ampel ist 0 nur der Beginn der Häufung des
+schnellen Verkehrs. Die Helligkeit folgt der Wurzel der Anzahl (umschaltbar), damit eine einzelne Spitze die übrigen Felder nicht verdeckt.
+
+**Ampelphase.** Hat eine Richtung eine geschätzte Grünphase, teilt `ampelphasen.py` ihre Fahrzeuge ein: Grünphase, dieselbe ohne die
+ersten 10 und die letzten 5 Sekunden (Anfahren aus dem Stand, Bremsen am Ende, Abbieger, die dann keinen Gegenverkehr mehr haben) und
+Rotphase (außerhalb der geschätzten Grünphase). Die Auswahl „Ampelphase“ im Reiter „Analyse“ zeigt Kennzahlen und Verteilung je Scheibe,
+kombinierbar mit Tageszeit, Tagen, Wetter und Abschnitt. Es zählen nur vollständig aufgezeichnete Stunden der Programmzeiten, deren Tag eine
+Phase hat; „Alle Phasen“ zeigt dieselben Stunden ohne Teilung und ist die Vergleichsgröße, nicht „Alle Fahrzeuge“. Jede Scheibe zählt von
+einer Stunde nur ihren Anteil am Umlauf (eine Grünphase von 40 s bei 85 s Umlauf: 40/85 Stunde); Raten je Stunde gelten darum je Stunde
+dieser Phase und sind zwischen den Scheiben vergleichbar. Die Scheiben teilen einzelne Fahrzeuge zu, der Rauschboden ist aber eine
+Schätzung je Stunde und km/h ([rauschen.md](rauschen.md)). Phantome folgen keiner Ampel; darum verliert jede Scheibe von ihm ihren Anteil am
+Umlauf, höchstens so viel, wie sie in der Zelle hat. Das ist eine Annahme: Regen- oder Störungsphantome, die mit dem Verkehr kommen, würden
+so falsch verteilt.
+
 ## Werkzeug
 
 `tools/osm_kreuzungen.py` sucht die Kreuzungen einer Messstraße um einen Standort, bestimmt Arme, Seiten und Einbahnregeln und gibt je
 Richtung die möglichen Ströme mit Zufluss und Abfluss aus. Getrennte Richtungsfahrbahnen (zwei Knoten bis 40 m auseinander, durch die
 Querstraße verbunden) ergeben eine Kreuzung; die beiden Einbahn-Fahrbahnen einer Straße sind dann ein Arm. Dazu nennt es Ampeln (Signalanlage
 bis 60 m auf einem Arm der Messstraße; eine Signalanlage nur an der Querstraße steht getrennt als `ampel_quer`; jede Anlage und jedes
-Schild zählt nur zur nächsten Kreuzung), Wartepflicht (Stopp- oder Vorfahrt-gewähren-Schild bis 40 m) und eine abknickende Messstraße (geradeaus geht es in
+Schild zählt nur zur nächsten Kreuzung, die eine Querstraße hat, nicht zu einer reinen Grundstückszufahrt), Wartepflicht (Stopp- oder Vorfahrt-gewähren-Schild bis 40 m) und eine abknickende Messstraße (geradeaus geht es in
 eine andere Straße; ob sie Vorfahrt hat, steht in OpenStreetMap oft nicht). Mit `--blick` (Blickrichtung des Displays in Grad) sagt es auch, ob eine Kreuzung im
 Feld liegt (Fall 1) oder dahinter (Fall 2); ohne Blickrichtung nennt es beide Fälle. Die Entfernung ist nur so gut wie der Standort des
 Displays ([standorte.md](standorte.md)). Übernommene Ergebnisse stehen in `belege/osm.json` (ODbL); `tools/osm_belege.py` hält fest, welche Version der

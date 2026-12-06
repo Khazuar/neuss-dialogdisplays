@@ -46,7 +46,10 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   heute, Änderungen der Verkehrsführung)
 - `tools/osm_kreuzungen.py` – Kreuzungen einer Messstraße aus OpenStreetMap (Entfernung und Winkel zum Display, Ströme je Richtung nach
   `docs/kreuzungen.md`, Ampeln, Wartepflicht, abknickende Messstraße, getrennte Richtungsfahrbahnen), Hilfe für Standorthinweise
-- `tools/verhalten/ampeltakt.py` – Ampeltakt fester Signalprogramme je Abschnitt und Gang der Geräteuhr je Datei (`belege/uhr-gang.json`)
+- `tools/osm_umfeld.py` – Kreuzungen und Einmündungen bis 150 m um jedes genau genug bekannte Display, Stand OpenStreetMap zur Messzeit
+  (`belege/osm-umfeld.json`, ODbL; Abschnitt „Lage“ der Detailseite)
+- `tools/verhalten/ampeltakt.py` – Ampeltakt fester Signalprogramme je Abschnitt (Programmplan, Phase je Tag, Phasenbild, Zeitfenster) und
+  Gang der Geräteuhr je Datei (`belege/ampeltakt.json`; Reiter „Verkehrstaktung“)
 - `tools/verhalten/takt.py` – zeitliche Muster auf die Sekunde je Abschnitt: Ampeltakt und wie langsame Werte zum schnellen Verkehr liegen
   (`docs/kreuzungen.md`, Abschnitt „Zeitliche Muster“)
 - `tools/ort_hausnummer.py` – bildet Ortsangaben ohne Hausnummer („Höhe Kita“, „Ortseinfahrt“) über OpenStreetMap auf die Hausnummern der
@@ -77,6 +80,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `kalender.py` – Schulferien und Feiertage in NRW
 - `verhalten.py` – Verhaltensgruppen je Abschnitt (Modell, Placebo, Stadt-Vorlagen; braucht numpy, rechnet jeden Abschnitt einzeln mit Zwischenspeicher);
   `einsaetze.py` – ordnet die Brüche zu und bildet die eigenen und städtischen Auswertungen (`einsaetze.json`, `brueche.html`);
+  `ampelphasen.py` – Zeitscheiben nach dem Ampeltakt für die Auswahl „Ampelphase“ (`belege/ampeltakt.json`, `belege/osm-umfeld.json`);
   `stadtgruppen.py` – fasst sie zu Gruppen je Standort (MS) und der Stadt (S) zusammen, vergibt Namen aus dem Register und schreibt `verhaltensgruppen.json`
 - `tools/verhalten/` – Forschungsskripte der Verhaltensanalyse (brauchen numpy, nicht Teil der Auswertung)
 - `bruch.py` – erkennt Brüche in der Reihe einer Datei (Verhalten des Verkehrs ändert sich dauerhaft) und zerlegt sie in Abschnitte mit Begründung und Wahrscheinlichkeit; `dsd2csv.py` wertet jeden Abschnitt einzeln aus (YAML-Block `abschnitte`)
@@ -190,7 +194,7 @@ In diesem Repository gelten fünf Lizenzen:
 
 | Was | Lizenz |
 |-----|--------|
-| Software: `dsd2csv.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, Tests, `tools/`, `site/`, `.github/` | [MIT](LICENSE) |
+| Software: `dsd2csv.py`, `ampelphasen.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, Tests, `tools/`, `site/`, `.github/` | [MIT](LICENSE) |
 | Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json`, `belege/zaehlstellen.json` und `belege/osm.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
 | Wetterdaten: `belege/wetter.json` (Daten des Deutschen Wetterdienstes, ausgewählt, auf Ortszeit-Tage umgerechnet und zusammengefasst) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), **Quelle: Deutscher Wetterdienst** |
 | Angaben aus OpenStreetMap: `belege/osm.json` (Verkehrsführung und Kreuzungen an den Messstellen, mit Versionen der OSM-Elemente) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **© OpenStreetMap-Mitwirkende** |

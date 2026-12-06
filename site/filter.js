@@ -249,6 +249,11 @@
       html += '<p class="muted">Nur trockene Stunden: ' + de(basis.stunden, 0) + ' von ' + de(alleStunden, 0) + ' vollständig aufgezeichneten Stunden der Auswahl' +
         (alleStunden ? ' (' + de(100 * basis.stunden / alleStunden, 0) + ' %)' : '') + '.</p>';
     }
+    if (daten.ampel) {  // Zeitscheibe nach dem Ampeltakt
+      html += '<p class="muted">Ampelphase: nur Stunden der Programmzeiten des Takts, deren Tag eine Phase hat (Reiter „Verkehrstaktung“). ' +
+        'Jede Zeitscheibe zählt von einer Stunde nur ihren Anteil am Umlauf, hier zusammen ' + de(basis.stunden, 0) + ' Stunden: Raten je Stunde ' +
+        'gelten je Stunde dieser Phase und sind zwischen den Scheiben vergleichbar. Vom Rauschboden verliert jede Scheibe ebenso ihren Anteil.</p>';
+    }
     if (limit && kz.v85 - limit >= 5) {
       html += '<p class="muted">V85 gefärbt nach den Stufen der Verwaltung (V85 über dem Tempolimit): +5 bis +8 km/h gelb (unkritisch), +9 bis +10 orange ' +
         '(noch akzeptabel), ab +11 rot; bis +4 gilt als unauffällig.</p>';
@@ -300,7 +305,7 @@
 
   // Daten fuer die Auswahl: ganzer Zeitraum oder ein Abschnitt (eigene Zellen und Gruppen, gleiches Tempolimit), auf Wunsch nur die trockenen
   // Stunden (eigene Zellen "trocken", dsd2csv.py). Die Verhaltensgruppen gelten fuer alle Stunden und entfallen dann.
-  function datenFuer(daten, nr, wetter) {
+  function datenFuer(daten, nr, wetter, ampel) {
     var quelle = daten, d = {}, i, k;
     if (nr && nr !== "alle" && daten.abschnitte) {
       for (i = 0; i < daten.abschnitte.length; i++) {
@@ -317,6 +322,15 @@
       d.r = quelle.trocken.r;
       d.verhalten = null;
     }
+    if (ampel && ampel !== "alle") {  // Zeitscheibe nach dem Ampeltakt: einzelne Fahrzeuge, ohne Rauschboden, nur Programmstunden mit Phase
+      var sch = (quelle.ampel || {})[ampel] || { tage: {}, z: {} }, x = (wetter === "trocken" && quelle.trocken) ? (sch.trocken || { tage: {}, z: {} }) : sch;
+      d.tageAlle = null;
+      d.tage = x.tage;
+      d.z = x.z;
+      d.r = x.r || {};
+      d.verhalten = null;
+      d.ampel = ampel;
+    }
     return d;
   }
 
@@ -329,6 +343,7 @@
     var abWahl = abschnitt.querySelector('select[data-feld="abschnitt"]'), grWahl = abschnitt.querySelector('select[data-feld="gruppe"]');
     var abInfo = abschnitt.querySelector(".filter-abschnitt-info"), aktivNr = null;
     var wetterWahl = abschnitt.querySelector('select[data-feld="wetter"]');
+    var ampelWahl = abschnitt.querySelector('select[data-feld="ampel"]');
     var isolWahl = abschnitt.querySelector('input[data-isoliert]');
     function gruppenOptionen(d) {  // die Verhaltensgruppen gehoeren zum Abschnitt (bei einem Abschnitt auch zum ganzen Zeitraum)
       if (!grWahl) { return; }
@@ -354,9 +369,10 @@
     }
     function zeichnen() {
       var nr = abWahl ? abWahl.value : null, wetter = wetterWahl ? wetterWahl.value : "alle";
-      var d = datenFuer(daten, nr, wetter);
-      if (nr + "|" + wetter !== aktivNr) {  // Abschnitt oder Wetter gewechselt: andere Gruppen (ohne Verhaltensgruppen bei nur trockenen Stunden)
-        aktivNr = nr + "|" + wetter;
+      var ampel = ampelWahl ? ampelWahl.value : "alle";
+      var d = datenFuer(daten, nr, wetter, ampel);
+      if (nr + "|" + wetter + "|" + ampel !== aktivNr) {  // Abschnitt, Wetter oder Ampelphase gewechselt: andere Gruppen (Verhaltensgruppen nur für alle Stunden)
+        aktivNr = nr + "|" + wetter + "|" + ampel;
         gruppenOptionen(d);
         if (abInfo) {
           abInfo.textContent = !d.von ? "Ganzer Zeitraum." +

@@ -41,6 +41,8 @@ jobs:
         run: python -I dsd2csv.py . -o _site --keine-csv --cache .zwischenspeicher --jobs 4 --aggregat _aggregat
       - name: Bewegungen erkennen, Einsaetze bilden, Brueche erklaeren
         run: python -I einsaetze.py --auswertung _site/auswertung.json --aggregat _aggregat --cache .zwischenspeicher --jobs 4
+      - name: Zeitscheiben nach dem Ampeltakt (Auswahl Ampelphase)
+        run: python -I ampelphasen.py --auswertung _site/auswertung.json --aggregat _aggregat --cache .zwischenspeicher
       - name: Bereinigte Daten als CSV (Kennzahlen, Tage, Stunden)
         run: python -I daten_bauen.py --auswertung _site/auswertung.json --aggregat _aggregat --ziel _site/daten
       - name: Verhaltensgruppen auf Standort- und Stadtebene

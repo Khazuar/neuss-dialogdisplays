@@ -118,6 +118,14 @@ class Netz(unittest.TestCase):
         self.assertEqual(k["ampel"], [])
         self.assertEqual(k["ampel_quer"], [32])
 
+    def test_zufahrt_bekommt_keine_ampel(self):
+        """Fußgängerampel bei y=60 an einer Parkplatzzufahrt (y=55); die Kreuzung Q liegt bei y=110: die Ampel gehört zu Q (bis 60 m)."""
+        wege = [weg(1, "H", [(10, 0, -150), (1, 0, 55), (13, 0, 60), (2, 0, 110), (11, 0, 250)]),
+                weg(2, None, [(1, 0, 55), (20, 40, 55)], highway="service"),
+                weg(3, "Q", [(30, -100, 110), (2, 0, 110), (31, 100, 110)], highway="residential")]
+        ks = K.kreuzungen(wege, pkt(0, 0), "H", 150, knoten=[knoten(13, 0, 60, highway="traffic_signals")])
+        self.assertEqual({(k["quer"][0], tuple(k["ampel"])) for k in ks}, {("(ohne Namen, service)", ()), ("Q", (13,))})
+
     def test_gerade_messstrasse_knickt_nicht_ab(self):
         wege = [weg(1, "H", [(10, 0, -150), (1, 0, 0), (11, 0, 150)]), weg(2, "M", [(1, 0, 0), (20, 120, 0)], highway="residential")]
         k = K.kreuzungen(wege, pkt(0, -60), "H", 100)[0]
@@ -132,3 +140,26 @@ class Netz(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Umfeld(unittest.TestCase):
+    def test_ampel_ohne_kreuzung(self):
+        """Zwei Signale (je Fahrtrichtung) 80 m vom Standort und über 60 m von der Kreuzung Q: eine Fußgängerampel ohne Kreuzung."""
+        import osm_umfeld as U
+        wege = [weg(1, "H", [(10, 0, -150), (13, 0, 80), (14, 0, 85), (2, 0, 160), (11, 0, 250)]),
+                weg(3, "Q", [(30, -100, 160), (2, 0, 160), (31, 100, 160)], highway="residential")]
+        kn = [knoten(13, 0, 80, highway="traffic_signals", crossing="traffic_signals"), knoten(14, 0, 85, highway="traffic_signals")]
+        ks = K.kreuzungen(wege, pkt(0, 0), "H", 150, knoten=kn)
+        self.assertEqual([k["ampel"] for k in ks], [])  # Q liegt außerhalb des Radius
+        a = U.ampeln_ohne_kreuzung(wege, kn, pkt(0, 0), "H", ks)
+        self.assertEqual(a, [{"entfernung_m": 80, "knoten": [13, 14], "fussgaenger": True}])
+        nah = [knoten(13, 0, 120, highway="traffic_signals")]  # 40 m vor Q: Ampel der Kreuzung, nicht ohne Kreuzung
+        wege[0] = weg(1, "H", [(10, 0, -150), (13, 0, 120), (2, 0, 160), (11, 0, 250)])
+        self.assertEqual(U.ampeln_ohne_kreuzung(wege, nah, pkt(0, 0), "H", []), [])
+
+    def test_fussgaengerampel(self):
+        import osm_umfeld as U
+        kn = [knoten(1, 0, 0, highway="traffic_signals", traffic_signals="pedestrian_crossing"), knoten(2, 0, 0, highway="traffic_signals")]
+        self.assertTrue(U.fussgaengerampel([1], kn))
+        self.assertFalse(U.fussgaengerampel([1, 2], kn))
+        self.assertFalse(U.fussgaengerampel([], kn))

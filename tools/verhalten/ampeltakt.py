@@ -19,7 +19,7 @@ diesen Takt zeigt, wandert seine Phase von Tag zu Tag nur um den Gang der Gerät
 Zeiten sind Ortszeit der Pipeline (uhr_belege.sammle, bewegungen.strom mit rekonstruierten Uhren), Abschnitte aus einsaetze.bilden.
 
   NUMPY_PFAD=... python3 -I tools/verhalten/ampeltakt.py --auswertung _vorschau/auswertung.json [--cache ZWISCHENSPEICHER]
-      [--json belege/uhr-gang.json] [--nur ID-TEIL]
+      [--json belege/ampeltakt.json] [--nur ID-TEIL]
 """
 import argparse
 import collections
@@ -47,6 +47,15 @@ GANG_BEREICH = (-6.0, 6.0, 0.02)   # s/Tag
 MIN_GANG_FAHRZEUGE = 300
 MIN_GANG_TAGE = 7
 MIN_SPRUNG_TAGE = 4
+TAG_FENSTER = 3            # Phase eines Tages: kohärent aus diesem Tag und bis zu so vielen Tagen davor und danach (mit Gang)
+MIN_TAG_FAHRZEUGE = 20     # schnelle Fahrzeuge der Bezugsrichtung je Tag in den Programmstunden, sonst keine Phase für den Tag
+PROFIL_S = 5               # Breite der Phasenklassen im Phasenbild
+BAENDER = (0, 10, 15, 20, 25, 30, 35, 40, 45, 50)   # km/h, letztes Band offen
+FENSTER_KONTRAST = 1.5     # Ankunftsrate des schnellen Verkehrs in der Grünphase / außerhalb, sonst keine Grünphase
+FENSTER_ANTEIL = (0.15, 0.85)  # Länge der Grünphase als Anteil des Umlaufs
+BOOTSTRAP = 100            # Ziehungen der Tage für die Unsicherheit der Grünphase
+RAND_VORN, RAND_HINTEN = 10, 5  # Sekunden, die "Grünphase ohne Ränder" am Anfang (Anfahren) und Ende (Bremsen, Abbieger) weglässt
+MIN_RICHTUNG_Z = 2.0       # Median-Z je Tag, ab dem eine Richtung den Takt selbst zeigt (sonst kein Zeitfenster für sie)
 EPOCHE = dt.datetime(2020, 1, 1)   # ein Mittwoch
 
 
@@ -142,6 +151,176 @@ def gang(sod, tag, umlauf):
             "z": round(float(abs(e) ** 2 / len(sod)), 1), "fahrzeuge": int(len(sod))}
 
 
+def schnell_ab(limit):
+    """Schneller Verkehr für die Zeitfenster: ab max(SCHNELL, 0,6 * Tempolimit) km/h (wie tools/verhalten/takt.py)."""
+    return max(SCHNELL, 0.6 * limit) if limit else SCHNELL
+
+
+def plan(prog):
+    """{(tagestyp, stunde): umlauf} aus den Treffern: je Stunde der Umlauf mit dem größten Z, nur Umläufe mit mindestens MIN_TREFFER Stunden."""
+    tr = treffer(prog)
+    oft = {c for c, n in collections.Counter(v[0] for v in tr.values()).items() if n >= MIN_TREFFER}
+    best = {}
+    for (rn, ty, hh), v in tr.items():
+        if v[0] in oft and ((ty, hh) not in best or v[1] > best[(ty, hh)][1]):
+            best[(ty, hh)] = (v[0], v[1], rn)
+    return {k: v[0] for k, v in best.items()}, {k: v[2] for k, v in best.items()}
+
+
+def phasen_je_tag(sod, tag, umlauf, w=TAG_FENSTER):
+    """{Tag: Phase (s)} für die Zeiten sod (Sekunden des Tages) der Bezugsrichtung: kohärent über den Tag und bis zu w Tage davor und danach,
+    mit linearem Gang im Fenster. Phase = Lage der Pulkmitte (s ab Mitternacht, modulo Umlauf)."""
+    G = np.arange(GANG_BEREICH[0], GANG_BEREICH[1] + 1e-9, 0.05)
+    tage = [int(d) for d in np.unique(tag)]
+    je = {d: sod[tag == d] for d in tage}
+    out = {}
+    for d in tage:
+        if len(je[d]) < MIN_TAG_FAHRZEUGE:
+            continue
+        nb = [x for x in tage if abs(x - d) <= w]
+        x = np.concatenate([je[n] for n in nb])
+        dd = np.concatenate([np.full(len(je[n]), n - d, dtype=float) for n in nb])
+        e = np.exp(2j * np.pi * (x[None, :] - G[:, None] * dd[None, :]) / umlauf).sum(1)
+        i = int(np.argmax(np.abs(e)))
+        out[d] = float((np.angle(e[i]) / (2 * np.pi) * umlauf) % umlauf)
+    return out
+
+
+def phase_der_fahrzeuge(sod, tag, phasen, umlauf):
+    """Phase jedes Fahrzeugs (s nach der Pulkmitte, 0 bis Umlauf) oder nan ohne Phase für den Tag."""
+    p = np.array([phasen.get(int(d), np.nan) for d in tag])
+    return (sod - p) % umlauf
+
+
+def profil(ph, v, umlauf, tage):
+    """Phasenbild: Fahrzeuge je Tag in PROFIL_S-Klassen der Phase (Zeilen) und Tempobändern (Spalten)."""
+    nz = int(math.ceil(umlauf / PROFIL_S))
+    out = np.zeros((nz, len(BAENDER)))
+    ok = np.isfinite(ph)
+    zi = np.minimum((ph[ok] // PROFIL_S).astype(int), nz - 1)
+    bi = np.searchsorted(BAENDER, v[ok], side="right") - 1
+    np.add.at(out, (zi, bi), 1)
+    return (out / max(tage, 1)).round(2).tolist()
+
+
+def _stufe(h, umlauf):
+    """Stufenmodell auf dem Histogramm h (Ankünfte je ganzer Sekunde im Umlauf): Block (Beginn a, Länge L) mit konstanter hoher Rate, außen
+    konstante niedrige Rate; maximale Poisson-Likelihood unter FENSTER_ANTEIL. (a, L, Rate innen, Rate außen) oder None."""
+    n = int(umlauf)
+    c = np.concatenate([[0.0], np.cumsum(np.r_[h, h])])
+    N = h.sum()
+    Ls = np.arange(int(math.ceil(FENSTER_ANTEIL[0] * n)), int(FENSTER_ANTEIL[1] * n) + 1)
+    a = np.arange(n)
+    n1 = c[a[:, None] + Ls[None, :]] - c[a][:, None]
+    n2 = N - n1
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ll = np.where(n1 > 0, n1 * np.log(n1 / Ls), 0) + np.where(n2 > 0, n2 * np.log(n2 / (n - Ls)), 0)
+    ll = np.where(n1 / Ls > n2 / (n - Ls), ll, -np.inf)  # innen die hohe Rate
+    if not np.isfinite(ll).any():
+        return None
+    i, j = np.unravel_index(int(np.argmax(ll)), ll.shape)
+    return int(i), int(Ls[j]), float(n1[i, j] / Ls[j]), float(n2[i, j] / (n - Ls[j]))
+
+
+def zeitfenster(ph, umlauf, tage=None, rng=None):
+    """Geschätzte Grünphase am Display aus den Phasen ph der schnellen Fahrzeuge: Stufenmodell (_stufe), ein Block mit hoher und der Rest mit
+    niedriger Ankunftsrate. Keine Grünphase unter MIN_GANG_FAHRZEUGE Fahrzeugen oder mit Raten-Verhältnis unter FENSTER_KONTRAST. Mit tage
+    (Tag je Fahrzeug): Unsicherheit von Beginn und Länge als Standardabweichung über BOOTSTRAP Ziehungen der Tage.
+    {von_s, bis_s, laenge_s, kontrast[, von_unsicher_s, laenge_unsicher_s]} oder None."""
+    n = int(umlauf)
+    ok = np.isfinite(ph)
+    ph = ph[ok]
+    if len(ph) < MIN_GANG_FAHRZEUGE:
+        return None
+    s = _stufe(np.bincount(ph.astype(int) % n, minlength=n).astype(float), umlauf)
+    if not s or s[2] < FENSTER_KONTRAST * s[3]:
+        return None
+    von, L, r1, r2 = s
+    out = {"von_s": von, "bis_s": (von + L) % n, "laenge_s": L, "kontrast": round(r1 / r2, 2) if r2 > 0 else None}
+    if tage is not None:
+        tg = np.asarray(tage)[ok]
+        ds = np.unique(tg)
+        H = np.zeros((len(ds), n))
+        np.add.at(H, (np.searchsorted(ds, tg), ph.astype(int) % n), 1)
+        rng = rng or np.random.RandomState(0)
+        vs, ls = [], []
+        for _ in range(BOOTSTRAP):
+            x = _stufe(H[rng.randint(0, len(ds), len(ds))].sum(0), umlauf)
+            if x:
+                vs.append(wickeln(x[0] - von, umlauf))
+                ls.append(x[1] - L)
+        if vs:
+            out["von_unsicher_s"] = round(float(np.std(vs)), 1)
+            out["laenge_unsicher_s"] = round(float(np.std(ls)), 1)
+    return out
+
+
+def scheibe(ph, fenster, umlauf):
+    """Zeitscheibe je Fahrzeug: 'gruen' (in der geschätzten Grünphase), dazu 'kern' (True: ohne die ersten RAND_VORN und letzten RAND_HINTEN
+    Sekunden), 'rot' (außerhalb), None ohne Phase. Gibt (Scheibe, Kern) zurück."""
+    out = np.full(len(ph), None, dtype=object)
+    ok = np.isfinite(ph)
+    rel = (ph - fenster["von_s"]) % umlauf
+    L = fenster["laenge_s"]
+    out[ok] = "rot"
+    out[ok & (rel < L)] = "gruen"
+    kern = ok & (rel >= RAND_VORN) & (rel < L - RAND_HINTEN)
+    return out, kern
+
+
+def richtung_z(sod, tag, m, umlauf):
+    """Median über die Tage des Rayleigh-Maßes Z der Fahrzeuge m beim Umlauf (je Tag mit mindestens MIN_TAG_FAHRZEUGE), sonst None.
+    Ohne Takt liegt Z um 1; unabhängig von der Phase."""
+    zs = [rayleigh(sod[m & (tag == d)], np.array([float(umlauf)]))[0] for d in np.unique(tag[m]) if (m & (tag == d)).sum() >= MIN_TAG_FAHRZEUGE]
+    return float(np.median(zs)) if zs else None
+
+
+def takte(b, prog, limit):
+    """Je Umlauf des Programmplans: Stunden, Bezugsrichtung, Phase je Tag, Phasenbild und Zeitfenster je Richtung."""
+    pl, richt = plan(prog)
+    tag, sod, h, wd = zerlegen(b[:, 0])
+    typ = tagestyp(wd)
+    out = []
+    for umlauf in sorted(set(pl.values())):
+        stunden = sorted(k for k, c in pl.items() if c == umlauf)
+        rn = collections.Counter(richt[k] for k in stunden).most_common(1)[0][0]
+        im = np.array([(t, x) in set(stunden) for t, x in zip(typ, h)], dtype=bool)
+        ref = im & (b[:, 3] == (1 if rn == "kommend" else 0)) & (b[:, 1] >= SCHNELL)
+        ph_tag = phasen_je_tag(sod[ref], tag[ref], float(umlauf))
+        if not ph_tag:
+            continue
+        ph = np.where(im, phase_der_fahrzeuge(sod, tag, ph_tag, float(umlauf)), np.nan)
+        n_tage = len(ph_tag)
+        x = {"umlauf_s": umlauf, "bezug": rn, "stunden": [{"tagestyp": t, "stunde": s_} for t, s_ in stunden],
+             "tage": {zeitpunkt(d * 86400).date().isoformat(): round(p, 1) for d, p in sorted(ph_tag.items())},
+             "profil": {}, "fenster": {}, "profil_klasse_s": PROFIL_S, "baender_kmh": list(BAENDER)}
+        x["takt_z"], x["profil_null_s"], eigene = {}, {}, {}
+        for rk, r in ((1, "kommend"), (0, "gehend")):
+            m = b[:, 3] == rk
+            z = richtung_z(sod, tag, im & m & (b[:, 1] >= SCHNELL), umlauf)
+            x["takt_z"][r] = None if z is None else round(z, 1)
+            eigen = z is not None and z >= MIN_RICHTUNG_Z  # die Richtung zeigt den Takt selbst, nicht nur über die Phase der anderen
+            ms = m & (b[:, 1] >= schnell_ab(limit))
+            x["fenster"][r] = zeitfenster(ph[ms], umlauf, tag[ms]) if eigen else None
+            if eigen:
+                mr = im & m & (b[:, 1] >= SCHNELL)
+                eigene[r] = phasen_je_tag(sod[mr], tag[mr], float(umlauf))
+        for rk, r in ((1, "kommend"), (0, "gehend")):  # Phasenbild: Klassen ab dem Beginn der geschätzten Grünphase (der Richtung, sonst der Bezugsrichtung)
+            f = x["fenster"][r] or x["fenster"][rn]
+            null = f["von_s"] if f else 0
+            m = b[:, 3] == rk
+            x["profil_null_s"][r] = null
+            x["profil"][r] = profil((ph[m] - null) % umlauf, b[m, 1], umlauf, n_tage)
+        if len(eigene) == 2:  # beide Richtungen getaktet: Versatz der Pulks (gehend - kommend), an Tagen mit beiden Phasen
+            gem = sorted(set(eigene["kommend"]) & set(eigene["gehend"]))
+            if gem:
+                d = np.array([wickeln(eigene["gehend"][k] - eigene["kommend"][k], umlauf) for k in gem])
+                q1, q3 = np.percentile(d, [25, 75])
+                x["versatz_gehend_s"] = {"median": round(float(np.median(d)), 1), "iqr": round(float(q3 - q1), 1), "tage": len(gem)}
+        out.append(x)
+    return out
+
+
 def phase_am(gg, tag, umlauf):
     """Phase (s, mod Umlauf) der Geraden am Tag (Bruchteile erlaubt)."""
     return (gg["phase0_s"] + gg["gang_s_je_tag"] * (tag - gg["tag0"])) % umlauf
@@ -159,7 +338,7 @@ def sprung(alt, neu, grenze_tag, alt_gestellt_tag, umlauf):
             "abweichung_s": round(float(wickeln(gemessen - erwartet, umlauf)), 1)}
 
 
-def abschnitt_auswerten(b, dateien, datei_start):
+def abschnitt_auswerten(b, dateien, datei_start, limit=None):
     """b: Array eines Abschnitts. dateien: Namen je Datei-Index; datei_start: erster Eintrag je Datei-Index (Sekunden)."""
     prog = programme(b)
     haupt = hauptumlauf(prog)
@@ -196,6 +375,7 @@ def abschnitt_auswerten(b, dateien, datei_start):
                   "tage_seit_stellen": round(grenze - gestellt, 1), "tage_alt": alt["tage"], "tage_neu": neu["tage"]})
         grenzen.append(x)
     out["grenzen"] = grenzen
+    out["takte"] = takte(b, prog, limit)
     for g in gaenge:
         del g["datei_index"], g["tag0"], g["phase0_s"]
     return out
@@ -227,7 +407,7 @@ def main():
     ap.add_argument("--metadaten", default=os.path.join(HIER, "belege", "metadaten.json"))
     ap.add_argument("--daten", default=HIER)
     ap.add_argument("--cache")
-    ap.add_argument("--json", default=os.path.join(HIER, "belege", "uhr-gang.json"))
+    ap.add_argument("--json", default=os.path.join(HIER, "belege", "ampeltakt.json"))
     ap.add_argument("--nur", help="nur eigene Auswertungen, deren ID dies enthält")
     a = ap.parse_args()
     import bewegungen
@@ -255,15 +435,16 @@ def main():
             b = arr[(arr[:, 0] >= von) & (arr[:, 0] < bis)]
             if len(b) < 1000:
                 continue
-            x = abschnitt_auswerten(b, dateien, start)
+            x = abschnitt_auswerten(b, dateien, start, e["limit"])
             if not x.get("umlauf_s"):
                 continue
-            x = dict({"eigen_id": e["id"], "abschnitt": ab["nr"], "geraet": e["geraet"]}, **x)
+            x = dict({"eigen_id": e["id"], "abschnitt": ab["nr"], "geraet": e["geraet"], "limit": e["limit"], "von": ab["von"], "bis": ab["bis"]}, **x)
             abschnitte.append(x)
             print("%s|%d  Umlauf %d s (%s), Gang: %s" % (e["id"], ab["nr"], x["umlauf_s"], x["richtung"],
                   ", ".join("%+.2f" % g["gang_s_je_tag"] for g in x["gang"])), file=sys.stderr)
     erg = {"erzeugt_von": "tools/verhalten/ampeltakt.py",
-           "hinweis": "Eigene Berechnung, nicht amtlich. Gang der Geräteuhr aus dem Takt fester Ampelprogramme; Zeiten in Ortszeit.",
+           "hinweis": "Eigene Berechnung, nicht amtlich. Takt fester Ampelprogramme je Abschnitt einer eigenen Auswertung (Programmplan, Phase je "
+                      "Tag, Phasenbild, Zeitfenster des schnellen Verkehrs) und Gang der Geräteuhr; Zeiten in Ortszeit.",
            "verfahren": {"umlaeufe_s": list(UMLAEUFE), "stunden": list(STUNDEN), "schnell_ab_kmh": SCHNELL,
                          "treffer": "Z > %g * Median + %g, mindestens %d Tage" % (TREFFER_FAKTOR, TREFFER_PLUS, MIN_TAGE),
                          "min_treffer": MIN_TREFFER, "min_gang_tage": MIN_GANG_TAGE, "min_sprung_tage": MIN_SPRUNG_TAGE},

@@ -100,6 +100,63 @@ class Takt(unittest.TestCase):
         g = A.abschnitt_auswerten(b, ["a/alt.dsd", "a/neu.dsd"], start)["grenzen"][0]
         self.assertAlmostEqual(g["abweichung_s"], 20, delta=3)
 
+    def test_takte_mit_phase_je_tag_und_zeitfenster(self):
+        """Uhr mit Gang: die Phase je Tag folgt ihm; das Zeitfenster der schnellen Fahrzeuge liegt um die Pulkmitte (Phase 0)."""
+        b = array(fahrzeuge(range(21), gang=-2.0, rng=np.random.RandomState(4)))
+        x = A.takte(b, A.programme(b), 50)
+        self.assertEqual([t["umlauf_s"] for t in x], [85])
+        t = x[0]
+        tage = sorted(t["tage"].items())
+        self.assertGreaterEqual(len(tage), 14)
+        d0 = dt.date.fromisoformat(tage[0][0])
+        for d, p in tage:  # phase = 10 + 6 (Pulkmitte) - 2 s je Tag
+            erwartet = (10 + 6.5 - 2.0 * (dt.date.fromisoformat(d) - START.date()).days) % 85
+            self.assertLess(abs(A.wickeln(p - erwartet, 85)), 2.5, d)
+        f = t["fenster"]["kommend"]
+        self.assertIsNotNone(f)
+        self.assertLess(f["laenge_s"], 40)
+        self.assertLess(abs(A.wickeln(f["von_s"] + f["laenge_s"] / 2, 85)), 8)  # Fenster um die Pulkmitte
+        self.assertEqual(len(t["profil"]["kommend"]), 17)  # 85 s in 5-s-Klassen
+        self.assertEqual(t["profil_null_s"]["kommend"], f["von_s"])  # Klassen ab dem Fensterbeginn
+        self.assertEqual(t["profil_null_s"]["gehend"], f["von_s"])   # gehend ohne Fenster: das der Bezugsrichtung
+        erste = sum(t["profil"]["kommend"][0][b] for b in range(5, 10))  # schnell, erste Klasse: im Fenster
+        self.assertGreater(erste, sum(t["profil"]["kommend"][-1][b] for b in range(5, 10)))
+        self.assertIsNone(t["fenster"]["gehend"])  # gehend nur Zufallsverkehr
+        self.assertLess(t["takt_z"]["gehend"], A.MIN_RICHTUNG_Z)
+        self.assertGreater(t["takt_z"]["kommend"], 5)
+        self.assertNotIn("versatz_gehend_s", t)
+
+    def test_versatz_beider_richtungen(self):
+        """Gehend fährt derselbe Pulk 20 s später: beide Richtungen getaktet, Versatz +20 s."""
+        rng = np.random.RandomState(7)
+        z = fahrzeuge(range(21), rng=rng)
+        z += [(s + 20, v, d, 0) for s, v, d, r in z if r == 1 and v >= 35]
+        x = A.takte(array(z), A.programme(array(z)), 50)[0]
+        self.assertIsNotNone(x["fenster"]["gehend"])
+        self.assertAlmostEqual(x["versatz_gehend_s"]["median"], 20, delta=2)
+
+    def test_scheiben(self):
+        f = {"von_s": 80, "bis_s": 25, "laenge_s": 30}
+        ph = np.array([80.0, 87.0, 5.0, 15.0, 19.9, 24.9, 40.0, np.nan])
+        sc, kern = A.scheibe(ph, f, 85)
+        self.assertEqual(list(sc), ["gruen", "gruen", "gruen", "gruen", "gruen", "gruen", "rot", None])
+        self.assertEqual(list(kern), [False, False, True, True, True, False, False, False])  # 10 s vorn, 5 s hinten weg
+
+    def test_stufenmodell(self):
+        """Hohe Rate von 20 bis 60 s, niedrige sonst: das Stufenmodell findet Beginn 20 und Länge 40, ohne Schwelle."""
+        rng = np.random.RandomState(3)
+        tage = np.repeat(np.arange(30), 200)
+        ph = np.where(rng.rand(len(tage)) < 0.8, 20 + rng.rand(len(tage)) * 40, rng.rand(len(tage)) * 85)
+        f = A.zeitfenster(ph, 85, tage)
+        self.assertLessEqual(abs(f["von_s"] - 20), 1)
+        self.assertLessEqual(abs(f["laenge_s"] - 40), 2)
+        self.assertLess(f["von_unsicher_s"], 2)
+        self.assertGreater(f["kontrast"], 5)
+
+    def test_kein_fenster_ohne_kontrast(self):
+        rng = np.random.RandomState(6)
+        self.assertIsNone(A.zeitfenster(rng.rand(5000) * 85, 85))
+
     def test_wickeln(self):
         self.assertEqual(A.wickeln(80, 85), -5)
         self.assertEqual(A.wickeln(-50, 85), 35)

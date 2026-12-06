@@ -1,0 +1,6359 @@
+{
+ "lizenz": "© OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright). Diese Datei ist eine aus OpenStreetMap abgeleitete Datenbank und steht unter der ODbL, nicht unter der Lizenz der übrigen Daten.",
+ "erzeugt_von": "tools/osm_umfeld.py",
+ "erzeugt": "2026-12-06",
+ "hinweis": "Kreuzungen und Einmündungen der Messstraße bis 150 m vom geschätzten Standort, Stand von OpenStreetMap je Ordner unter stand_osm; nur Ordner mit Lage bis ±100 m. Angaben aus OpenStreetMap, keine Beobachtung vor Ort.",
+ "standorte": [
+  {
+   "standort": "02_2024_Bauerbahn, ggü. Nr. 3",
+   "strasse": "Bauerbahn",
+   "punkt": [
+    51.196436,
+    6.644156
+   ],
+   "unsicherheit_m": 45,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-04-25",
+    "2024-07-24"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Rheydter Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 52,
+     "peilung_grad": 14,
+     "winkel_grad": 76,
+     "knoten": [
+      247387705
+     ],
+     "ampel": [
+      1015001244
+     ],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Rheydter Straße",
+       "art": "living_street",
+       "weg": 51398574,
+       "version": 14,
+       "zeitstempel": "2025-04-08T07:23:19Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Bauerbahn",
+       "art": "unclassified",
+       "weg": 58683198,
+       "version": 10,
+       "zeitstempel": "2025-04-08T07:25:59Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "20"
+      },
+      {
+       "name": "Bauerbahn",
+       "art": "unclassified",
+       "weg": 256007943,
+       "version": 1,
+       "zeitstempel": "2014-01-10T10:36:17Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1015001244
+       ]
+      }
+     ]
+    },
+    {
+     "quer": [
+      "(ohne Namen, primary)",
+      "(ohne Namen, service)",
+      "Rheydter Straße"
+     ],
+     "form": "6 Arme",
+     "entfernung_m": 102,
+     "peilung_grad": 25,
+     "winkel_grad": 20,
+     "knoten": [
+      247387700,
+      247387702
+     ],
+     "ampel": [
+      247387700,
+      266573302
+     ],
+     "ampel_quer": [
+      9960188715,
+      9960188716
+     ],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Bauerbahn",
+       "art": "unclassified",
+       "weg": 22960474,
+       "version": 12,
+       "zeitstempel": "2023-11-06T01:34:56Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        247387700
+       ]
+      },
+      {
+       "name": "(ohne Namen, service)",
+       "art": "service",
+       "weg": 28454894,
+       "version": 9,
+       "zeitstempel": "2019-09-19T16:07:56Z",
+       "zufluss": true,
+       "abfluss": true,
+       "ampel": [
+        247387700
+       ]
+      },
+      {
+       "name": "(ohne Namen, service)",
+       "art": "service",
+       "weg": 52496556,
+       "version": 2,
+       "zeitstempel": "2010-12-01T20:33:00Z",
+       "zufluss": true,
+       "abfluss": true,
+       "ampel": [
+        247387700
+       ]
+      },
+      {
+       "name": "Bauerbahn",
+       "art": "unclassified",
+       "weg": 35324161,
+       "version": 15,
+       "zeitstempel": "2014-01-10T10:36:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        266573302
+       ]
+      },
+      {
+       "name": "(ohne Namen, primary)",
+       "art": "primary",
+       "weg": 74196902,
+       "version": 7,
+       "zeitstempel": "2025-01-05T22:22:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "70",
+       "ampel": [
+        9960188716
+       ]
+      },
+      {
+       "name": "Rheydter Straße",
+       "art": "primary",
+       "weg": 766205337,
+       "version": 4,
+       "zeitstempel": "2025-01-05T22:22:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "70",
+       "ampel": [
+        9960188715
+       ]
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "02_Föhrenstraße/2023_FR Fliederstraße",
+   "strasse": "Föhrenstraße",
+   "punkt": [
+    51.124359,
+    6.728703
+   ],
+   "unsicherheit_m": 285,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "03_2024_Hauptstraße 13a",
+   "strasse": "Hauptstraße",
+   "punkt": [
+    51.160833,
+    6.666808
+   ],
+   "unsicherheit_m": 30,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-04-22",
+    "2024-09-04"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Martinstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 40,
+     "peilung_grad": 151,
+     "winkel_grad": 9,
+     "knoten": [
+      288360745
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "abknickend": {
+      "geradeaus": "Martinstraße",
+      "messstrasse_grad": 75
+     },
+     "arme": [
+      {
+       "name": "Martinstraße",
+       "art": "residential",
+       "weg": 23890520,
+       "version": 16,
+       "zeitstempel": "2026-09-24T19:21:08Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Hauptstraße",
+       "art": "residential",
+       "weg": 32864051,
+       "version": 7,
+       "zeitstempel": "2024-11-18T18:59:36Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hauptstraße",
+       "art": "residential",
+       "weg": 73913742,
+       "version": 5,
+       "zeitstempel": "2024-11-18T18:28:06Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "(ohne Namen, service)",
+      "Hindenburgplatz"
+     ],
+     "form": "X",
+     "entfernung_m": 71,
+     "peilung_grad": 186,
+     "winkel_grad": 8,
+     "knoten": [
+      288360744
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "abknickend": {
+      "geradeaus": "Hindenburgplatz",
+      "messstrasse_grad": 69
+     },
+     "arme": [
+      {
+       "name": "Hindenburgplatz",
+       "art": "residential",
+       "weg": 26320328,
+       "version": 4,
+       "zeitstempel": "2026-09-24T19:25:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hauptstraße",
+       "art": "residential",
+       "weg": 73913742,
+       "version": 5,
+       "zeitstempel": "2024-11-18T18:28:06Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hauptstraße",
+       "art": "residential",
+       "weg": 1335123482,
+       "version": 1,
+       "zeitstempel": "2024-11-18T18:28:06Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "(ohne Namen, service)",
+       "art": "service",
+       "weg": 1527124152,
+       "version": 1,
+       "zeitstempel": "2026-06-07T08:27:05Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Gell'sche Straße",
+      "Nordstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 93,
+     "peilung_grad": 323,
+     "winkel_grad": 80,
+     "knoten": [
+      257478971
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "fortsetzung": "Bahnhofstraße",
+     "arme": [
+      {
+       "name": "Gell'sche Straße",
+       "art": "residential",
+       "weg": 23763820,
+       "version": 15,
+       "zeitstempel": "2026-09-23T15:09:56Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Nordstraße",
+       "art": "residential",
+       "weg": 24789150,
+       "version": 16,
+       "zeitstempel": "2026-11-30T19:09:41Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hauptstraße",
+       "art": "residential",
+       "weg": 1335130868,
+       "version": 1,
+       "zeitstempel": "2024-11-18T18:59:36Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Bahnhofstraße",
+       "art": "residential",
+       "weg": 1335130869,
+       "version": 2,
+       "zeitstempel": "2026-09-23T15:09:56Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Roisdorfer Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 104,
+     "peilung_grad": 170,
+     "winkel_grad": 86,
+     "knoten": [
+      288360742
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Hauptstraße",
+       "art": "residential",
+       "weg": 26320327,
+       "version": 18,
+       "zeitstempel": "2024-11-18T18:28:06Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hauptstraße",
+       "art": "residential",
+       "weg": 26320329,
+       "version": 11,
+       "zeitstempel": "2024-11-18T18:28:06Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Roisdorfer Straße",
+       "art": "residential",
+       "weg": 26320330,
+       "version": 10,
+       "zeitstempel": "2024-01-13T17:48:16Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "04_2024_Cyriakusstraße 86-88",
+   "strasse": "Cyriakusstraße",
+   "punkt": [
+    51.17791,
+    6.742979
+   ],
+   "unsicherheit_m": 47,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-04-22",
+    "2024-07-04"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Düllgenstraße",
+      "Sistemichstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 51,
+     "peilung_grad": 155,
+     "winkel_grad": 88,
+     "knoten": [
+      9110791824
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Düllgenstraße",
+       "art": "residential",
+       "weg": 330007990,
+       "version": 4,
+       "zeitstempel": "2021-09-21T11:52:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Sistemichstraße",
+       "art": "residential",
+       "weg": 772447376,
+       "version": 12,
+       "zeitstempel": "2024-10-05T16:43:29Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Cyriakusstraße",
+       "art": "residential",
+       "weg": 985501103,
+       "version": 2,
+       "zeitstempel": "2021-09-22T16:38:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Cyriakusstraße",
+       "art": "residential",
+       "weg": 985501104,
+       "version": 4,
+       "zeitstempel": "2025-09-24T17:03:28Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Hüsenstraße",
+      "Küpperstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 120,
+     "peilung_grad": 324,
+     "winkel_grad": 83,
+     "knoten": [
+      52639428
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Hüsenstraße",
+       "art": "residential",
+       "weg": 7645120,
+       "version": 18,
+       "zeitstempel": "2024-02-25T18:04:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Küpperstraße",
+       "art": "residential",
+       "weg": 7645149,
+       "version": 9,
+       "zeitstempel": "2023-12-08T13:25:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Cyriakusstraße",
+       "art": "residential",
+       "weg": 330007272,
+       "version": 11,
+       "zeitstempel": "2024-12-29T13:01:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Cyriakusstraße",
+       "art": "residential",
+       "weg": 985501103,
+       "version": 2,
+       "zeitstempel": "2021-09-22T16:38:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Bonner Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 147,
+     "peilung_grad": 161,
+     "winkel_grad": 69,
+     "knoten": [
+      246705645
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 28947261,
+       "version": 48,
+       "zeitstempel": "2026-08-22T11:28:43Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 1383744916,
+       "version": 4,
+       "zeitstempel": "2026-07-04T23:33:50Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Cyriakusstraße",
+       "art": "residential",
+       "weg": 1432595653,
+       "version": 1,
+       "zeitstempel": "2025-09-24T17:03:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "04_Cyriakusstraße",
+   "strasse": "Cyriakusstraße",
+   "punkt": [
+    51.17907,
+    6.741347
+   ],
+   "unsicherheit_m": 280,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "05_Quinheimer Straße",
+   "strasse": "Quinheimer Straße",
+   "punkt": [
+    51.177667,
+    6.744146
+   ],
+   "unsicherheit_m": 166,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "06_Rosellener Schulstraße",
+   "strasse": "Rosellener Schulstraße",
+   "punkt": [
+    51.12968,
+    6.727946
+   ],
+   "unsicherheit_m": 49,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-05-09",
+    "2023-09-07"
+   ],
+   "stand_osm": "2023-09-07",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Rosellener Kirchstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 63,
+     "peilung_grad": 66,
+     "winkel_grad": 74,
+     "knoten": [
+      1699527799
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Rosellener Schulstraße",
+       "art": "residential",
+       "weg": 157693643,
+       "version": 7,
+       "zeitstempel": "2023-05-03T17:11:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Rosellener Kirchstraße",
+       "art": "tertiary",
+       "weg": 958112427,
+       "version": 4,
+       "zeitstempel": "2023-05-03T17:11:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Rosellener Kirchstraße",
+       "art": "tertiary",
+       "weg": 958112427,
+       "version": 4,
+       "zeitstempel": "2023-05-03T17:11:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "07_2024_ Einsteinstraße",
+   "strasse": "Einsteinstraße",
+   "punkt": [
+    51.183103,
+    6.672003
+   ],
+   "unsicherheit_m": 150,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "07_Lupinen_Nierenhofstraße",
+   "strasse": "Nierenhofstraße",
+   "punkt": [
+    51.170017,
+    6.689734
+   ],
+   "unsicherheit_m": 540,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "08_2024_Steinhausstraße",
+   "strasse": "Steinhausstraße",
+   "punkt": [
+    51.209557,
+    6.660541
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-09-04",
+    "2024-12-04"
+   ],
+   "stand_osm": "2024-12-04",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Karl-Schorn-Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 25,
+     "peilung_grad": 273,
+     "winkel_grad": 84,
+     "knoten": [
+      253117775
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Steinhausstraße",
+       "art": "residential",
+       "weg": 23235946,
+       "version": 17,
+       "zeitstempel": "2023-12-23T13:08:03Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Steinhausstraße",
+       "art": "residential",
+       "weg": 23235946,
+       "version": 17,
+       "zeitstempel": "2023-12-23T13:08:03Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Karl-Schorn-Straße",
+       "art": "living_street",
+       "weg": 23377853,
+       "version": 13,
+       "zeitstempel": "2024-02-29T05:14:54Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "08_Kruppstraße",
+   "strasse": "Kruppstraße",
+   "punkt": [
+    51.158775,
+    6.742612
+   ],
+   "unsicherheit_m": 245,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "09_2024_Hoistener Schulstraße",
+   "strasse": "Hoistener Schulstraße",
+   "punkt": [
+    51.140685,
+    6.702778
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-09-12",
+    "2024-12-13"
+   ],
+   "stand_osm": "2024-12-13",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Lohstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 33,
+     "peilung_grad": 268,
+     "winkel_grad": 62,
+     "knoten": [
+      31313871
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Hoistener Schulstraße",
+       "art": "residential",
+       "weg": 4855656,
+       "version": 9,
+       "zeitstempel": "2024-05-01T18:22:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hoistener Schulstraße",
+       "art": "residential",
+       "weg": 4855656,
+       "version": 9,
+       "zeitstempel": "2024-05-01T18:22:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Lohstraße",
+       "art": "residential",
+       "weg": 4855658,
+       "version": 5,
+       "zeitstempel": "2024-05-10T19:53:36Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Pfeifenbäckerstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 54,
+     "peilung_grad": 73,
+     "winkel_grad": 84,
+     "knoten": [
+      30934998
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Hoistener Schulstraße",
+       "art": "residential",
+       "weg": 4855656,
+       "version": 9,
+       "zeitstempel": "2024-05-01T18:22:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Pfeifenbäckerstraße",
+       "art": "residential",
+       "weg": 300626964,
+       "version": 4,
+       "zeitstempel": "2024-05-01T18:22:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Pfeifenbäckerstraße",
+       "art": "residential",
+       "weg": 300626966,
+       "version": 6,
+       "zeitstempel": "2024-05-01T18:22:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "09_Schellbergstraße",
+   "strasse": "Schellbergstraße",
+   "punkt": [
+    51.166659,
+    6.735524
+   ],
+   "unsicherheit_m": 193,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "100_Norfer Kirchstraße",
+   "strasse": "Norfer Kirchstraße",
+   "punkt": [
+    51.156428,
+    6.718886
+   ],
+   "unsicherheit_m": 346,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "101_Nievenheimer Straße",
+   "strasse": "Nievenheimer Straße",
+   "punkt": [
+    51.156601,
+    6.733079
+   ],
+   "unsicherheit_m": 234,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "102_Gierer Straße",
+   "strasse": "Gierer Straße",
+   "punkt": [
+    51.134786,
+    6.731269
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-07-17",
+    "2025-12-02"
+   ],
+   "stand_osm": "2025-12-02",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Pfarrer-Strerath-Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 23,
+     "peilung_grad": 322,
+     "winkel_grad": 89,
+     "knoten": [
+      295640393
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Pfarrer-Strerath-Straße",
+       "art": "living_street",
+       "weg": 27060174,
+       "version": 7,
+       "zeitstempel": "2024-11-01T17:26:33Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 1035388566,
+       "version": 2,
+       "zeitstempel": "2022-05-30T16:38:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 1035388566,
+       "version": 2,
+       "zeitstempel": "2022-05-30T16:38:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Josefshaus"
+     ],
+     "form": "T",
+     "entfernung_m": 24,
+     "peilung_grad": 359,
+     "winkel_grad": 88,
+     "knoten": [
+      295630268
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 1035388566,
+       "version": 2,
+       "zeitstempel": "2022-05-30T16:38:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 1035388566,
+       "version": 2,
+       "zeitstempel": "2022-05-30T16:38:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Josefshaus",
+       "art": "residential",
+       "weg": 1420397987,
+       "version": 1,
+       "zeitstempel": "2025-08-06T11:43:06Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Vogelbusch"
+     ],
+     "form": "T",
+     "entfernung_m": 74,
+     "peilung_grad": 51,
+     "winkel_grad": 83,
+     "knoten": [
+      295629900
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Vogelbusch",
+       "art": "residential",
+       "weg": 26974908,
+       "version": 9,
+       "zeitstempel": "2019-09-05T15:47:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 39498420,
+       "version": 17,
+       "zeitstempel": "2025-08-06T11:23:51Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 1035388566,
+       "version": 2,
+       "zeitstempel": "2022-05-30T16:38:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Josefshaus"
+     ],
+     "form": "T",
+     "entfernung_m": 122,
+     "peilung_grad": 259,
+     "winkel_grad": 84,
+     "knoten": [
+      335672745
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Josefshaus",
+       "art": "residential",
+       "weg": 26974937,
+       "version": 8,
+       "zeitstempel": "2025-08-06T11:43:06Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 1035388566,
+       "version": 2,
+       "zeitstempel": "2022-05-30T16:38:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 1035388566,
+       "version": 2,
+       "zeitstempel": "2022-05-30T16:38:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Vogelbusch"
+     ],
+     "form": "T",
+     "entfernung_m": 130,
+     "peilung_grad": 59,
+     "winkel_grad": 79,
+     "knoten": [
+      295629874
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Vogelbusch",
+       "art": "residential",
+       "weg": 26974908,
+       "version": 9,
+       "zeitstempel": "2019-09-05T15:47:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 39498420,
+       "version": 17,
+       "zeitstempel": "2025-08-06T11:23:51Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gierer Straße",
+       "art": "residential",
+       "weg": 39498420,
+       "version": 17,
+       "zeitstempel": "2025-08-06T11:23:51Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "103_Rheinfährstraße",
+   "strasse": "Rheinfährstraße",
+   "punkt": [
+    51.16266,
+    6.787059
+   ],
+   "unsicherheit_m": 591,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "104_Bonner Straße",
+   "strasse": "Bonner Straße",
+   "punkt": [
+    51.171385,
+    6.754807
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-07-18",
+    "2025-08-11"
+   ],
+   "stand_osm": "2025-08-11",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Kuhweg"
+     ],
+     "form": "T",
+     "entfernung_m": 124,
+     "peilung_grad": 300,
+     "winkel_grad": 89,
+     "knoten": [
+      371158996
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Kuhweg",
+       "art": "living_street",
+       "weg": 32955076,
+       "version": 21,
+       "zeitstempel": "2024-04-13T18:19:16Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 427127450,
+       "version": 7,
+       "zeitstempel": "2025-05-06T15:00:41Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 427127450,
+       "version": 7,
+       "zeitstempel": "2025-05-06T15:00:41Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "105_An der Obererft",
+   "strasse": "An der Obererft",
+   "punkt": [
+    51.189346,
+    6.698146
+   ],
+   "unsicherheit_m": 231,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "106_Düsseldorfer Straße",
+   "strasse": "Düsseldorfer Straße",
+   "punkt": [
+    51.216757,
+    6.695026
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-11-28",
+    "2026-03-29"
+   ],
+   "stand_osm": "2026-03-29",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Yorckstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 25,
+     "peilung_grad": 89,
+     "winkel_grad": 87,
+     "knoten": [
+      33593475,
+      252417805
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Düsseldorfer Straße",
+       "art": "primary",
+       "weg": 164050233,
+       "version": 15,
+       "zeitstempel": "2024-06-24T05:45:16Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Düsseldorfer Straße",
+       "art": "primary",
+       "weg": 164050233,
+       "version": 15,
+       "zeitstempel": "2024-06-24T05:45:16Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Yorckstraße",
+       "art": "residential",
+       "weg": 224111239,
+       "version": 4,
+       "zeitstempel": "2024-07-31T05:51:33Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "(ohne Namen, service)",
+      "Gneisenaustraße"
+     ],
+     "form": "X",
+     "entfernung_m": 107,
+     "peilung_grad": 202,
+     "winkel_grad": 86,
+     "knoten": [
+      126588391,
+      251435734,
+      252417943
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Düsseldorfer Straße",
+       "art": "residential",
+       "weg": 23314927,
+       "version": 11,
+       "zeitstempel": "2024-07-31T05:52:20Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gneisenaustraße",
+       "art": "residential",
+       "weg": 224111238,
+       "version": 2,
+       "zeitstempel": "2022-11-08T05:23:32Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Düsseldorfer Straße",
+       "art": "primary",
+       "weg": 164050233,
+       "version": 15,
+       "zeitstempel": "2024-06-24T05:45:16Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "(ohne Namen, service)",
+       "art": "service",
+       "weg": 803647442,
+       "version": 4,
+       "zeitstempel": "2024-05-25T17:37:18Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "107_Konradstraße",
+   "strasse": "Konradstraße",
+   "punkt": [
+    51.183468,
+    6.717108
+   ],
+   "unsicherheit_m": 242,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "108_Deichstraße",
+   "strasse": "Deichstraße",
+   "punkt": [
+    51.168337,
+    6.791732
+   ],
+   "unsicherheit_m": 270,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "109_Ruhrstraße",
+   "strasse": "Ruhrstraße",
+   "punkt": [
+    51.162305,
+    6.735966
+   ],
+   "unsicherheit_m": 192,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "10_2024_Vereinsstraße",
+   "strasse": "Vereinsstraße",
+   "punkt": [
+    51.161226,
+    6.67312
+   ],
+   "unsicherheit_m": 105,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "10_Holzbüttgener Straße",
+   "strasse": "Holzbüttgener Straße",
+   "punkt": [
+    51.209003,
+    6.650639
+   ],
+   "unsicherheit_m": 97,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-09-08",
+    "2023-11-16"
+   ],
+   "stand_osm": "2023-11-16",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Am Leuchtenhof"
+     ],
+     "form": "T",
+     "entfernung_m": 57,
+     "peilung_grad": 339,
+     "winkel_grad": 89,
+     "knoten": [
+      253117706
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Holzbüttgener Straße",
+       "art": "residential",
+       "weg": 47266934,
+       "version": 12,
+       "zeitstempel": "2023-03-05T12:40:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Holzbüttgener Straße",
+       "art": "residential",
+       "weg": 116947403,
+       "version": 4,
+       "zeitstempel": "2023-04-02T21:08:56Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Leuchtenhof",
+       "art": "residential",
+       "weg": 545892359,
+       "version": 4,
+       "zeitstempel": "2023-03-05T12:40:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Auf der Heide"
+     ],
+     "form": "T",
+     "entfernung_m": 128,
+     "peilung_grad": 147,
+     "winkel_grad": 70,
+     "knoten": [
+      124604013
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Holzbüttgener Straße",
+       "art": "residential",
+       "weg": 13550426,
+       "version": 17,
+       "zeitstempel": "2023-03-05T12:40:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Auf der Heide",
+       "art": "residential",
+       "weg": 47265249,
+       "version": 8,
+       "zeitstempel": "2023-11-06T01:23:45Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Auf der Heide",
+       "art": "residential",
+       "weg": 116947399,
+       "version": 9,
+       "zeitstempel": "2023-03-05T12:40:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "110_Rosellener Kirchstraße",
+   "strasse": "Rosellener Kirchstraße",
+   "punkt": [
+    51.129993,
+    6.728421
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-12-03",
+    "2026-04-21"
+   ],
+   "stand_osm": "2026-04-21",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Rosellener Schulstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 26,
+     "peilung_grad": 112,
+     "winkel_grad": 74,
+     "knoten": [
+      1699527799
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Rosellener Schulstraße",
+       "art": "residential",
+       "weg": 157693643,
+       "version": 7,
+       "zeitstempel": "2023-05-03T17:11:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Rosellener Kirchstraße",
+       "art": "tertiary",
+       "weg": 958112427,
+       "version": 5,
+       "zeitstempel": "2025-04-01T15:54:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Rosellener Kirchstraße",
+       "art": "tertiary",
+       "weg": 958112427,
+       "version": 5,
+       "zeitstempel": "2025-04-01T15:54:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "(ohne Namen, service)",
+      "Wiesenweg"
+     ],
+     "form": "X",
+     "entfernung_m": 103,
+     "peilung_grad": 345,
+     "winkel_grad": 80,
+     "knoten": [
+      295943160
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Wiesenweg"
+     ],
+     "arme": [
+      {
+       "name": "Rosellener Kirchstraße",
+       "art": "tertiary",
+       "weg": 27920383,
+       "version": 24,
+       "zeitstempel": "2025-12-18T13:49:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Rosellener Kirchstraße",
+       "art": "tertiary",
+       "weg": 27920383,
+       "version": 24,
+       "zeitstempel": "2025-12-18T13:49:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "(ohne Namen, service)",
+       "art": "service",
+       "weg": 28855692,
+       "version": 3,
+       "zeitstempel": "2020-07-28T18:15:45Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Wiesenweg",
+       "art": "residential",
+       "weg": 422518776,
+       "version": 4,
+       "zeitstempel": "2025-08-06T14:32:56Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "give_way"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "111_Weckhovener Straße",
+   "strasse": "Weckhovener Straße",
+   "punkt": [
+    51.153777,
+    6.704359
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-12-02",
+    "2026-03-29"
+   ],
+   "stand_osm": "2026-03-29",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Nikolaus-Gross-Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 62,
+     "peilung_grad": 315,
+     "winkel_grad": 86,
+     "knoten": [
+      28383407
+     ],
+     "ampel": [
+      28379263
+     ],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Nikolaus-Gross-Straße",
+       "art": "residential",
+       "weg": 4549293,
+       "version": 8,
+       "zeitstempel": "2023-09-30T06:33:37Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Weckhovener Straße",
+       "art": "residential",
+       "weg": 43337057,
+       "version": 25,
+       "zeitstempel": "2024-04-02T18:36:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Weckhovener Straße",
+       "art": "residential",
+       "weg": 43337057,
+       "version": 25,
+       "zeitstempel": "2024-04-02T18:36:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        28379263
+       ]
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Julius-Leber-Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 107,
+     "peilung_grad": 252,
+     "winkel_grad": 78,
+     "knoten": [
+      28379264
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Julius-Leber-Straße",
+       "art": "residential",
+       "weg": 4549290,
+       "version": 10,
+       "zeitstempel": "2024-03-20T19:59:50Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Weckhovener Straße",
+       "art": "residential",
+       "weg": 43337057,
+       "version": 25,
+       "zeitstempel": "2024-04-02T18:36:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Weckhovener Straße",
+       "art": "residential",
+       "weg": 43337057,
+       "version": 25,
+       "zeitstempel": "2024-04-02T18:36:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "112_Liedberger Straße",
+   "strasse": "Liedberger Straße",
+   "punkt": [
+    51.174622,
+    6.635631
+   ],
+   "unsicherheit_m": 129,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "113_Am Leuchtenhof",
+   "strasse": "Am Leuchtenhof",
+   "punkt": [
+    51.209592,
+    6.652385
+   ],
+   "unsicherheit_m": 163,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "114_Niederdonker Weg",
+   "strasse": "Niederdonker Weg",
+   "punkt": [
+    51.227606,
+    6.682492
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2026-04-16",
+    "2026-08-02"
+   ],
+   "stand_osm": "2026-08-02",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Brahmsstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 53,
+     "peilung_grad": 337,
+     "winkel_grad": 89,
+     "knoten": [
+      291282923
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Brahmsstraße",
+       "art": "residential",
+       "weg": 26568338,
+       "version": 13,
+       "zeitstempel": "2023-04-24T11:01:43Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Niederdonker Weg",
+       "art": "residential",
+       "weg": 32149460,
+       "version": 16,
+       "zeitstempel": "2024-10-21T18:40:06Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Niederdonker Weg",
+       "art": "residential",
+       "weg": 32149460,
+       "version": 16,
+       "zeitstempel": "2024-10-21T18:40:06Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Bataverstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 83,
+     "peilung_grad": 171,
+     "winkel_grad": 58,
+     "knoten": [
+      240912205
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Niederdonker Weg",
+       "art": "residential",
+       "weg": 32149460,
+       "version": 16,
+       "zeitstempel": "2024-10-21T18:40:06Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Bataverstraße",
+       "art": "tertiary",
+       "weg": 707009897,
+       "version": 7,
+       "zeitstempel": "2024-10-21T18:40:06Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Bataverstraße",
+       "art": "tertiary",
+       "weg": 1050844084,
+       "version": 3,
+       "zeitstempel": "2024-01-29T20:47:57Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Bataverstraße",
+       "art": "tertiary_link",
+       "weg": 1050844085,
+       "version": 3,
+       "zeitstempel": "2023-07-13T20:15:56Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Bataverstraße",
+       "art": "tertiary_link",
+       "weg": 1189240552,
+       "version": 2,
+       "zeitstempel": "2023-07-13T20:15:56Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Wagnerstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 135,
+     "peilung_grad": 345,
+     "winkel_grad": 80,
+     "knoten": [
+      291242685
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Wagnerstraße",
+       "art": "residential",
+       "weg": 26566565,
+       "version": 12,
+       "zeitstempel": "2024-08-27T14:27:38Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Niederdonker Weg",
+       "art": "residential",
+       "weg": 32149460,
+       "version": 16,
+       "zeitstempel": "2024-10-21T18:40:06Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Niederdonker Weg",
+       "art": "residential",
+       "weg": 32149460,
+       "version": 16,
+       "zeitstempel": "2024-10-21T18:40:06Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "115_Breite Straße",
+   "strasse": "Breite Straße",
+   "punkt": [
+    51.198915,
+    6.682657
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2026-04-15",
+    "2026-08-02"
+   ],
+   "stand_osm": "2026-08-02",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Gartenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 75,
+     "peilung_grad": 120,
+     "winkel_grad": 88,
+     "knoten": [
+      190991941
+     ],
+     "ampel": [
+      641872661
+     ],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "fussgaengerampel": true,
+     "arme": [
+      {
+       "name": "Gartenstraße",
+       "art": "residential",
+       "weg": 26377656,
+       "version": 9,
+       "zeitstempel": "2025-03-27T12:33:28Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Breite Straße",
+       "art": "residential",
+       "weg": 83020277,
+       "version": 10,
+       "zeitstempel": "2025-03-27T12:33:28Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Breite Straße",
+       "art": "residential",
+       "weg": 83020281,
+       "version": 10,
+       "zeitstempel": "2026-04-27T17:51:42Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30",
+       "ampel": [
+        641872661
+       ]
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "116_Martinstraße",
+   "strasse": "Martinstraße",
+   "punkt": [
+    51.16225,
+    6.670312
+   ],
+   "unsicherheit_m": 10,
+   "radius_m": 150,
+   "messzeit": [
+    "2026-04-21",
+    "2026-08-02"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Vereinsstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 48,
+     "peilung_grad": 51,
+     "winkel_grad": 77,
+     "knoten": [
+      269338015
+     ],
+     "ampel": [],
+     "ampel_quer": [
+      500861368
+     ],
+     "wartepflicht": [],
+     "fortsetzung": "Am Sandberg",
+     "arme": [
+      {
+       "name": "Am Sandberg",
+       "art": "residential",
+       "weg": 41078075,
+       "version": 11,
+       "zeitstempel": "2025-05-09T09:34:30Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Martinstraße",
+       "art": "residential",
+       "weg": 153023621,
+       "version": 8,
+       "zeitstempel": "2023-06-10T08:20:24Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Vereinsstraße",
+       "art": "secondary",
+       "weg": 813381520,
+       "version": 6,
+       "zeitstempel": "2025-04-28T17:43:55Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "40"
+      },
+      {
+       "name": "Vereinsstraße",
+       "art": "secondary",
+       "weg": 813381521,
+       "version": 7,
+       "zeitstempel": "2026-11-20T18:06:43Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "40",
+       "ampel": [
+        500861368
+       ]
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Leipziger Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 105,
+     "peilung_grad": 219,
+     "winkel_grad": 88,
+     "knoten": [
+      269338016
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Leipziger Straße",
+       "art": "residential",
+       "weg": 24789141,
+       "version": 6,
+       "zeitstempel": "2023-02-19T11:52:22Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Martinstraße",
+       "art": "residential",
+       "weg": 153023621,
+       "version": 8,
+       "zeitstempel": "2023-06-10T08:20:24Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Martinstraße",
+       "art": "residential",
+       "weg": 153023621,
+       "version": 8,
+       "zeitstempel": "2023-06-10T08:20:24Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "117_Euskirchener Straße",
+   "strasse": "Euskirchener Straße",
+   "punkt": [
+    51.167942,
+    6.725014
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2026-04-21",
+    "2026-08-02"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Bedburger Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 37,
+     "peilung_grad": 39,
+     "winkel_grad": 85,
+     "knoten": [
+      56148374
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Euskirchener Straße",
+       "art": "residential",
+       "weg": 43379329,
+       "version": 22,
+       "zeitstempel": "2024-10-12T10:22:15Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Euskirchener Straße",
+       "art": "residential",
+       "weg": 43379329,
+       "version": 22,
+       "zeitstempel": "2024-10-12T10:22:15Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Bedburger Straße",
+       "art": "residential",
+       "weg": 1257563933,
+       "version": 1,
+       "zeitstempel": "2024-03-04T18:46:21Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Lechenicher Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 117,
+     "peilung_grad": 156,
+     "winkel_grad": 89,
+     "knoten": [
+      56148365
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Lechenicher Straße",
+       "art": "residential",
+       "weg": 7862422,
+       "version": 11,
+       "zeitstempel": "2024-02-26T17:30:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Euskirchener Straße",
+       "art": "residential",
+       "weg": 43379329,
+       "version": 22,
+       "zeitstempel": "2024-10-12T10:22:15Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Euskirchener Straße",
+       "art": "residential",
+       "weg": 43379329,
+       "version": 22,
+       "zeitstempel": "2024-10-12T10:22:15Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "118_Ruhrstraße",
+   "strasse": "Ruhrstraße",
+   "punkt": [
+    51.16098,
+    6.737593
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2026-04-21",
+    "2026-08-02"
+   ],
+   "stand_osm": "2026-08-02",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Weserstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 75,
+     "peilung_grad": 122,
+     "winkel_grad": 82,
+     "knoten": [
+      1121424159
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Ruhrstraße",
+       "art": "residential",
+       "weg": 27665037,
+       "version": 30,
+       "zeitstempel": "2026-01-23T12:02:35Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Ruhrstraße",
+       "art": "residential",
+       "weg": 27665037,
+       "version": 30,
+       "zeitstempel": "2026-01-23T12:02:35Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Weserstraße",
+       "art": "residential",
+       "weg": 37088331,
+       "version": 13,
+       "zeitstempel": "2024-09-03T13:59:46Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Nettestraße"
+     ],
+     "form": "T",
+     "entfernung_m": 87,
+     "peilung_grad": 322,
+     "winkel_grad": 80,
+     "knoten": [
+      431333785
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Ruhrstraße",
+       "art": "residential",
+       "weg": 27665037,
+       "version": 30,
+       "zeitstempel": "2026-01-23T12:02:35Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Ruhrstraße",
+       "art": "residential",
+       "weg": 27665037,
+       "version": 30,
+       "zeitstempel": "2026-01-23T12:02:35Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Nettestraße",
+       "art": "residential",
+       "weg": 37088330,
+       "version": 8,
+       "zeitstempel": "2023-07-11T18:15:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "11_Thywissenstraße",
+   "strasse": "Thywissenstraße",
+   "punkt": [
+    51.191613,
+    6.683107
+   ],
+   "unsicherheit_m": 84,
+   "radius_m": 150,
+   "messzeit": [
+    "2022-08-09",
+    "2026-11-30"
+   ],
+   "stand_osm": "2026-11-30",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Hermann-Wilhelm-Thywissen-Platz"
+     ],
+     "form": "T",
+     "entfernung_m": 92,
+     "peilung_grad": 100,
+     "winkel_grad": 88,
+     "knoten": [
+      190933654
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Hermann-Wilhelm-Thywissen-Platz"
+     ],
+     "fortsetzung": "Hermann-Wilhelm-Thywissen-Platz",
+     "arme": [
+      {
+       "name": "Hermann-Wilhelm-Thywissen-Platz",
+       "art": "residential",
+       "weg": 18505763,
+       "version": 15,
+       "zeitstempel": "2023-01-28T20:25:29Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "50",
+       "wartet": "give_way"
+      },
+      {
+       "name": "Thywissenstraße",
+       "art": "residential",
+       "weg": 18506254,
+       "version": 12,
+       "zeitstempel": "2023-01-28T20:25:29Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hermann-Wilhelm-Thywissen-Platz",
+       "art": "residential",
+       "weg": 44844846,
+       "version": 6,
+       "zeitstempel": "2020-08-14T18:36:52Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Ridderstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 110,
+     "peilung_grad": 296,
+     "winkel_grad": 82,
+     "knoten": [
+      372791296
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Thywissenstraße",
+       "art": "residential",
+       "weg": 18506254,
+       "version": 12,
+       "zeitstempel": "2023-01-28T20:25:29Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Thywissenstraße",
+       "art": "residential",
+       "weg": 18506254,
+       "version": 12,
+       "zeitstempel": "2023-01-28T20:25:29Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Ridderstraße",
+       "art": "residential",
+       "weg": 33053403,
+       "version": 7,
+       "zeitstempel": "2022-11-14T17:19:20Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Deutsche Straße",
+      "Preußenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 130,
+     "peilung_grad": 295,
+     "winkel_grad": 61,
+     "knoten": [
+      190937034
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Thywissenstraße"
+     ],
+     "arme": [
+      {
+       "name": "Thywissenstraße",
+       "art": "residential",
+       "weg": 18506254,
+       "version": 12,
+       "zeitstempel": "2023-01-28T20:25:29Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "give_way"
+      },
+      {
+       "name": "Preußenstraße",
+       "art": "residential",
+       "weg": 61313754,
+       "version": 10,
+       "zeitstempel": "2023-01-28T20:25:29Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Deutsche Straße",
+       "art": "residential",
+       "weg": 428533859,
+       "version": 7,
+       "zeitstempel": "2021-10-16T18:19:09Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "12_2024_Hüsenstraße",
+   "strasse": "Hüsenstraße",
+   "punkt": [
+    51.178273,
+    6.741476
+   ],
+   "unsicherheit_m": 52,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-09-04",
+    "2024-12-04"
+   ],
+   "stand_osm": "2024-12-04",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Kirchweg"
+     ],
+     "form": "T",
+     "entfernung_m": 54,
+     "peilung_grad": 222,
+     "winkel_grad": 59,
+     "knoten": [
+      382383939
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Hüsenstraße",
+       "art": "residential",
+       "weg": 7645120,
+       "version": 18,
+       "zeitstempel": "2024-02-25T18:04:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hüsenstraße",
+       "art": "residential",
+       "weg": 7645120,
+       "version": 18,
+       "zeitstempel": "2024-02-25T18:04:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Kirchweg",
+       "art": "living_street",
+       "weg": 33524995,
+       "version": 11,
+       "zeitstempel": "2021-04-24T16:53:46Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Cyriakusstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 67,
+     "peilung_grad": 31,
+     "winkel_grad": 83,
+     "knoten": [
+      52639428
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "fortsetzung": "Küpperstraße",
+     "arme": [
+      {
+       "name": "Hüsenstraße",
+       "art": "residential",
+       "weg": 7645120,
+       "version": 18,
+       "zeitstempel": "2024-02-25T18:04:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Küpperstraße",
+       "art": "residential",
+       "weg": 7645149,
+       "version": 9,
+       "zeitstempel": "2023-12-08T13:25:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Cyriakusstraße",
+       "art": "residential",
+       "weg": 330007272,
+       "version": 10,
+       "zeitstempel": "2021-08-28T16:39:47Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Cyriakusstraße",
+       "art": "residential",
+       "weg": 985501103,
+       "version": 2,
+       "zeitstempel": "2021-09-22T16:38:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Bonner Straße"
+     ],
+     "form": "X",
+     "entfernung_m": 87,
+     "peilung_grad": 217,
+     "winkel_grad": 88,
+     "knoten": [
+      1711526367
+     ],
+     "ampel": [
+      3091991465,
+      8246386253,
+      11635222331
+     ],
+     "ampel_quer": [
+      3091991466,
+      3091991467,
+      11635222329,
+      11635222332
+     ],
+     "wartepflicht": [],
+     "fortsetzung": "Norfer Straße",
+     "arme": [
+      {
+       "name": "Hüsenstraße",
+       "art": "residential",
+       "weg": 7645120,
+       "version": 18,
+       "zeitstempel": "2024-02-25T18:04:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        3091991465,
+        11635222331
+       ]
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 47311539,
+       "version": 22,
+       "zeitstempel": "2024-10-12T12:45:12Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "40",
+       "ampel": [
+        3091991466,
+        11635222329
+       ]
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 427127449,
+       "version": 8,
+       "zeitstempel": "2024-10-12T12:45:12Z",
+       "zufluss": true,
+       "abfluss": true,
+       "ampel": [
+        3091991467,
+        11635222332
+       ]
+      },
+      {
+       "name": "Norfer Straße",
+       "art": "secondary",
+       "weg": 886836517,
+       "version": 1,
+       "zeitstempel": "2020-12-21T03:24:01Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        8246386253
+       ]
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "12_Berghäuschensweg",
+   "strasse": "Berghäuschensweg",
+   "punkt": [
+    51.179178,
+    6.715559
+   ],
+   "unsicherheit_m": 1104,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "13_2024_Neukirchener Straße",
+   "strasse": "Neukirchener Straße",
+   "punkt": [
+    51.124953,
+    6.725401
+   ],
+   "unsicherheit_m": 492,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "14_2024_Salzstraße",
+   "strasse": "Salzstraße",
+   "punkt": [
+    51.203347,
+    6.688943
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-09-12",
+    "2024-12-04"
+   ],
+   "stand_osm": "2024-12-04",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Königstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 48,
+     "peilung_grad": 144,
+     "winkel_grad": 89,
+     "knoten": [
+      133062735
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Königstraße",
+       "art": "residential",
+       "weg": 14020433,
+       "version": 18,
+       "zeitstempel": "2024-08-03T10:17:21Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Königstraße",
+       "art": "residential",
+       "weg": 14020433,
+       "version": 18,
+       "zeitstempel": "2024-08-03T10:17:21Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Salzstraße",
+       "art": "residential",
+       "weg": 14032168,
+       "version": 19,
+       "zeitstempel": "2024-07-18T10:55:08Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Salzstraße",
+       "art": "residential",
+       "weg": 1302244445,
+       "version": 6,
+       "zeitstempel": "2024-09-17T17:35:51Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Elisenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 65,
+     "peilung_grad": 345,
+     "winkel_grad": 89,
+     "knoten": [
+      133071768
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Elisenstraße",
+       "art": "residential",
+       "weg": 14021379,
+       "version": 11,
+       "zeitstempel": "2020-03-12T20:59:45Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Salzstraße",
+       "art": "residential",
+       "weg": 14032168,
+       "version": 19,
+       "zeitstempel": "2024-07-18T10:55:08Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Salzstraße",
+       "art": "residential",
+       "weg": 14046482,
+       "version": 14,
+       "zeitstempel": "2024-07-18T10:55:57Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "14_Eichendorfstraße",
+   "strasse": "Eichendorffstraße",
+   "punkt": [
+    51.186025,
+    6.693657
+   ],
+   "unsicherheit_m": 233,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "15_2024_Martinusstraße",
+   "strasse": "Martinusstraße",
+   "punkt": [
+    51.169082,
+    6.789675
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-09-04",
+    "2024-12-13"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Wahlscheider Weg"
+     ],
+     "form": "X",
+     "entfernung_m": 17,
+     "peilung_grad": 185,
+     "winkel_grad": 63,
+     "knoten": [
+      322908941
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Wahlscheider Weg",
+       "art": "residential",
+       "weg": 29356477,
+       "version": 13,
+       "zeitstempel": "2025-04-11T14:41:41Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Martinusstraße",
+       "art": "residential",
+       "weg": 29356797,
+       "version": 17,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Wahlscheider Weg",
+       "art": "living_street",
+       "weg": 692481092,
+       "version": 3,
+       "zeitstempel": "2025-09-02T15:07:43Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Martinusstraße",
+       "art": "residential",
+       "weg": 1376548460,
+       "version": 4,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Deichstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 75,
+     "peilung_grad": 72,
+     "winkel_grad": 78,
+     "knoten": [
+      322912197
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Martinusstraße",
+       "art": "living_street",
+       "weg": 29356796,
+       "version": 9,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Deichstraße",
+       "art": "living_street",
+       "weg": 143426732,
+       "version": 6,
+       "zeitstempel": "2024-05-30T13:09:28Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Deichstraße",
+       "art": "living_street",
+       "weg": 143426732,
+       "version": 6,
+       "zeitstempel": "2024-05-30T13:09:28Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Sankt-Georg-Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 83,
+     "peilung_grad": 216,
+     "winkel_grad": 86,
+     "knoten": [
+      322912205
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Martinusstraße",
+       "art": "residential",
+       "weg": 29356797,
+       "version": 17,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Martinusstraße",
+       "art": "residential",
+       "weg": 29356797,
+       "version": 17,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Sankt-Georg-Straße",
+       "art": "living_street",
+       "weg": 29357225,
+       "version": 14,
+       "zeitstempel": "2025-10-11T16:45:12Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Matthiasstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 86,
+     "peilung_grad": 216,
+     "winkel_grad": 84,
+     "knoten": [
+      410272422
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Martinusstraße",
+       "art": "residential",
+       "weg": 29356797,
+       "version": 17,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Martinusstraße",
+       "art": "residential",
+       "weg": 29356797,
+       "version": 17,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Matthiasstraße",
+       "art": "residential",
+       "weg": 29357245,
+       "version": 16,
+       "zeitstempel": "2025-09-02T15:07:45Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "15_Schluchenhausstraße",
+   "strasse": "Schluchenhausstraße",
+   "punkt": [
+    51.146293,
+    6.69768
+   ],
+   "unsicherheit_m": 163,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "17_Nordkanalallee",
+   "strasse": "Nordkanalallee",
+   "punkt": [
+    51.191534,
+    6.696147
+   ],
+   "unsicherheit_m": 421,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "18_Neuenberger Straße",
+   "strasse": "Neuenberger Straße",
+   "punkt": [
+    51.126938,
+    6.735694
+   ],
+   "unsicherheit_m": 267,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "19_Bataverstraße",
+   "strasse": "Bataverstraße",
+   "punkt": [
+    51.232813,
+    6.688412
+   ],
+   "unsicherheit_m": 30,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-03-21",
+    "2023-05-08"
+   ],
+   "stand_osm": "2023-05-08",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "20_Nievenheimer Straße",
+   "strasse": "Nievenheimer Straße",
+   "punkt": [
+    51.156601,
+    6.733079
+   ],
+   "unsicherheit_m": 234,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "21_Hermannstraße",
+   "strasse": "Hermannstraße",
+   "punkt": [
+    51.198831,
+    6.681154
+   ],
+   "unsicherheit_m": 55,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-07-19",
+    "2023-09-15"
+   ],
+   "stand_osm": "2023-09-15",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Gielenstraße",
+      "Sternstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 68,
+     "peilung_grad": 227,
+     "winkel_grad": 32,
+     "knoten": [
+      190946438
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Sternstraße"
+     ],
+     "arme": [
+      {
+       "name": "Hermannstraße",
+       "art": "residential",
+       "weg": 18514439,
+       "version": 15,
+       "zeitstempel": "2020-09-18T16:44:10Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gielenstraße",
+       "art": "residential",
+       "weg": 18514558,
+       "version": 13,
+       "zeitstempel": "2021-03-27T18:55:36Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Sternstraße",
+       "art": "residential",
+       "weg": 32824665,
+       "version": 13,
+       "zeitstempel": "2021-11-03T20:17:13Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "give_way"
+      },
+      {
+       "name": "Sternstraße",
+       "art": "residential",
+       "weg": 83020279,
+       "version": 6,
+       "zeitstempel": "2019-10-06T14:18:53Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Hermannsplatz"
+     ],
+     "form": "X",
+     "entfernung_m": 80,
+     "peilung_grad": 34,
+     "winkel_grad": 86,
+     "knoten": [
+      190994339
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Hermannsplatz",
+      "Hermannstraße"
+     ],
+     "fortsetzung": "Hermannsplatz",
+     "arme": [
+      {
+       "name": "Hermannstraße",
+       "art": "residential",
+       "weg": 18514439,
+       "version": 15,
+       "zeitstempel": "2020-09-18T16:44:10Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30",
+       "wartet": "stop"
+      },
+      {
+       "name": "Hermannsplatz",
+       "art": "residential",
+       "weg": 38208363,
+       "version": 15,
+       "zeitstempel": "2019-11-27T12:38:22Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hermannsplatz",
+       "art": "residential",
+       "weg": 56426424,
+       "version": 8,
+       "zeitstempel": "2023-03-02T20:26:05Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hermannsplatz",
+       "art": "residential",
+       "weg": 427127460,
+       "version": 6,
+       "zeitstempel": "2020-09-18T16:44:10Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30",
+       "wartet": "stop"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "22_Meertal",
+   "strasse": "Meertal",
+   "punkt": [
+    51.183697,
+    6.704076
+   ],
+   "unsicherheit_m": 247,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "23-2023_Im_Tal",
+   "strasse": "Im Tal",
+   "punkt": [
+    51.214991,
+    6.679421
+   ],
+   "unsicherheit_m": 40,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-05-06",
+    "2024-07-24"
+   ],
+   "stand_osm": "2024-07-24",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Römerstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 76,
+     "peilung_grad": 109,
+     "winkel_grad": 85,
+     "knoten": [
+      133223796
+     ],
+     "ampel": [
+      1626606696
+     ],
+     "ampel_quer": [
+      1626606669,
+      1626606712
+     ],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Im Tal",
+       "art": "residential",
+       "weg": 14034530,
+       "version": 22,
+       "zeitstempel": "2024-07-20T20:40:31Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        1626606696
+       ]
+      },
+      {
+       "name": "Im Tal",
+       "art": "residential",
+       "weg": 26377964,
+       "version": 7,
+       "zeitstempel": "2023-08-20T19:56:20Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Römerstraße",
+       "art": "secondary",
+       "weg": 426078259,
+       "version": 7,
+       "zeitstempel": "2024-07-20T22:36:07Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "50",
+       "ampel": [
+        1626606712
+       ]
+      },
+      {
+       "name": "Römerstraße",
+       "art": "secondary",
+       "weg": 426108042,
+       "version": 8,
+       "zeitstempel": "2024-07-20T22:36:07Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1626606669
+       ]
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Römerstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 97,
+     "peilung_grad": 105,
+     "winkel_grad": 87,
+     "knoten": [
+      251328893
+     ],
+     "ampel": [
+      1626606693
+     ],
+     "ampel_quer": [
+      1626606665,
+      1626606711
+     ],
+     "wartepflicht": [],
+     "fortsetzung": "Römerstraße",
+     "arme": [
+      {
+       "name": "Im Tal",
+       "art": "residential",
+       "weg": 26377964,
+       "version": 7,
+       "zeitstempel": "2023-08-20T19:56:20Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Römerstraße",
+       "art": "unclassified",
+       "weg": 54957129,
+       "version": 10,
+       "zeitstempel": "2022-06-22T08:20:26Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1626606693
+       ]
+      },
+      {
+       "name": "Römerstraße",
+       "art": "secondary",
+       "weg": 426078273,
+       "version": 6,
+       "zeitstempel": "2023-08-20T19:56:20Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1626606711
+       ]
+      },
+      {
+       "name": "Römerstraße",
+       "art": "secondary",
+       "weg": 426108043,
+       "version": 6,
+       "zeitstempel": "2024-07-20T22:36:07Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "50",
+       "ampel": [
+        1626606665
+       ]
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Neusser Weyhe"
+     ],
+     "form": "T",
+     "entfernung_m": 105,
+     "peilung_grad": 258,
+     "winkel_grad": 82,
+     "knoten": [
+      133223789
+     ],
+     "ampel": [],
+     "ampel_quer": [
+      1111936110
+     ],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Im Tal",
+       "art": "residential",
+       "weg": 14034530,
+       "version": 22,
+       "zeitstempel": "2024-07-20T20:40:31Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Neusser Weyhe",
+       "art": "residential",
+       "weg": 1228418752,
+       "version": 2,
+       "zeitstempel": "2024-07-20T20:40:31Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Neusser Weyhe",
+       "art": "residential",
+       "weg": 1228418752,
+       "version": 2,
+       "zeitstempel": "2024-07-20T20:40:31Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        1111936110
+       ]
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "24_Kreitzweg",
+   "strasse": "Kreitzweg",
+   "punkt": [
+    51.165561,
+    6.66056
+   ],
+   "unsicherheit_m": 59,
+   "radius_m": 150,
+   "messzeit": null,
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Ludgerusring"
+     ],
+     "form": "T",
+     "entfernung_m": 122,
+     "peilung_grad": 243,
+     "winkel_grad": 89,
+     "knoten": [
+      434485944
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Ludgerusring",
+       "art": "living_street",
+       "weg": 37289564,
+       "version": 12,
+       "zeitstempel": "2025-11-17T17:42:27Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Kreitzweg",
+       "art": "residential",
+       "weg": 127362485,
+       "version": 8,
+       "zeitstempel": "2025-11-16T17:35:16Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Kreitzweg",
+       "art": "unclassified",
+       "weg": 1451114330,
+       "version": 2,
+       "zeitstempel": "2025-11-16T17:35:16Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "26_Buscherhofstraße",
+   "strasse": "Buscherhofstraße",
+   "punkt": [
+    51.16207,
+    6.63516
+   ],
+   "unsicherheit_m": 149,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "33_Holzheimer Weg 109",
+   "strasse": "Holzheimer Weg",
+   "punkt": [
+    51.179984,
+    6.684408
+   ],
+   "unsicherheit_m": 30,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-05-17",
+    "2023-09-06"
+   ],
+   "stand_osm": "2023-09-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Am Baldhof"
+     ],
+     "form": "Ende",
+     "entfernung_m": 28,
+     "peilung_grad": 197,
+     "winkel_grad": 42,
+     "knoten": [
+      257630691
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Baldhof",
+       "art": "residential",
+       "weg": 23777685,
+       "version": 16,
+       "zeitstempel": "2022-02-15T21:59:37Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Holzheimer Weg",
+       "art": "residential",
+       "weg": 914123337,
+       "version": 1,
+       "zeitstempel": "2021-03-06T12:23:00Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Konrad-Adenauer-Ring",
+      "Steubenstraße"
+     ],
+     "form": "5 Arme",
+     "entfernung_m": 123,
+     "peilung_grad": 6,
+     "winkel_grad": 62,
+     "knoten": [
+      1579876478
+     ],
+     "ampel": [
+      971802758,
+      1579876478,
+      1579901807
+     ],
+     "ampel_quer": [
+      1579876497,
+      1579876519,
+      3161368653
+     ],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Konrad-Adenauer-Ring",
+       "art": "primary",
+       "weg": 23393959,
+       "version": 23,
+       "zeitstempel": "2023-03-09T21:15:15Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1579876478,
+        1579876519
+       ]
+      },
+      {
+       "name": "Konrad-Adenauer-Ring",
+       "art": "primary",
+       "weg": 23393960,
+       "version": 20,
+       "zeitstempel": "2023-03-09T21:15:15Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "50",
+       "ampel": [
+        1579876478,
+        1579876497
+       ]
+      },
+      {
+       "name": "Holzheimer Weg",
+       "art": "residential",
+       "weg": 23777643,
+       "version": 31,
+       "zeitstempel": "2023-08-11T13:56:50Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        971802758,
+        1579876478
+       ]
+      },
+      {
+       "name": "Steubenstraße",
+       "art": "primary",
+       "weg": 144441883,
+       "version": 8,
+       "zeitstempel": "2021-07-08T21:36:06Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1579876478,
+        3161368653
+       ]
+      },
+      {
+       "name": "Holzheimer Weg",
+       "art": "residential",
+       "weg": 914123338,
+       "version": 2,
+       "zeitstempel": "2021-03-30T04:35:45Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        1579876478,
+        1579901807
+       ]
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "34_Holzheimer Weg (zwischen Bergheimer Straße und Am Krausenbaum)",
+   "strasse": "Holzheimer Weg",
+   "punkt": [
+    51.184987,
+    6.687719
+   ],
+   "unsicherheit_m": 111,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "36_Lanzerather Buschweg",
+   "strasse": "Lanzerather Buschweg",
+   "punkt": [
+    51.176396,
+    6.636427
+   ],
+   "unsicherheit_m": 769,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "38_Konrad-Adenauer-Ring (Görresschule)",
+   "strasse": "Konrad-Adenauer-Ring",
+   "punkt": [
+    51.193378,
+    6.670394
+   ],
+   "unsicherheit_m": 30,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-05-11",
+    "2023-09-05"
+   ],
+   "stand_osm": "2023-09-05",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Pastor-Bredo-Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 60,
+     "peilung_grad": 255,
+     "winkel_grad": 87,
+     "knoten": [
+      330719050
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Pastor-Bredo-Straße",
+       "art": "residential",
+       "weg": 30032839,
+       "version": 9,
+       "zeitstempel": "2023-06-10T14:46:47Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Konrad-Adenauer-Ring",
+       "art": "primary",
+       "weg": 38079132,
+       "version": 21,
+       "zeitstempel": "2023-02-04T13:25:30Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Konrad-Adenauer-Ring",
+       "art": "primary",
+       "weg": 436933600,
+       "version": 4,
+       "zeitstempel": "2023-02-04T13:25:30Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "50"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "39_Weinstockstraße",
+   "strasse": "Weinstockstraße",
+   "punkt": [
+    51.170361,
+    6.687089
+   ],
+   "unsicherheit_m": 160,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "41_Breite Straße",
+   "strasse": "Breite Straße",
+   "punkt": [
+    51.196468,
+    6.687273
+   ],
+   "unsicherheit_m": 400,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "44_Am Röttgen",
+   "strasse": "Am Röttgen",
+   "punkt": [
+    51.178581,
+    6.750365
+   ],
+   "unsicherheit_m": 408,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "45_St.Antoniusstraße",
+   "strasse": "St.Antoniusstraße",
+   "punkt": [
+    51.143354,
+    6.722963
+   ],
+   "unsicherheit_m": 369,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "46_Matthiasstraße",
+   "strasse": "Matthiasstraße",
+   "punkt": [
+    51.166153,
+    6.788401
+   ],
+   "unsicherheit_m": 226,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "47_Bonner Straße",
+   "strasse": "Bonner Straße",
+   "punkt": [
+    51.177743,
+    6.741213
+   ],
+   "unsicherheit_m": 55,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-09-13",
+    "2023-12-11"
+   ],
+   "stand_osm": "2023-12-11",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Hüsenstraße",
+      "Norfer Straße"
+     ],
+     "form": "X",
+     "entfernung_m": 36,
+     "peilung_grad": 253,
+     "winkel_grad": 88,
+     "knoten": [
+      1711526367
+     ],
+     "ampel": [
+      1711526367,
+      3091991466,
+      3091991467
+     ],
+     "ampel_quer": [
+      3091991465,
+      8246386253
+     ],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Hüsenstraße",
+       "art": "residential",
+       "weg": 7645120,
+       "version": 16,
+       "zeitstempel": "2021-04-11T21:22:57Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        1711526367,
+        3091991465
+       ]
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 427127449,
+       "version": 2,
+       "zeitstempel": "2021-11-11T20:37:04Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1711526367,
+        3091991467
+       ]
+      },
+      {
+       "name": "Norfer Straße",
+       "art": "secondary",
+       "weg": 886836517,
+       "version": 1,
+       "zeitstempel": "2020-12-21T03:24:01Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1711526367,
+        8246386253
+       ]
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 1203314310,
+       "version": 1,
+       "zeitstempel": "2023-08-29T21:30:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        1711526367,
+        3091991466
+       ]
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Mengstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 148,
+     "peilung_grad": 288,
+     "winkel_grad": 86,
+     "knoten": [
+      52713648
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 427127444,
+       "version": 5,
+       "zeitstempel": "2023-12-08T13:25:54Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "40"
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 427127445,
+       "version": 4,
+       "zeitstempel": "2023-12-08T13:25:54Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "40"
+      },
+      {
+       "name": "Mengstraße",
+       "art": "residential",
+       "weg": 934742167,
+       "version": 2,
+       "zeitstempel": "2023-12-08T13:25:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "48_Lanzerather Dorfstraße",
+   "strasse": "Lanzerather Dorfstraße",
+   "punkt": [
+    51.179568,
+    6.647628
+   ],
+   "unsicherheit_m": 130,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "50_Norfer Kirchstraße",
+   "strasse": "Norfer Kirchstraße",
+   "punkt": [
+    51.156428,
+    6.718886
+   ],
+   "unsicherheit_m": 346,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "53_Feldstraße",
+   "strasse": "Feldstraße",
+   "punkt": [
+    51.220273,
+    6.652311
+   ],
+   "unsicherheit_m": 164,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "54-2023_Holunderweg",
+   "strasse": "Holunderweg",
+   "punkt": [
+    51.180508,
+    6.719374
+   ],
+   "unsicherheit_m": 96,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-03-21",
+    "2023-05-08"
+   ],
+   "stand_osm": "2023-05-08",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Weißdornweg"
+     ],
+     "form": "T",
+     "entfernung_m": 120,
+     "peilung_grad": 223,
+     "winkel_grad": 89,
+     "knoten": [
+      305673370
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Holunderweg",
+       "art": "residential",
+       "weg": 27841672,
+       "version": 10,
+       "zeitstempel": "2016-04-22T17:24:42Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Weißdornweg",
+       "art": "residential",
+       "weg": 36990826,
+       "version": 9,
+       "zeitstempel": "2015-03-06T08:04:49Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Weißdornweg",
+       "art": "residential",
+       "weg": 36990826,
+       "version": 9,
+       "zeitstempel": "2015-03-06T08:04:49Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Wacholderweg"
+     ],
+     "form": "T",
+     "entfernung_m": 123,
+     "peilung_grad": 33,
+     "winkel_grad": 66,
+     "knoten": [
+      305673359
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Wacholderweg",
+       "art": "residential",
+       "weg": 25840591,
+       "version": 15,
+       "zeitstempel": "2016-04-22T17:24:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Wacholderweg",
+       "art": "residential",
+       "weg": 25840591,
+       "version": 15,
+       "zeitstempel": "2016-04-22T17:24:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Holunderweg",
+       "art": "residential",
+       "weg": 27841672,
+       "version": 10,
+       "zeitstempel": "2016-04-22T17:24:42Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "55_Alte Uferstraße",
+   "strasse": "Alte Uferstraße",
+   "punkt": [
+    51.142286,
+    6.704722
+   ],
+   "unsicherheit_m": 74,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-05-09",
+    "2023-07-19"
+   ],
+   "stand_osm": "2023-07-19",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Am Kirchberg",
+      "Schützenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 107,
+     "peilung_grad": 156,
+     "winkel_grad": 68,
+     "knoten": [
+      30934971
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Alte Uferstraße",
+       "art": "residential",
+       "weg": 4816111,
+       "version": 6,
+       "zeitstempel": "2020-01-16T22:03:35Z",
+       "zufluss": false,
+       "abfluss": true
+      },
+      {
+       "name": "Am Kirchberg",
+       "art": "residential",
+       "weg": 4816128,
+       "version": 9,
+       "zeitstempel": "2022-11-16T21:34:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Schützenstraße",
+       "art": "residential",
+       "weg": 4816129,
+       "version": 6,
+       "zeitstempel": "2022-11-16T21:34:34Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Kreuzstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 113,
+     "peilung_grad": 318,
+     "winkel_grad": 33,
+     "knoten": [
+      30934979
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Alte Uferstraße",
+       "art": "residential",
+       "weg": 4816111,
+       "version": 6,
+       "zeitstempel": "2020-01-16T22:03:35Z",
+       "zufluss": true,
+       "abfluss": false
+      },
+      {
+       "name": "Kreuzstraße",
+       "art": "residential",
+       "weg": 4819900,
+       "version": 10,
+       "zeitstempel": "2021-06-19T19:08:54Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Kreuzstraße",
+       "art": "residential",
+       "weg": 4819900,
+       "version": 10,
+       "zeitstempel": "2021-06-19T19:08:54Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "57_Kuhweg",
+   "strasse": "Kuhweg",
+   "punkt": [
+    51.172126,
+    6.75094
+   ],
+   "unsicherheit_m": 281,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "59_Nierenhofstraße",
+   "strasse": "Nierenhofstraße",
+   "punkt": [
+    51.166769,
+    6.68809
+   ],
+   "unsicherheit_m": 161,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "60_Mühlenstraße",
+   "strasse": "Mühlenstraße",
+   "punkt": [
+    51.195347,
+    6.69543
+   ],
+   "unsicherheit_m": 114,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "62_Hochstadenstraße",
+   "strasse": "Hochstadenstraße",
+   "punkt": [
+    51.144877,
+    6.702083
+   ],
+   "unsicherheit_m": 416,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "70_Aloysiusstraße",
+   "strasse": "Aloysiusstraße",
+   "punkt": [
+    51.148472,
+    6.749487
+   ],
+   "unsicherheit_m": 76,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-05-06",
+    "2024-09-04"
+   ],
+   "stand_osm": "2024-09-04",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Elvekumer Flurstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 32,
+     "peilung_grad": 340,
+     "winkel_grad": 90,
+     "knoten": [
+      255979053
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Aloysiusstraße",
+       "art": "residential",
+       "weg": 23629894,
+       "version": 20,
+       "zeitstempel": "2024-03-02T18:59:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Aloysiusstraße",
+       "art": "residential",
+       "weg": 23629894,
+       "version": 20,
+       "zeitstempel": "2024-03-02T18:59:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Elvekumer Flurstraße",
+       "art": "residential",
+       "weg": 172640430,
+       "version": 3,
+       "zeitstempel": "2024-03-02T18:59:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Kapellenweg"
+     ],
+     "form": "T",
+     "entfernung_m": 86,
+     "peilung_grad": 129,
+     "winkel_grad": 54,
+     "knoten": [
+      255978993
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Kapellenweg",
+       "art": "residential",
+       "weg": 29359174,
+       "version": 17,
+       "zeitstempel": "2024-04-02T18:33:15Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Kapellenweg",
+       "art": "residential",
+       "weg": 29359174,
+       "version": 17,
+       "zeitstempel": "2024-04-02T18:33:15Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Aloysiusstraße",
+       "art": "residential",
+       "weg": 1256934104,
+       "version": 1,
+       "zeitstempel": "2024-03-02T18:59:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "76_Daimlerstraße 140",
+   "strasse": "Daimlerstraße",
+   "punkt": [
+    51.225523,
+    6.668943
+   ],
+   "unsicherheit_m": 30,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-04-22",
+    "2024-09-04"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Furtherhofstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 146,
+     "peilung_grad": 152,
+     "winkel_grad": 35,
+     "knoten": [
+      264465398
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Furtherhofstraße",
+       "art": "residential",
+       "weg": 43337050,
+       "version": 12,
+       "zeitstempel": "2026-05-14T15:28:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Furtherhofstraße",
+       "art": "residential",
+       "weg": 43337051,
+       "version": 13,
+       "zeitstempel": "2024-08-23T14:43:21Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Daimlerstraße",
+       "art": "residential",
+       "weg": 145209318,
+       "version": 11,
+       "zeitstempel": "2026-05-14T15:31:50Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "79_Rosmarinstraße",
+   "strasse": "Rosmarinstraße",
+   "punkt": [
+    51.172172,
+    6.683358
+   ],
+   "unsicherheit_m": 149,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "80_Kaarster Straße",
+   "strasse": "Kaarster Straße",
+   "punkt": [
+    51.224322,
+    6.653046
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-01-03",
+    "2025-02-26"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Brücke"
+     ],
+     "form": "T",
+     "entfernung_m": 29,
+     "peilung_grad": 102,
+     "winkel_grad": 80,
+     "knoten": [
+      124533835
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Brücke"
+     ],
+     "arme": [
+      {
+       "name": "Brücke",
+       "art": "residential",
+       "weg": 53501925,
+       "version": 9,
+       "zeitstempel": "2025-04-04T18:50:36Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "stop"
+      },
+      {
+       "name": "Kaarster Straße",
+       "art": "secondary",
+       "weg": 1582466150,
+       "version": 1,
+       "zeitstempel": "2026-11-20T19:01:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Kaarster Straße",
+       "art": "secondary",
+       "weg": 1582466151,
+       "version": 1,
+       "zeitstempel": "2026-11-20T19:01:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Nehringskamp"
+     ],
+     "form": "T",
+     "entfernung_m": 70,
+     "peilung_grad": 137,
+     "winkel_grad": 90,
+     "knoten": [
+      367039665
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Nehringskamp",
+       "art": "living_street",
+       "weg": 32648338,
+       "version": 16,
+       "zeitstempel": "2021-03-20T18:34:26Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Kaarster Straße",
+       "art": "secondary",
+       "weg": 53503084,
+       "version": 10,
+       "zeitstempel": "2026-11-20T19:01:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Kaarster Straße",
+       "art": "secondary",
+       "weg": 1582466151,
+       "version": 1,
+       "zeitstempel": "2026-11-20T19:01:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": [
+    {
+     "entfernung_m": 66,
+     "knoten": [
+      124533837
+     ],
+     "fussgaenger": true
+    }
+   ]
+  },
+  {
+   "standort": "81_Gohrer Straße",
+   "strasse": "Gohrer Straße",
+   "punkt": [
+    51.160122,
+    6.695739
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-12-13",
+    "2025-04-14"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Am Ziegelofen"
+     ],
+     "form": "T",
+     "entfernung_m": 55,
+     "peilung_grad": 171,
+     "winkel_grad": 87,
+     "knoten": [
+      28383461
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Gohrer Straße",
+       "art": "residential",
+       "weg": 4549303,
+       "version": 8,
+       "zeitstempel": "2025-11-02T08:20:58Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gohrer Straße",
+       "art": "residential",
+       "weg": 4549303,
+       "version": 8,
+       "zeitstempel": "2025-11-02T08:20:58Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Ziegelofen",
+       "art": "residential",
+       "weg": 4549305,
+       "version": 6,
+       "zeitstempel": "2024-06-25T17:41:51Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Hahnenweg"
+     ],
+     "form": "T",
+     "entfernung_m": 97,
+     "peilung_grad": 325,
+     "winkel_grad": 85,
+     "knoten": [
+      28383462
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Hahnenweg",
+       "art": "residential",
+       "weg": 4549252,
+       "version": 16,
+       "zeitstempel": "2025-11-02T08:20:58Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hahnenweg",
+       "art": "residential",
+       "weg": 4549252,
+       "version": 16,
+       "zeitstempel": "2025-11-02T08:20:58Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gohrer Straße",
+       "art": "residential",
+       "weg": 4549303,
+       "version": 8,
+       "zeitstempel": "2025-11-02T08:20:58Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "82_Lüttenglehner Straße",
+   "strasse": "Lüttenglehner Straße",
+   "punkt": [
+    51.170287,
+    6.63074
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-01-03",
+    "2025-04-14"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Stephanusstraße",
+      "Vockrather Straße"
+     ],
+     "form": "X",
+     "entfernung_m": 36,
+     "peilung_grad": 288,
+     "winkel_grad": 89,
+     "knoten": [
+      268127240
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Lüttenglehner Straße",
+       "art": "tertiary",
+       "weg": 8492328,
+       "version": 27,
+       "zeitstempel": "2025-05-14T21:34:17Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "40"
+      },
+      {
+       "name": "Stephanusstraße",
+       "art": "residential",
+       "weg": 24660932,
+       "version": 18,
+       "zeitstempel": "2025-05-22T17:24:03Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Vockrather Straße",
+       "art": "residential",
+       "weg": 24668742,
+       "version": 20,
+       "zeitstempel": "2025-12-18T19:20:33Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Lüttenglehner Straße",
+       "art": "tertiary",
+       "weg": 45834356,
+       "version": 7,
+       "zeitstempel": "2025-12-18T19:29:16Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Birkhofstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 102,
+     "peilung_grad": 34,
+     "winkel_grad": 87,
+     "knoten": [
+      268131371
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Lüttenglehner Straße",
+       "art": "tertiary",
+       "weg": 8492328,
+       "version": 27,
+       "zeitstempel": "2025-05-14T21:34:17Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "40"
+      },
+      {
+       "name": "Lüttenglehner Straße",
+       "art": "tertiary",
+       "weg": 8492328,
+       "version": 27,
+       "zeitstempel": "2025-05-14T21:34:17Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "40"
+      },
+      {
+       "name": "Birkhofstraße",
+       "art": "residential",
+       "weg": 1178725980,
+       "version": 7,
+       "zeitstempel": "2025-12-18T19:10:01Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "84_Am Alten Bach",
+   "strasse": "Am Alten Bach",
+   "punkt": [
+    51.140473,
+    6.747593
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2024-12-13",
+    "2025-04-15"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Am Kaulacker"
+     ],
+     "form": "T",
+     "entfernung_m": 19,
+     "peilung_grad": 57,
+     "winkel_grad": 83,
+     "knoten": [
+      1645015166
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 151660969,
+       "version": 14,
+       "zeitstempel": "2024-04-03T16:04:19Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 151660969,
+       "version": 14,
+       "zeitstempel": "2024-04-03T16:04:19Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Kaulacker",
+       "art": "residential",
+       "weg": 925913553,
+       "version": 5,
+       "zeitstempel": "2024-04-05T07:36:45Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Illinghauser Hof"
+     ],
+     "form": "T",
+     "entfernung_m": 28,
+     "peilung_grad": 97,
+     "winkel_grad": 87,
+     "knoten": [
+      1645015075
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 151660969,
+       "version": 14,
+       "zeitstempel": "2024-04-03T16:04:19Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 151660969,
+       "version": 14,
+       "zeitstempel": "2024-04-03T16:04:19Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Illinghauser Hof",
+       "art": "living_street",
+       "weg": 331431852,
+       "version": 16,
+       "zeitstempel": "2026-04-25T15:59:21Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Linckhof"
+     ],
+     "form": "T",
+     "entfernung_m": 85,
+     "peilung_grad": 134,
+     "winkel_grad": 80,
+     "knoten": [
+      255978883
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 151660969,
+       "version": 14,
+       "zeitstempel": "2024-04-03T16:04:19Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Linckhof",
+       "art": "residential",
+       "weg": 168389240,
+       "version": 20,
+       "zeitstempel": "2026-04-22T12:58:45Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 1482966242,
+       "version": 1,
+       "zeitstempel": "2026-02-25T18:26:18Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Kaulacker"
+     ],
+     "form": "T",
+     "entfernung_m": 112,
+     "peilung_grad": 138,
+     "winkel_grad": 88,
+     "knoten": [
+      255978889
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 28846488,
+       "version": 16,
+       "zeitstempel": "2026-03-15T11:08:40Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Kaulacker",
+       "art": "residential",
+       "weg": 1381670187,
+       "version": 5,
+       "zeitstempel": "2026-04-12T15:40:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 1482966242,
+       "version": 1,
+       "zeitstempel": "2026-02-25T18:26:18Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Pickenhof",
+      "Heinrich-Schumacher-Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 149,
+     "peilung_grad": 143,
+     "winkel_grad": 66,
+     "knoten": [
+      255978888
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Am Pickenhof"
+     ],
+     "arme": [
+      {
+       "name": "Heinrich-Schumacher-Straße",
+       "art": "residential",
+       "weg": 27433581,
+       "version": 20,
+       "zeitstempel": "2026-03-15T11:08:40Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Am Alten Bach",
+       "art": "residential",
+       "weg": 28846488,
+       "version": 16,
+       "zeitstempel": "2026-03-15T11:08:40Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Am Pickenhof",
+       "art": "service",
+       "weg": 28847094,
+       "version": 32,
+       "zeitstempel": "2026-02-25T17:07:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "wartet": "give_way"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "85_Berghäuschensweg",
+   "strasse": "Berghäuschensweg",
+   "punkt": [
+    51.181249,
+    6.714598
+   ],
+   "unsicherheit_m": 217,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "86_Rheinfährstraße",
+   "strasse": "Rheinfährstraße",
+   "punkt": [
+    51.16266,
+    6.787059
+   ],
+   "unsicherheit_m": 591,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "87_Mühlenstraße",
+   "strasse": "Mühlenstraße",
+   "punkt": [
+    51.195347,
+    6.69543
+   ],
+   "unsicherheit_m": 114,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "88_Pomona (Eingang)",
+   "strasse": "Pomona",
+   "punkt": [
+    51.179419,
+    6.691251
+   ],
+   "unsicherheit_m": 188,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "89_Viersener Straße (Am Jröne Meerke)",
+   "strasse": "Viersener Straße",
+   "punkt": [
+    51.217698,
+    6.655745
+   ],
+   "unsicherheit_m": 52,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-02-26",
+    "2025-07-06"
+   ],
+   "stand_osm": "2025-07-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Am Jröne Meerke"
+     ],
+     "form": "T",
+     "entfernung_m": 22,
+     "peilung_grad": 350,
+     "winkel_grad": 89,
+     "knoten": [
+      205076344,
+      320682389
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Am Jröne Meerke"
+     ],
+     "arme": [
+      {
+       "name": "Viersener Straße",
+       "art": "secondary",
+       "weg": 224101427,
+       "version": 12,
+       "zeitstempel": "2024-10-12T12:57:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Viersener Straße",
+       "art": "secondary",
+       "weg": 425314568,
+       "version": 10,
+       "zeitstempel": "2024-10-12T12:57:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Am Jröne Meerke",
+       "art": "residential",
+       "weg": 22415773,
+       "version": 45,
+       "zeitstempel": "2024-10-18T01:26:35Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "stop"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Marienburger Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 23,
+     "peilung_grad": 318,
+     "winkel_grad": 89,
+     "knoten": [
+      320653677,
+      4246254506
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Marienburger Straße"
+     ],
+     "arme": [
+      {
+       "name": "Marienburger Straße",
+       "art": "residential",
+       "weg": 145209331,
+       "version": 13,
+       "zeitstempel": "2023-08-11T19:22:27Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "stop"
+      },
+      {
+       "name": "Viersener Straße",
+       "art": "secondary",
+       "weg": 224101427,
+       "version": 12,
+       "zeitstempel": "2024-10-12T12:57:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Viersener Straße",
+       "art": "secondary",
+       "weg": 224101427,
+       "version": 12,
+       "zeitstempel": "2024-10-12T12:57:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Christian-Schaurte-Straße",
+      "Viersener Straße"
+     ],
+     "form": "X",
+     "entfernung_m": 111,
+     "peilung_grad": 262,
+     "winkel_grad": 11,
+     "knoten": [
+      258306345
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Christian-Schaurte-Straße"
+     ],
+     "arme": [
+      {
+       "name": "Viersener Straße",
+       "art": "secondary",
+       "weg": 29151364,
+       "version": 27,
+       "zeitstempel": "2024-10-12T12:57:10Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Viersener Straße",
+       "art": "secondary",
+       "weg": 29151366,
+       "version": 17,
+       "zeitstempel": "2024-10-12T12:57:10Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Christian-Schaurte-Straße",
+       "art": "residential",
+       "weg": 126979344,
+       "version": 18,
+       "zeitstempel": "2023-12-24T21:58:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "stop"
+      },
+      {
+       "name": "Viersener Straße",
+       "art": "secondary",
+       "weg": 224101427,
+       "version": 12,
+       "zeitstempel": "2024-10-12T12:57:10Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "50"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "90_Krokusstraße (Ecke Tulpenstraße)",
+   "strasse": "Krokusstraße",
+   "punkt": [
+    51.171302,
+    6.679986
+   ],
+   "unsicherheit_m": 53,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-04-14",
+    "2025-07-06"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Tulpenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 19,
+     "peilung_grad": 212,
+     "winkel_grad": 76,
+     "knoten": [
+      31466009
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Tulpenstraße",
+       "art": "residential",
+       "weg": 4891803,
+       "version": 10,
+       "zeitstempel": "2026-04-11T16:46:45Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Krokusstraße",
+       "art": "residential",
+       "weg": 345397402,
+       "version": 3,
+       "zeitstempel": "2021-05-03T22:36:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Krokusstraße",
+       "art": "residential",
+       "weg": 345397402,
+       "version": 3,
+       "zeitstempel": "2021-05-03T22:36:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Tulpenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 23,
+     "peilung_grad": 233,
+     "winkel_grad": 82,
+     "knoten": [
+      31818237
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Tulpenstraße",
+       "art": "residential",
+       "weg": 4891798,
+       "version": 6,
+       "zeitstempel": "2017-06-25T12:39:53Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Krokusstraße",
+       "art": "residential",
+       "weg": 345397402,
+       "version": 3,
+       "zeitstempel": "2021-05-03T22:36:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Krokusstraße",
+       "art": "residential",
+       "weg": 345397402,
+       "version": 3,
+       "zeitstempel": "2021-05-03T22:36:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Tulpenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 28,
+     "peilung_grad": 240,
+     "winkel_grad": 84,
+     "knoten": [
+      31466008
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Tulpenstraße",
+       "art": "residential",
+       "weg": 4891804,
+       "version": 10,
+       "zeitstempel": "2026-04-11T16:46:45Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Krokusstraße",
+       "art": "residential",
+       "weg": 345397402,
+       "version": 3,
+       "zeitstempel": "2021-05-03T22:36:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Krokusstraße",
+       "art": "residential",
+       "weg": 345397402,
+       "version": 3,
+       "zeitstempel": "2021-05-03T22:36:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Rosenstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 71,
+     "peilung_grad": 70,
+     "winkel_grad": 84,
+     "knoten": [
+      31465887
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "fortsetzung": "Rosmarinstraße",
+     "arme": [
+      {
+       "name": "Rosenstraße",
+       "art": "residential",
+       "weg": 4873687,
+       "version": 9,
+       "zeitstempel": "2026-04-03T17:36:30Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Rosenstraße",
+       "art": "residential",
+       "weg": 4873688,
+       "version": 5,
+       "zeitstempel": "2017-06-25T12:39:05Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Rosmarinstraße",
+       "art": "residential",
+       "weg": 4891800,
+       "version": 13,
+       "zeitstempel": "2021-05-03T22:36:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Krokusstraße",
+       "art": "residential",
+       "weg": 345397402,
+       "version": 3,
+       "zeitstempel": "2021-05-03T22:36:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "91_Am Reckberg",
+   "strasse": "Am Reckberg",
+   "punkt": [
+    51.172851,
+    6.771924
+   ],
+   "unsicherheit_m": 971,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "92_Konradstraße",
+   "strasse": "Konradstraße",
+   "punkt": [
+    51.183468,
+    6.717108
+   ],
+   "unsicherheit_m": 242,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "93_Föhrenstraße",
+   "strasse": "Föhrenstraße",
+   "punkt": [
+    51.124383,
+    6.72889
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-04-15",
+    "2025-07-17"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Eichenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 40,
+     "peilung_grad": 44,
+     "winkel_grad": 88,
+     "knoten": [
+      299784281
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Eichenstraße",
+       "art": "residential",
+       "weg": 27310099,
+       "version": 13,
+       "zeitstempel": "2025-07-07T17:38:51Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Föhrenstraße",
+       "art": "residential",
+       "weg": 1513159533,
+       "version": 1,
+       "zeitstempel": "2026-05-13T19:55:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Föhrenstraße",
+       "art": "residential",
+       "weg": 1513159533,
+       "version": 1,
+       "zeitstempel": "2026-05-13T19:55:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Karl-Kux-Weg"
+     ],
+     "form": "T",
+     "entfernung_m": 47,
+     "peilung_grad": 49,
+     "winkel_grad": 87,
+     "knoten": [
+      299780102
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Karl-Kux-Weg",
+       "art": "service",
+       "weg": 984916052,
+       "version": 2,
+       "zeitstempel": "2025-08-08T07:28:38Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Föhrenstraße",
+       "art": "residential",
+       "weg": 1513159532,
+       "version": 1,
+       "zeitstempel": "2026-05-13T19:55:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Föhrenstraße",
+       "art": "residential",
+       "weg": 1513159533,
+       "version": 1,
+       "zeitstempel": "2026-05-13T19:55:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Pannebäckerweg"
+     ],
+     "form": "T",
+     "entfernung_m": 75,
+     "peilung_grad": 269,
+     "winkel_grad": 86,
+     "knoten": [
+      299780860
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Pannebäckerweg",
+       "art": "residential",
+       "weg": 27309549,
+       "version": 12,
+       "zeitstempel": "2026-05-13T19:55:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Föhrenstraße",
+       "art": "residential",
+       "weg": 1513159534,
+       "version": 1,
+       "zeitstempel": "2026-05-13T19:55:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Föhrenstraße",
+       "art": "residential",
+       "weg": 1513159535,
+       "version": 1,
+       "zeitstempel": "2026-05-13T19:55:11Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "94_Ruhrstraße",
+   "strasse": "Ruhrstraße",
+   "punkt": [
+    51.162305,
+    6.735966
+   ],
+   "unsicherheit_m": 192,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "95_Reuschenberger Straße",
+   "strasse": "Reuschenberger Straße",
+   "punkt": [
+    51.158404,
+    6.671273
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-04-17",
+    "2025-07-17"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Herbergstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 27,
+     "peilung_grad": 35,
+     "winkel_grad": 87,
+     "knoten": [
+      269338018
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Herbergstraße",
+       "art": "residential",
+       "weg": 24789024,
+       "version": 15,
+       "zeitstempel": "2025-01-22T17:44:15Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Reuschenberger Straße",
+       "art": "secondary",
+       "weg": 42734355,
+       "version": 14,
+       "zeitstempel": "2026-11-19T21:00:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Reuschenberger Straße",
+       "art": "secondary",
+       "weg": 1582125670,
+       "version": 1,
+       "zeitstempel": "2026-11-19T21:00:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "(ohne Namen, service)",
+      "Poststraße"
+     ],
+     "form": "X",
+     "entfernung_m": 95,
+     "peilung_grad": 44,
+     "winkel_grad": 78,
+     "knoten": [
+      258945849
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Poststraße",
+       "art": "residential",
+       "weg": 23890519,
+       "version": 12,
+       "zeitstempel": "2025-01-22T18:33:27Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Reuschenberger Straße",
+       "art": "secondary",
+       "weg": 42734359,
+       "version": 13,
+       "zeitstempel": "2023-12-26T09:07:12Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "(ohne Namen, service)",
+       "art": "service",
+       "weg": 304483391,
+       "version": 7,
+       "zeitstempel": "2025-01-22T18:30:50Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Reuschenberger Straße",
+       "art": "secondary",
+       "weg": 1582125671,
+       "version": 1,
+       "zeitstempel": "2026-11-19T21:00:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Hauptstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 97,
+     "peilung_grad": 231,
+     "winkel_grad": 85,
+     "knoten": [
+      30975603
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Hauptstraße"
+     ],
+     "fortsetzung": "Kapellener Straße",
+     "arme": [
+      {
+       "name": "Reuschenberger Straße",
+       "art": "secondary",
+       "weg": 42734355,
+       "version": 14,
+       "zeitstempel": "2026-11-19T21:00:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Kapellener Straße",
+       "art": "secondary",
+       "weg": 68324212,
+       "version": 9,
+       "zeitstempel": "2026-11-19T21:00:02Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Hauptstraße",
+       "art": "residential",
+       "weg": 1335123481,
+       "version": 2,
+       "zeitstempel": "2025-11-02T18:10:29Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "give_way"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "(ohne Namen, service)",
+      "Glockenhütte"
+     ],
+     "form": "X",
+     "entfernung_m": 123,
+     "peilung_grad": 89,
+     "winkel_grad": 36,
+     "knoten": [
+      1459128154
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Reuschenberger Straße",
+       "art": "service",
+       "weg": 33177225,
+       "version": 13,
+       "zeitstempel": "2025-01-25T17:38:32Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Glockenhütte",
+       "art": "living_street",
+       "weg": 153022314,
+       "version": 6,
+       "zeitstempel": "2023-12-26T09:07:16Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "(ohne Namen, service)",
+       "art": "service",
+       "weg": 839707032,
+       "version": 2,
+       "zeitstempel": "2023-12-26T09:07:14Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Reuschenberger Straße",
+       "art": "living_street",
+       "weg": 1353439368,
+       "version": 1,
+       "zeitstempel": "2025-01-22T18:30:50Z",
+       "zufluss": true,
+       "abfluss": true
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "96_An der Obererft",
+   "strasse": "An der Obererft",
+   "punkt": [
+    51.189346,
+    6.698146
+   ],
+   "unsicherheit_m": 231,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "97_Preußenstraße",
+   "strasse": "Preußenstraße",
+   "punkt": [
+    51.191628,
+    6.679634
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-07-17",
+    "2025-11-28"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Jahnstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 39,
+     "peilung_grad": 69,
+     "winkel_grad": 88,
+     "knoten": [
+      190937033
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Jahnstraße"
+     ],
+     "arme": [
+      {
+       "name": "Preußenstraße",
+       "art": "residential",
+       "weg": 18506063,
+       "version": 26,
+       "zeitstempel": "2024-10-05T17:33:04Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Preußenstraße",
+       "art": "residential",
+       "weg": 76190391,
+       "version": 11,
+       "zeitstempel": "2023-08-19T16:28:05Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Jahnstraße",
+       "art": "residential",
+       "weg": 1321456694,
+       "version": 1,
+       "zeitstempel": "2024-10-05T17:33:04Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "give_way"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Olympiastraße"
+     ],
+     "form": "T",
+     "entfernung_m": 83,
+     "peilung_grad": 250,
+     "winkel_grad": 89,
+     "knoten": [
+      248072849
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Olympiastraße"
+     ],
+     "arme": [
+      {
+       "name": "Olympiastraße",
+       "art": "residential",
+       "weg": 23009717,
+       "version": 8,
+       "zeitstempel": "2023-08-07T19:39:47Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "give_way"
+      },
+      {
+       "name": "Preußenstraße",
+       "art": "residential",
+       "weg": 442103679,
+       "version": 14,
+       "zeitstempel": "2026-06-20T13:13:04Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Preußenstraße",
+       "art": "residential",
+       "weg": 442103679,
+       "version": 14,
+       "zeitstempel": "2026-06-20T13:13:04Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Thywissenstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 135,
+     "peilung_grad": 67,
+     "winkel_grad": 61,
+     "knoten": [
+      190937034
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [
+      "Thywissenstraße"
+     ],
+     "fortsetzung": "Deutsche Straße",
+     "arme": [
+      {
+       "name": "Thywissenstraße",
+       "art": "residential",
+       "weg": 18506254,
+       "version": 12,
+       "zeitstempel": "2023-01-28T20:25:29Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "wartet": "give_way"
+      },
+      {
+       "name": "Preußenstraße",
+       "art": "residential",
+       "weg": 61313754,
+       "version": 10,
+       "zeitstempel": "2023-01-28T20:25:29Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Deutsche Straße",
+       "art": "residential",
+       "weg": 428533859,
+       "version": 7,
+       "zeitstempel": "2021-10-16T18:19:09Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "98_Erprather Straße",
+   "strasse": "Erprather Straße",
+   "punkt": [
+    51.162916,
+    6.688586
+   ],
+   "unsicherheit_m": 372,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "99_Münchener Straße",
+   "strasse": "Münchener Straße",
+   "punkt": [
+    51.159369,
+    6.664845
+   ],
+   "unsicherheit_m": 60,
+   "radius_m": 150,
+   "messzeit": [
+    "2025-07-17",
+    "2025-11-28"
+   ],
+   "stand_osm": "2026-12-06",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Roisdorfer Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 98,
+     "peilung_grad": 138,
+     "winkel_grad": 36,
+     "knoten": [
+      288360748
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Roisdorfer Straße",
+       "art": "residential",
+       "weg": 26320330,
+       "version": 10,
+       "zeitstempel": "2024-01-13T17:48:16Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Münchener Straße",
+       "art": "residential",
+       "weg": 26320364,
+       "version": 18,
+       "zeitstempel": "2026-11-19T18:57:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Münchener Straße",
+       "art": "residential",
+       "weg": 26320364,
+       "version": 18,
+       "zeitstempel": "2026-11-19T18:57:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Gell'sche Straße"
+     ],
+     "form": "T",
+     "entfernung_m": 147,
+     "peilung_grad": 302,
+     "winkel_grad": 78,
+     "knoten": [
+      288360976
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Gell'sche Straße",
+       "art": "residential",
+       "weg": 23763788,
+       "version": 33,
+       "zeitstempel": "2025-10-02T19:08:30Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gell'sche Straße",
+       "art": "residential",
+       "weg": 23763788,
+       "version": 33,
+       "zeitstempel": "2025-10-02T19:08:30Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Münchener Straße",
+       "art": "residential",
+       "weg": 26320364,
+       "version": 18,
+       "zeitstempel": "2026-11-19T18:57:07Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
+  },
+  {
+   "standort": "Stationär_Villestraße/FR GV",
+   "strasse": "Villestraße",
+   "punkt": [
+    51.140043,
+    6.705468
+   ],
+   "unsicherheit_m": 719,
+   "lage_zu_ungenau": true
+  },
+  {
+   "standort": "Stationär_Villestraße/FR Norf",
+   "strasse": "Villestraße",
+   "punkt": [
+    51.140043,
+    6.705468
+   ],
+   "unsicherheit_m": 719,
+   "lage_zu_ungenau": true
+  }
+ ]
+}

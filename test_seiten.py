@@ -10,6 +10,9 @@ import dsd2csv
 import gruppen
 import seiten_bauen as s
 
+s.ampeltakt_eintraege = lambda *a: {}  # Tests unabhaengig von belege/ampeltakt.json (Verkehrstaktung: test_taktung)
+s.umfeld_eintraege = lambda *a: {}     # und von belege/osm-umfeld.json (test_umfeld)
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -273,7 +276,7 @@ class Einsatz(unittest.TestCase):
         self.assertIn('href="rosmarinstrasse.html#a-79-rosmarinstrasse-16"', h)
         self.assertIn("92 % der Tage in der Datei", h)
         # Vergleich mit der Verwaltung nur an einer staedtischen Auswertung: ohne sie gibt es den Reiter nicht
-        self.assertIn('<option value="e-07-2024-einsteinstrasse-15" data-ohne="vergleich">', h)
+        self.assertIn('<option value="e-07-2024-einsteinstrasse-15" data-ohne="vergleich taktung">', h)
         self.assertNotIn('id="r-vergleich"', h)
 
     def test_einschwingen_je_abschnitt(self):
@@ -351,8 +354,8 @@ class Seite(unittest.TestCase):
         self.assertIn('<optgroup label="Städtische Auswertungen (Zeitraum der Verwaltung)">', h)
         self.assertIn("Zeitraum laut Mitteilung der Verwaltung", h)
         self.assertIn("Software der Verwaltung rechnet in Gerätezeit ohne Sommerzeit", h)
-        self.assertIn('<option value="s-07-2024-einsteinstrasse-15">', h)  # mit Vergleich
-        self.assertIn('<option value="a-07-2024-einsteinstrasse-15" data-ohne="vergleich">', h)
+        self.assertIn('<option value="s-07-2024-einsteinstrasse-15" data-ohne="taktung">', h)  # mit Vergleich
+        self.assertIn('<option value="a-07-2024-einsteinstrasse-15" data-ohne="vergleich taktung">', h)
         vergleich = h[h.index('id="r-vergleich"'):]
         vergleich = vergleich[:vergleich.index("</section>")]
         self.assertIn('data-messung="s-07-2024-einsteinstrasse-15"', vergleich)
@@ -737,6 +740,110 @@ class RichtungGehend(unittest.TestCase):
         t = s.stroeme_text({"osm": "osm-k", "stroeme": {"auf_die_kreuzung": ["R+"], "von_der_kreuzung_weg": ["L-"]}}, osm)
         self.assertIn("Display blickt auf die Kreuzung: R+; Display blickt von ihr weg: L−", t)
 
+    def test_umfeld(self):
+        """Kreuzungen in der Nähe (belege/osm-umfeld.json): Ampel, nur Querampel, Wartepflicht; ungenaue Lage ohne Liste."""
+        u = {"A": {"standort": "A", "unsicherheit_m": 30, "radius_m": 150, "stand_osm": "2023-12-11", "messzeit": ["2023-09-13", "2023-12-11"],
+                   "messstrasse_gefunden": True,
+                   "kreuzungen": [{"quer": ["Q"], "form": "X", "entfernung_m": 36, "ampel": [1], "ampel_quer": [], "wartepflicht": []},
+                                  {"quer": ["W"], "form": "T", "entfernung_m": 90, "ampel": [], "ampel_quer": [2], "wartepflicht": ["W"]}],
+                   "zufahrten": [{"entfernung_m": 50, "knoten": [3]}]},
+             "B": {"standort": "B", "unsicherheit_m": 500, "lage_zu_ungenau": True},
+             "C": {"standort": "C", "unsicherheit_m": 20, "radius_m": 150, "stand_osm": None, "messstrasse_gefunden": True, "kreuzungen": []}}
+        h = s.umfeld_html("A", u)
+        self.assertIn("<td>Kreuzung Q</td><td class=\"num\">36 m</td><td>ja</td>", h)
+        self.assertIn("<td>Einmündung W</td><td class=\"num\">90 m</td><td>nur über die Querstraße</td><td>W</td>", h)
+        self.assertNotIn("Zufahrt ", h.split("Unbenannte Zufahrten")[0])
+        self.assertIn("11.12.2023, dem letzten Tag der Messzeit", h)
+        self.assertNotIn("Messzeit", s.umfeld_html("A", dict(u, A=dict(u["A"], stand_osm="2026-12-06"))).split("Stand von")[1].split(".")[0])
+        self.assertIn("ODbL", h)
+        self.assertIn("±500 m", s.umfeld_html("B", u))
+        self.assertNotIn("<table", s.umfeld_html("B", u))
+        self.assertIn("Keine Kreuzung oder Einmündung", s.umfeld_html("C", u))
+        self.assertEqual(s.umfeld_html("X", u), "")
+        u["D"] = {"standort": "D", "unsicherheit_m": 20, "radius_m": 150, "messstrasse_gefunden": True,
+                  "kreuzungen": [{"quer": ["G"], "form": "T", "entfernung_m": 75, "ampel": [5], "fussgaengerampel": True}],
+                  "ampeln_ohne_kreuzung": [{"entfernung_m": 40, "knoten": [6, 7], "fussgaenger": True}]}
+        h = s.umfeld_html("D", u)
+        self.assertIn("<td>ja (in OpenStreetMap als Fußgängerampel)</td>", h)
+        self.assertIn("<td>Fußgängerampel ohne Kreuzung</td><td class=\"num\">40 m</td><td>ja</td>", h)
+        u["D"]["kreuzungen"] = []
+        self.assertNotIn("Keine Kreuzung", s.umfeld_html("D", u))
+
+    def test_ampel_optionen_nur_mit_daten(self):
+        voll = {"tage": {"0|8": 0.5}, "z": {"0|8": [40, 1]}, "r": {}}
+        d = {"ampel": {"takt": voll, "gruen": voll, "kern": {"tage": {}, "z": {}, "r": {}}, "rot": voll}}
+        self.assertEqual([v for v, _ in s.ampel_optionen(d)], ["alle", "takt", "gruen", "rot"])
+
+    def test_ampelscheiben_der_gleichen_auswertung(self):
+        sch = {"gruen_2": {"tage": {"0|8": 1}, "z": {"0|8": [40, 1]}, "r": {}}}
+        z = {"z": {}, "abschnitte": [{"nr": 1}, {"nr": 2}], "gehend": {"z": {}}}
+        ez = {"ampel": sch, "abschnitte": [{"nr": 2, "ampel": sch}], "gehend": {"ampel": sch}}
+        x = s.mit_ampelscheiben(z, ez)
+        self.assertEqual(x["ampel"], sch)
+        self.assertEqual([a.get("ampel") for a in x["abschnitte"]], [None, sch])
+        self.assertEqual(x["gehend"]["ampel"], sch)
+        self.assertNotIn("ampel", z)  # die Zellen der Auslesung bleiben unverändert
+        self.assertEqual(s.mit_ampelscheiben(z, {}), z)
+
+    def test_taktung(self):
+        """Reiter Verkehrstaktung nur für eine eigene Auswertung mit Takt; Programmstunden als Spannen, Fenster, Ampel laut OpenStreetMap."""
+        prof = [[0.0] * 10 for _ in range(17)]
+        prof[0][7] = 3.0
+        t = {"umlauf_s": 85, "bezug": "kommend", "stunden": [{"tagestyp": "werktags", "stunde": h} for h in (9, 10, 11, 14)] +
+             [{"tagestyp": "samstags", "stunde": 10}], "tage": {"2023-09-14": 11.8}, "profil": {"kommend": prof, "gehend": [[0.0] * 10] * 17},
+             "fenster": {"kommend": {"von_s": 75, "bis_s": 20, "laenge_s": 30, "kontrast": 4.2}, "gehend": None},
+             "profil_klasse_s": 5, "baender_kmh": [0, 10, 15, 20, 25, 30, 35, 40, 45, 50]}
+        takt = {"e-1": [{"eigen_id": "e-1", "abschnitt": 1, "limit": 50, "von": "2023-09-13T20:00:00", "bis": "2023-12-11T15:00:00",
+                         "takte": [t], "gang": [{"von": "2023-09-14T06:00:00", "bis": "2023-11-16T18:00:00", "gang_s_je_tag": -1.64}]}]}
+        u = {"R": {"standort": "R", "unsicherheit_m": 30, "radius_m": 150, "kreuzungen": [{"quer": ["Q"], "form": "X", "entfernung_m": 36,
+                                                                                            "ampel": [1]}]}}
+        m = {"id": "e-1", "rel": "R", "einsatz": {"id": "e-1"}}
+        h = s.taktung_teil(m, takt, u)
+        self.assertIn("Umlauf 85 s", h)
+        self.assertIn("werktags 9–12 und 14–15 Uhr; samstags 10–11 Uhr", h)
+        self.assertIn("ihr Ende nach 30 s", h)
+        self.assertIn("Umlauf von 85 s", h)
+        self.assertIn("<title>10 bis 15 s, 40–45 km/h", h)  # Klasse 0–5 s, 0 = Fensterbeginn bei 75 s: 10 bis 15 s
+        self.assertIn("1,8 Fahrzeuge je 100 Umläufe", h)  # 3 je Tag, Donnerstag mit 4 Programmstunden: 0,75 je Stunde, 85 s Umlauf
+        self.assertNotIn("data-seitenwahl", h)  # gehend ohne Fahrzeuge: keine Auswahl
+        self.assertIn("ab 30 km/h", h)
+        self.assertIn("Kreuzung Q (36 m)", h)
+        self.assertIn("-1,64 s je Tag", h)
+        self.assertNotIn("Richtung gehend:", h)  # ohne Fahrzeuge kein Bild
+        t["profil"]["gehend"] = prof
+        h = s.taktung_teil(m, takt, u)
+        self.assertIn("data-seitenwahl", h)
+        self.assertIn('<div data-seite="gehend">', h)
+        self.assertIn("Für den schnellen Verkehr dieser Richtung ergibt sich keine abgegrenzte Grünphase", h)
+        self.assertIn("0 ist der Beginn der geschätzten Grünphase der Richtung kommend", h)
+        h = s.taktung_teil(m, takt, {"R": dict(u["R"], kreuzungen=[])})  # ohne Ampel: zyklisches Muster, kein Fenster
+        self.assertNotIn("geschätzten Grünphase,", h)
+        self.assertIn("gehäuft ankommt", h)
+        self.assertNotIn('class="hist-limit"', h)
+        self.assertIsNone(s.taktung_teil({"id": "a-1", "rel": "R"}, takt, u))
+        self.assertIsNone(s.taktung_teil({"id": "e-2", "einsatz": {"id": "e-2"}}, takt, u))
+
+    def test_phasenbild_klasse_ueber_das_ende(self):
+        """Fensterbeginn bei 2 s: die Klasse 0–5 s liegt bei 83 bis 3 s und wird in zwei Stücke geteilt."""
+        prof = [[0.0] * 10 for _ in range(17)]
+        prof[0][7] = 3.0
+        t = {"umlauf_s": 85, "bezug": "kommend", "stunden": [{"tagestyp": "werktags", "stunde": 9}], "tage": {"2023-09-14": 1.0},
+             "profil": {"kommend": prof}, "fenster": {"kommend": {"von_s": 2, "bis_s": 30, "laenge_s": 28, "kontrast": 3.0}},
+             "profil_klasse_s": 5, "baender_kmh": [0, 10, 15, 20, 25, 30, 35, 40, 45, 50]}
+        svg = s.phasenbild_svg(t, "kommend")
+        self.assertEqual(svg.count("<title>83 bis 3 s"), 2)
+        self.assertEqual(svg.count('class="hist-limit"'), 1)
+        t["profil_null_s"] = {"kommend": 2}  # Klassen schon ab dem Fensterbeginn: keine geteilte Klasse
+        svg = s.phasenbild_svg(t, "kommend")
+        self.assertEqual(svg.count("<title>0 bis 5 s"), 1)
+        self.assertIn('data-anteil="1.0000"', svg)
+
+    def test_lage_nur_fuer_den_gewaehlten_ordner(self):
+        ms = [{"id": "a-1", "rel": "A", "einsatz_eintrag": {"id": "e-1"}, "stadt_eintraege": [{"id": "s-1"}]},
+              {"id": "a-2", "rel": "B", "einsatz_daten": {"id": "e-2"}}]
+        self.assertEqual(s.eintrag_ids(ms, "A"), ["a-1", "e-1", "s-1"])
+        self.assertEqual(s.eintrag_ids(ms, "B"), ["a-2", "e-2"])
+
     def test_filterdaten_ohne_gehend(self):
         self.assertNotIn("gehend", s.filter_daten({"z": [1], "gehend": {"z": [2]}}))
 
@@ -889,7 +996,7 @@ class Bauen(unittest.TestCase):
         self.assertEqual(h.count('<option value="a-'), 2)
         self.assertIn('data-messung="a-01-teststrasse-a"', h)
         for rid, _ in s.REITER:  # den Vergleich mit der Verwaltung gibt es nur fuer eine staedtische Auswertung
-            if rid != "vergleich":
+            if rid not in ("vergleich", "taktung"):
                 self.assertIn(f'id="r-{rid}"', h)
         self.assertIn('src="../seite.js"', h)
 

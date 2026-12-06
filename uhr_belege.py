@@ -27,7 +27,7 @@ Aufruf:
   python3 -I uhr_belege.py .
     -> belege/uhr-bewertung.json (maschinenlesbar) und <Standortordner>/uhr-analyse.md (zum Lesen)
   --ris belege/ris.json   Mitteilungen der Verwaltung (tools/ris_auswerten.py), falls vorhanden
-  --gang belege/uhr-gang.json   Gang der Uhr aus dem Ampeltakt (tools/verhalten/ampeltakt.py), falls vorhanden; nur im Analysetext
+  --gang belege/ampeltakt.json   Gang der Uhr aus dem Ampeltakt (tools/verhalten/ampeltakt.py), falls vorhanden; nur im Analysetext
 """
 import argparse
 import collections
@@ -452,7 +452,7 @@ def komma(x, stellen=1):
 
 
 def gang_zeilen(gang):
-    """{"rel/datei": [Zeilen]} aus belege/uhr-gang.json: Gang je Datei und Sprünge an Dateigrenzen."""
+    """{"rel/datei": [Zeilen]} aus belege/ampeltakt.json: Gang je Datei und Sprünge an Dateigrenzen."""
     out = collections.defaultdict(list)
     if not gang:
         return out
@@ -539,7 +539,7 @@ def main():
     ap.add_argument("--ris", default="belege/ris.json")
     ap.add_argument("--out", default="belege/uhr-bewertung.json")
     ap.add_argument("--analyse", help="Wurzel fuer die Analyse-Texte (Standard: neben den DSD-Dateien)")
-    ap.add_argument("--gang", default="belege/uhr-gang.json", help="Gang der Uhr aus dem Ampeltakt (nur fuer den Analysetext)")
+    ap.add_argument("--gang", default="belege/ampeltakt.json", help="Gang der Uhr aus dem Ampeltakt (nur fuer den Analysetext)")
     a = ap.parse_args()
 
     daten = sammle(a.eingabe)
