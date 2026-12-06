@@ -102,6 +102,22 @@ class Netz(unittest.TestCase):
         self.assertEqual(k["ampel"], [12])
         self.assertTrue(next(a for a in k["arme"] if a["peilung_grad"] == 180).get("ampel"))
 
+    def test_ampel_gehoert_zur_naechsten_kreuzung(self):
+        # H mit Einmündung A bei y=0 und Kreuzung B bei y=70; die Signalanlage 10 m vor B (y=60) liegt auch keine 60 m von A
+        wege = [weg(1, "H", [(10, 0, -150), (1, 0, 0), (13, 0, 60), (2, 0, 70), (11, 0, 200)]),
+                weg(2, "A", [(1, 0, 0), (20, 100, 0)], highway="residential"),
+                weg(3, "B", [(30, -100, 70), (2, 0, 70), (31, 100, 70)])]
+        ks = {k["quer"][0]: k for k in K.kreuzungen(wege, pkt(0, -40), "H", 150, knoten=[knoten(13, 0, 60, highway="traffic_signals")])}
+        self.assertEqual(ks["A"]["ampel"], [])
+        self.assertEqual(ks["B"]["ampel"], [13])
+
+    def test_signal_nur_an_der_querstrasse_ist_keine_ampel_der_kreuzung(self):
+        wege = [weg(1, "H", [(10, 0, -150), (1, 0, 0), (11, 0, 150)]),
+                weg(2, "Q", [(30, -120, 0), (1, 0, 0), (32, 25, 0), (31, 120, 0)])]
+        k = K.kreuzungen(wege, pkt(0, -40), "H", 100, knoten=[knoten(32, 25, 0, highway="traffic_signals", crossing="traffic_signals")])[0]
+        self.assertEqual(k["ampel"], [])
+        self.assertEqual(k["ampel_quer"], [32])
+
     def test_gerade_messstrasse_knickt_nicht_ab(self):
         wege = [weg(1, "H", [(10, 0, -150), (1, 0, 0), (11, 0, 150)]), weg(2, "M", [(1, 0, 0), (20, 120, 0)], highway="residential")]
         k = K.kreuzungen(wege, pkt(0, -60), "H", 100)[0]

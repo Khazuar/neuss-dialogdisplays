@@ -56,7 +56,7 @@ def _post(q):
             if e.code not in (429, 502, 503, 504) or versuch == 3:
                 raise
             time.sleep(20 * (versuch + 1))
-        except (urllib.error.URLError, ConnectionError):  # Verbindung abgebrochen (kommt beim öffentlichen Server vor)
+        except OSError:  # Verbindung abgebrochen oder Lesezeit überschritten (kommt beim öffentlichen Server vor)
             if versuch == 3:
                 raise
             time.sleep(20 * (versuch + 1))
@@ -231,8 +231,9 @@ def _arme_der_gruppe(knoten, kand):
 
 
 def regelung(k, arme_, knoten, wege):
-    """Ampel und Vorfahrtschilder einer Kreuzung (k: Mitte) aus den Knoten von knoten_abfragen(): je Arm "ampel" (Signalanlage auf dem Arm,
-    höchstens AMPEL_M) und "wartet" (Stopp- oder Vorfahrt-gewähren-Schild, höchstens SCHILD_M). Gibt die Knoten der Signalanlagen zurück."""
+    """Ampel und Vorfahrtschilder einer Kreuzung (k: Mitte) aus den Knoten von knoten_abfragen() (nur die, die dieser Kreuzung am nächsten
+    liegen): je Arm "ampel" (Knoten der Signalanlagen auf dem Arm, höchstens AMPEL_M) und "wartet" (Stopp- oder Vorfahrt-gewähren-Schild,
+    höchstens SCHILD_M). Gibt alle Knoten der Signalanlagen zurück."""
     wege_von = {}
     for w in wege:
         for n in w["nodes"]:
@@ -250,7 +251,7 @@ def regelung(k, arme_, knoten, wege):
             if not wege_von.get(n["id"], set()) & set(a["wege"]) or (d > 5 and _abw(peilung(k, p), a["peilung_grad"]) > 45):
                 continue
             if ampel:
-                a["ampel"] = True
+                a["ampel"] = sorted(set(a.get("ampel") or []) | {n["id"]})
                 signale.append(n["id"])
             if schild:
                 a["wartet"] = t["highway"]
@@ -270,12 +271,17 @@ def kreuzungen(wege, punkt, strasse, radius, blick=None, knoten=()):
                 continue
             g = h["geometry"][i]
             k = (g["lat"], g["lon"])
-            if math.hypot(*meter(punkt, k)) > radius + ZUSAMMEN_M:
+            if math.hypot(*meter(punkt, k)) > radius + ZUSAMMEN_M + AMPEL_M:  # auch Nachbarn, die Ampeln und Schilder für sich beanspruchen
                 continue
             kand[n] = (k, al, {w["id"] for w in wege if n in w["nodes"]})
     out = []
-    for gruppe in _gruppen(kand, wege, strasse):
-        k = (sum(kand[n][0][0] for n in gruppe) / len(gruppe), sum(kand[n][0][1] for n in gruppe) / len(gruppe))
+    gruppen = [(g, (sum(kand[n][0][0] for n in g) / len(g), sum(kand[n][0][1] for n in g) / len(g))) for g in _gruppen(kand, wege, strasse)]
+    eigene = {}  # Ampeln und Schilder: jeweils nur für die nächste Kreuzung
+    for n in knoten:
+        if gruppen:
+            g = min(range(len(gruppen)), key=lambda i: math.hypot(*meter(gruppen[i][1], (n["lat"], n["lon"]))))
+            eigene.setdefault(g, []).append(n)
+    for gi, (gruppe, k) in enumerate(gruppen):
         dist = math.hypot(*meter(punkt, k))
         if dist > radius:
             continue
@@ -300,7 +306,10 @@ def kreuzungen(wege, punkt, strasse, radius, blick=None, knoten=()):
                 if weiter:  # die Messstraße knickt ab, geradeaus geht es in eine andere Straße (abknickende Vorfahrt, wenn sie Vorfahrt hat)
                     e["abknickend"] = {"geradeaus": weiter[0]["name"], "messstrasse_grad": round(_abw(fern["peilung_grad"], gerade))}
         if knoten:
-            e["ampel"] = regelung(k, al, knoten, wege)
+            regelung(k, al, eigene.get(gi, []), wege)
+            # Ampel der Kreuzung: Signal an einem Arm der Messstraße; nur an Querarmen (oft eine Fußgängerampel) getrennt
+            e["ampel"] = sorted({i for a in mess for i in a.get("ampel") or ()})
+            e["ampel_quer"] = sorted({i for a in quer for i in a.get("ampel") or ()} - set(e["ampel"]))
             e["wartepflicht"] = sorted({a["name"] for a in al if a.get("wartet")})
         if blick is not None:
             abw = abs((p - blick + 180) % 360 - 180)
@@ -317,7 +326,7 @@ def eintrag(k, strasse, punkt, meta):
             "punkt": list(punkt), "knoten": {"id": k["knoten"], "version": m.get("version"), "zeitstempel": m.get("timestamp")},
             "entfernung_m": k["entfernung_m"], "peilung_grad": k["peilung_grad"], "winkel_grad": k["winkel_grad"],
             "form": (k["stroeme"] or {}).get("form"), "fall": k.get("fall"), "fortsetzung": k["fortsetzung"],
-            **{x: k[x] for x in ("knoten_alle", "abknickend", "ampel", "wartepflicht") if k.get(x)},
+            **{x: k[x] for x in ("knoten_alle", "abknickend", "ampel", "ampel_quer", "wartepflicht") if k.get(x)},
             "arme": [dict({x: a[x] for x in ("weg", "version", "zeitstempel", "name", "art", "peilung_grad", "alpha_grad", "zufluss", "abfluss")},
                           **{x: a[x] for x in ("ampel", "wartet", "maxspeed") if a.get(x)}, **({"wege": a["wege"]} if len(a.get("wege") or ()) > 1 else {}))
                      for a in k["arme"]],
