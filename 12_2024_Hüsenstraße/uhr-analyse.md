@@ -22,3 +22,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: bestätigt. Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2024-10-27 (Abweichung +0 Tage, 93% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2024-09-07 bis 2024-11-30 (Takt der eigenen Auswertung `e-12-2024-huesenstrasse-6`, Umlauf 85 s, Richtung gehend, 13 Tage): Gang -2,04 s je Tag (Uhr geht nach), Streuung der Tagesphasen 2,7 s.

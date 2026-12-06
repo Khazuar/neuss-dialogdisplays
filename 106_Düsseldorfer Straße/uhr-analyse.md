@@ -23,3 +23,10 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/0460/2026 (Bezirksausschuss II - Nordstadt, 2026-06-24) nennt den Ort und den Zeitraum 2025-10-26 bis 2026-03-29; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=245759&type=do>
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 51 Minuten zurückgestellt
 - Schätzung, nicht angewendet: Tageszeit +30 Minuten (positiv: Uhr geht vor)
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2025-10-27 bis 2025-11-28 (Takt der eigenen Auswertung `e-98-erprather-strasse-dsd17400-tempo50`, Umlauf 85 s, Richtung kommend, 29 Tage): Gang -1,86 s je Tag (Uhr geht nach), Streuung der Tagesphasen 1,8 s.
+- Auslesung, danach weiter am selben Ort (Beginn dieser Datei 2025-10-26T08:38, Takt der eigenen Auswertung `e-98-erprather-strasse-dsd17400-tempo50`, Umlauf 85 s, Richtung kommend): Die Phase springt um -36,4 s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt 2025-07-18T10:00, 99,9 Tage) jetzt auf die richtige Zeit gestellt worden, wären es -6,1 s; Abweichung -30,3 s.

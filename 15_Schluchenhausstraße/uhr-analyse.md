@@ -21,3 +21,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2023-02-10 bis 2023-03-14 (Takt der eigenen Auswertung `e-15-schluchenhausstrasse-7`, Umlauf 95 s, Richtung kommend, 28 Tage): Gang -1,80 s je Tag (Uhr geht nach), Streuung der Tagesphasen 7,2 s.

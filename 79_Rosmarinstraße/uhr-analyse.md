@@ -22,3 +22,10 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 57 Minuten zurückgestellt
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2024-12-04 bis 2024-12-13 (Takt der eigenen Auswertung `e-07-2024-einsteinstrasse-15`, Umlauf 85 s, Richtung kommend, 9 Tage): Gang -2,22 s je Tag (Uhr geht nach), Streuung der Tagesphasen 2,4 s.
+- Auslesung, danach weiter am selben Ort (Beginn dieser Datei 2024-12-04T09:48, Takt der eigenen Auswertung `e-07-2024-einsteinstrasse-15`, Umlauf 85 s, Richtung kommend): Die Phase springt um +18,8 s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt 2024-07-24T09:48, 133,0 Tage) jetzt auf die richtige Zeit gestellt worden, wären es -42,2 s; Abweichung -24,0 s.

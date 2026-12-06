@@ -1,0 +1,5627 @@
+{
+ "erzeugt_von": "tools/verhalten/ampeltakt.py",
+ "hinweis": "Eigene Berechnung, nicht amtlich. Gang der Geräteuhr aus dem Takt fester Ampelprogramme; Zeiten in Ortszeit.",
+ "verfahren": {
+  "umlaeufe_s": [
+   50,
+   150
+  ],
+  "stunden": [
+   6,
+   21
+  ],
+  "schnell_ab_kmh": 20,
+  "treffer": "Z > 2 * Median + 1, mindestens 4 Tage",
+  "min_treffer": 3,
+  "min_gang_tage": 7,
+  "min_sprung_tage": 4
+ },
+ "abschnitte": [
+  {
+   "eigen_id": "e-17-nordkanalallee-dsd14178-tempo30-2",
+   "abschnitt": 1,
+   "geraet": "2003F14178B 20LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 94,
+     "z": 2.17,
+     "z_median": 0.52,
+     "tage": 5
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 2.08,
+     "z_median": 0.48,
+     "tage": 5
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 1.98,
+     "z_median": 0.48,
+     "tage": 5
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 60,
+     "z": 2.13,
+     "z_median": 0.5,
+     "tage": 5
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 2.14,
+     "z_median": 0.46,
+     "tage": 5
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 2.1,
+     "z_median": 0.47,
+     "tage": 5
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 2.41,
+     "z_median": 0.53,
+     "tage": 21
+    }
+   ],
+   "umlauf_s": 95,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 7
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": 5.06,
+     "tage": 26,
+     "streuung_s": 7.0,
+     "z": 54.5,
+     "fahrzeuge": 2194,
+     "datei": "17_Nordkanalallee/DSD14178 Tempo30_2.dsd",
+     "von": "2022-03-31T07:00:03",
+     "bis": "2022-05-02T07:59:34"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-21-hermannstrasse-0000000000000000-6",
+   "abschnitt": 2,
+   "geraet": "2003F14180B 20LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 84,
+     "z": 2.95,
+     "z_median": 0.87,
+     "tage": 6
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 84,
+     "z": 2.55,
+     "z_median": 0.72,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 2.66,
+     "z_median": 0.69,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 84,
+     "z": 3.12,
+     "z_median": 0.78,
+     "tage": 7
+    }
+   ],
+   "umlauf_s": 84,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": 2.14,
+     "tage": 7,
+     "streuung_s": 8.5,
+     "z": 6.3,
+     "fahrzeuge": 721,
+     "datei": "21_Hermannstraße/0000000000000000_6.dsd",
+     "von": "2023-09-06T13:20:00",
+     "bis": "2023-09-14T19:59:58"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-104-bonner-strasse-dsd14180-tempo40-3",
+   "abschnitt": 1,
+   "geraet": "2003F14180B 20LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 4.41,
+     "z_median": 0.46,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 3.39,
+     "z_median": 0.43,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 2.62,
+     "z_median": 0.4,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 2.37,
+     "z_median": 0.36,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 1.69,
+     "z_median": 0.34,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 2.15,
+     "z_median": 0.45,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 2.72,
+     "z_median": 0.4,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 3.01,
+     "z_median": 0.36,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 2.5,
+     "z_median": 0.39,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 3.32,
+     "z_median": 0.44,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 1.95,
+     "z_median": 0.35,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 1.96,
+     "z_median": 0.44,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 2.42,
+     "z_median": 0.45,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 2.36,
+     "z_median": 0.41,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 2.48,
+     "z_median": 0.45,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 2.02,
+     "z_median": 0.47,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 2.01,
+     "z_median": 0.46,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 2.37,
+     "z_median": 0.42,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 2.33,
+     "z_median": 0.49,
+     "tage": 16
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": 4.68,
+     "tage": 20,
+     "streuung_s": 1.7,
+     "z": 228.8,
+     "fahrzeuge": 13872,
+     "datei": "104_Bonner Straße/DSD14180 Tempo40_3.dsd",
+     "von": "2025-07-18T10:14:45",
+     "bis": "2025-08-09T19:58:50"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-07-lupinen-nierenhofstrasse-4",
+   "abschnitt": 1,
+   "geraet": "2109F16733B 38LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 96,
+     "z": 2.79,
+     "z_median": 0.86,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 2.67,
+     "z_median": 0.82,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 2.98,
+     "z_median": 0.8,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 3.43,
+     "z_median": 0.75,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 3.57,
+     "z_median": 0.76,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 3.28,
+     "z_median": 0.82,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 2.75,
+     "z_median": 0.85,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 3.26,
+     "z_median": 0.87,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 3.79,
+     "z_median": 0.84,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 86,
+     "z": 3.01,
+     "z_median": 0.92,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 96,
+     "z": 3.01,
+     "z_median": 0.92,
+     "tage": 88
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 2.66,
+     "z_median": 0.8,
+     "tage": 94
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 2.99,
+     "z_median": 0.81,
+     "tage": 93
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 3.11,
+     "z_median": 0.84,
+     "tage": 92
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -2.44,
+     "tage": 85,
+     "streuung_s": 9.2,
+     "z": 317.3,
+     "fahrzeuge": 14604,
+     "datei": "07_Lupinen_Nierenhofstraße/_4.dsd",
+     "von": "2023-12-02T15:48:19",
+     "bis": "2024-03-18T19:59:02"
+    },
+    {
+     "gang_s_je_tag": -1.92,
+     "tage": 27,
+     "streuung_s": 12.2,
+     "z": 66.1,
+     "fahrzeuge": 4673,
+     "datei": "05_Quinheimer Straße/_5.dsd",
+     "von": "2024-03-19T12:00:39",
+     "bis": "2024-04-18T19:59:40"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": 36.2,
+     "erwartet_s": -38.2,
+     "abweichung_s": -10.6,
+     "alte_datei": "07_Lupinen_Nierenhofstraße/_4.dsd",
+     "neue_datei": "05_Quinheimer Straße/_5.dsd",
+     "grenze": "2024-03-19T08:38:21",
+     "alte_uhr_gestellt": "2023-11-16T16:06:21",
+     "tage_seit_stellen": 123.7,
+     "tage_alt": 85,
+     "tage_neu": 27
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-12-2024-huesenstrasse-6",
+   "abschnitt": 1,
+   "geraet": "2109F16733B 38LH003",
+   "programme": [
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 2.5,
+     "z_median": 0.6,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 2.99,
+     "z_median": 0.63,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 2.51,
+     "z_median": 0.67,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 2.88,
+     "z_median": 0.77,
+     "tage": 13
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "gehend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -2.04,
+     "tage": 13,
+     "streuung_s": 2.7,
+     "z": 107.3,
+     "fahrzeuge": 3109,
+     "datei": "12_2024_Hüsenstraße/_6.dsd",
+     "von": "2024-09-07T16:00:23",
+     "bis": "2024-11-30T19:59:01"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-11-thywissenstrasse-2022-11-thywissen-fr-schorlemer",
+   "abschnitt": 2,
+   "geraet": "2109F16734B 38LH003",
+   "programme": [
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 7,
+     "umlauf_s": 85,
+     "z": 2.95,
+     "z_median": 0.81,
+     "tage": 5
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 3.42,
+     "z_median": 0.86,
+     "tage": 12
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 4.71,
+     "z_median": 0.87,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 3.76,
+     "z_median": 0.78,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 3.27,
+     "z_median": 0.83,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 3.49,
+     "z_median": 0.75,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 3.31,
+     "z_median": 0.74,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 3.78,
+     "z_median": 0.82,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 3.76,
+     "z_median": 0.83,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 4.41,
+     "z_median": 0.79,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 3.48,
+     "z_median": 0.8,
+     "tage": 13
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 95,
+     "z": 3.75,
+     "z_median": 0.88,
+     "tage": 59
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 4.15,
+     "z_median": 0.81,
+     "tage": 61
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 4.75,
+     "z_median": 0.8,
+     "tage": 62
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 3.91,
+     "z_median": 0.86,
+     "tage": 61
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 3.86,
+     "z_median": 0.83,
+     "tage": 61
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 2.74,
+     "z_median": 0.82,
+     "tage": 61
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 2.68,
+     "z_median": 0.79,
+     "tage": 61
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 2.91,
+     "z_median": 0.82,
+     "tage": 61
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "gehend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.32,
+     "tage": 75,
+     "streuung_s": 2.5,
+     "z": 1192.6,
+     "fahrzeuge": 18202,
+     "datei": "11_Thywissenstraße/2022_11_Thywissen_FR_Schorlemer.dsd",
+     "von": "2022-08-19T09:00:20",
+     "bis": "2022-11-14T11:14:21"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-15-schluchenhausstrasse-7",
+   "abschnitt": 2,
+   "geraet": "2109F16734B 38LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 71,
+     "z": 2.66,
+     "z_median": 0.79,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 3.61,
+     "z_median": 0.86,
+     "tage": 6
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 3.48,
+     "z_median": 0.93,
+     "tage": 6
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 65,
+     "z": 2.72,
+     "z_median": 0.79,
+     "tage": 5
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 65,
+     "z": 2.92,
+     "z_median": 0.91,
+     "tage": 20
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 3.42,
+     "z_median": 0.93,
+     "tage": 22
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 2.81,
+     "z_median": 0.89,
+     "tage": 25
+    }
+   ],
+   "umlauf_s": 95,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 17
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.8,
+     "tage": 28,
+     "streuung_s": 7.2,
+     "z": 111.2,
+     "fahrzeuge": 1279,
+     "datei": "15_Schluchenhausstraße/_7.dsd",
+     "von": "2023-02-10T16:03:31",
+     "bis": "2023-03-14T17:58:59"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-41-breite-strasse-9",
+   "abschnitt": 1,
+   "geraet": "2109F16734B 38LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 7,
+     "umlauf_s": 85,
+     "z": 5.71,
+     "z_median": 0.82,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 6.74,
+     "z_median": 0.72,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 5.2,
+     "z_median": 0.66,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 5.24,
+     "z_median": 0.63,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 5.44,
+     "z_median": 0.58,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 6.85,
+     "z_median": 0.58,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 4.82,
+     "z_median": 0.6,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 4.45,
+     "z_median": 0.6,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 6.8,
+     "z_median": 0.58,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 6.62,
+     "z_median": 0.59,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 5.4,
+     "z_median": 0.58,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 6.2,
+     "z_median": 0.63,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 7.02,
+     "z_median": 0.66,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 86,
+     "z": 2.34,
+     "z_median": 0.6,
+     "tage": 10
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 95,
+     "z": 3.81,
+     "z_median": 0.75,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 5.3,
+     "z_median": 0.61,
+     "tage": 48
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 6.19,
+     "z_median": 0.6,
+     "tage": 48
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 5.84,
+     "z_median": 0.59,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 6.18,
+     "z_median": 0.59,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 5.97,
+     "z_median": 0.55,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 5.96,
+     "z_median": 0.6,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 4.9,
+     "z_median": 0.57,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 3.15,
+     "z_median": 0.6,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 4.57,
+     "z_median": 0.61,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 4.79,
+     "z_median": 0.58,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 4.53,
+     "z_median": 0.61,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 5.31,
+     "z_median": 0.64,
+     "tage": 49
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 85,
+     "z": 2.87,
+     "z_median": 0.71,
+     "tage": 49
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.28,
+     "tage": 59,
+     "streuung_s": 2.7,
+     "z": 2137.5,
+     "fahrzeuge": 51471,
+     "datei": "41_Breite Straße/_9.dsd",
+     "von": "2023-05-10T10:11:53",
+     "bis": "2023-07-17T20:59:58"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-23-2023-im-tal-dsd16734-tempo30-3",
+   "abschnitt": 1,
+   "geraet": "2109F16734B 38LH003",
+   "programme": [
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 4.37,
+     "z_median": 0.73,
+     "tage": 7
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 95,
+     "z": 3.15,
+     "z_median": 0.87,
+     "tage": 40
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 2.52,
+     "z_median": 0.75,
+     "tage": 54
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 3.59,
+     "z_median": 0.63,
+     "tage": 9
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 2.44,
+     "z_median": 0.59,
+     "tage": 6
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 2.61,
+     "z_median": 0.72,
+     "tage": 5
+    }
+   ],
+   "umlauf_s": 95,
+   "richtung": "gehend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 6
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 7
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.36,
+     "tage": 62,
+     "streuung_s": 8.9,
+     "z": 167.0,
+     "fahrzeuge": 3486,
+     "datei": "23-2023_Im_Tal/DSD16734 Tempo30_3.dsd",
+     "von": "2024-05-07T06:01:23",
+     "bis": "2024-07-24T07:57:42"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-12-berghaeuschensweg-8",
+   "abschnitt": 1,
+   "geraet": "2109F16735B 38LH003",
+   "programme": [
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 65,
+     "z": 2.07,
+     "z_median": 0.51,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 6,
+     "umlauf_s": 85,
+     "z": 4.13,
+     "z_median": 0.72,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 7,
+     "umlauf_s": 85,
+     "z": 5.07,
+     "z_median": 0.67,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 56,
+     "z": 2.08,
+     "z_median": 0.5,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 2.09,
+     "z_median": 0.39,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 2.21,
+     "z_median": 0.52,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 85,
+     "z": 2.79,
+     "z_median": 0.53,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 96,
+     "z": 2.79,
+     "z_median": 0.78,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 3.06,
+     "z_median": 0.71,
+     "tage": 18
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 85,
+     "z": 2.55,
+     "z_median": 0.68,
+     "tage": 18
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 6
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 20
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -2.16,
+     "tage": 22,
+     "streuung_s": 5.8,
+     "z": 63.3,
+     "fahrzeuge": 2968,
+     "datei": "12_Berghäuschensweg/_8.dsd",
+     "von": "2023-02-17T20:00:09",
+     "bis": "2023-03-14T20:59:28"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-19-bataverstrasse-23-05-04-bataverstrasse",
+   "abschnitt": 1,
+   "geraet": "2109F16735B 38LH003",
+   "programme": [
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 2.63,
+     "z_median": 0.74,
+     "tage": 7
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 2.65,
+     "z_median": 0.5,
+     "tage": 7
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 2.4,
+     "z_median": 0.53,
+     "tage": 7
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 2.24,
+     "z_median": 0.51,
+     "tage": 7
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 2.99,
+     "z_median": 0.55,
+     "tage": 7
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 2.67,
+     "z_median": 0.62,
+     "tage": 7
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 5.82,
+     "z_median": 0.67,
+     "tage": 31
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 3.37,
+     "z_median": 0.64,
+     "tage": 34
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 2.92,
+     "z_median": 0.63,
+     "tage": 33
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 2.6,
+     "z_median": 0.62,
+     "tage": 34
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 2.67,
+     "z_median": 0.57,
+     "tage": 34
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 3.05,
+     "z_median": 0.61,
+     "tage": 34
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 2.25,
+     "z_median": 0.55,
+     "tage": 34
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 2.71,
+     "z_median": 0.53,
+     "tage": 34
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 2.64,
+     "z_median": 0.54,
+     "tage": 34
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 2.95,
+     "z_median": 0.58,
+     "tage": 34
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 2.43,
+     "z_median": 0.65,
+     "tage": 34
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 66,
+     "z": 2.68,
+     "z_median": 0.53,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 66,
+     "z": 2.69,
+     "z_median": 0.42,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 74,
+     "z": 3.37,
+     "z_median": 0.51,
+     "tage": 31
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 74,
+     "z": 2.15,
+     "z_median": 0.49,
+     "tage": 34
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 74,
+     "z": 2.24,
+     "z_median": 0.47,
+     "tage": 34
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 74,
+     "z": 2.33,
+     "z_median": 0.45,
+     "tage": 34
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 66,
+     "z": 2.86,
+     "z_median": 0.5,
+     "tage": 34
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "gehend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.68,
+     "tage": 39,
+     "streuung_s": 3.7,
+     "z": 445.7,
+     "fahrzeuge": 31567,
+     "datei": "19_Bataverstraße/23_05_04_Bataverstraße.dsd",
+     "von": "2023-03-21T11:21:46",
+     "bis": "2023-05-04T14:39:20"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": 0.3,
+     "erwartet_s": -0.8,
+     "abweichung_s": 1.0,
+     "alte_datei": "19_Bataverstraße/23_05_04_Bataverstraße.dsd",
+     "neue_datei": "38_Konrad-Adenauer-Ring (Görresschule)/_10.dsd",
+     "grenze": "2023-05-04T13:39:30",
+     "alte_uhr_gestellt": "2023-03-15T10:27:22",
+     "tage_seit_stellen": 50.1,
+     "tage_alt": 39,
+     "tage_neu": 4
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-38-konrad-adenauer-ring-goerresschule-10",
+   "abschnitt": 1,
+   "geraet": "2109F16735B 38LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 6,
+     "umlauf_s": 85,
+     "z": 3.46,
+     "z_median": 0.71,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 7,
+     "umlauf_s": 85,
+     "z": 15.61,
+     "z_median": 0.56,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 14.01,
+     "z_median": 0.53,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 6.26,
+     "z_median": 0.44,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 4.86,
+     "z_median": 0.45,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 3.33,
+     "z_median": 0.41,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 3.1,
+     "z_median": 0.41,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 4.32,
+     "z_median": 0.38,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 2.22,
+     "z_median": 0.42,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 11.87,
+     "z_median": 0.47,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 9.31,
+     "z_median": 0.48,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 11.12,
+     "z_median": 0.46,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 14.09,
+     "z_median": 0.52,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 14.35,
+     "z_median": 0.51,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 85,
+     "z": 5.07,
+     "z_median": 0.5,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 95,
+     "z": 5.44,
+     "z_median": 0.48,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 3.04,
+     "z_median": 0.44,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 3.09,
+     "z_median": 0.43,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 10.68,
+     "z_median": 0.46,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 9.49,
+     "z_median": 0.43,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 8.2,
+     "z_median": 0.44,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 9.01,
+     "z_median": 0.44,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 10.03,
+     "z_median": 0.44,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 10.82,
+     "z_median": 0.41,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 6.17,
+     "z_median": 0.42,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 1.9,
+     "z_median": 0.4,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 3.09,
+     "z_median": 0.41,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 10.32,
+     "z_median": 0.47,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 85,
+     "z": 7.12,
+     "z_median": 0.53,
+     "tage": 83
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 6
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 20
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.7,
+     "tage": 60,
+     "streuung_s": 1.4,
+     "z": 4617.2,
+     "fahrzeuge": 80311,
+     "datei": "38_Konrad-Adenauer-Ring (Görresschule)/_10.dsd",
+     "von": "2023-05-11T09:09:09",
+     "bis": "2023-07-19T09:42:46"
+    },
+    {
+     "gang_s_je_tag": -1.7,
+     "tage": 42,
+     "streuung_s": 1.6,
+     "z": 3003.7,
+     "fahrzeuge": 56417,
+     "datei": "47_Bonner Straße/_12.dsd",
+     "von": "2023-07-19T09:43:53",
+     "bis": "2023-09-05T14:41:08"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": -34.5,
+     "erwartet_s": -41.1,
+     "abweichung_s": 6.6,
+     "alte_datei": "38_Konrad-Adenauer-Ring (Görresschule)/_10.dsd",
+     "neue_datei": "47_Bonner Straße/_12.dsd",
+     "grenze": "2023-07-19T09:43:40",
+     "alte_uhr_gestellt": "2023-05-04T13:39:30",
+     "tage_seit_stellen": 75.8,
+     "tage_alt": 60,
+     "tage_neu": 42
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-47-bonner-strasse-12",
+   "abschnitt": 1,
+   "geraet": "2109F16735B 38LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 16.0,
+     "z_median": 0.76,
+     "tage": 13
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 18.25,
+     "z_median": 0.69,
+     "tage": 13
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 16.55,
+     "z_median": 0.73,
+     "tage": 13
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 17.06,
+     "z_median": 0.81,
+     "tage": 12
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 17.38,
+     "z_median": 0.78,
+     "tage": 12
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 17.11,
+     "z_median": 0.85,
+     "tage": 12
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 4.53,
+     "z_median": 0.96,
+     "tage": 12
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 5.87,
+     "z_median": 0.93,
+     "tage": 12
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 5.42,
+     "z_median": 0.99,
+     "tage": 13
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 4.19,
+     "z_median": 0.98,
+     "tage": 13
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 95,
+     "z": 6.46,
+     "z_median": 0.83,
+     "tage": 63
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 14.02,
+     "z_median": 0.78,
+     "tage": 63
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 8,
+     "umlauf_s": 94,
+     "z": 5.2,
+     "z_median": 0.85,
+     "tage": 63
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 5.29,
+     "z_median": 0.99,
+     "tage": 63
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 5.25,
+     "z_median": 0.95,
+     "tage": 62
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 6.5,
+     "z_median": 0.92,
+     "tage": 62
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 6.94,
+     "z_median": 0.91,
+     "tage": 62
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 6.41,
+     "z_median": 0.91,
+     "tage": 62
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 8.08,
+     "z_median": 0.95,
+     "tage": 62
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 5.73,
+     "z_median": 0.91,
+     "tage": 61
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 18.79,
+     "z_median": 0.8,
+     "tage": 61
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 18.36,
+     "z_median": 0.77,
+     "tage": 61
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 17.37,
+     "z_median": 0.78,
+     "tage": 61
+    }
+   ],
+   "umlauf_s": 95,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 6
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 18
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.64,
+     "tage": 55,
+     "streuung_s": 1.9,
+     "z": 3684.6,
+     "fahrzeuge": 20648,
+     "datei": "47_Bonner Straße/_12.dsd",
+     "von": "2023-09-14T06:00:22",
+     "bis": "2023-11-16T07:59:23"
+    },
+    {
+     "gang_s_je_tag": -2.04,
+     "tage": 22,
+     "streuung_s": 1.7,
+     "z": 1491.0,
+     "fahrzeuge": 8056,
+     "datei": "46_Matthiasstraße/_13.dsd",
+     "von": "2023-11-16T16:00:30",
+     "bis": "2023-12-11T07:57:13"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": 25.2,
+     "erwartet_s": 7.2,
+     "abweichung_s": 18.0,
+     "alte_datei": "47_Bonner Straße/_12.dsd",
+     "neue_datei": "46_Matthiasstraße/_13.dsd",
+     "grenze": "2023-11-16T15:14:42",
+     "alte_uhr_gestellt": "2023-07-19T09:43:40",
+     "tage_seit_stellen": 120.2,
+     "tage_alt": 55,
+     "tage_neu": 22
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-07-2024-einsteinstrasse-15",
+   "abschnitt": 1,
+   "geraet": "2109F16735B 38LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 4.0,
+     "z_median": 0.84,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 3.68,
+     "z_median": 0.81,
+     "tage": 12
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 3.2,
+     "z_median": 0.86,
+     "tage": 14
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 3.95,
+     "z_median": 0.83,
+     "tage": 13
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 3.49,
+     "z_median": 0.84,
+     "tage": 14
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 5.66,
+     "z_median": 0.86,
+     "tage": 14
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 4.96,
+     "z_median": 0.82,
+     "tage": 14
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 4.28,
+     "z_median": 0.88,
+     "tage": 14
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 3.85,
+     "z_median": 0.81,
+     "tage": 13
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 3.58,
+     "z_median": 0.8,
+     "tage": 14
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 4.04,
+     "z_median": 0.81,
+     "tage": 14
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 3.58,
+     "z_median": 0.84,
+     "tage": 13
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 3.15,
+     "z_median": 0.85,
+     "tage": 59
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 3.49,
+     "z_median": 0.84,
+     "tage": 66
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 3.43,
+     "z_median": 0.85,
+     "tage": 68
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 3.76,
+     "z_median": 0.84,
+     "tage": 70
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 4.17,
+     "z_median": 0.83,
+     "tage": 71
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 3.86,
+     "z_median": 0.8,
+     "tage": 71
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 2.77,
+     "z_median": 0.85,
+     "tage": 72
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 3.58,
+     "z_median": 0.83,
+     "tage": 72
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 4.49,
+     "z_median": 0.82,
+     "tage": 72
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 4.4,
+     "z_median": 0.86,
+     "tage": 72
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 3.81,
+     "z_median": 0.84,
+     "tage": 69
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.6,
+     "tage": 78,
+     "streuung_s": 3.1,
+     "z": 1573.4,
+     "fahrzeuge": 14597,
+     "datei": "07_2024_ Einsteinstraße/_15.dsd",
+     "von": "2024-09-04T14:58:12",
+     "bis": "2024-12-04T09:38:29"
+    },
+    {
+     "gang_s_je_tag": -2.22,
+     "tage": 9,
+     "streuung_s": 2.4,
+     "z": 155.9,
+     "fahrzeuge": 1658,
+     "datei": "79_Rosmarinstraße/_16.dsd",
+     "von": "2024-12-04T09:50:11",
+     "bis": "2024-12-13T11:24:44"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": 18.8,
+     "erwartet_s": -42.2,
+     "abweichung_s": -24.0,
+     "alte_datei": "07_2024_ Einsteinstraße/_15.dsd",
+     "neue_datei": "79_Rosmarinstraße/_16.dsd",
+     "grenze": "2024-12-04T09:48:37",
+     "alte_uhr_gestellt": "2024-07-24T09:48:27",
+     "tage_seit_stellen": 133.0,
+     "tage_alt": 78,
+     "tage_neu": 9
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-97-preussenstrasse-18",
+   "abschnitt": 1,
+   "geraet": "2109F16735B 38LH003",
+   "programme": [
+    {
+     "richtung": "gehend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 2.27,
+     "z_median": 0.61,
+     "tage": 19
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 2.68,
+     "z_median": 0.61,
+     "tage": 96
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 2.31,
+     "z_median": 0.6,
+     "tage": 97
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 2.26,
+     "z_median": 0.58,
+     "tage": 97
+    },
+    {
+     "richtung": "gehend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 2.36,
+     "z_median": 0.56,
+     "tage": 96
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 2.32,
+     "z_median": 0.63,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 2.18,
+     "z_median": 0.53,
+     "tage": 19
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "gehend",
+   "stunden": [
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.34,
+     "tage": 72,
+     "streuung_s": 5.1,
+     "z": 444.0,
+     "fahrzeuge": 22797,
+     "datei": "97_Preußenstraße/_18.dsd",
+     "von": "2025-07-17T09:56:01",
+     "bis": "2025-10-24T12:59:52"
+    },
+    {
+     "gang_s_je_tag": -1.48,
+     "tage": 25,
+     "streuung_s": 3.6,
+     "z": 177.3,
+     "fahrzeuge": 8421,
+     "datei": "105_An der Obererft/_19.dsd",
+     "von": "2025-10-27T09:00:28",
+     "bis": "2025-11-28T11:10:10"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": 0.8,
+     "erwartet_s": -19.9,
+     "abweichung_s": 20.7,
+     "alte_datei": "97_Preußenstraße/_18.dsd",
+     "neue_datei": "105_An der Obererft/_19.dsd",
+     "grenze": "2025-10-26T08:18:49",
+     "alte_uhr_gestellt": "2025-07-06T07:56:20",
+     "tage_seit_stellen": 112.0,
+     "tage_alt": 72,
+     "tage_neu": 25
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-115-breite-strasse-20",
+   "abschnitt": 1,
+   "geraet": "2109F16735B 38LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 6,
+     "umlauf_s": 65,
+     "z": 4.09,
+     "z_median": 0.92,
+     "tage": 14
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 7,
+     "umlauf_s": 85,
+     "z": 5.38,
+     "z_median": 0.79,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 6.53,
+     "z_median": 0.71,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 3.94,
+     "z_median": 0.64,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 4.01,
+     "z_median": 0.57,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 4.0,
+     "z_median": 0.66,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 4.9,
+     "z_median": 0.62,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 6.23,
+     "z_median": 0.67,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 4.8,
+     "z_median": 0.62,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 4.55,
+     "z_median": 0.61,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 4.86,
+     "z_median": 0.61,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 5.98,
+     "z_median": 0.65,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 4.67,
+     "z_median": 0.68,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 5.35,
+     "z_median": 0.68,
+     "tage": 16
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 95,
+     "z": 4.73,
+     "z_median": 0.72,
+     "tage": 75
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 3.44,
+     "z_median": 0.62,
+     "tage": 76
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 6.23,
+     "z_median": 0.53,
+     "tage": 77
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 5.96,
+     "z_median": 0.56,
+     "tage": 77
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 5.37,
+     "z_median": 0.57,
+     "tage": 77
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 5.68,
+     "z_median": 0.57,
+     "tage": 77
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 5.77,
+     "z_median": 0.57,
+     "tage": 78
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 4.37,
+     "z_median": 0.58,
+     "tage": 78
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 3.01,
+     "z_median": 0.58,
+     "tage": 78
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 4.58,
+     "z_median": 0.59,
+     "tage": 78
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 4.67,
+     "z_median": 0.57,
+     "tage": 78
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 4.86,
+     "z_median": 0.61,
+     "tage": 78
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 3.44,
+     "z_median": 0.68,
+     "tage": 78
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 85,
+     "z": 2.89,
+     "z_median": 0.7,
+     "tage": 78
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.56,
+     "tage": 94,
+     "streuung_s": 2.6,
+     "z": 3076.6,
+     "fahrzeuge": 82485,
+     "datei": "115_Breite Straße/_20.dsd",
+     "von": "2026-04-15T13:00:38",
+     "bis": "2026-08-01T19:59:37"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-111-weckhovener-strasse-dsd17385-tempo30-8",
+   "abschnitt": 1,
+   "geraet": "2112F17385B 30LP003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 65,
+     "z": 3.84,
+     "z_median": 0.83,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 3.01,
+     "z_median": 0.8,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 3.45,
+     "z_median": 0.67,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 2.62,
+     "z_median": 0.61,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 65,
+     "z": 2.85,
+     "z_median": 0.58,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 65,
+     "z": 2.89,
+     "z_median": 0.59,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 65,
+     "z": 3.88,
+     "z_median": 0.56,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 65,
+     "z": 4.42,
+     "z_median": 0.6,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 65,
+     "z": 5.34,
+     "z_median": 0.69,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 65,
+     "z": 3.17,
+     "z_median": 0.67,
+     "tage": 17
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 95,
+     "z": 3.53,
+     "z_median": 0.84,
+     "tage": 79
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 3.11,
+     "z_median": 0.76,
+     "tage": 80
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 65,
+     "z": 3.15,
+     "z_median": 0.71,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 65,
+     "z": 2.43,
+     "z_median": 0.69,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 65,
+     "z": 2.52,
+     "z_median": 0.62,
+     "tage": 83
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 65,
+     "z": 2.9,
+     "z_median": 0.61,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 65,
+     "z": 2.59,
+     "z_median": 0.57,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 65,
+     "z": 2.97,
+     "z_median": 0.53,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 65,
+     "z": 2.09,
+     "z_median": 0.5,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 2.79,
+     "z_median": 0.54,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 2.38,
+     "z_median": 0.56,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 3.62,
+     "z_median": 0.59,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 65,
+     "z": 3.3,
+     "z_median": 0.69,
+     "tage": 84
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 65,
+     "z": 2.7,
+     "z_median": 0.73,
+     "tage": 83
+    }
+   ],
+   "umlauf_s": 65,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 20
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -3.0,
+     "tage": 101,
+     "streuung_s": 3.5,
+     "z": 1491.4,
+     "fahrzeuge": 74283,
+     "datei": "111_Weckhovener Straße/DSD17385 Tempo30_8.dsd",
+     "von": "2025-12-02T12:34:22",
+     "bis": "2026-03-28T20:59:28"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-22-meertal-6",
+   "abschnitt": 1,
+   "geraet": "2112F17386B 30LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 6.36,
+     "z_median": 0.77,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 4.34,
+     "z_median": 0.9,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 6.45,
+     "z_median": 0.81,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 3.94,
+     "z_median": 0.72,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 4.34,
+     "z_median": 0.79,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 6.01,
+     "z_median": 0.78,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 4.6,
+     "z_median": 0.77,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 8.7,
+     "z_median": 0.71,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 11.63,
+     "z_median": 0.77,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 11.31,
+     "z_median": 0.73,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 11.31,
+     "z_median": 0.77,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 9.56,
+     "z_median": 0.91,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 84,
+     "z": 3.2,
+     "z_median": 0.82,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 3.0,
+     "z_median": 0.88,
+     "tage": 34
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 5.32,
+     "z_median": 0.79,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 6.39,
+     "z_median": 0.8,
+     "tage": 34
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 6.33,
+     "z_median": 0.76,
+     "tage": 34
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 6.5,
+     "z_median": 0.81,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 5.55,
+     "z_median": 0.83,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 6.8,
+     "z_median": 0.74,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 4.07,
+     "z_median": 0.77,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 4.61,
+     "z_median": 0.72,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 5.03,
+     "z_median": 0.73,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 4.87,
+     "z_median": 0.74,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 7.27,
+     "z_median": 0.8,
+     "tage": 35
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 85,
+     "z": 5.2,
+     "z_median": 0.81,
+     "tage": 35
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -3.28,
+     "tage": 38,
+     "streuung_s": 2.1,
+     "z": 1511.8,
+     "fahrzeuge": 15701,
+     "datei": "22_Meertal/_6.dsd",
+     "von": "2023-01-31T12:11:17",
+     "bis": "2023-03-15T10:38:12"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": -26.1,
+     "erwartet_s": -29.2,
+     "abweichung_s": 3.1,
+     "alte_datei": "22_Meertal/_6.dsd",
+     "neue_datei": "04_Cyriakusstraße/23_05_04_Cyriakusstraße.dsd",
+     "grenze": "2023-03-15T10:39:15",
+     "alte_uhr_gestellt": "2023-01-31T12:09:43",
+     "tage_seit_stellen": 42.9,
+     "tage_alt": 38,
+     "tage_neu": 6
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-80-kaarster-strasse-dsd17386-tempo50-2",
+   "abschnitt": 1,
+   "geraet": "2112F17386B 30LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 2.06,
+     "z_median": 0.47,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 2.0,
+     "z_median": 0.45,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 2.24,
+     "z_median": 0.57,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 2.46,
+     "z_median": 0.62,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 3.32,
+     "z_median": 0.58,
+     "tage": 39
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 3.41,
+     "z_median": 0.52,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 2.82,
+     "z_median": 0.51,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 2.29,
+     "z_median": 0.54,
+     "tage": 38
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -3.5,
+     "tage": 47,
+     "streuung_s": 4.1,
+     "z": 383.9,
+     "fahrzeuge": 27987,
+     "datei": "80_Kaarster Straße/DSD17386 Tempo50_2.dsd",
+     "von": "2025-01-03T09:12:06",
+     "bis": "2025-02-26T09:13:07"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-89-viersener-strasse-am-jroene-meerke-dsd17386-tempo50-3",
+   "abschnitt": 1,
+   "geraet": "2112F17386B 30LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 1.99,
+     "z_median": 0.45,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 2.58,
+     "z_median": 0.44,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 2.44,
+     "z_median": 0.48,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 2.96,
+     "z_median": 0.42,
+     "tage": 7
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 1.99,
+     "z_median": 0.45,
+     "tage": 34
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 2.05,
+     "z_median": 0.43,
+     "tage": 34
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -3.36,
+     "tage": 19,
+     "streuung_s": 5.0,
+     "z": 82.5,
+     "fahrzeuge": 4447,
+     "datei": "80_Kaarster Straße/DSD17386 Tempo50_2.dsd",
+     "von": "2025-02-26T09:30:20",
+     "bis": "2025-03-19T10:59:40"
+    },
+    {
+     "gang_s_je_tag": -3.06,
+     "tage": 22,
+     "streuung_s": 11.5,
+     "z": 51.1,
+     "fahrzeuge": 5281,
+     "datei": "89_Viersener Straße (Am Jröne Meerke)/DSD17386 Tempo50_3.dsd",
+     "von": "2025-03-20T09:00:25",
+     "bis": "2025-04-14T10:59:03"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": 10.4,
+     "erwartet_s": -2.3,
+     "abweichung_s": 12.7,
+     "alte_datei": "80_Kaarster Straße/DSD17386 Tempo50_2.dsd",
+     "neue_datei": "89_Viersener Straße (Am Jröne Meerke)/DSD17386 Tempo50_3.dsd",
+     "grenze": "2025-03-19T14:19:39",
+     "alte_uhr_gestellt": "2025-01-03T09:12:06",
+     "tage_seit_stellen": 75.2,
+     "tage_alt": 19,
+     "tage_neu": 22
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-89-viersener-strasse-am-jroene-meerke-dsd17386-tempo30-5",
+   "abschnitt": 1,
+   "geraet": "2112F17386B 30LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 6,
+     "umlauf_s": 70,
+     "z": 6.79,
+     "z_median": 0.7,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 7,
+     "umlauf_s": 70,
+     "z": 3.74,
+     "z_median": 0.56,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 70,
+     "z": 3.95,
+     "z_median": 0.36,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 70,
+     "z": 2.44,
+     "z_median": 0.37,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 70,
+     "z": 3.05,
+     "z_median": 0.38,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 70,
+     "z": 1.95,
+     "z_median": 0.42,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 70,
+     "z": 2.22,
+     "z_median": 0.42,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 52,
+     "z": 2.13,
+     "z_median": 0.43,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 70,
+     "z": 2.14,
+     "z_median": 0.44,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 70,
+     "z": 2.19,
+     "z_median": 0.4,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 70,
+     "z": 2.66,
+     "z_median": 0.39,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 70,
+     "z": 2.66,
+     "z_median": 0.37,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 70,
+     "z": 2.5,
+     "z_median": 0.34,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 70,
+     "z": 3.45,
+     "z_median": 0.42,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 70,
+     "z": 3.39,
+     "z_median": 0.37,
+     "tage": 4
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 70,
+     "z": 3.91,
+     "z_median": 0.49,
+     "tage": 22
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 70,
+     "z": 2.55,
+     "z_median": 0.52,
+     "tage": 22
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 8,
+     "umlauf_s": 70,
+     "z": 2.44,
+     "z_median": 0.51,
+     "tage": 21
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 70,
+     "z": 3.33,
+     "z_median": 0.43,
+     "tage": 21
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 70,
+     "z": 3.14,
+     "z_median": 0.44,
+     "tage": 21
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 70,
+     "z": 2.4,
+     "z_median": 0.45,
+     "tage": 21
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 70,
+     "z": 2.92,
+     "z_median": 0.47,
+     "tage": 22
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 70,
+     "z": 2.16,
+     "z_median": 0.46,
+     "tage": 22
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 70,
+     "z": 2.35,
+     "z_median": 0.47,
+     "tage": 22
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 70,
+     "z": 3.4,
+     "z_median": 0.43,
+     "tage": 22
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 70,
+     "z": 3.85,
+     "z_median": 0.39,
+     "tage": 22
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 70,
+     "z": 2.63,
+     "z_median": 0.4,
+     "tage": 22
+    }
+   ],
+   "umlauf_s": 70,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 6
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 20
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 6
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -2.66,
+     "tage": 27,
+     "streuung_s": 17.8,
+     "z": 27.0,
+     "fahrzeuge": 41884,
+     "datei": "89_Viersener Straße (Am Jröne Meerke)/DSD17386 Tempo50_3.dsd",
+     "von": "2025-04-14T15:00:41",
+     "bis": "2025-05-14T07:17:39"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-89-viersener-strasse-am-jroene-meerke-dsd17386-tempo30-5",
+   "abschnitt": 2,
+   "geraet": "2112F17386B 30LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 6,
+     "umlauf_s": 70,
+     "z": 4.8,
+     "z_median": 0.61,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 7,
+     "umlauf_s": 70,
+     "z": 5.34,
+     "z_median": 0.58,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 70,
+     "z": 3.87,
+     "z_median": 0.46,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 70,
+     "z": 3.77,
+     "z_median": 0.38,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 70,
+     "z": 2.46,
+     "z_median": 0.32,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 70,
+     "z": 1.71,
+     "z_median": 0.33,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 70,
+     "z": 2.13,
+     "z_median": 0.38,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 70,
+     "z": 3.48,
+     "z_median": 0.39,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 70,
+     "z": 2.21,
+     "z_median": 0.41,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 70,
+     "z": 2.57,
+     "z_median": 0.41,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 70,
+     "z": 2.61,
+     "z_median": 0.36,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 70,
+     "z": 2.18,
+     "z_median": 0.38,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 70,
+     "z": 3.14,
+     "z_median": 0.42,
+     "tage": 8
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 70,
+     "z": 3.58,
+     "z_median": 0.47,
+     "tage": 37
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 70,
+     "z": 3.51,
+     "z_median": 0.52,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 8,
+     "umlauf_s": 70,
+     "z": 2.73,
+     "z_median": 0.52,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 70,
+     "z": 2.6,
+     "z_median": 0.43,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 70,
+     "z": 2.51,
+     "z_median": 0.43,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 70,
+     "z": 2.22,
+     "z_median": 0.42,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 70,
+     "z": 2.16,
+     "z_median": 0.42,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 70,
+     "z": 2.23,
+     "z_median": 0.41,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 70,
+     "z": 2.29,
+     "z_median": 0.47,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 70,
+     "z": 2.61,
+     "z_median": 0.5,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 70,
+     "z": 2.19,
+     "z_median": 0.48,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 70,
+     "z": 3.69,
+     "z_median": 0.4,
+     "tage": 38
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 70,
+     "z": 3.95,
+     "z_median": 0.37,
+     "tage": 37
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 70,
+     "z": 2.0,
+     "z_median": 0.39,
+     "tage": 38
+    }
+   ],
+   "umlauf_s": 70,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 6
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 20
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 6
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -3.02,
+     "tage": 45,
+     "streuung_s": 16.7,
+     "z": 61.0,
+     "fahrzeuge": 76186,
+     "datei": "89_Viersener Straße (Am Jröne Meerke)/DSD17386 Tempo30_5.dsd",
+     "von": "2025-05-15T07:55:34",
+     "bis": "2025-07-05T20:59:30"
+    }
+   ],
+   "grenzen": []
+  },
+  {
+   "eigen_id": "e-17-nordkanalallee-dsd17400-tempo30-3",
+   "abschnitt": 1,
+   "geraet": "2112F17400B 30LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 2.61,
+     "z_median": 0.52,
+     "tage": 20
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 3.3,
+     "z_median": 0.45,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 3.5,
+     "z_median": 0.45,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 4.44,
+     "z_median": 0.47,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 3.11,
+     "z_median": 0.45,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 3.25,
+     "z_median": 0.41,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 2.92,
+     "z_median": 0.46,
+     "tage": 96
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 2.84,
+     "z_median": 0.44,
+     "tage": 96
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 2.63,
+     "z_median": 0.41,
+     "tage": 94
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 2.12,
+     "z_median": 0.42,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 2.04,
+     "z_median": 0.43,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 1.95,
+     "z_median": 0.42,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 2.09,
+     "z_median": 0.42,
+     "tage": 94
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 4.75,
+     "z_median": 0.45,
+     "tage": 93
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 3.6,
+     "z_median": 0.46,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 2.68,
+     "z_median": 0.45,
+     "tage": 99
+    }
+   ],
+   "umlauf_s": 95,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 18
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.74,
+     "tage": 76,
+     "streuung_s": 4.7,
+     "z": 882.3,
+     "fahrzeuge": 44968,
+     "datei": "17_Nordkanalallee/DSD17400 Tempo30_3.dsd",
+     "von": "2024-04-23T16:00:11",
+     "bis": "2024-07-22T18:59:57"
+    },
+    {
+     "gang_s_je_tag": -1.9,
+     "tage": 45,
+     "streuung_s": 3.7,
+     "z": 456.8,
+     "fahrzeuge": 25113,
+     "datei": "09_2024_Hoistener Schulstraße/DSD17400 Tempo30_4.dsd",
+     "von": "2024-07-23T16:14:36",
+     "bis": "2024-09-12T07:59:39"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": -19.4,
+     "erwartet_s": -31.8,
+     "abweichung_s": 12.4,
+     "alte_datei": "17_Nordkanalallee/DSD17400 Tempo30_3.dsd",
+     "neue_datei": "09_2024_Hoistener Schulstraße/DSD17400 Tempo30_4.dsd",
+     "grenze": "2024-07-23T08:53:46",
+     "alte_uhr_gestellt": "2024-04-23T10:57:40",
+     "tage_seit_stellen": 90.9,
+     "tage_alt": 76,
+     "tage_neu": 45
+    }
+   ]
+  },
+  {
+   "eigen_id": "e-98-erprather-strasse-dsd17400-tempo50",
+   "abschnitt": 1,
+   "geraet": "2112F17400B 30LH003",
+   "programme": [
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 6,
+     "umlauf_s": 65,
+     "z": 3.21,
+     "z_median": 0.64,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 7,
+     "umlauf_s": 85,
+     "z": 9.16,
+     "z_median": 0.61,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 8,
+     "umlauf_s": 85,
+     "z": 8.5,
+     "z_median": 0.53,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 9,
+     "umlauf_s": 95,
+     "z": 5.35,
+     "z_median": 0.47,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 10,
+     "umlauf_s": 95,
+     "z": 4.27,
+     "z_median": 0.52,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 11,
+     "umlauf_s": 95,
+     "z": 3.77,
+     "z_median": 0.51,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 12,
+     "umlauf_s": 95,
+     "z": 3.14,
+     "z_median": 0.48,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 13,
+     "umlauf_s": 95,
+     "z": 3.5,
+     "z_median": 0.5,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 14,
+     "umlauf_s": 95,
+     "z": 3.65,
+     "z_median": 0.48,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 5.35,
+     "z_median": 0.49,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 16,
+     "umlauf_s": 85,
+     "z": 4.88,
+     "z_median": 0.47,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 17,
+     "umlauf_s": 85,
+     "z": 6.4,
+     "z_median": 0.43,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 18,
+     "umlauf_s": 85,
+     "z": 5.41,
+     "z_median": 0.42,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 6.28,
+     "z_median": 0.44,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "samstags",
+     "stunde": 20,
+     "umlauf_s": 65,
+     "z": 3.28,
+     "z_median": 0.44,
+     "tage": 19
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 6,
+     "umlauf_s": 95,
+     "z": 5.64,
+     "z_median": 0.52,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 7,
+     "umlauf_s": 95,
+     "z": 5.36,
+     "z_median": 0.5,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 8,
+     "umlauf_s": 95,
+     "z": 4.45,
+     "z_median": 0.51,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 9,
+     "umlauf_s": 85,
+     "z": 2.88,
+     "z_median": 0.49,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 10,
+     "umlauf_s": 85,
+     "z": 4.47,
+     "z_median": 0.47,
+     "tage": 96
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 11,
+     "umlauf_s": 85,
+     "z": 4.44,
+     "z_median": 0.48,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 12,
+     "umlauf_s": 85,
+     "z": 5.42,
+     "z_median": 0.51,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 13,
+     "umlauf_s": 85,
+     "z": 5.33,
+     "z_median": 0.52,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 14,
+     "umlauf_s": 85,
+     "z": 6.67,
+     "z_median": 0.51,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 15,
+     "umlauf_s": 85,
+     "z": 4.42,
+     "z_median": 0.55,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 16,
+     "umlauf_s": 95,
+     "z": 5.84,
+     "z_median": 0.58,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 17,
+     "umlauf_s": 95,
+     "z": 6.34,
+     "z_median": 0.55,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 18,
+     "umlauf_s": 95,
+     "z": 4.18,
+     "z_median": 0.51,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 19,
+     "umlauf_s": 85,
+     "z": 5.34,
+     "z_median": 0.49,
+     "tage": 95
+    },
+    {
+     "richtung": "kommend",
+     "tagestyp": "werktags",
+     "stunde": 20,
+     "umlauf_s": 85,
+     "z": 3.42,
+     "z_median": 0.46,
+     "tage": 95
+    }
+   ],
+   "umlauf_s": 85,
+   "richtung": "kommend",
+   "stunden": [
+    {
+     "tagestyp": "samstags",
+     "stunde": 7
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 8
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 16
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 17
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 18
+    },
+    {
+     "tagestyp": "samstags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 9
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 10
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 11
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 12
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 13
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 14
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 15
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 19
+    },
+    {
+     "tagestyp": "werktags",
+     "stunde": 20
+    }
+   ],
+   "gang": [
+    {
+     "gang_s_je_tag": -1.64,
+     "tage": 86,
+     "streuung_s": 2.1,
+     "z": 2826.1,
+     "fahrzeuge": 69378,
+     "datei": "98_Erprather Straße/DSD17400 Tempo50.dsd",
+     "von": "2025-07-18T10:00:21",
+     "bis": "2025-10-25T19:59:24"
+    },
+    {
+     "gang_s_je_tag": -1.86,
+     "tage": 29,
+     "streuung_s": 1.8,
+     "z": 1055.5,
+     "fahrzeuge": 21124,
+     "datei": "106_Düsseldorfer Straße/DSD17400 Tempo50_2.dsd",
+     "von": "2025-10-27T09:00:59",
+     "bis": "2025-11-28T10:16:22"
+    }
+   ],
+   "grenzen": [
+    {
+     "sprung_s": -36.4,
+     "erwartet_s": -6.1,
+     "abweichung_s": -30.3,
+     "alte_datei": "98_Erprather Straße/DSD17400 Tempo50.dsd",
+     "neue_datei": "106_Düsseldorfer Straße/DSD17400 Tempo50_2.dsd",
+     "grenze": "2025-10-26T08:38:52",
+     "alte_uhr_gestellt": "2025-07-18T10:00:21",
+     "tage_seit_stellen": 99.9,
+     "tage_alt": 86,
+     "tage_neu": 29
+    }
+   ]
+  }
+ ]
+}

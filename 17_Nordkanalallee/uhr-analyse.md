@@ -22,6 +22,12 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: offen. Ort in 1 Mitteilung(en) genannt, aber kein Zeitraum passt zum Segment
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2022-03-31 bis 2022-05-02 (Takt der eigenen Auswertung `e-17-nordkanalallee-dsd14178-tempo30-2`, Umlauf 95 s, Richtung kommend, 26 Tage): Gang +5,06 s je Tag (Uhr geht vor), Streuung der Tagesphasen 7,0 s.
+
 ## DSD17400 Tempo30_3.dsd
 
 233.029 Fahrzeuge in 1 Abschnitt(en): 233.029 plausibel.
@@ -42,3 +48,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/313/2024 (Bezirksausschuss I - Innenstadt, 2024-12-04) nennt den Ort und den Zeitraum 2024-04-23 bis 2024-07-23; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=217893&type=do>
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2024-04-23 bis 2024-07-22 (Takt der eigenen Auswertung `e-17-nordkanalallee-dsd17400-tempo30-3`, Umlauf 95 s, Richtung kommend, 76 Tage): Gang -1,74 s je Tag (Uhr geht nach), Streuung der Tagesphasen 4,7 s.

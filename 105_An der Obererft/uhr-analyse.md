@@ -23,3 +23,10 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/0459/2026 (Bezirksausschuss I - Innenstadt, 2026-06-17) nennt den Ort und den Zeitraum 2025-10-26 bis 2026-03-29; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=245735&type=do>
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 53 Minuten zurückgestellt
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2025-10-27 bis 2025-11-28 (Takt der eigenen Auswertung `e-97-preussenstrasse-18`, Umlauf 85 s, Richtung gehend, 25 Tage): Gang -1,48 s je Tag (Uhr geht nach), Streuung der Tagesphasen 3,6 s.
+- Auslesung, danach weiter am selben Ort (Beginn dieser Datei 2025-10-26T08:18, Takt der eigenen Auswertung `e-97-preussenstrasse-18`, Umlauf 85 s, Richtung gehend): Die Phase springt um +0,8 s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt 2025-07-06T07:56, 112,0 Tage) jetzt auf die richtige Zeit gestellt worden, wären es -19,9 s; Abweichung +20,7 s.

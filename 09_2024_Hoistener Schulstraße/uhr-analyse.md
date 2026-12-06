@@ -22,3 +22,10 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: bestätigt. Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2024-07-23 bis 2024-09-12 (Takt der eigenen Auswertung `e-17-nordkanalallee-dsd17400-tempo30-3`, Umlauf 95 s, Richtung kommend, 45 Tage): Gang -1,90 s je Tag (Uhr geht nach), Streuung der Tagesphasen 3,7 s.
+- Auslesung, danach weiter am selben Ort (Beginn dieser Datei 2024-07-23T08:53, Takt der eigenen Auswertung `e-17-nordkanalallee-dsd17400-tempo30-3`, Umlauf 95 s, Richtung kommend): Die Phase springt um -19,4 s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt 2024-04-23T10:57, 90,9 Tage) jetzt auf die richtige Zeit gestellt worden, wären es -31,8 s; Abweichung +12,4 s.

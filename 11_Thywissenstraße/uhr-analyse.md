@@ -498,3 +498,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: bestätigt. Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2022-08-19 bis 2022-11-14 (Takt der eigenen Auswertung `e-11-thywissenstrasse-2022-11-thywissen-fr-schorlemer`, Umlauf 85 s, Richtung gehend, 75 Tage): Gang -1,32 s je Tag (Uhr geht nach), Streuung der Tagesphasen 2,5 s.

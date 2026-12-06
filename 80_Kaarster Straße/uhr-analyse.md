@@ -46,3 +46,10 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2025-01-03 bis 2025-02-26 (Takt der eigenen Auswertung `e-80-kaarster-strasse-dsd17386-tempo50-2`, Umlauf 85 s, Richtung kommend, 47 Tage): Gang -3,50 s je Tag (Uhr geht nach), Streuung der Tagesphasen 4,1 s.
+- 2025-02-26 bis 2025-03-19 (Takt der eigenen Auswertung `e-89-viersener-strasse-am-jroene-meerke-dsd17386-tempo50-3`, Umlauf 85 s, Richtung kommend, 19 Tage): Gang -3,36 s je Tag (Uhr geht nach), Streuung der Tagesphasen 5,0 s.

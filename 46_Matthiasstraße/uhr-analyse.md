@@ -48,3 +48,10 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209026&type=do>
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 - Schätzung, nicht angewendet: Tageszeit +0 Minuten (positiv: Uhr geht vor)
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2023-11-16 bis 2023-12-11 (Takt der eigenen Auswertung `e-47-bonner-strasse-12`, Umlauf 95 s, Richtung kommend, 22 Tage): Gang -2,04 s je Tag (Uhr geht nach), Streuung der Tagesphasen 1,7 s.
+- Auslesung, danach weiter am selben Ort (Beginn dieser Datei 2023-11-16T15:14, Takt der eigenen Auswertung `e-47-bonner-strasse-12`, Umlauf 95 s, Richtung kommend): Die Phase springt um +25,2 s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt 2023-07-19T09:43, 120,2 Tage) jetzt auf die richtige Zeit gestellt worden, wären es +7,2 s; Abweichung +18,0 s.

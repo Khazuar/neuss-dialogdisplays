@@ -94,6 +94,31 @@ aus denselben DSD-Daten und sind kein unabhängiger Beleg für Messwerte.
 
 **Kontinuität** wird nur berichtet (Heartbeat-Abdeckung, Uhrsprünge), sie geht nicht ins Urteil ein.
 
+## Gang der Uhr (Ampeltakt)
+
+Die Belege oben prüfen die Uhr auf Minuten bis Stunden. Auf die Sekunde lässt sie sich dort prüfen, wo eine Ampel im Zufluss
+den Verkehr in festem Takt bündelt. Viele Ampeln fahren feste Signalprogramme mit ganzzahligem Umlauf (in Neuss oft 85 s und
+95 s, je nach Tageszeit), ausgerichtet nach der Ortszeit: Der Pulk kommt jeden Tag zur selben Phase, gerechnet in Sekunden ab
+Mitternacht modulo Umlauf. An den geprüften Zeitumstellungen (Bonner Straße 2023, Hüsenstraße 2024) springt diese Phase nicht; die Ampeln laufen also nach Ortszeit mit
+Sommerzeit. Ändert sich die Phase von Tag zu Tag gleichmäßig, ist das der Gang der Geräteuhr.
+
+`tools/verhalten/ampeltakt.py` sucht in jedem Abschnitt einer eigenen Auswertung den Umlauf (ganzzahlig, 50 bis 150 s, je
+Richtung, Tagestyp und Stunde) und schätzt je DSD-Datei den Gang in Sekunden je Tag (negativ: Die Uhr geht nach). Ergebnis
+in `belege/uhr-gang.json`, lesbar in den `uhr-analyse.md` unter „Gang der Uhr (Ampeltakt)“. Der Gang wird nur berichtet und
+nicht angewendet; er macht über eine Messung von drei Monaten wenige Minuten aus.
+
+- **Der Gang gehört zum Gerät.** Dasselbe Gerät zeigt an verschiedenen Ampeln und in verschiedenen Jahren fast denselben Gang,
+  verschiedene Geräte verschiedene (zwischen etwa −3,5 und +5 s je Tag). Bei einem Gerät ist er im Winter etwas stärker als im
+  Sommer, wie bei einem temperaturabhängigen Uhrenquarz.
+- **Die Uhr wird bei der Auslesung gestellt, aber nicht auf die Sekunde.** Misst ein Gerät nach der Auslesung am selben Ort
+  weiter, springt die Phase an der Dateigrenze. Wäre die Uhr auf die richtige Zeit gestellt worden, entspräche der Sprung dem
+  Fehler, den die alte Uhr seit ihrem Stellen aufgesammelt hat (Gang mal Tage). Das trifft bei einem Teil der Grenzen auf wenige
+  Sekunden zu, bei anderen weicht es um 10 bis 30 s ab. Ein Sprung ist nur modulo Umlauf bestimmt.
+- **Die Kopfzeit der Datei hilft nicht.** Sie ist die Auslesezeit in Gerätezeit ([dsd-format.md](dsd-format.md)).
+
+Ein Takt heißt nicht, dass eine Ampel im Feld des Displays steht: Die Pulks tragen ihn weit, auch an Orte ohne Kreuzung in der
+Nähe. Für den Gang ist das gleich; für Aussagen über eine Kreuzung nicht ([kreuzungen.md](kreuzungen.md)).
+
 ## Wie weit die Belege reichen
 
 - Der Wochenrhythmus belegt den **Wochentag** (modulo 7), nicht den Tag. Eine um genau 7 oder 14 Tage
@@ -128,6 +153,9 @@ PYPDF_PFAD=<Ordner mit pypdf> python3 -I tools/ris_auswerten.py ris_roh . belege
 
 # Urteile berechnen: belege/uhr-bewertung.json und <Standortordner>/uhr-analyse.md
 python3 -I uhr_belege.py .
+
+# Gang der Uhr aus dem Ampeltakt (numpy, Ortszeit der Pipeline; ca. 12 Minuten): belege/uhr-gang.json, danach uhr_belege.py erneut
+NUMPY_PFAD=... python3 -I tools/verhalten/ampeltakt.py --auswertung _vorschau/auswertung.json
 ```
 
 `ris_roh/` steht nicht im Repository. pypdf ist nur für `ris_auswerten.py` nötig. `uhr_belege.py` selbst

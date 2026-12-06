@@ -21,3 +21,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in 1 Mitteilung(en) genannt, aber kein Zeitraum passt zum Segment
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 54 Minuten zurückgestellt
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2023-12-02 bis 2024-03-18 (Takt der eigenen Auswertung `e-07-lupinen-nierenhofstrasse-4`, Umlauf 85 s, Richtung kommend, 85 Tage): Gang -2,44 s je Tag (Uhr geht nach), Streuung der Tagesphasen 9,2 s.

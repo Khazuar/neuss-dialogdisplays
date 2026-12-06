@@ -65,3 +65,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 41 Minuten zurückgestellt
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2023-02-17 bis 2023-03-14 (Takt der eigenen Auswertung `e-12-berghaeuschensweg-8`, Umlauf 85 s, Richtung kommend, 22 Tage): Gang -2,16 s je Tag (Uhr geht nach), Streuung der Tagesphasen 5,8 s.

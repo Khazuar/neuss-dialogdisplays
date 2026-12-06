@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: MIT
+"""Tests fuer tools/verhalten/ampeltakt.py (Ampeltakt, Gang der Geraeteuhr, Spruenge an Dateigrenzen) mit erzeugten Fahrzeugen."""
+import datetime as dt
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "verhalten"))
+import ampeltakt as A  # noqa: E402
+
+np = A.np
+START = dt.datetime(2024, 3, 4)  # ein Montag
+
+
+def fahrzeuge(tage, umlauf=85, gang=0.0, gestellt=0, datei=0, phase=10.0, fehler0=0.0, rng=None, stunden=range(7, 19)):
+    """Pulks (schnell, kommend) zu Beginn jeder Grünphase in echter Ortszeit, gesehen von einer Uhr mit Gang (s/Tag), die am Tag
+    'gestellt' (Tage seit START) mit Fehler fehler0 gestellt wurde. Dazu Zufallsverkehr in beiden Richtungen."""
+    rng = rng or np.random.RandomState(1)
+    zeilen = []
+    for t in tage:
+        tag = START + dt.timedelta(days=t)
+        if tag.weekday() >= 5:
+            continue
+        mitternacht = A.sekunden(tag)
+        fehler = fehler0 + gang * (t - gestellt)
+        for h in stunden:
+            k0 = int(np.ceil((h * 3600 - phase) / umlauf))
+            for k in range(k0, int((h + 1) * 3600 // umlauf)):
+                for i in range(3):
+                    echt = phase + k * umlauf + 6 * i + rng.rand()
+                    zeilen.append((mitternacht + echt + fehler, rng.randint(35, 50), datei, 1))
+            for s in rng.rand(60) * 3600:
+                zeilen.append((mitternacht + h * 3600 + s + fehler, rng.randint(20, 50), datei, int(rng.rand() < 0.5)))
+    return zeilen
+
+
+def array(zeilen):
+    b = np.array(zeilen, dtype=float)
+    return b[np.argsort(b[:, 0], kind="stable")]
+
+
+@unittest.skipIf(np is None, "numpy fehlt")
+class Takt(unittest.TestCase):
+    def test_programm_findet_den_umlauf(self):
+        b = array(fahrzeuge(range(14)))
+        haupt = A.hauptumlauf(A.programme(b))
+        self.assertIsNotNone(haupt)
+        self.assertEqual(haupt[0], 85)
+        self.assertEqual(haupt[1], "kommend")
+        self.assertIn(("werktags", 8), haupt[2])
+
+    def test_zufall_hat_keinen_takt(self):
+        rng = np.random.RandomState(5)
+        z = []
+        for t in range(14):
+            tag = START + dt.timedelta(days=t)
+            for s in rng.rand(3000) * 12 * 3600:
+                z.append((A.sekunden(tag) + 7 * 3600 + s, rng.randint(20, 50), 0, 1))
+        self.assertIsNone(A.hauptumlauf(A.programme(array(z))))
+
+    def test_gang_wird_gefunden(self):
+        b = array(fahrzeuge(range(30), gang=-1.7))
+        tag, sod, _h, _w = A.zerlegen(b[:, 0])
+        m = b[:, 3] == 1
+        gg = A.gang(sod[m], tag[m], 85)
+        self.assertAlmostEqual(gg["gang_s_je_tag"], -1.7, delta=0.1)
+        self.assertLess(gg["streuung_s"], 3)
+
+    def test_sprung_nach_stellen(self):
+        """Alte Uhr seit Tag 0 mit -2 s/Tag; an Tag 40 ausgelesen und richtig gestellt: Sprung = aufgelaufener Fehler mod Umlauf."""
+        alt = array(fahrzeuge(range(0, 40), gang=-2.0, gestellt=0, datei=0, rng=np.random.RandomState(2)))
+        neu = array(fahrzeuge(range(40, 70), gang=-2.0, gestellt=40, datei=1, rng=np.random.RandomState(3)))
+        b = np.concatenate([alt, neu])
+        b = b[np.argsort(b[:, 0], kind="stable")]
+        start = {0: float(alt[0, 0]) - 7 * 3600, 1: A.sekunden(START + dt.timedelta(days=40))}
+        x = A.abschnitt_auswerten(b, ["a/alt.dsd", "a/neu.dsd"], start)
+        self.assertEqual(x["umlauf_s"], 85)
+        self.assertEqual(len(x["grenzen"]), 1)
+        g = x["grenzen"][0]
+        self.assertLess(abs(g["abweichung_s"]), 3)
+        self.assertAlmostEqual(g["erwartet_s"], A.wickeln(80, 85), delta=1)  # 40 Tage * 2 s = 80 s, mod 85 = -5
+
+    def test_grenze_nach_zeit_nicht_nach_dateinummer(self):
+        """Die ältere Datei hat den höheren Index (Ordnerliste): Die Grenze liegt trotzdem am Beginn der jüngeren."""
+        alt = array(fahrzeuge(range(0, 40), gang=-2.0, datei=1, rng=np.random.RandomState(2)))
+        neu = array(fahrzeuge(range(40, 70), gang=-2.0, gestellt=40, datei=0, rng=np.random.RandomState(3)))
+        b = np.concatenate([alt, neu])
+        b = b[np.argsort(b[:, 0], kind="stable")]
+        start = {1: float(alt[0, 0]) - 7 * 3600, 0: A.sekunden(START + dt.timedelta(days=40))}
+        g = A.abschnitt_auswerten(b, ["a/neu.dsd", "a/alt.dsd"], start)["grenzen"][0]
+        self.assertEqual(g["alte_datei"], "a/alt.dsd")
+        self.assertLess(abs(g["abweichung_s"]), 3)
+
+    def test_falsch_gestellte_uhr_weicht_ab(self):
+        alt = array(fahrzeuge(range(0, 40), gang=-2.0, datei=0, rng=np.random.RandomState(2)))
+        neu = array(fahrzeuge(range(40, 70), gang=-2.0, gestellt=40, datei=1, fehler0=20.0, rng=np.random.RandomState(3)))
+        b = np.concatenate([alt, neu])
+        b = b[np.argsort(b[:, 0], kind="stable")]
+        start = {0: float(alt[0, 0]) - 7 * 3600, 1: A.sekunden(START + dt.timedelta(days=40))}
+        g = A.abschnitt_auswerten(b, ["a/alt.dsd", "a/neu.dsd"], start)["grenzen"][0]
+        self.assertAlmostEqual(g["abweichung_s"], 20, delta=3)
+
+    def test_wickeln(self):
+        self.assertEqual(A.wickeln(80, 85), -5)
+        self.assertEqual(A.wickeln(-50, 85), 35)
+
+
+if __name__ == "__main__":
+    unittest.main()

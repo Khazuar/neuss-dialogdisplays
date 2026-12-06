@@ -47,6 +47,12 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 - Schätzung, nicht angewendet: Tageszeit +75 Minuten (positiv: Uhr geht vor)
 
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2025-05-15 bis 2025-07-05 (Takt der eigenen Auswertung `e-89-viersener-strasse-am-jroene-meerke-dsd17386-tempo30-5`, Umlauf 70 s, Richtung kommend, 45 Tage): Gang -3,02 s je Tag (Uhr geht nach), Streuung der Tagesphasen 16,7 s.
+
 ## DSD17386 Tempo50_3.dsd
 
 128.645 Fahrzeuge in 1 Abschnitt(en): 128.645 eingeschraenkt.
@@ -66,3 +72,11 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 - Schätzung, nicht angewendet: Tageszeit +30 Minuten (positiv: Uhr geht vor)
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2025-03-20 bis 2025-04-14 (Takt der eigenen Auswertung `e-89-viersener-strasse-am-jroene-meerke-dsd17386-tempo50-3`, Umlauf 85 s, Richtung kommend, 22 Tage): Gang -3,06 s je Tag (Uhr geht nach), Streuung der Tagesphasen 11,5 s.
+- Auslesung, danach weiter am selben Ort (Beginn dieser Datei 2025-03-19T14:19, Takt der eigenen Auswertung `e-89-viersener-strasse-am-jroene-meerke-dsd17386-tempo50-3`, Umlauf 85 s, Richtung kommend): Die Phase springt um +10,4 s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt 2025-01-03T09:12, 75,2 Tage) jetzt auf die richtige Zeit gestellt worden, wären es -2,3 s; Abweichung +12,7 s.
+- 2025-04-14 bis 2025-05-14 (Takt der eigenen Auswertung `e-89-viersener-strasse-am-jroene-meerke-dsd17386-tempo30-5`, Umlauf 70 s, Richtung kommend, 27 Tage): Gang -2,66 s je Tag (Uhr geht nach), Streuung der Tagesphasen 17,8 s.

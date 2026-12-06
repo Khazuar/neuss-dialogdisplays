@@ -27,6 +27,7 @@ Aufruf:
   python3 -I uhr_belege.py .
     -> belege/uhr-bewertung.json (maschinenlesbar) und <Standortordner>/uhr-analyse.md (zum Lesen)
   --ris belege/ris.json   Mitteilungen der Verwaltung (tools/ris_auswerten.py), falls vorhanden
+  --gang belege/uhr-gang.json   Gang der Uhr aus dem Ampeltakt (tools/verhalten/ampeltakt.py), falls vorhanden; nur im Analysetext
 """
 import argparse
 import collections
@@ -446,8 +447,34 @@ def zahl(n):
     return f"{n:,}".replace(",", ".")
 
 
-def schreibe_analyse(dateien, wurzel):
+def komma(x, stellen=1):
+    return f"{x:+.{stellen}f}".replace(".", ",")
+
+
+def gang_zeilen(gang):
+    """{"rel/datei": [Zeilen]} aus belege/uhr-gang.json: Gang je Datei und Sprünge an Dateigrenzen."""
+    out = collections.defaultdict(list)
+    if not gang:
+        return out
+    for ab in gang["abschnitte"]:
+        quelle = f"Takt der eigenen Auswertung `{ab['eigen_id']}`, Umlauf {ab['umlauf_s']} s, Richtung {ab['richtung']}"
+        for g in ab.get("gang") or ():
+            out[g["datei"]].append(
+                f"- {g['von'][:10]} bis {g['bis'][:10]} ({quelle}, {g['tage']} Tage): Gang {komma(g['gang_s_je_tag'], 2)} s je Tag "
+                f"({'Uhr geht nach' if g['gang_s_je_tag'] < 0 else 'Uhr geht vor'}), Streuung der Tagesphasen "
+                f"{str(g['streuung_s']).replace('.', ',')} s.")
+        for x in ab.get("grenzen") or ():
+            out[x["neue_datei"]].append(
+                f"- Auslesung, danach weiter am selben Ort (Beginn dieser Datei {x['grenze'][:16]}, {quelle}): Die Phase springt um "
+                f"{komma(x['sprung_s'])} s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt {x['alte_uhr_gestellt'][:16]}, "
+                f"{str(x['tage_seit_stellen']).replace('.', ',')} Tage) jetzt auf die richtige Zeit gestellt worden, wären es "
+                f"{komma(x['erwartet_s'])} s; Abweichung {komma(x['abweichung_s'])} s.")
+    return out
+
+
+def schreibe_analyse(dateien, wurzel, gang=None):
     """Je Standortordner eine Datei uhr-analyse.md mit allen Abschnitten, Urteilen und Belegen (neben den DSD-Dateien)."""
+    gz = gang_zeilen(gang)
     je_standort = collections.defaultdict(list)
     for dd in dateien.values():
         je_standort[dd["standort"]].append(dd)
@@ -495,6 +522,11 @@ def schreibe_analyse(dateien, wurzel):
                         teile.append(f"Tageszeit {sch['tageszeit_abweichung_min']:+d} Minuten (positiv: Uhr geht vor)")
                     z.append(f"- Schätzung, nicht angewendet: {'; '.join(teile)}")
                 z.append("")
+            if gz.get(f"{standort}/{dd['datei']}"):
+                z += ["### Gang der Uhr (Ampeltakt)", "",
+                      "Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. "
+                      "Nur berichtet, nicht angewendet.", ""]
+                z += gz[f"{standort}/{dd['datei']}"] + [""]
         ziel = os.path.join(wurzel, *standort.split("/"), "uhr-analyse.md")
         os.makedirs(os.path.dirname(ziel), exist_ok=True)
         with open(ziel, "w", encoding="utf-8", newline="\n") as fh:
@@ -507,6 +539,7 @@ def main():
     ap.add_argument("--ris", default="belege/ris.json")
     ap.add_argument("--out", default="belege/uhr-bewertung.json")
     ap.add_argument("--analyse", help="Wurzel fuer die Analyse-Texte (Standard: neben den DSD-Dateien)")
+    ap.add_argument("--gang", default="belege/uhr-gang.json", help="Gang der Uhr aus dem Ampeltakt (nur fuer den Analysetext)")
     a = ap.parse_args()
 
     daten = sammle(a.eingabe)
@@ -561,7 +594,11 @@ def main():
                    "ris_dokumente": len(ris["dokumente"]) if ris else 0, "dateien": dateien},
                   fh, ensure_ascii=False, indent=1)
         fh.write("\n")
-    schreibe_analyse(dateien, a.analyse or a.eingabe)
+    gang = None
+    if a.gang and os.path.exists(a.gang):
+        with open(a.gang, encoding="utf-8") as fh:
+            gang = json.load(fh)
+    schreibe_analyse(dateien, a.analyse or a.eingabe, gang)
     zaehler = collections.Counter()
     fahrzeuge = collections.Counter()
     for dd in dateien.values():

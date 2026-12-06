@@ -22,3 +22,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/0484/2026 (Bezirksausschuss I - Innenstadt, 2026-12-03) nennt den Ort und den Zeitraum 2026-03-29 bis 2026-08-02; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=255434&type=do>
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2026-04-15 bis 2026-08-01 (Takt der eigenen Auswertung `e-115-breite-strasse-20`, Umlauf 85 s, Richtung kommend, 94 Tage): Gang -1,56 s je Tag (Uhr geht nach), Streuung der Tagesphasen 2,6 s.

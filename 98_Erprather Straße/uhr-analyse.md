@@ -21,3 +21,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 - Schätzung, nicht angewendet: Tageszeit +45 Minuten (positiv: Uhr geht vor)
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2025-07-18 bis 2025-10-25 (Takt der eigenen Auswertung `e-98-erprather-strasse-dsd17400-tempo50`, Umlauf 85 s, Richtung kommend, 86 Tage): Gang -1,64 s je Tag (Uhr geht nach), Streuung der Tagesphasen 2,1 s.

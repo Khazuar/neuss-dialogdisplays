@@ -35,3 +35,9 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Mitteilungen der Verwaltung: offen. Datum der Uhr nicht verwertbar
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
 - Schätzung, nicht angewendet: Tageszeit +75 Minuten (positiv: Uhr geht vor)
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- Auslesung, danach weiter am selben Ort (Beginn dieser Datei 2023-03-15T10:39, Takt der eigenen Auswertung `e-22-meertal-6`, Umlauf 85 s, Richtung kommend): Die Phase springt um -26,1 s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt 2023-01-31T12:09, 42,9 Tage) jetzt auf die richtige Zeit gestellt worden, wären es -29,2 s; Abweichung +3,1 s.

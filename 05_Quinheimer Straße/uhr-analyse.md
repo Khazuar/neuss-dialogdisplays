@@ -22,3 +22,10 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/311/2024 (Bezirksausschuss VI - Gnadental, Grimlinghausen, Erfttal, 2024-11-28) nennt den Ort und den Zeitraum 2024-03-19 bis 2024-07-24; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=217330&type=do>
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
+
+### Gang der Uhr (Ampeltakt)
+
+Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bewertung.md). Zeiten hier in Ortszeit. Nur berichtet, nicht angewendet.
+
+- 2024-03-19 bis 2024-04-18 (Takt der eigenen Auswertung `e-07-lupinen-nierenhofstrasse-4`, Umlauf 85 s, Richtung kommend, 27 Tage): Gang -1,92 s je Tag (Uhr geht nach), Streuung der Tagesphasen 12,2 s.
+- Auslesung, danach weiter am selben Ort (Beginn dieser Datei 2024-03-19T08:38, Takt der eigenen Auswertung `e-07-lupinen-nierenhofstrasse-4`, Umlauf 85 s, Richtung kommend): Die Phase springt um +36,2 s (nur modulo Umlauf bestimmt). Wäre die alte Uhr (gestellt 2023-11-16T16:06, 123,7 Tage) jetzt auf die richtige Zeit gestellt worden, wären es -38,2 s; Abweichung -10,6 s.

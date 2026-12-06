@@ -170,6 +170,14 @@ Fallstrick: Einbyte-Werte werden vom Parser als Text gelesen, wenn das Byte druc
 Weitere nützliche Konfigurationswerte: `name` (Messstellenname, oft mit Tempolimit), `capture_min_speed`
 (Erfassung ab km/h), `configuration_number` (Gerät).
 
+**Auslesezeit.** `date` und `time` sind die Zeit der Auslesung in Gerätezeit, mit rückwärts geschriebenen Ziffern: `date`
+`321161` ist der 16.11.23, `time` `034551` ist 15:54:30 (TT.MM.JJ hh:mm:ss). Bei 78 von 108 Dateien liegt diese Zeit 0 bis 15
+Minuten nach dem letzten Eintrag (Median 0,7 Minuten); bei den übrigen ist die Uhr verstellt oder zurückgesetzt, oder die
+Aufzeichnung endete lange vor der Auslesung. Auch bei einer im Sommer gestellten Uhr, die im Winter ausgelesen wird, ist es die
+Gerätezeit (`47_Bonner Straße/_12.dsd`: 15:54:30, Ortszeit war 14:54). Die Uhr des Auslesegeräts steht nicht in der Datei;
+ob und wie genau die Uhr bei der Auslesung gestellt wurde, lässt sich nur aus dem Verkehr ablesen ([uhr-bewertung.md](uhr-bewertung.md),
+Abschnitt „Gang der Uhr“).
+
 ## Geräteuhr, Zeitumstellung und Tageszeit-Auswertung
 
 Für Auswertungen nach Tageszeit (Nacht, Vormittag, Nachmittag, Abend, Schulweg) muss bekannt sein, welche Ortszeit ein
