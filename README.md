@@ -45,7 +45,9 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `tools/osm_belege.py` – prüft die Einträge in `belege/osm.json` gegen die Versionsgeschichte von OpenStreetMap (Version zur Messzeit und
   heute, Änderungen der Verkehrsführung)
 - `tools/osm_kreuzungen.py` – Kreuzungen einer Messstraße aus OpenStreetMap (Entfernung und Winkel zum Display, Ströme je Richtung nach
-  `docs/kreuzungen.md`), Hilfe für Standorthinweise
+  `docs/kreuzungen.md`, Ampeln, Wartepflicht, abknickende Messstraße, getrennte Richtungsfahrbahnen), Hilfe für Standorthinweise
+- `tools/verhalten/takt.py` – zeitliche Muster auf die Sekunde je Abschnitt: Ampeltakt und wie langsame Werte zum schnellen Verkehr liegen
+  (`docs/kreuzungen.md`, Abschnitt „Zeitliche Muster“)
 - `tools/ort_hausnummer.py` – bildet Ortsangaben ohne Hausnummer („Höhe Kita“, „Ortseinfahrt“) über OpenStreetMap auf die Hausnummern der
   Straße ab; ergibt einen Standorthinweis ohne Koordinaten aus OpenStreetMap (`docs/standorte.md`)
 - `tools/` – holt die Mitteilungen der Verwaltung aus dem Ratsinformationssystem und zerlegt sie

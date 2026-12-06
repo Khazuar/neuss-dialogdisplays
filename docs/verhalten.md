@@ -529,6 +529,7 @@ NUMPY_PFAD=... python3 -I tools/verhalten/stadtweit.py modell_dichte.json
 NUMPY_PFAD=... python3 -I tools/verhalten/rauschboden.py                           # Vergleich mit rauschen.py
 NUMPY_PFAD=... VERHALTEN_DICHTE=1 VERHALTEN_PLACEBO=1 python3 -I tools/verhalten/modell.py --jobs 8
 NUMPY_PFAD=... python3 -I tools/verhalten/fremdsignal.py --auswertung _vorschau/auswertung.json     # Fremdsignale, Fundstellen
+NUMPY_PFAD=... python3 -I tools/verhalten/takt.py --auswertung _vorschau/auswertung.json           # Ampeltakt, Lücken (Sekunden)
 NUMPY_PFAD=... python3 -I tools/verhalten/zeitumstellung.py --auswertung _vorschau/auswertung.json  # Ortszeit oder Sonnenstand
 ```
 

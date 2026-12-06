@@ -175,10 +175,38 @@ Drei Ebenen bleiben getrennt:
 `test_osm_belege.py` prüft, dass die genannten Ströme an der Kreuzung in der Richtung der Deutung möglich sind und die Kategorie dazu
 passt: G ist 2A oder 2B, Einbieger und Abbieger sind 2C, Querverkehr ist 2D.
 
+## Zeitliche Muster
+
+Die Stundentabellen zeigen, wie viele Werte in welchem Tempo anfallen, aber nicht, wie sie zueinander liegen. Die DSD-Dateien speichern jedes
+Fahrzeug mit der Sekunde. `tools/verhalten/takt.py` nutzt das, werktags von 7 bis 19 Uhr, je Abschnitt einer eigenen Auswertung und Richtung.
+
+**Takt.** Eine Ampel lässt den Verkehr bei Grün im Pulk losfahren. Wer die Kreuzung verlässt, kommt deshalb gebündelt am Display an: Die
+*Zahl* der Fahrzeuge je Zeit hat den Umlauf der Ampel. Wer auf die Kreuzung zufährt, kommt so an, wie er von weiter her kommt, und
+passiert das Display vor der Haltelinie; getaktet ist dann nicht die Zahl, sondern die *Geschwindigkeit* (bei Rot bremsen, bei Grün
+durchfahren). Liegt die Ampel im Feld, ist darum die Richtung mit getakteter Zahl diejenige, die aus der Kreuzung kommt. Eine weitere
+Ampel weiter entfernt kann einen Takt hinzufügen, aber keinen wegnehmen; ein Rückstau bis zum Display taktet auch die Zahl der
+zufahrenden Richtung. Das Werkzeug gibt die Autokorrelation des schnellen Verkehrs aus, mit Umlauf (Spitze zwischen 60 und 150 s) und
+Kontrast (Spitze zur Senke beim halben Umlauf).
+
+**Langsam vor der Ampel.** Eine Ampel macht auch die Geradeausfahrer G langsam: Wer bei Rot an die Haltelinie heranrollt, erscheint mit
+kleinem Tempo. Liegt die Kreuzung im Feld (Fall 1), sind das in Richtung kommend die Fahrzeuge jenseits der Kreuzung, in Richtung gehend die
+zwischen Display und Kreuzung. Sie fahren in der Rotphase der Messstraße, also zur selben Zeit wie Querverkehr und Einbieger aus den
+Querstraßen.
+
+**Lücken und Phasen.** Je 5-km/h-Band misst das Werkzeug, wie dicht die Werte nahe an schnellen Fahrzeugen liegen (10–25 s Abstand) im
+Vergleich zu weiter weg (35–55 s), gegen den schnellen Verkehr derselben und der anderen Richtung. Unter 1 meidet das Band den schnellen
+Verkehr: Es sucht Lücken (Einbieger und Querverkehr an einer Einmündung mit Wartepflicht, querende Fußgänger und Räder) oder fährt in der
+Gegenphase einer Ampel. Über 1 fährt es mit ihm. Ohne Kreuzung liegt der Wert meist leicht unter 1 (Median der Abschnitte um 0,94), weil
+ein Fahrzeug einige Sekunden im Feld ist und langsame Ziele verdeckt. Welcher Strom ein Band füllt, sagt das Maß nicht; das bleibt eine
+Deutung mit Geometrie und Tempo der beteiligten Straßen.
+
 ## Werkzeug
 
 `tools/osm_kreuzungen.py` sucht die Kreuzungen einer Messstraße um einen Standort, bestimmt Arme, Seiten und Einbahnregeln und gibt je
-Richtung die möglichen Ströme mit Zufluss und Abfluss aus. Mit `--blick` (Blickrichtung des Displays in Grad) sagt es auch, ob eine Kreuzung im
+Richtung die möglichen Ströme mit Zufluss und Abfluss aus. Getrennte Richtungsfahrbahnen (zwei Knoten bis 40 m auseinander, durch die
+Querstraße verbunden) ergeben eine Kreuzung; die beiden Einbahn-Fahrbahnen einer Straße sind dann ein Arm. Dazu nennt es Ampeln (Signalanlage
+bis 60 m auf einem Arm), Wartepflicht (Stopp- oder Vorfahrt-gewähren-Schild bis 40 m) und eine abknickende Messstraße (geradeaus geht es in
+eine andere Straße; ob sie Vorfahrt hat, steht in OpenStreetMap oft nicht). Mit `--blick` (Blickrichtung des Displays in Grad) sagt es auch, ob eine Kreuzung im
 Feld liegt (Fall 1) oder dahinter (Fall 2); ohne Blickrichtung nennt es beide Fälle. Die Entfernung ist nur so gut wie der Standort des
 Displays ([standorte.md](standorte.md)). Übernommene Ergebnisse stehen in `belege/osm.json` (ODbL); `tools/osm_belege.py` hält fest, welche Version der
 OSM-Elemente zur Messzeit galt.

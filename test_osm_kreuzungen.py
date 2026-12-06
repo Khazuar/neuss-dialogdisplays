@@ -58,5 +58,61 @@ class Stroeme(unittest.TestCase):
         self.assertIn("G:M>Anders", namen(st["auf_die_kreuzung"]["gehend"]))
 
 
+def pkt(x, y):
+    """(Breite, Länge) eines Punkts x Meter östlich, y Meter nördlich von (51, 6)."""
+    return (51.0 + y / 110540, 6.0 + x / (111320 * 0.6293203910498374))
+
+
+def weg(wid, name, punkte, highway="secondary", **tags):
+    """Weg wie aus Overpass (out geom): punkte [(Knoten-ID, x, y)]."""
+    return {"id": wid, "nodes": [n for n, _, _ in punkte], "geometry": [dict(zip(("lat", "lon"), pkt(x, y))) for _, x, y in punkte],
+            "tags": dict({"highway": highway, "name": name}, **tags)}
+
+
+def knoten(nid, x, y, **tags):
+    b, l_ = pkt(x, y)
+    return {"type": "node", "id": nid, "lat": b, "lon": l_, "tags": tags}
+
+
+class Netz(unittest.TestCase):
+    def test_getrennte_richtungsfahrbahnen_sind_eine_kreuzung(self):
+        # V mit zwei Einbahn-Fahrbahnen (Süd nach Westen, Nord nach Osten), Q kommt von Norden und endet an der Südfahrbahn
+        wege = [weg(1, "V", [(10, 200, 0), (1, 0, 0), (11, -200, 0)], oneway="yes"),
+                weg(2, "V", [(20, -200, 15), (2, 0, 15), (21, 200, 15)], oneway="yes"),
+                weg(3, "Q", [(30, 0, 100), (31, 0, 25), (2, 0, 15), (1, 0, 0)], highway="residential")]
+        ks = K.kreuzungen(wege, pkt(-40, -8), "V", 100, knoten=[knoten(31, 0, 25, highway="stop")])
+        self.assertEqual(len(ks), 1)
+        k = ks[0]
+        self.assertEqual(k["knoten_alle"], [1, 2])
+        self.assertEqual(k["stroeme"]["form"], "T")
+        mess = [a for a in k["arme"] if a["name"] == "V"]
+        self.assertEqual(len(mess), 2)
+        self.assertTrue(all(a["zufluss"] and a["abfluss"] and len(a["wege"]) == 2 for a in mess))
+        self.assertEqual([a["name"] for a in k["arme"] if a["name"] == "Q"], ["Q"])  # das Stück zwischen den Fahrbahnen zählt nicht
+        self.assertEqual(k["wartepflicht"], ["Q"])
+        self.assertEqual(k["ampel"], [])
+
+    def test_abknickende_messstrasse(self):
+        # H kommt von Süden und knickt nach Osten ab, geradeaus geht es als M weiter; Ampel auf H vor der Kreuzung
+        wege = [weg(1, "H", [(10, 0, -150), (12, 0, -20), (1, 0, 0), (11, 120, 0)]),
+                weg(2, "M", [(1, 0, 0), (20, 0, 150)], highway="residential")]
+        k = K.kreuzungen(wege, pkt(0, -60), "H", 100, knoten=[knoten(12, 0, -20, highway="traffic_signals")])[0]
+        self.assertEqual(k["abknickend"]["geradeaus"], "M")
+        self.assertEqual(k["abknickend"]["messstrasse_grad"], 90)
+        self.assertEqual(k["ampel"], [12])
+        self.assertTrue(next(a for a in k["arme"] if a["peilung_grad"] == 180).get("ampel"))
+
+    def test_gerade_messstrasse_knickt_nicht_ab(self):
+        wege = [weg(1, "H", [(10, 0, -150), (1, 0, 0), (11, 0, 150)]), weg(2, "M", [(1, 0, 0), (20, 120, 0)], highway="residential")]
+        k = K.kreuzungen(wege, pkt(0, -60), "H", 100)[0]
+        self.assertNotIn("abknickend", k)
+        self.assertNotIn("ampel", k)  # ohne Knotenabfrage keine Angabe
+
+    def test_buendeln_nur_gleichnamige_in_gleicher_richtung(self):
+        al = K.buendeln([arm("V", 90, 1, abfluss=False), arm("V", 100, 2, zufluss=False), arm("V", 270, 3), arm("Q", 95, 4)])
+        self.assertEqual([(a["name"], a["peilung_grad"], a["zufluss"], a["abfluss"], a["wege"]) for a in al],
+                         [("V", 90, True, True, [1, 2]), ("V", 270, True, True, [3]), ("Q", 95, True, True, [4])])
+
+
 if __name__ == "__main__":
     unittest.main()
