@@ -16,6 +16,8 @@
 !belege/**
 !uhr-analyse.md
 !metadaten.yaml
+# Fotos der Verwaltung zur Messstelle (Belege fuer die Lage, siehe docs/standorte.md)
+!foto-*.jpg
 !site/**
 !.github/**
 __pycache__/

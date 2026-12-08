@@ -257,6 +257,35 @@ class Entscheidung(unittest.TestCase):
         self.assertLess(min(e["ausrichtung"]["blick_grad"], 360 - e["ausrichtung"]["blick_grad"]), 25)  # nach Norden
         self.assertLess(abs(e["ausrichtung"]["verkehr_grad"] - 180), 25)  # erfasst wird der Verkehr nach Sueden
 
+    def _punkt(self, ost, nord, **extra):
+        breite, laenge = s.utm32_zu_wgs84(ost, nord)
+        h = dict({"art": "punkt", "strasse": "Teststraße", "breite": breite, "laenge": laenge, "stufe": "manuell", "text": "von Hand",
+                  "quelle": {"typ": "manuell"}}, **extra)
+        return s.bestimme("05_Teststraße", self.v, [h])
+
+    def test_himmelsrichtung_nahe_der_strassenachse_nimmt_die_achse(self):
+        # Teststraße verlaeuft Nord-Sued; "N" liegt an der Achse, die genauere Richtung der Achse gilt
+        e = self._punkt(1005.0, 100.0, blick_himmelsrichtung="N", seite="links")
+        au = e["ausrichtung"]
+        self.assertEqual(au["grundlage"], "Straßenachse")
+        self.assertLess(min(au["blick_grad"], 360 - au["blick_grad"]), 10)
+        self.assertEqual(au["seite"], "links")
+        self.assertEqual((au["verkehr_grad"] - au["blick_grad"]) % 360, 180)
+
+    def test_himmelsrichtung_weit_von_der_achse_bleibt_stehen(self):
+        # "SW" ist 45 Grad von der Achse (Sued) entfernt, mehr als die Unschaerfe von 22,5 Grad: die Angabe gilt
+        au = self._punkt(1005.0, 100.0, blick_himmelsrichtung="SW")["ausrichtung"]
+        self.assertEqual((au["grundlage"], au["blick_grad"], au["unsicherheit_grad"]), ("Himmelsrichtung", 225, 22))
+        au = self._punkt(1005.0, 100.0, blick_himmelsrichtung="NNW")["ausrichtung"]
+        self.assertEqual((au["grundlage"], au["unsicherheit_grad"]), ("Himmelsrichtung", 11))
+
+    def test_punkt_an_der_ecke_darf_an_der_querstrasse_liegen(self):
+        # 100 m oestlich der Teststraße, aber an der Querstraße (Haeuser bei Nord 190/210)
+        e = self._punkt(1100.0, 200.0)
+        self.assertNotEqual(e["methode"], "punkt")
+        e = self._punkt(1100.0, 200.0, quer="Querstraße")
+        self.assertEqual((e["methode"], e["sicherheit"]), ("punkt", "manuell korrigiert"))
+
     def test_verkehrsfuehrung_wird_durchgereicht_und_bestimmt_nicht_die_lage(self):
         h = [{"art": "verkehr", "text": "Einbahnstraße, für Räder in Gegenrichtung frei", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [1]}},
              {"art": "verkehr", "text": "Radweg getrennt", "quelle": {"typ": "osm", "stand": "2026-12-04", "wege": [2]}}]

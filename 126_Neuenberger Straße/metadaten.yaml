@@ -1,0 +1,72 @@
+# Zusätzlich erhobene Metadaten zu den Messungen in diesem Ordner.
+# Erzeugt von metadaten.py aus den DSD-Dateien und den Mitteilungen der Verwaltung (Ratsinformationssystem
+# der Stadt Neuss), siehe docs/metadaten.md. Angaben der Verwaltung stehen unter 'verwaltung', was aus der
+# DSD stammt unter 'geraet' und 'abgleich_dsd'.
+# Eigene Berechnung, nicht amtlich. Fehler in der Auswertung, auch in der Zuordnung der Angaben zu den
+# DSD-Dateien, können nicht ausgeschlossen werden; alle Angaben ohne Gewähr.
+# 'standort' ist geschätzt (docs/standorte.md): Koordinaten in Grad (WGS84) und Metern (ETRS89/UTM 32), Radius
+# der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
+ordner: "126_Neuenberger Straße"
+standort:
+  breite: 51.127958
+  laenge: 6.738224
+  utm32_ost: 341738
+  utm32_nord: 5666487
+  unsicherheit_m: 10
+  methode: "punkt"
+  sicherheit: "manuell korrigiert"
+  strasse: "Neuenberger Straße"
+  beschreibung: "Mast des Displays (Foto der Verwaltung vom 12.08.2026)"
+  ausrichtung:
+    blick_himmelsrichtung: "SW"
+    blick_grad: 244
+    verkehr_grad: 64
+    unsicherheit_grad: 24
+    grundlage: "Straßenachse"
+    seite: "rechts"
+  belege:
+    - art: "strasse"
+      text: "Neuenberger Straße"
+      stufe: "benannt"
+      quelle:
+        typ: "ordnername"
+        name: "126_Neuenberger Straße"
+      ort: "Mitte der Straße (69 Hausnummern)"
+      radius_m: 267
+      abstand_zum_ergebnis_m: 210
+      verwendet: false
+      widerspricht: false
+    - art: "punkt"
+      text: "Display blickt nach Südwesten"
+      stufe: "manuell"
+      quelle:
+        typ: "manuell"
+        foto: "126_Neuenberger Straße/foto-2026-08-12.jpg"
+        angabe: "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      ort: "Mast des Displays (Foto der Verwaltung vom 12.08.2026)"
+      radius_m: 10
+      abstand_zum_ergebnis_m: 0
+      verwendet: true
+      widerspricht: false
+    - art: "adresse"
+      text: "Neuenberger Straße, Höhe Nr. 48, FR Ortsausgang"
+      stufe: "benannt"
+      quelle:
+        typ: "lieferung"
+        datum: "2026-12-08"
+        angabe: "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer"
+        geraet: "14178"
+      ort: "Hausnummer 48 im Verzeichnis"
+      radius_m: 48
+      abstand_zum_ergebnis_m: 36
+      verwendet: false
+      widerspricht: false
+messungen:
+  - datei: "DSD14178 Tempo30_7.dsd"
+    geraet:
+      konfiguration: "2003F14178B 20LH003"
+      name: "DSD14178 Tempo30"
+      tempolimit_anzeige_kmh: 30
+      erfassung_ab_kmh: 10
+      verdeckte_messung: false
+    verwaltung: []

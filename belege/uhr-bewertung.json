@@ -22,15 +22,15 @@
   "gesamt_unbrauchbar_min": 0.5
  },
  "referenz": {
-  "segmente": 71,
+  "segmente": 76,
   "typische_woche_mo_bis_so": [
-   1.042,
-   1.064,
-   1.08,
+   1.039,
+   1.059,
+   1.078,
    1.063,
-   1.09,
-   0.943,
-   0.721
+   1.088,
+   0.948,
+   0.727
   ]
  },
  "ris_dokumente": 23,
@@ -55,11 +55,11 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.38, Abstand 0.04)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.37, Abstand 0.04)",
        "volle_tage": 89,
-       "korrelation_unverschoben": 0.38,
+       "korrelation_unverschoben": 0.37,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.38,
+       "korrelation_beste": 0.37,
        "abstand_zur_zweitbesten": 0.04
       },
       "kontinuitaet": {
@@ -168,7 +168,7 @@
        "korrelation_unverschoben": 1.0,
        "beste_drehung_tage": 0,
        "korrelation_beste": 1.0,
-       "abstand_zur_zweitbesten": 0.81
+       "abstand_zur_zweitbesten": 0.82
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -229,7 +229,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.77
+       "abstand_zur_zweitbesten": 0.78
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -327,12 +327,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.48, Abstand 0.10)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.48, Abstand 0.09)",
        "volle_tage": 43,
-       "korrelation_unverschoben": -0.84,
+       "korrelation_unverschoben": -0.83,
        "beste_drehung_tage": 4,
        "korrelation_beste": 0.48,
-       "abstand_zur_zweitbesten": 0.1
+       "abstand_zur_zweitbesten": 0.09
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -391,7 +391,7 @@
        "korrelation_unverschoben": 0.92,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.92,
-       "abstand_zur_zweitbesten": 0.64
+       "abstand_zur_zweitbesten": 0.62
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -487,10 +487,10 @@
        "status": "widerspricht",
        "text": "Wochenmuster passt erst, wenn das Datum der Uhr um 1 Tag(e) später liegt als der wahre Tag (Korrelation 0.95)",
        "volle_tage": 70,
-       "korrelation_unverschoben": 0.42,
+       "korrelation_unverschoben": 0.43,
        "beste_drehung_tage": 1,
        "korrelation_beste": 0.95,
-       "abstand_zur_zweitbesten": 0.53
+       "abstand_zur_zweitbesten": 0.52
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -533,7 +533,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.98)",
       "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2024-10-27 (Abweichung +0 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
      ],
@@ -544,12 +544,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
        "volle_tage": 132,
-       "korrelation_unverschoben": 0.94,
+       "korrelation_unverschoben": 0.95,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.94,
-       "abstand_zur_zweitbesten": 0.72
+       "korrelation_beste": 0.95,
+       "abstand_zur_zweitbesten": 0.73
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -595,10 +595,10 @@
      "start": "2023-11-16 16:06:21",
      "ende": "2024-03-19 08:37:57",
      "fahrzeuge": 175016,
-     "urteil": "plausibel",
-     "art": null,
+     "urteil": "eingeschraenkt",
+     "art": "unzureichend_belegt",
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.75)",
+      "nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.99)"
      ],
      "belege": {
@@ -607,12 +607,12 @@
        "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
       },
       "wochenrhythmus": {
-       "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.75)",
+       "status": "offen",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.74, Abstand 0.25)",
        "volle_tage": 123,
-       "korrelation_unverschoben": 0.75,
+       "korrelation_unverschoben": 0.74,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.75,
+       "korrelation_beste": 0.74,
        "abstand_zur_zweitbesten": 0.25
       },
       "kontinuitaet": {
@@ -669,7 +669,7 @@
        "korrelation_unverschoben": 0.94,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.94,
-       "abstand_zur_zweitbesten": 0.46
+       "abstand_zur_zweitbesten": 0.45
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -771,7 +771,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.62
+       "abstand_zur_zweitbesten": 0.61
       },
       "kontinuitaet": {
        "status": "offen",
@@ -826,7 +826,7 @@
        "korrelation_unverschoben": 0.9,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.9,
-       "abstand_zur_zweitbesten": 0.46
+       "abstand_zur_zweitbesten": 0.45
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -870,7 +870,7 @@
      "art": null,
      "begruendung": [
       "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.80)",
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.91)"
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.90)"
      ],
      "belege": {
       "datum": {
@@ -895,9 +895,9 @@
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.91)",
+       "text": "Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.90)",
        "verschiebung_min": 15,
-       "korrelation": 0.91,
+       "korrelation": 0.9,
        "werktage": 32,
        "zeitbasis": "ortszeit"
       },
@@ -939,7 +939,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.62
+       "abstand_zur_zweitbesten": 0.61
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -993,7 +993,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.77
+       "abstand_zur_zweitbesten": 0.76
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1048,7 +1048,7 @@
        "korrelation_unverschoben": 0.89,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.89,
-       "abstand_zur_zweitbesten": 0.48
+       "abstand_zur_zweitbesten": 0.47
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1103,7 +1103,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.67
+       "abstand_zur_zweitbesten": 0.69
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1158,7 +1158,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.78
+       "abstand_zur_zweitbesten": 0.79
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1258,7 +1258,7 @@
        "korrelation_unverschoben": 0.98,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.98,
-       "abstand_zur_zweitbesten": 0.67
+       "abstand_zur_zweitbesten": 0.66
       },
       "kontinuitaet": {
        "status": "offen",
@@ -1358,12 +1358,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.33)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.34)",
        "volle_tage": 153,
        "korrelation_unverschoben": 0.61,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.61,
-       "abstand_zur_zweitbesten": 0.33
+       "abstand_zur_zweitbesten": 0.34
       },
       "kontinuitaet": {
        "status": "offen",
@@ -1374,9 +1374,9 @@
       },
       "tagesgang": {
        "status": "offen",
-       "text": "Tagesgang weicht etwas ab (+30 min, Korrelation 0.83)",
+       "text": "Tagesgang weicht etwas ab (+30 min, Korrelation 0.84)",
        "verschiebung_min": 30,
-       "korrelation": 0.83,
+       "korrelation": 0.84,
        "werktage": 110,
        "zeitbasis": "ortszeit"
       },
@@ -1426,7 +1426,7 @@
        "korrelation_unverschoben": 0.93,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.93,
-       "abstand_zur_zweitbesten": 0.48
+       "abstand_zur_zweitbesten": 0.47
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1484,7 +1484,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.73
+       "abstand_zur_zweitbesten": 0.74
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1738,7 +1738,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.83
+       "abstand_zur_zweitbesten": 0.84
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1793,7 +1793,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.64
+       "abstand_zur_zweitbesten": 0.63
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1852,7 +1852,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.74
+       "abstand_zur_zweitbesten": 0.73
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -1942,7 +1942,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.98)",
       "ris: Mitteilung 69/0486/2026 (Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten, 2026-11-04) nennt den Ort und den Zeitraum 2025-10-26 bis 2026-03-29; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -1953,12 +1953,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
        "volle_tage": 153,
-       "korrelation_unverschoben": 0.96,
+       "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.67
+       "korrelation_beste": 0.97,
+       "abstand_zur_zweitbesten": 0.68
       },
       "kontinuitaet": {
        "status": "offen",
@@ -2003,8 +2003,8 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.97)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.97)",
       "ris: Mitteilung 69/0463/2026 (Bezirksausschuss IV - Holzheim, 2026-06-16) nennt den Ort und den Zeitraum 2025-10-26 bis 2026-03-29; Beginn des Abschnitts stimmt(en) auf den Tag überein"
      ],
      "belege": {
@@ -2014,12 +2014,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
        "volle_tage": 82,
-       "korrelation_unverschoben": 0.96,
+       "korrelation_unverschoben": 0.95,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.52
+       "korrelation_beste": 0.95,
+       "abstand_zur_zweitbesten": 0.51
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -2029,8 +2029,8 @@
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.97)",
-       "verschiebung_min": 15,
+       "text": "Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.97)",
+       "verschiebung_min": 30,
        "korrelation": 0.97,
        "werktage": 60,
        "zeitbasis": "ortszeit"
@@ -2063,7 +2063,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.90)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.89)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.96)",
       "ris: Mitteilung 69/0485/2026 (Bezirksausschuss II - Nordstadt, 2026-11-12) nennt den Ort und den Zeitraum 2026-03-29 bis 2026-08-02; Beginn des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -2074,12 +2074,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.90)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.89)",
        "volle_tage": 121,
-       "korrelation_unverschoben": 0.9,
+       "korrelation_unverschoben": 0.89,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.9,
-       "abstand_zur_zweitbesten": 0.48
+       "korrelation_beste": 0.89,
+       "abstand_zur_zweitbesten": 0.47
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -2123,7 +2123,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.96)",
       "ris: Mitteilung 69/0485/2026 (Bezirksausschuss II - Nordstadt, 2026-11-12) nennt den Ort und den Zeitraum 2026-03-29 bis 2026-08-02; Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -2134,12 +2134,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
        "volle_tage": 107,
-       "korrelation_unverschoben": 0.97,
+       "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.88
+       "korrelation_beste": 0.96,
+       "abstand_zur_zweitbesten": 0.87
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -2184,7 +2184,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.98)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)",
       "ris: Mitteilung 69/0484/2026 (Bezirksausschuss I - Innenstadt, 2026-12-03) nennt den Ort und den Zeitraum 2026-03-29 bis 2026-08-02; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -2195,12 +2195,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.98)",
        "volle_tage": 125,
-       "korrelation_unverschoben": 0.99,
+       "korrelation_unverschoben": 0.98,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.73
+       "korrelation_beste": 0.98,
+       "abstand_zur_zweitbesten": 0.72
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -2261,7 +2261,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.61
+       "abstand_zur_zweitbesten": 0.62
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -2322,7 +2322,7 @@
        "korrelation_unverschoben": 1.0,
        "beste_drehung_tage": 0,
        "korrelation_beste": 1.0,
-       "abstand_zur_zweitbesten": 0.81
+       "abstand_zur_zweitbesten": 0.82
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -2367,7 +2367,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.92)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.93)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.99)",
       "ris: Mitteilung 69/0489/2026 (Bezirksausschuss V - Norf, 2026-11-26) nennt den Ort und den Zeitraum 2026-03-29 bis 2026-08-02; Beginn des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -2378,12 +2378,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.92)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.93)",
        "volle_tage": 112,
-       "korrelation_unverschoben": 0.92,
+       "korrelation_unverschoben": 0.93,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.92,
-       "abstand_zur_zweitbesten": 0.69
+       "korrelation_beste": 0.93,
+       "abstand_zur_zweitbesten": 0.71
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -2500,6 +2500,71 @@
         "2026-03-29",
         "2026-08-02"
        ]
+      }
+     }
+    }
+   ]
+  },
+  "119_Dreikönigenstraße/_21.dsd": {
+   "standort": "119_Dreikönigenstraße",
+   "datei": "_21.dsd",
+   "abschnitte": [
+    {
+     "start": "2026-08-02 09:17:22",
+     "ende": "2026-11-24 14:25:26",
+     "fahrzeuge": 217781,
+     "urteil": "plausibel",
+     "art": null,
+     "begruendung": [
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.97)",
+      "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung +1 Tage, 93% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "bestaetigt",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+       "volle_tage": 113,
+       "korrelation_unverschoben": 0.99,
+       "beste_drehung_tage": 0,
+       "korrelation_beste": 0.99,
+       "abstand_zur_zweitbesten": 0.81
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 114.2,
+       "fahrzeuge": 217781,
+       "heartbeat_abdeckung": 1.0
+      },
+      "tagesgang": {
+       "status": "bestaetigt",
+       "text": "Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.97)",
+       "verschiebung_min": 15,
+       "korrelation": 0.97,
+       "werktage": 82,
+       "zeitbasis": "ortszeit"
+      },
+      "zeitumstellung": {
+       "status": "bestaetigt",
+       "text": "Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung +1 Tage, 93% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur",
+       "abweichungen_min": {
+        "2026-10-25": 0
+       },
+       "stufe_im_verkehr": {
+        "2026-10-25": {
+         "tage_abweichung": 1,
+         "trefferquote": 0.93
+        }
+       }
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
       }
      }
     }
@@ -50950,7 +51015,7 @@
        "korrelation_unverschoben": 0.92,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.92,
-       "abstand_zur_zweitbesten": 0.42
+       "abstand_zur_zweitbesten": 0.4
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -50973,6 +51038,487 @@
        "abweichungen_min": {
         "2022-10-30": 0
        }
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
+      }
+     }
+    }
+   ]
+  },
+  "120_Brücke/DSD17386 Tempo30_7.dsd": {
+   "standort": "120_Brücke",
+   "datei": "DSD17386 Tempo30_7.dsd",
+   "abschnitte": [
+    {
+     "start": "2026-08-02 08:57:57",
+     "ende": "2026-11-17 18:20:29",
+     "fahrzeuge": 68046,
+     "urteil": "plausibel",
+     "art": null,
+     "begruendung": [
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.98)",
+      "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung +0 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "bestaetigt",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+       "volle_tage": 106,
+       "korrelation_unverschoben": 0.99,
+       "beste_drehung_tage": 0,
+       "korrelation_beste": 0.99,
+       "abstand_zur_zweitbesten": 0.8
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 107.4,
+       "fahrzeuge": 68046,
+       "heartbeat_abdeckung": 1.0
+      },
+      "tagesgang": {
+       "status": "bestaetigt",
+       "text": "Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.98)",
+       "verschiebung_min": -15,
+       "korrelation": 0.98,
+       "werktage": 77,
+       "zeitbasis": "ortszeit"
+      },
+      "zeitumstellung": {
+       "status": "bestaetigt",
+       "text": "Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung +0 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur",
+       "abweichungen_min": {
+        "2026-10-25": 0
+       },
+       "stufe_im_verkehr": {
+        "2026-10-25": {
+         "tage_abweichung": 0,
+         "trefferquote": 1.0
+        }
+       }
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
+      }
+     }
+    }
+   ]
+  },
+  "121_Erprather Straße/40 kmh.dsd": {
+   "standort": "121_Erprather Straße",
+   "datei": "40 kmh.dsd",
+   "abschnitte": [
+    {
+     "start": "2026-09-01 11:43:16",
+     "ende": "2026-11-18 11:14:56",
+     "fahrzeuge": 180769,
+     "urteil": "plausibel",
+     "art": null,
+     "begruendung": [
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.93)",
+      "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung +0 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "bestaetigt",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+       "volle_tage": 77,
+       "korrelation_unverschoben": 0.99,
+       "beste_drehung_tage": 0,
+       "korrelation_beste": 0.99,
+       "abstand_zur_zweitbesten": 0.78
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 78.0,
+       "fahrzeuge": 180769,
+       "heartbeat_abdeckung": 1.0
+      },
+      "tagesgang": {
+       "status": "bestaetigt",
+       "text": "Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.93)",
+       "verschiebung_min": 0,
+       "korrelation": 0.93,
+       "werktage": 57,
+       "zeitbasis": "ortszeit"
+      },
+      "zeitumstellung": {
+       "status": "bestaetigt",
+       "text": "Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung +0 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur",
+       "abweichungen_min": {
+        "2026-10-25": 0
+       },
+       "stufe_im_verkehr": {
+        "2026-10-25": {
+         "tage_abweichung": 0,
+         "trefferquote": 1.0
+        }
+       }
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
+      }
+     }
+    }
+   ]
+  },
+  "122_Lüttenglehner Straße/40 kmh (1).dsd": {
+   "standort": "122_Lüttenglehner Straße",
+   "datei": "40 kmh (1).dsd",
+   "abschnitte": [
+    {
+     "start": "2026-08-14 13:09:20",
+     "ende": "2026-11-19 11:02:00",
+     "fahrzeuge": 142031,
+     "urteil": "plausibel",
+     "art": null,
+     "begruendung": [
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.97)",
+      "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung +1 Tage, 93% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "bestaetigt",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+       "volle_tage": 96,
+       "korrelation_unverschoben": 0.99,
+       "beste_drehung_tage": 0,
+       "korrelation_beste": 0.99,
+       "abstand_zur_zweitbesten": 0.8
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 96.9,
+       "fahrzeuge": 142031,
+       "heartbeat_abdeckung": 1.0
+      },
+      "tagesgang": {
+       "status": "bestaetigt",
+       "text": "Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.97)",
+       "verschiebung_min": -30,
+       "korrelation": 0.97,
+       "werktage": 70,
+       "zeitbasis": "ortszeit"
+      },
+      "zeitumstellung": {
+       "status": "bestaetigt",
+       "text": "Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung +1 Tage, 93% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur",
+       "abweichungen_min": {
+        "2026-10-25": 0
+       },
+       "stufe_im_verkehr": {
+        "2026-10-25": {
+         "tage_abweichung": 1,
+         "trefferquote": 0.93
+        }
+       }
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
+      }
+     }
+    }
+   ]
+  },
+  "123_Nievenheimer Straße/_12.dsd": {
+   "standort": "123_Nievenheimer Straße",
+   "datei": "_12.dsd",
+   "abschnitte": [
+    {
+     "start": "2026-08-02 10:50:00",
+     "ende": "2026-11-19 11:32:04",
+     "fahrzeuge": 214282,
+     "urteil": "plausibel",
+     "art": null,
+     "begruendung": [
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.99)",
+      "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung -1 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "bestaetigt",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
+       "volle_tage": 108,
+       "korrelation_unverschoben": 0.99,
+       "beste_drehung_tage": 0,
+       "korrelation_beste": 0.99,
+       "abstand_zur_zweitbesten": 0.84
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 109.0,
+       "fahrzeuge": 214282,
+       "heartbeat_abdeckung": 1.0
+      },
+      "tagesgang": {
+       "status": "bestaetigt",
+       "text": "Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.99)",
+       "verschiebung_min": 15,
+       "korrelation": 0.99,
+       "werktage": 79,
+       "zeitbasis": "ortszeit"
+      },
+      "zeitumstellung": {
+       "status": "bestaetigt",
+       "text": "Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung -1 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur",
+       "abweichungen_min": {
+        "2026-10-25": -15
+       },
+       "stufe_im_verkehr": {
+        "2026-10-25": {
+         "tage_abweichung": -1,
+         "trefferquote": 1.0
+        }
+       }
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in 1 Mitteilung(en) genannt, aber kein Zeitraum passt zum Segment"
+      }
+     }
+    }
+   ]
+  },
+  "124_Nixhütter Weg/40 km.dsd": {
+   "standort": "124_Nixhütter Weg",
+   "datei": "40 km.dsd",
+   "abschnitte": [
+    {
+     "start": "2026-08-14 13:43:32",
+     "ende": "2026-11-16 16:56:33",
+     "fahrzeuge": 132609,
+     "urteil": "plausibel",
+     "art": null,
+     "begruendung": [
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.96)",
+      "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung -1 Tage, 80% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "offen",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.46, Abstand 0.10)",
+       "volle_tage": 93,
+       "korrelation_unverschoben": -0.1,
+       "beste_drehung_tage": 2,
+       "korrelation_beste": 0.46,
+       "abstand_zur_zweitbesten": 0.1
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 94.1,
+       "fahrzeuge": 132609,
+       "heartbeat_abdeckung": 1.0
+      },
+      "tagesgang": {
+       "status": "bestaetigt",
+       "text": "Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.96)",
+       "verschiebung_min": -15,
+       "korrelation": 0.96,
+       "werktage": 67,
+       "zeitbasis": "ortszeit"
+      },
+      "zeitumstellung": {
+       "status": "bestaetigt",
+       "text": "Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2026-10-25 (Abweichung -1 Tage, 80% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur",
+       "abweichungen_min": {
+        "2026-10-25": 0
+       },
+       "stufe_im_verkehr": {
+        "2026-10-25": {
+         "tage_abweichung": -1,
+         "trefferquote": 0.8
+        }
+       }
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
+      }
+     }
+    }
+   ]
+  },
+  "125_Himmelgeister Straße/0000000000000000_2.dsd": {
+   "standort": "125_Himmelgeister Straße",
+   "datei": "0000000000000000_2.dsd",
+   "abschnitte": [
+    {
+     "start": "2026-07-10 07:30:50",
+     "ende": "2026-07-13 08:02:34",
+     "fahrzeuge": 2862,
+     "urteil": "eingeschraenkt",
+     "art": "unzureichend_belegt",
+     "begruendung": [
+      "nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "offen",
+       "text": "zu kurz für das Wochenmuster (2 volle Tage, nötig 21)"
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 3.0,
+       "fahrzeuge": 2862,
+       "heartbeat_abdeckung": 0.99
+      },
+      "tagesgang": {
+       "status": "offen",
+       "text": "zu wenige Fahrzeuge oder Werktage für den Tagesgang"
+      },
+      "zeitumstellung": {
+       "status": "offen",
+       "text": "keine Zeitumstellung im Segment mit genug Daten davor und danach"
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
+      }
+     }
+    },
+    {
+     "start": "2026-08-12 11:16:01",
+     "ende": "2026-11-16 16:37:37",
+     "fahrzeuge": 89176,
+     "urteil": "plausibel",
+     "art": null,
+     "begruendung": [
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.93)",
+      "zeitumstellung: Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "offen",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.65, Abstand 0.16)",
+       "volle_tage": 95,
+       "korrelation_unverschoben": -0.3,
+       "beste_drehung_tage": 1,
+       "korrelation_beste": 0.65,
+       "abstand_zur_zweitbesten": 0.16
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 96.2,
+       "fahrzeuge": 89176,
+       "heartbeat_abdeckung": 1.0
+      },
+      "tagesgang": {
+       "status": "bestaetigt",
+       "text": "Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.93)",
+       "verschiebung_min": -15,
+       "korrelation": 0.93,
+       "werktage": 69,
+       "zeitbasis": "ortszeit"
+      },
+      "zeitumstellung": {
+       "status": "bestaetigt",
+       "text": "Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur",
+       "abweichungen_min": {
+        "2026-10-25": 15
+       },
+       "stufe_im_verkehr": {
+        "2026-10-25": {
+         "tage_abweichung": 1,
+         "trefferquote": 0.67
+        }
+       }
+      },
+      "ris": {
+       "status": "offen",
+       "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
+      }
+     }
+    }
+   ]
+  },
+  "126_Neuenberger Straße/DSD14178 Tempo30_7.dsd": {
+   "standort": "126_Neuenberger Straße",
+   "datei": "DSD14178 Tempo30_7.dsd",
+   "abschnitte": [
+    {
+     "start": "2026-08-02 09:04:33",
+     "ende": "2026-09-08 05:13:48",
+     "fahrzeuge": 45373,
+     "urteil": "eingeschraenkt",
+     "art": "unzureichend_belegt",
+     "begruendung": [
+      "nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.97)"
+     ],
+     "belege": {
+      "datum": {
+       "status": "bestaetigt",
+       "text": "Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum"
+      },
+      "wochenrhythmus": {
+       "status": "offen",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.66, Abstand 0.22)",
+       "volle_tage": 36,
+       "korrelation_unverschoben": 0.66,
+       "beste_drehung_tage": 0,
+       "korrelation_beste": 0.66,
+       "abstand_zur_zweitbesten": 0.22
+      },
+      "kontinuitaet": {
+       "status": "bestaetigt",
+       "text": "Heartbeat lückenlos, keine Uhrsprünge",
+       "dauer_tage": 36.8,
+       "fahrzeuge": 45373
+      },
+      "tagesgang": {
+       "status": "bestaetigt",
+       "text": "Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.97)",
+       "verschiebung_min": -30,
+       "korrelation": 0.97,
+       "werktage": 27,
+       "zeitbasis": "ortszeit"
+      },
+      "zeitumstellung": {
+       "status": "offen",
+       "text": "keine Zeitumstellung im Segment mit genug Daten davor und danach"
       },
       "ris": {
        "status": "offen",
@@ -51009,7 +51555,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.73
+       "abstand_zur_zweitbesten": 0.72
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51201,7 +51747,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.72
+       "abstand_zur_zweitbesten": 0.73
       },
       "kontinuitaet": {
        "status": "offen",
@@ -51242,7 +51788,7 @@
      "art": null,
      "begruendung": [
       "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.98)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.99)",
       "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2024-10-27 (Abweichung +0 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
      ],
      "belege": {
@@ -51257,7 +51803,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.58
+       "abstand_zur_zweitbesten": 0.57
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51268,9 +51814,9 @@
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.98)",
+       "text": "Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.99)",
        "verschiebung_min": -30,
-       "korrelation": 0.98,
+       "korrelation": 0.99,
        "werktage": 58,
        "zeitbasis": "ortszeit"
       },
@@ -51306,7 +51852,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 1.00)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.98)"
      ],
      "belege": {
@@ -51316,12 +51862,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 1.00)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
        "volle_tage": 41,
-       "korrelation_unverschoben": 1.0,
+       "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 1.0,
-       "abstand_zur_zweitbesten": 0.8
+       "korrelation_beste": 0.99,
+       "abstand_zur_zweitbesten": 0.79
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51355,7 +51901,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.98)",
       "zeitumstellung: Sprung im Verkehrsgang liegt am amtlichen Umstellungstag 2024-10-27 (Abweichung +1 Tage, 100% der Tage passen): Datum auf den Tag genau verankert; Tagesgang passt über 1 Zeitumstellung(en) nach der Korrektur"
      ],
@@ -51366,12 +51912,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
        "volle_tage": 82,
-       "korrelation_unverschoben": 0.96,
+       "korrelation_unverschoben": 0.95,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.56
+       "korrelation_beste": 0.95,
+       "abstand_zur_zweitbesten": 0.55
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51435,7 +51981,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.62
+       "abstand_zur_zweitbesten": 0.61
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51491,7 +52037,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.67
+       "abstand_zur_zweitbesten": 0.68
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51539,7 +52085,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.88)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.89)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+60 min, Korrelation 0.95)"
      ],
      "belege": {
@@ -51549,12 +52095,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.88)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.89)",
        "volle_tage": 42,
-       "korrelation_unverschoben": 0.88,
+       "korrelation_unverschoben": 0.89,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.88,
-       "abstand_zur_zweitbesten": 0.35
+       "korrelation_beste": 0.89,
+       "abstand_zur_zweitbesten": 0.37
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51604,12 +52150,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.71, Abstand 0.12)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.70, Abstand 0.10)",
        "volle_tage": 32,
-       "korrelation_unverschoben": 0.59,
+       "korrelation_unverschoben": 0.6,
        "beste_drehung_tage": 1,
-       "korrelation_beste": 0.71,
-       "abstand_zur_zweitbesten": 0.12
+       "korrelation_beste": 0.7,
+       "abstand_zur_zweitbesten": 0.1
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51648,7 +52194,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.96)",
       "ris: Mitteilung 69/313/2024 (Bezirksausschuss I - Innenstadt, 2024-12-04) nennt den Ort und den Zeitraum 2024-04-23 bis 2024-07-23; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -51659,11 +52205,11 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
        "volle_tage": 90,
-       "korrelation_unverschoben": 0.97,
+       "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.97,
+       "korrelation_beste": 0.96,
        "abstand_zur_zweitbesten": 0.76
       },
       "kontinuitaet": {
@@ -51709,7 +52255,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.85)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.86)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.99)"
      ],
      "belege": {
@@ -51719,12 +52265,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.85)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.86)",
        "volle_tage": 34,
-       "korrelation_unverschoben": 0.85,
+       "korrelation_unverschoben": 0.86,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.85,
-       "abstand_zur_zweitbesten": 0.37
+       "korrelation_beste": 0.86,
+       "abstand_zur_zweitbesten": 0.39
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51763,7 +52309,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.86)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.87)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)"
      ],
      "belege": {
@@ -51773,12 +52319,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.86)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.87)",
        "volle_tage": 49,
-       "korrelation_unverschoben": 0.86,
+       "korrelation_unverschoben": 0.87,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.86,
-       "abstand_zur_zweitbesten": 0.25
+       "korrelation_beste": 0.87,
+       "abstand_zur_zweitbesten": 0.27
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51818,7 +52364,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.93)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.99)",
       "ris: Mitteilung 69/251/2024 (Bezirksausschuss V - Norf, 2024-02-27) nennt den Ort und den Zeitraum 2023-09-11 bis 2023-10-26; Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -51829,12 +52375,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.93)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)",
        "volle_tage": 26,
-       "korrelation_unverschoben": 0.93,
+       "korrelation_unverschoben": 0.94,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.93,
-       "abstand_zur_zweitbesten": 0.84
+       "korrelation_beste": 0.94,
+       "abstand_zur_zweitbesten": 0.85
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51893,7 +52439,7 @@
        "korrelation_unverschoben": 1.0,
        "beste_drehung_tage": 0,
        "korrelation_beste": 1.0,
-       "abstand_zur_zweitbesten": 0.83
+       "abstand_zur_zweitbesten": 0.82
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51947,7 +52493,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.62
+       "abstand_zur_zweitbesten": 0.6
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -51987,7 +52533,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.83)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.82)",
       "ris: Mitteilung 69/313/2024 (Bezirksausschuss I - Innenstadt, 2024-12-04) nennt den Ort und den Zeitraum 2024-04-23 bis 2024-07-23; Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
      "belege": {
@@ -51997,12 +52543,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.83)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.82)",
        "volle_tage": 78,
-       "korrelation_unverschoben": 0.83,
+       "korrelation_unverschoben": 0.82,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.83,
-       "abstand_zur_zweitbesten": 0.52
+       "korrelation_beste": 0.82,
+       "abstand_zur_zweitbesten": 0.51
       },
       "kontinuitaet": {
        "status": "offen",
@@ -52058,7 +52604,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.56
+       "abstand_zur_zweitbesten": 0.57
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -52146,12 +52692,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.72, Abstand 0.30)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.72, Abstand 0.29)",
        "volle_tage": 70,
-       "korrelation_unverschoben": 0.42,
+       "korrelation_unverschoben": 0.43,
        "beste_drehung_tage": 1,
        "korrelation_beste": 0.72,
-       "abstand_zur_zweitbesten": 0.3
+       "abstand_zur_zweitbesten": 0.29
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -52579,9 +53125,9 @@
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.92)",
+       "text": "Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.93)",
        "verschiebung_min": -30,
-       "korrelation": 0.92,
+       "korrelation": 0.93,
        "werktage": 46,
        "zeitbasis": "geraetezeit"
       },
@@ -52609,7 +53155,7 @@
      "art": null,
      "begruendung": [
       "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.81)",
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)"
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.98)"
      ],
      "belege": {
       "datum": {
@@ -52623,7 +53169,7 @@
        "korrelation_unverschoben": 0.81,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.81,
-       "abstand_zur_zweitbesten": 0.39
+       "abstand_zur_zweitbesten": 0.4
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -52633,9 +53179,9 @@
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)",
-       "verschiebung_min": 0,
-       "korrelation": 0.99,
+       "text": "Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.98)",
+       "verschiebung_min": 15,
+       "korrelation": 0.98,
        "werktage": 40,
        "zeitbasis": "ortszeit"
       },
@@ -52662,7 +53208,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
       "ris: Mitteilung 69/309/2024 (Bezirksausschuss IV - Holzheim, 2024-11-05) nennt den Ort und den Zeitraum 2024-04-22 bis 2024-07-24; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
      "belege": {
@@ -52672,12 +53218,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
        "volle_tage": 92,
-       "korrelation_unverschoben": 0.94,
+       "korrelation_unverschoben": 0.95,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.94,
-       "abstand_zur_zweitbesten": 0.5
+       "korrelation_beste": 0.95,
+       "abstand_zur_zweitbesten": 0.52
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -52724,7 +53270,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.92)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.93)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.97)"
      ],
      "belege": {
@@ -52734,12 +53280,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.92)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.93)",
        "volle_tage": 75,
-       "korrelation_unverschoben": 0.92,
+       "korrelation_unverschoben": 0.93,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.92,
-       "abstand_zur_zweitbesten": 0.66
+       "korrelation_beste": 0.93,
+       "abstand_zur_zweitbesten": 0.67
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -54753,7 +55299,7 @@
        "korrelation_unverschoben": 0.86,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.86,
-       "abstand_zur_zweitbesten": 0.44
+       "abstand_zur_zweitbesten": 0.46
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -54808,7 +55354,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.7
+       "abstand_zur_zweitbesten": 0.71
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -54849,7 +55395,7 @@
      "art": "unzureichend_belegt",
      "begruendung": [
       "nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht",
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.98)"
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)"
      ],
      "belege": {
       "datum": {
@@ -54858,12 +55404,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.56, Abstand 0.05)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.55, Abstand 0.04)",
        "volle_tage": 49,
-       "korrelation_unverschoben": 0.51,
+       "korrelation_unverschoben": 0.52,
        "beste_drehung_tage": 1,
-       "korrelation_beste": 0.56,
-       "abstand_zur_zweitbesten": 0.05
+       "korrelation_beste": 0.55,
+       "abstand_zur_zweitbesten": 0.04
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -54874,9 +55420,9 @@
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.98)",
+       "text": "Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)",
        "verschiebung_min": 0,
-       "korrelation": 0.98,
+       "korrelation": 0.99,
        "werktage": 37,
        "zeitbasis": "ortszeit"
       },
@@ -54918,7 +55464,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.67
+       "abstand_zur_zweitbesten": 0.65
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55012,12 +55558,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.10)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.11)",
        "volle_tage": 28,
        "korrelation_unverschoben": -0.0,
        "beste_drehung_tage": 3,
        "korrelation_beste": 0.61,
-       "abstand_zur_zweitbesten": 0.1
+       "abstand_zur_zweitbesten": 0.11
       },
       "kontinuitaet": {
        "status": "offen",
@@ -55066,12 +55612,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.57, Abstand 0.04)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.58, Abstand 0.05)",
        "volle_tage": 91,
-       "korrelation_unverschoben": 0.57,
+       "korrelation_unverschoben": 0.58,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.57,
-       "abstand_zur_zweitbesten": 0.04
+       "korrelation_beste": 0.58,
+       "abstand_zur_zweitbesten": 0.05
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55082,9 +55628,9 @@
       },
       "tagesgang": {
        "status": "offen",
-       "text": "Tagesgang weicht etwas ab (+0 min, Korrelation 0.90)",
-       "verschiebung_min": 0,
-       "korrelation": 0.9,
+       "text": "Tagesgang weicht etwas ab (+15 min, Korrelation 0.89)",
+       "verschiebung_min": 15,
+       "korrelation": 0.89,
        "werktage": 67,
        "zeitbasis": "ortszeit"
       },
@@ -55103,7 +55649,7 @@
       }
      },
      "schaetzung": {
-      "tageszeit_abweichung_min": 0
+      "tageszeit_abweichung_min": 15
      }
     }
    ]
@@ -55129,12 +55675,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.63, Abstand 0.47)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.62, Abstand 0.45)",
        "volle_tage": 51,
-       "korrelation_unverschoben": 0.63,
+       "korrelation_unverschoben": 0.62,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.63,
-       "abstand_zur_zweitbesten": 0.47
+       "korrelation_beste": 0.62,
+       "abstand_zur_zweitbesten": 0.45
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55184,7 +55730,7 @@
        "korrelation_unverschoben": 0.98,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.98,
-       "abstand_zur_zweitbesten": 0.63
+       "abstand_zur_zweitbesten": 0.64
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55227,8 +55773,7 @@
      "urteil": "eingeschraenkt",
      "art": "unzureichend_belegt",
      "begruendung": [
-      "nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht",
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.90)"
+      "nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht"
      ],
      "belege": {
       "datum": {
@@ -55247,8 +55792,8 @@
        "heartbeat_abdeckung": 1.0
       },
       "tagesgang": {
-       "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.90)",
+       "status": "offen",
+       "text": "Tagesgang weicht etwas ab (+15 min, Korrelation 0.90)",
        "verschiebung_min": 15,
        "korrelation": 0.9,
        "werktage": 5,
@@ -55262,6 +55807,9 @@
        "status": "offen",
        "text": "Ort in keiner Mitteilung mit Erfassungszeitraum genannt"
       }
+     },
+     "schaetzung": {
+      "tageszeit_abweichung_min": 15
      }
     },
     {
@@ -55281,12 +55829,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.62, Abstand 0.15)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.63, Abstand 0.17)",
        "volle_tage": 43,
        "korrelation_unverschoben": -0.13,
        "beste_drehung_tage": 1,
-       "korrelation_beste": 0.62,
-       "abstand_zur_zweitbesten": 0.15
+       "korrelation_beste": 0.63,
+       "abstand_zur_zweitbesten": 0.17
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55380,10 +55928,10 @@
        "status": "widerspricht",
        "text": "Wochenmuster passt erst, wenn das Datum der Uhr um 1 Tag(e) später liegt als der wahre Tag (Korrelation 0.95)",
        "volle_tage": 70,
-       "korrelation_unverschoben": 0.42,
+       "korrelation_unverschoben": 0.43,
        "beste_drehung_tage": 1,
        "korrelation_beste": 0.95,
-       "abstand_zur_zweitbesten": 0.53
+       "abstand_zur_zweitbesten": 0.52
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55443,7 +55991,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.72
+       "abstand_zur_zweitbesten": 0.71
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55539,12 +56087,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.67, Abstand 0.30)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.66, Abstand 0.28)",
        "volle_tage": 42,
-       "korrelation_unverschoben": 0.67,
+       "korrelation_unverschoben": 0.66,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.67,
-       "abstand_zur_zweitbesten": 0.3
+       "korrelation_beste": 0.66,
+       "abstand_zur_zweitbesten": 0.28
       },
       "kontinuitaet": {
        "status": "offen",
@@ -55679,12 +56227,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.58, Abstand 0.10)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.59, Abstand 0.11)",
        "volle_tage": 32,
-       "korrelation_unverschoben": 0.58,
+       "korrelation_unverschoben": 0.59,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.58,
-       "abstand_zur_zweitbesten": 0.1
+       "korrelation_beste": 0.59,
+       "abstand_zur_zweitbesten": 0.11
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55695,8 +56243,8 @@
       },
       "tagesgang": {
        "status": "offen",
-       "text": "Tagesgang weicht etwas ab (+15 min, Korrelation 0.86)",
-       "verschiebung_min": 15,
+       "text": "Tagesgang weicht etwas ab (+30 min, Korrelation 0.86)",
+       "verschiebung_min": 30,
        "korrelation": 0.86,
        "werktage": 24,
        "zeitbasis": "ortszeit"
@@ -55711,7 +56259,7 @@
       }
      },
      "schaetzung": {
-      "tageszeit_abweichung_min": 15
+      "tageszeit_abweichung_min": 30
      }
     }
    ]
@@ -55736,12 +56284,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.81, Abstand 0.15)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.81, Abstand 0.13)",
        "volle_tage": 75,
        "korrelation_unverschoben": 0.67,
        "beste_drehung_tage": 1,
        "korrelation_beste": 0.81,
-       "abstand_zur_zweitbesten": 0.15
+       "abstand_zur_zweitbesten": 0.13
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55784,7 +56332,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.78)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.77)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.91)"
      ],
      "belege": {
@@ -55794,12 +56342,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.78)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.77)",
        "volle_tage": 49,
-       "korrelation_unverschoben": 0.78,
+       "korrelation_unverschoben": 0.77,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.78,
-       "abstand_zur_zweitbesten": 0.34
+       "korrelation_beste": 0.77,
+       "abstand_zur_zweitbesten": 0.33
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55848,7 +56396,7 @@
        "korrelation_unverschoben": 0.93,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.93,
-       "abstand_zur_zweitbesten": 0.71
+       "abstand_zur_zweitbesten": 0.7
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -55937,10 +56485,10 @@
        "status": "widerspricht",
        "text": "Wochenmuster passt erst, wenn das Datum der Uhr um 6 Tag(e) später liegt als der wahre Tag (Korrelation 0.93)",
        "volle_tage": 27,
-       "korrelation_unverschoben": 0.14,
+       "korrelation_unverschoben": 0.13,
        "beste_drehung_tage": 6,
        "korrelation_beste": 0.93,
-       "abstand_zur_zweitbesten": 0.79
+       "abstand_zur_zweitbesten": 0.8
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56000,7 +56548,7 @@
        "korrelation_unverschoben": 0.95,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.95,
-       "abstand_zur_zweitbesten": 0.9
+       "abstand_zur_zweitbesten": 0.89
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56059,7 +56607,7 @@
        "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.97,
-       "abstand_zur_zweitbesten": 0.63
+       "abstand_zur_zweitbesten": 0.62
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56119,7 +56667,7 @@
        "korrelation_unverschoben": 0.95,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.95,
-       "abstand_zur_zweitbesten": 0.75
+       "abstand_zur_zweitbesten": 0.76
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56163,7 +56711,7 @@
      "art": null,
      "begruendung": [
       "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.98)",
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+45 min, Korrelation 0.94)",
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (+45 min, Korrelation 0.93)",
       "ris: Mitteilung 69/312/2024 (Bezirksausschuss VIII - Rosellen, 2024-11-26) nennt den Ort und den Zeitraum 2024-05-06 bis 2024-07-24; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
      "belege": {
@@ -56178,7 +56726,7 @@
        "korrelation_unverschoben": 0.98,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.98,
-       "abstand_zur_zweitbesten": 0.75
+       "abstand_zur_zweitbesten": 0.76
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56189,9 +56737,9 @@
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (+45 min, Korrelation 0.94)",
+       "text": "Tagesgang entspricht dem typischen Verlauf (+45 min, Korrelation 0.93)",
        "verschiebung_min": 45,
-       "korrelation": 0.94,
+       "korrelation": 0.93,
        "werktage": 58,
        "zeitbasis": "ortszeit"
       },
@@ -56223,7 +56771,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.91)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.90)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.97)",
       "ris: Mitteilung 69/310/2024 (Bezirksausschuss II - Nordstadt, 2024-11-06) nennt den Ort und den Zeitraum 2024-04-22 bis 2024-07-24; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -56234,12 +56782,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.91)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.90)",
        "volle_tage": 92,
-       "korrelation_unverschoben": 0.91,
+       "korrelation_unverschoben": 0.9,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.91,
-       "abstand_zur_zweitbesten": 0.73
+       "korrelation_beste": 0.9,
+       "abstand_zur_zweitbesten": 0.74
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56338,7 +56886,7 @@
        "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.59
+       "abstand_zur_zweitbesten": 0.58
       },
       "kontinuitaet": {
        "status": "offen",
@@ -56378,7 +56926,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+30 min, Korrelation 0.99)"
      ],
      "belege": {
@@ -56388,11 +56936,11 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
        "volle_tage": 57,
-       "korrelation_unverschoben": 0.97,
+       "korrelation_unverschoben": 0.96,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.97,
+       "korrelation_beste": 0.96,
        "abstand_zur_zweitbesten": 0.89
       },
       "kontinuitaet": {
@@ -56570,7 +57118,7 @@
        "korrelation_unverschoben": 0.91,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.91,
-       "abstand_zur_zweitbesten": 0.61
+       "abstand_zur_zweitbesten": 0.6
       },
       "kontinuitaet": {
        "status": "offen",
@@ -56658,7 +57206,7 @@
        "korrelation_unverschoben": 0.93,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.93,
-       "abstand_zur_zweitbesten": 0.62
+       "abstand_zur_zweitbesten": 0.61
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56698,7 +57246,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.98)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (-45 min, Korrelation 0.91)"
      ],
      "belege": {
@@ -56708,12 +57256,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.98)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.97)",
        "volle_tage": 54,
-       "korrelation_unverschoben": 0.98,
+       "korrelation_unverschoben": 0.97,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.98,
-       "abstand_zur_zweitbesten": 0.61
+       "korrelation_beste": 0.97,
+       "abstand_zur_zweitbesten": 0.6
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56752,7 +57300,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.77)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.78)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.97)"
      ],
      "belege": {
@@ -56762,12 +57310,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.77)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.78)",
        "volle_tage": 74,
-       "korrelation_unverschoben": 0.77,
+       "korrelation_unverschoben": 0.78,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.77,
-       "abstand_zur_zweitbesten": 0.54
+       "korrelation_beste": 0.78,
+       "abstand_zur_zweitbesten": 0.56
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56905,7 +57453,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.76
+       "abstand_zur_zweitbesten": 0.78
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -56960,7 +57508,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.71
+       "abstand_zur_zweitbesten": 0.72
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57000,7 +57548,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.93)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.92)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.95)",
       "ris: Mitteilung 69/0459/2026 (Bezirksausschuss I - Innenstadt, 2026-06-17) nennt den Ort und den Zeitraum 2024-12-04 bis 2025-03-19; Beginn des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -57011,12 +57559,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.93)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.92)",
        "volle_tage": 78,
-       "korrelation_unverschoben": 0.93,
+       "korrelation_unverschoben": 0.92,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.93,
-       "abstand_zur_zweitbesten": 0.48
+       "korrelation_beste": 0.92,
+       "abstand_zur_zweitbesten": 0.47
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57076,7 +57624,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.75
+       "abstand_zur_zweitbesten": 0.76
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57141,9 +57689,9 @@
       },
       "tagesgang": {
        "status": "offen",
-       "text": "Tagesgang weicht etwas ab (+60 min, Korrelation 0.86)",
+       "text": "Tagesgang weicht etwas ab (+60 min, Korrelation 0.87)",
        "verschiebung_min": 60,
-       "korrelation": 0.86,
+       "korrelation": 0.87,
        "werktage": 11,
        "zeitbasis": "ortszeit"
       },
@@ -57215,12 +57763,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.44, Abstand 0.02)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.44, Abstand 0.04)",
        "volle_tage": 37,
-       "korrelation_unverschoben": -0.18,
+       "korrelation_unverschoben": -0.17,
        "beste_drehung_tage": 1,
        "korrelation_beste": 0.44,
-       "abstand_zur_zweitbesten": 0.02
+       "abstand_zur_zweitbesten": 0.04
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57231,9 +57779,9 @@
       },
       "tagesgang": {
        "status": "offen",
-       "text": "Tagesgang weicht etwas ab (+75 min, Korrelation 0.82)",
+       "text": "Tagesgang weicht etwas ab (+75 min, Korrelation 0.83)",
        "verschiebung_min": 75,
-       "korrelation": 0.82,
+       "korrelation": 0.83,
        "werktage": 27,
        "zeitbasis": "ortszeit"
       },
@@ -57272,12 +57820,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.67, Abstand 0.00)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.67, Abstand 0.01)",
        "volle_tage": 56,
-       "korrelation_unverschoben": 0.66,
-       "beste_drehung_tage": 1,
+       "korrelation_unverschoben": 0.67,
+       "beste_drehung_tage": 0,
        "korrelation_beste": 0.67,
-       "abstand_zur_zweitbesten": 0.0
+       "abstand_zur_zweitbesten": 0.01
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57335,7 +57883,7 @@
        "korrelation_unverschoben": 0.98,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.98,
-       "abstand_zur_zweitbesten": 0.71
+       "abstand_zur_zweitbesten": 0.7
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57376,7 +57924,7 @@
      "art": null,
      "begruendung": [
       "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.99)",
-      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.98)"
+      "tagesgang: Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.98)"
      ],
      "belege": {
       "datum": {
@@ -57390,7 +57938,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.8
+       "abstand_zur_zweitbesten": 0.81
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57400,8 +57948,8 @@
       },
       "tagesgang": {
        "status": "bestaetigt",
-       "text": "Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.98)",
-       "verschiebung_min": -30,
+       "text": "Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.98)",
+       "verschiebung_min": -15,
        "korrelation": 0.98,
        "werktage": 38,
        "zeitbasis": "ortszeit"
@@ -57440,10 +57988,10 @@
        "status": "widerspricht",
        "text": "Wochenmuster passt erst, wenn das Datum der Uhr um 5 Tag(e) später liegt als der wahre Tag (Korrelation 0.85)",
        "volle_tage": 57,
-       "korrelation_unverschoben": 0.02,
+       "korrelation_unverschoben": 0.01,
        "beste_drehung_tage": 5,
        "korrelation_beste": 0.85,
-       "abstand_zur_zweitbesten": 0.47
+       "abstand_zur_zweitbesten": 0.46
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57501,7 +58049,7 @@
        "korrelation_unverschoben": 0.94,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.94,
-       "abstand_zur_zweitbesten": 0.49
+       "abstand_zur_zweitbesten": 0.5
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57556,7 +58104,7 @@
        "korrelation_unverschoben": 0.89,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.89,
-       "abstand_zur_zweitbesten": 0.59
+       "abstand_zur_zweitbesten": 0.61
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57611,7 +58159,7 @@
        "korrelation_unverschoben": 0.98,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.98,
-       "abstand_zur_zweitbesten": 0.72
+       "abstand_zur_zweitbesten": 0.73
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57666,7 +58214,7 @@
        "korrelation_unverschoben": 0.94,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.94,
-       "abstand_zur_zweitbesten": 0.67
+       "abstand_zur_zweitbesten": 0.66
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57721,7 +58269,7 @@
        "korrelation_unverschoben": 0.98,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.98,
-       "abstand_zur_zweitbesten": 0.73
+       "abstand_zur_zweitbesten": 0.72
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57775,12 +58323,12 @@
       },
       "wochenrhythmus": {
        "status": "offen",
-       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.47, Abstand 0.12)",
+       "text": "Wochenmuster nicht eindeutig (beste Korrelation 0.47, Abstand 0.11)",
        "volle_tage": 99,
-       "korrelation_unverschoben": 0.35,
+       "korrelation_unverschoben": 0.36,
        "beste_drehung_tage": 1,
        "korrelation_beste": 0.47,
-       "abstand_zur_zweitbesten": 0.12
+       "abstand_zur_zweitbesten": 0.11
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -57838,7 +58386,7 @@
        "korrelation_unverschoben": 0.94,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.94,
-       "abstand_zur_zweitbesten": 0.82
+       "abstand_zur_zweitbesten": 0.81
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -58029,7 +58577,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.81
+       "abstand_zur_zweitbesten": 0.82
       },
       "kontinuitaet": {
        "status": "offen",
@@ -58189,7 +58737,7 @@
        "korrelation_unverschoben": 0.9,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.9,
-       "abstand_zur_zweitbesten": 0.63
+       "abstand_zur_zweitbesten": 0.62
       },
       "kontinuitaet": {
        "status": "offen",
@@ -58406,12 +58954,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.92)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.91)",
        "volle_tage": 114,
-       "korrelation_unverschoben": 0.92,
+       "korrelation_unverschoben": 0.91,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.92,
-       "abstand_zur_zweitbesten": 0.76
+       "korrelation_beste": 0.91,
+       "abstand_zur_zweitbesten": 0.75
       },
       "kontinuitaet": {
        "status": "offen",
@@ -58665,7 +59213,7 @@
        "korrelation_unverschoben": 0.93,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.93,
-       "abstand_zur_zweitbesten": 0.71
+       "abstand_zur_zweitbesten": 0.69
       },
       "kontinuitaet": {
        "status": "offen",
@@ -58704,7 +59252,7 @@
      "urteil": "plausibel",
      "art": null,
      "begruendung": [
-      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+      "wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
       "tagesgang: Tagesgang entspricht dem typischen Verlauf (-60 min, Korrelation 0.97)",
       "ris: Mitteilung (Ergebnisse von Verkehrsmessungen durch Dialog Displays) (Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten, 2024-11-14) nennt den Ort und den Zeitraum 2024-03-27 bis 2024-07-24; Ende des Abschnitts stimmt(en) auf den Tag überein"
      ],
@@ -58715,12 +59263,12 @@
       },
       "wochenrhythmus": {
        "status": "bestaetigt",
-       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)",
+       "text": "Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)",
        "volle_tage": 49,
-       "korrelation_unverschoben": 0.96,
+       "korrelation_unverschoben": 0.95,
        "beste_drehung_tage": 0,
-       "korrelation_beste": 0.96,
-       "abstand_zur_zweitbesten": 0.6
+       "korrelation_beste": 0.95,
+       "abstand_zur_zweitbesten": 0.59
       },
       "kontinuitaet": {
        "status": "offen",
@@ -58780,7 +59328,7 @@
        "korrelation_unverschoben": 0.86,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.86,
-       "abstand_zur_zweitbesten": 0.58
+       "abstand_zur_zweitbesten": 0.57
       },
       "kontinuitaet": {
        "status": "bestaetigt",
@@ -58977,7 +59525,7 @@
        "korrelation_unverschoben": 0.99,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.99,
-       "abstand_zur_zweitbesten": 0.72
+       "abstand_zur_zweitbesten": 0.73
       },
       "kontinuitaet": {
        "status": "offen",
@@ -59091,7 +59639,7 @@
        "korrelation_unverschoben": 0.91,
        "beste_drehung_tage": 0,
        "korrelation_beste": 0.91,
-       "abstand_zur_zweitbesten": 0.52
+       "abstand_zur_zweitbesten": 0.51
       },
       "kontinuitaet": {
        "status": "offen",
@@ -59102,9 +59650,9 @@
       },
       "tagesgang": {
        "status": "offen",
-       "text": "Tagesgang weicht etwas ab (-75 min, Korrelation 0.97)",
+       "text": "Tagesgang weicht etwas ab (-75 min, Korrelation 0.98)",
        "verschiebung_min": -75,
-       "korrelation": 0.97,
+       "korrelation": 0.98,
        "werktage": 47,
        "zeitbasis": "ortszeit"
       },

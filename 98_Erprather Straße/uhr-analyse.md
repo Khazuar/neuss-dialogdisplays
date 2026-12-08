@@ -15,7 +15,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Begründung: nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.47, Abstand 0.12)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.47, Abstand 0.11)
   - Tagesgang: offen. Tagesgang weicht etwas ab (+45 min, Korrelation 0.86)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt

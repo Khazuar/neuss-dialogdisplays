@@ -13,11 +13,11 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 ### 2023-03-15 11:50 bis 2023-05-04 14:50: eingeschraenkt, unzureichend belegt (37.730 Fahrzeuge)
 
 - Begründung: nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
-- Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.98)
+- Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.56, Abstand 0.05)
-  - Tagesgang: bestätigt. Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.98)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.55, Abstand 0.04)
+  - Tagesgang: bestätigt. Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge

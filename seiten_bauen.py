@@ -1085,8 +1085,12 @@ def gefaehrdung_teil(row):
 
 
 QUELLE_TEXT = {"ordnername": "Ordnername", "mitteilung": "Mitteilung der Verwaltung", "ris": "Ratsinformationssystem",
-               "datacollect": "Bericht der Messsoftware (DataCollect)", "manuell": "von Hand korrigiert", "osm": "OpenStreetMap"}
-OSM_LIZENZ = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>, ODbL'
+               "datacollect": "Bericht der Messsoftware (DataCollect)", "manuell": "von Hand korrigiert", "osm": "OpenStreetMap",
+               "lieferung": "Angabe der Verwaltung zur Lieferung der Daten"}
+HIMMEL_TEXT = {"N": "Norden", "NNO": "Nordnordost", "NO": "Nordosten", "ONO": "Ostnordost", "O": "Osten", "OSO": "Ostsüdost",
+               "SO": "Südosten", "SSO": "Südsüdost", "S": "Süden", "SSW": "Südsüdwest", "SW": "Südwesten", "WSW": "Westsüdwest",
+               "W": "Westen", "WNW": "Westnordwest", "NW": "Nordwesten", "NNW": "Nordnordwest"}
+OSM_LIZENZ = '©<a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a>, ODbL'
 
 
 OSM_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "osm.json")
@@ -1293,10 +1297,16 @@ def standort_abschnitt(st, verz, rel=None):
     for f in ([fr] if isinstance(fr, dict) else fr or []):
         t.append(f'<p class="muted">Fahrtrichtung zur {e(f["ziel"])}: Kompassrichtung etwa {ganz(f["peilung_grad"])}° (±{ganz(f["unsicherheit_grad"])}°).</p>')
     au = st.get("ausrichtung")
-    if au:
-        t.append(f'<p class="muted">Ausrichtung (von Hand angegeben): Das Display blickt Richtung {e(au["blick_zu"])}, Kompassrichtung etwa '
-                 f'{ganz(au["blick_grad"])}° (±{ganz(au["unsicherheit_grad"])}°); erfasst wird der Verkehr aus dieser Richtung '
+    if au and au.get("blick_grad") is not None:
+        ziel = (f'Richtung {e(au["blick_zu"])}' if au.get("blick_zu") else
+                f'nach {e(HIMMEL_TEXT.get(au.get("blick_himmelsrichtung"), au.get("blick_himmelsrichtung") or ""))}')
+        achse = " (entlang der Straße, Richtung aus den Hauskoordinaten)" if au.get("grundlage") == "Straßenachse" else ""
+        t.append(f'<p class="muted">Ausrichtung (von Hand angegeben): Das Display blickt {ziel}, Kompassrichtung etwa '
+                 f'{ganz(au["blick_grad"])}° (±{ganz(au["unsicherheit_grad"])}°){achse}; erfasst wird der Verkehr aus dieser Richtung '
                  f'(Fahrtrichtung etwa {ganz(au["verkehr_grad"])}°).</p>')
+    if au and au.get("seite"):
+        t.append(f'<p class="muted">Das Display hängt auf der {"linken" if au["seite"] == "links" else "rechten"} Fahrbahnseite '
+                 "(aus Sicht des erfassten Verkehrs).</p>")
     vk = verkehr_text(st)
     if vk:
         t.append("<h4>Verkehrsführung</h4>" + vk)

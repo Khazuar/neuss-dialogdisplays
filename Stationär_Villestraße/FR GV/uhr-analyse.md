@@ -167,7 +167,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Begründung: tagesgang: Tagesgang um -465 Minuten gegenüber dem typischen Verlauf verschoben
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.92)
+  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.91)
   - Tagesgang: widerspricht. Tagesgang um -465 Minuten gegenüber dem typischen Verlauf verschoben
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in 2 Mitteilung(en) genannt, aber kein Zeitraum passt zum Segment

@@ -1,0 +1,71 @@
+# Zusätzlich erhobene Metadaten zu den Messungen in diesem Ordner.
+# Erzeugt von metadaten.py aus den DSD-Dateien und den Mitteilungen der Verwaltung (Ratsinformationssystem
+# der Stadt Neuss), siehe docs/metadaten.md. Angaben der Verwaltung stehen unter 'verwaltung', was aus der
+# DSD stammt unter 'geraet' und 'abgleich_dsd'.
+# Eigene Berechnung, nicht amtlich. Fehler in der Auswertung, auch in der Zuordnung der Angaben zu den
+# DSD-Dateien, können nicht ausgeschlossen werden; alle Angaben ohne Gewähr.
+# 'standort' ist geschätzt (docs/standorte.md): Koordinaten in Grad (WGS84) und Metern (ETRS89/UTM 32), Radius
+# der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
+ordner: "121_Erprather Straße"
+standort:
+  breite: 51.164707
+  laenge: 6.684627
+  utm32_ost: 338116
+  utm32_nord: 5670690
+  unsicherheit_m: 10
+  methode: "punkt"
+  sicherheit: "manuell korrigiert"
+  strasse: "Erprather Straße"
+  beschreibung: "Mast des Displays (Foto der Verwaltung vom 12.08.2026)"
+  ausrichtung:
+    blick_zu: "Bergheimer Straße"
+    blick_grad: 302
+    verkehr_grad: 122
+    unsicherheit_grad: 10
+    seite: "rechts"
+  belege:
+    - art: "strasse"
+      text: "Erprather Straße"
+      stufe: "benannt"
+      quelle:
+        typ: "ordnername"
+        name: "121_Erprather Straße"
+      ort: "Mitte der Straße (79 Hausnummern)"
+      radius_m: 372
+      abstand_zum_ergebnis_m: 341
+      verwendet: false
+      widerspricht: false
+    - art: "punkt"
+      text: "Display blickt nach Nordwesten zur Kreuzung Bergheimer Straße"
+      stufe: "manuell"
+      quelle:
+        typ: "manuell"
+        foto: "121_Erprather Straße/foto-2026-08-12.jpg"
+        angabe: "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      ort: "Mast des Displays (Foto der Verwaltung vom 12.08.2026)"
+      radius_m: 10
+      abstand_zum_ergebnis_m: 0
+      verwendet: true
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Erprather Straße, Höhe Lutherstraße, FR Weckhoven"
+      stufe: "benannt"
+      quelle:
+        typ: "lieferung"
+        datum: "2026-12-08"
+        angabe: "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer"
+        geraet: "17400"
+      ort: "an der Kreuzung mit Lutherstraße"
+      radius_m: 57
+      abstand_zum_ergebnis_m: 69
+      verwendet: false
+      widerspricht: true
+messungen:
+  - datei: "40 kmh.dsd"
+    geraet:
+      konfiguration: "2112F17400B 30LH003"
+      name: "40 kmh"
+      tempolimit_anzeige_kmh: 40
+      erfassung_ab_kmh: 7
+      verdeckte_messung: false
+    verwaltung: []

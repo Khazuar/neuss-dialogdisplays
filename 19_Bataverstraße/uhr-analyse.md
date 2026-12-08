@@ -12,11 +12,11 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ### 2023-03-15 10:28 bis 2023-05-04 13:39: plausibel (105.698 Fahrzeuge)
 
-- Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.86)
+- Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.87)
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.86)
+  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.87)
   - Tagesgang: bestätigt. Tagesgang entspricht dem typischen Verlauf (+0 min, Korrelation 0.99)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt

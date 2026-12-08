@@ -30,7 +30,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Begründung: ris: Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Beginn des Abschnitts stimmt(en) auf den Tag überein
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.10)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.11)
   - Tagesgang: bestätigt. Tagesgang entspricht dem typischen Verlauf (-15 min, Korrelation 0.95)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Beginn des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209026&type=do>
@@ -42,12 +42,12 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Begründung: ris: Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Ende des Abschnitts stimmt(en) auf den Tag überein
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.57, Abstand 0.04)
-  - Tagesgang: offen. Tagesgang weicht etwas ab (+0 min, Korrelation 0.90)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.58, Abstand 0.05)
+  - Tagesgang: offen. Tagesgang weicht etwas ab (+15 min, Korrelation 0.89)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/280/2024 (Bezirksausschuss VII - Uedesheim, 2024-06-18) nennt den Ort und den Zeitraum 2023-11-16 bis 2024-03-19; Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209026&type=do>
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
-- Schätzung, nicht angewendet: Tageszeit +0 Minuten (positiv: Uhr geht vor)
+- Schätzung, nicht angewendet: Tageszeit +15 Minuten (positiv: Uhr geht vor)
 
 ### Gang der Uhr (Ampeltakt)
 

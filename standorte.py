@@ -346,10 +346,39 @@ def bewerte_punkt(h, verz):
     if not adr:
         return None, "Straße nicht im Adressverzeichnis"
     d = min(abstand((a.ost, a.nord), xy) for a in adr)
+    if d > ANNAHMEN["anschluss_max_m"] and h.get("quer"):
+        # Display an einer Ecke ("Ecke Strevesdorff-Straße"): der Punkt darf auch an der Querstrasse liegen
+        adr_q, _, _ = verz.strasse(h["quer"])
+        if adr_q:
+            d = min(d, min(abstand((a.ost, a.nord), xy) for a in adr_q))
     if d > ANNAHMEN["anschluss_max_m"]:
         return None, "Punkt liegt nicht an der Straße (nächstes Haus %d m entfernt)" % round(d)
     return _ergebnis("punkt", xy, int(h.get("radius_m", ANNAHMEN["punkt_m"])), h.get("ort") or "Koordinaten des Masts",
-                     strasse=name, abweichung=abw, blick_zu=h.get("blick_zu")), None
+                     strasse=name, abweichung=abw, blick_zu=h.get("blick_zu"), blick_himmelsrichtung=h.get("blick_himmelsrichtung"),
+                     seite=h.get("seite")), None
+
+
+# Himmelsrichtungen fuer "blick_himmelsrichtung" (16 Striche). Unschaerfe: halber Abstand zum Nachbarstrich der Rose, aus der die
+# Angabe stammt: "N", "SW" (8 Striche) +-22,5 Grad, "NNW" (16 Striche) +-11,25 Grad
+HIMMELSRICHTUNG = {n: i * 22.5 for i, n in enumerate("N NNO NO ONO O OSO SO SSO S SSW SW WSW W WNW NW NNW".split())}
+
+
+def blick_aus_himmelsrichtung(richtung, strasse, xy, verz):
+    """Blickrichtung aus einer Himmelsrichtung ("SW"). Liegt eine Richtung der Strassenachse am Punkt innerhalb der Unschaerfe der
+    Himmelsrichtung, gilt diese (das Display blickt die Strasse entlang), sonst die Himmelsrichtung.
+    Gibt (grad, unsicherheit_grad, grundlage) oder None zurueck."""
+    r = (richtung or "").strip().upper().replace("E", "O")
+    if r not in HIMMELSRICHTUNG:
+        return None
+    soll = HIMMELSRICHTUNG[r]
+    eigen = 22.5 / 2 if len(r) == 3 else 22.5
+    adr, _, _ = verz.strasse(strasse or "")
+    a = achse(adr, xy) if adr else None
+    if a is not None and a[1] <= 0.5:
+        grad = min((a[0], (a[0] + 180) % 360), key=lambda g: min(abs(g - soll), 360 - abs(g - soll)))
+        if min(abs(grad - soll), 360 - abs(grad - soll)) <= eigen:
+            return round(grad), round(10 + math.degrees(math.atan(a[1]))), "Straßenachse"
+    return round(soll), round(eigen), "Himmelsrichtung"
 
 
 BEWERTER = {"punkt": bewerte_punkt, "adresse": bewerte_adresse, "zwischen_nr": bewerte_zwischen_nr, "kreuzung": bewerte_kreuzung,
@@ -662,6 +691,19 @@ def bestimme(rel, verz, hinweise=(), fahrtrichtungen=(), texte=(), messzeit=None
         else:
             verworfen.append({"hinweis": "Blick Richtung %s" % gewaehlt["blick_zu"], "art": "blick",
                               "grund": "Richtung lässt sich aus den Hauskoordinaten nicht bestimmen"})
+    if gewaehlt.get("blick_himmelsrichtung") and not beidseitig and "ausrichtung" not in erg:
+        # Blickrichtung als Himmelsrichtung ("schaut nach Südwesten"), verfeinert mit der Strassenachse am Punkt
+        b = blick_aus_himmelsrichtung(gewaehlt["blick_himmelsrichtung"], gewaehlt.get("strasse"), (gewaehlt["ost"], gewaehlt["nord"]), verz)
+        if b:
+            erg["ausrichtung"] = collections.OrderedDict([("blick_himmelsrichtung", gewaehlt["blick_himmelsrichtung"]),
+                                                          ("blick_grad", b[0]), ("verkehr_grad", (b[0] + 180) % 360),
+                                                          ("unsicherheit_grad", b[1]), ("grundlage", b[2])])
+        else:
+            verworfen.append({"hinweis": "Blick nach %s" % gewaehlt["blick_himmelsrichtung"], "art": "blick",
+                              "grund": "Himmelsrichtung nicht lesbar"})
+    if gewaehlt.get("seite") in ("rechts", "links") and not beidseitig:
+        # Fahrbahnseite aus Sicht des erfassten Verkehrs (kommend): rechts ist der Regelfall
+        erg.setdefault("ausrichtung", collections.OrderedDict())["seite"] = gewaehlt["seite"]
     if beidseitig:
         erg["beidseitige_messung"] = True
     elif gewaehlt["radius_m"] <= ANNAHMEN["peilung_max_radius_m"]:

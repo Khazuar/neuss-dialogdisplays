@@ -69,7 +69,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Belege:
   - Datum: widerspricht. Uhr nach einem Reset auf das Standarddatum 2020-01-01 12:00 nicht neu gestellt
   - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.67, Abstand 0.21)
-  - Tagesgang: bestätigt. Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.92)
+  - Tagesgang: bestätigt. Tagesgang entspricht dem typischen Verlauf (-30 min, Korrelation 0.93)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Datum der Uhr nicht verwertbar
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge

@@ -18,7 +18,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
   - Wochenrhythmus: offen. zu kurz für das Wochenmuster (13 volle Tage, nötig 21)
-  - Tagesgang: offen. Tagesgang weicht etwas ab (+60 min, Korrelation 0.86)
+  - Tagesgang: offen. Tagesgang weicht etwas ab (+60 min, Korrelation 0.87)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
@@ -40,8 +40,8 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Begründung: nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.44, Abstand 0.02)
-  - Tagesgang: offen. Tagesgang weicht etwas ab (+75 min, Korrelation 0.82)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.44, Abstand 0.04)
+  - Tagesgang: offen. Tagesgang weicht etwas ab (+75 min, Korrelation 0.83)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt
   - Kontinuität: bestätigt. Heartbeat lückenlos, keine Uhrsprünge
@@ -66,7 +66,7 @@ Aus dem Takt fester Ampelprogramme (`tools/verhalten/ampeltakt.py`, docs/uhr-bew
 - Begründung: nur 0 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.67, Abstand 0.00)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.67, Abstand 0.01)
   - Tagesgang: offen. Tagesgang weicht etwas ab (+30 min, Korrelation 0.90)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in keiner Mitteilung mit Erfassungszeitraum genannt

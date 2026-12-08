@@ -1,0 +1,72 @@
+# Zusätzlich erhobene Metadaten zu den Messungen in diesem Ordner.
+# Erzeugt von metadaten.py aus den DSD-Dateien und den Mitteilungen der Verwaltung (Ratsinformationssystem
+# der Stadt Neuss), siehe docs/metadaten.md. Angaben der Verwaltung stehen unter 'verwaltung', was aus der
+# DSD stammt unter 'geraet' und 'abgleich_dsd'.
+# Eigene Berechnung, nicht amtlich. Fehler in der Auswertung, auch in der Zuordnung der Angaben zu den
+# DSD-Dateien, können nicht ausgeschlossen werden; alle Angaben ohne Gewähr.
+# 'standort' ist geschätzt (docs/standorte.md): Koordinaten in Grad (WGS84) und Metern (ETRS89/UTM 32), Radius
+# der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
+ordner: "123_Nievenheimer Straße"
+standort:
+  breite: 51.154684
+  laenge: 6.734693
+  utm32_ost: 341582
+  utm32_nord: 5669466
+  unsicherheit_m: 10
+  methode: "punkt"
+  sicherheit: "manuell korrigiert"
+  strasse: "Nievenheimer Straße"
+  beschreibung: "Mast des Displays (Foto der Verwaltung vom 12.08.2026)"
+  ausrichtung:
+    blick_himmelsrichtung: "NNW"
+    blick_grad: 334
+    verkehr_grad: 154
+    unsicherheit_grad: 31
+    grundlage: "Straßenachse"
+    seite: "rechts"
+  belege:
+    - art: "strasse"
+      text: "Nievenheimer Straße"
+      stufe: "benannt"
+      quelle:
+        typ: "ordnername"
+        name: "123_Nievenheimer Straße"
+      ort: "Mitte der Straße (51 Hausnummern)"
+      radius_m: 234
+      abstand_zum_ergebnis_m: 241
+      verwendet: false
+      widerspricht: false
+    - art: "punkt"
+      text: "Display blickt nach Nordnordwest"
+      stufe: "manuell"
+      quelle:
+        typ: "manuell"
+        foto: "123_Nievenheimer Straße/foto-2026-08-12.jpg"
+        angabe: "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      ort: "Mast des Displays (Foto der Verwaltung vom 12.08.2026)"
+      radius_m: 10
+      abstand_zum_ergebnis_m: 0
+      verwendet: true
+      widerspricht: false
+    - art: "kreuzung"
+      text: "Nievenheimer Straße, zwischen Rilkestraße und zweitem Kreisel"
+      stufe: "benannt"
+      quelle:
+        typ: "lieferung"
+        datum: "2026-12-08"
+        angabe: "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer"
+        geraet: "16733"
+      ort: "an der Kreuzung mit Rilkestraße, Abstand bis 300 m"
+      radius_m: 373
+      abstand_zum_ergebnis_m: 31
+      verwendet: false
+      widerspricht: false
+messungen:
+  - datei: "_12.dsd"
+    geraet:
+      konfiguration: "2109F16733B 38LH003"
+      name: null
+      tempolimit_anzeige_kmh: 30
+      erfassung_ab_kmh: 9
+      verdeckte_messung: false
+    verwaltung: []

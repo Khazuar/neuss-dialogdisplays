@@ -31,12 +31,12 @@ Die Datei enthält keine Fahrzeugdaten.
 
 ### 2024-06-04 10:01 bis 2024-07-24 07:37: plausibel (169.557 Fahrzeuge)
 
-- Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)
+- Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (-60 min, Korrelation 0.97)
 - Begründung: ris: Mitteilung (Ergebnisse von Verkehrsmessungen durch Dialog Displays) (Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten, 2024-11-14) nennt den Ort und den Zeitraum 2024-03-27 bis 2024-07-24; Ende des Abschnitts stimmt(en) auf den Tag überein
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.96)
+  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)
   - Tagesgang: bestätigt. Tagesgang entspricht dem typischen Verlauf (-60 min, Korrelation 0.97)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung (Ergebnisse von Verkehrsmessungen durch Dialog Displays) (Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten, 2024-11-14) nennt den Ort und den Zeitraum 2024-03-27 bis 2024-07-24; Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=216549&type=do>
@@ -146,7 +146,7 @@ Die Datei enthält keine Fahrzeugdaten.
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
   - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.91)
-  - Tagesgang: offen. Tagesgang weicht etwas ab (-75 min, Korrelation 0.97)
+  - Tagesgang: offen. Tagesgang weicht etwas ab (-75 min, Korrelation 0.98)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/288/2024 (Bezirksausschuss III - Selikum, Reuschenberg, Weckhoven, Hoisten, 2024-06-27) nennt den Ort und den Zeitraum 2024-01-11 bis 2024-03-19; Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=209702&type=do>
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 57 Minuten zurückgestellt

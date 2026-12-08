@@ -16,6 +16,8 @@ die Rechnung sucht deshalb den Abschnitt der Straße, nicht den Mast.
 | **Ordnername** | Straße, oft Hausnummer („Hauptstraße 13a“, „Cyriakusstraße 86-88“), „ggü. Nr.“, „Ecke“, „Höhe“, „zwischen A und B“ | die Ordner |
 | **Mitteilungen der Verwaltung** | Bezeichnung der Messstelle („Kreitzweg (Höhe Ludgerusring)“), Fahrtrichtung („FR Hertzstraße“), „beidseitige Messung“ | `metadaten.yaml`, `verwaltung[].bezeichnung` |
 | **Berichte der Messsoftware** (DataCollect-PDF der Verwaltung, nicht im Repository) | Name der Messstelle mit Hausnummer („Bataverstr. 103“) und die Querstraßen an den Enden der Messstrecke | `belege/standort-hinweise.json`, Quelle `datacollect` |
+| **Begleitschreiben einer Lieferung** (E-Mail der Verwaltung zu den DSD-Dateien, nicht im Repository) | je Datei Messstelle mit Hausnummer oder Querstraße, Fahrtrichtung und Gerätenummer („Nixhütter Weg, Höhe Nr. 13, FR Gnadental (Geräte-Nr. 17350)“); die Gerätenummer stimmt mit der Konfigurationsnummer im Kopf der DSD-Datei überein | `belege/standort-hinweise.json`, Quelle `lieferung`, Stufe `benannt` |
+| **Fotos der Verwaltung** (Kontrolle der Geräte, mit Ort, Datum und Uhrzeit im Bild) | Aufhängeort und Blickrichtung des Displays | `<Standortordner>/foto-<Datum>.jpg`; Urheber ist die Stadt Neuss, nicht CC0 |
 | **Manuelle Korrektur** | Angaben des Betreibers, die in den Unterlagen fehlen (Anschrift einer Schule) | `belege/standort-hinweise.json`, Stufe `manuell` |
 | **Vorlagen, Niederschriften und Anträge** im Ratsinformationssystem | Standortvorschläge und -beschlüsse der Bezirksausschüsse („Lüttenglehner Straße vor der Einmündung Vockrather Straße, FR Neuss“), Anträge und Aussagen in der Sitzung, wo ein Gerät tatsächlich hing („gut 200 Meter von der Grundschule entfernt“) | `belege/standort-hinweise.json`, Quelle `ris`, mit Vorlage, Sitzung und Link |
 
@@ -108,11 +110,11 @@ nur bei der Feldstraße, bei den anderen beiden ist die ganze Straße genauer.
 
 ## Ergebnis
 
-94 Standortordner, alle mit Standort. Der Radius liegt zwischen 10 und 1.104 m, im Median bei 130 m.
+102 Standortordner, alle mit Standort. Der Radius liegt zwischen 10 und 1.104 m, im Median bei 108 m.
 
 | Hinweis | Ordner | `sicherheit` |
 |---------|--------|--------------|
-| `punkt` | 1 | manuell korrigiert |
+| `punkt` | 9 | manuell korrigiert (8 davon aus den Fotos der Verwaltung) |
 | `adresse` | 21 | 6 benannt (Hausnummer im Ordnernamen oder Bericht), 1 manuell korrigiert, 14 vermutet (Vorschlag) |
 | `zwischen_nr` | 4 | vermutet |
 | `kreuzung` | 12 | 3 benannt, 1 berichtet, 8 vermutet |
@@ -121,14 +123,14 @@ nur bei der Feldstraße, bei den anderen beiden ist die ganze Straße genauer.
 
 | Radius bis | Ordner |
 |------------|--------|
-| 50 m | 10 |
-| 100 m | 42 |
-| 200 m | 61 |
-| 300 m | 77 |
-| 500 m | 86 |
-| 1.000 m | 93 |
+| 50 m | 18 |
+| 100 m | 50 |
+| 200 m | 69 |
+| 300 m | 85 |
+| 500 m | 94 |
+| 1.000 m | 101 |
 
-Bei 52 von 94 Ordnern steht nur die Straße fest. Das ist der Kern der Unsicherheit: Der Radius ist dann die Ausdehnung der Straße,
+Bei 52 von 102 Ordnern steht nur die Straße fest. Das ist der Kern der Unsicherheit: Der Radius ist dann die Ausdehnung der Straße,
 nicht ein Messfehler. Eine Hausnummer, „Ecke“, „Höhe“ oder „zwischen“ im Namen verkleinert ihn auf 30 bis 110 m.
 
 ## Format
@@ -219,7 +221,11 @@ Ist bekannt, an welchem Mast das Display hing, steht in `belege/standort-hinweis
 `breite` und `laenge` (WGS 84), `strasse` (der Punkt muss höchstens 60 m vom nächsten Haus dieser Straße liegen, sonst wird er verworfen), optional
 `radius_m` (Standard 10 m: Ablesen auf einer Karte), `ort` (kurze Beschreibung) und `blick_zu`: die Querstraße, in deren Richtung das Display blickt.
 Daraus wird wie bei der Fahrtrichtung die Kompassrichtung der Straße an dieser Stelle bestimmt (`ausrichtung.blick_grad`); erfasst wird der Verkehr,
-der aus dieser Richtung kommt (`ausrichtung.verkehr_grad`, Gegenrichtung). Die Angabe gilt für den ganzen Ordner; hing das Gerät während der Messung
+der aus dieser Richtung kommt (`ausrichtung.verkehr_grad`, Gegenrichtung). Statt einer Querstraße geht auch `blick_himmelsrichtung` („N“, „SW“,
+„NNW“; 16 Striche): Liegt eine Richtung der Straße am Punkt (aus den Hauskoordinaten) innerhalb der Unschärfe der Angabe (±22,5° bei „N“ oder
+„SW“, ±11,25° bei „NNW“), gilt die Straßenrichtung (`ausrichtung.grundlage` = `Straßenachse`), sonst die Himmelsrichtung selbst. `seite`
+(`rechts`, `links`) ist die Fahrbahnseite des Masts aus Sicht des erfassten Verkehrs (`ausrichtung.seite`). An einer Ecke darf der Punkt statt an
+`strasse` auch an der Querstraße `quer` liegen. `quelle.foto` verweist auf das Foto, aus dem die Angaben stammen. Die Angabe gilt für den ganzen Ordner; hing das Gerät während der Messung
 an mehreren Orten (Brüche, [auswertungen.md](auswertungen.md)), sagt der Hinweis in `quelle.angabe`, wofür sie belegt ist.
 
 ## Orte ohne Hausnummer

@@ -4,19 +4,19 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ## _4.dsd
 
-175.016 Fahrzeuge in 1 Abschnitt(en): 175.016 plausibel.
+175.016 Fahrzeuge in 1 Abschnitt(en): 175.016 eingeschraenkt.
 
 | Abschnitt (Gerätezeit) | Fahrzeuge | Urteil |
 |---|---:|---|
-| 2023-11-16 16:06 bis 2024-03-19 08:37 | 175.016 | plausibel |
+| 2023-11-16 16:06 bis 2024-03-19 08:37 | 175.016 | eingeschraenkt |
 
-### 2023-11-16 16:06 bis 2024-03-19 08:37: plausibel (175.016 Fahrzeuge)
+### 2023-11-16 16:06 bis 2024-03-19 08:37: eingeschraenkt, unzureichend belegt (175.016 Fahrzeuge)
 
-- Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.75)
+- Begründung: nur 1 von 4 unabhängigen Belegen bestätigt, mindestens 2 nötig; nichts widerspricht
 - Begründung: tagesgang: Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.99)
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.75)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.74, Abstand 0.25)
   - Tagesgang: bestätigt. Tagesgang entspricht dem typischen Verlauf (+15 min, Korrelation 0.99)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Ort in 1 Mitteilung(en) genannt, aber kein Zeitraum passt zum Segment

@@ -3391,6 +3391,92 @@
     }
    ]
   },
+  "119_Dreikönigenstraße": {
+   "ordner": "119_Dreikönigenstraße",
+   "standort": {
+    "breite": 51.1895,
+    "laenge": 6.688333,
+    "utm32_ost": 338462,
+    "utm32_nord": 5673438,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
+    "strasse": "Dreikönigenstraße",
+    "beschreibung": "Mast des Displays (Foto der Verwaltung vom 13.08.2026)",
+    "ausrichtung": {
+     "blick_zu": "Jülicher Straße",
+     "blick_grad": 295,
+     "verkehr_grad": 115,
+     "unsicherheit_grad": 23,
+     "seite": "rechts"
+    },
+    "fahrtrichtung": {
+     "ziel": "Schillerstraße",
+     "peilung_grad": 115,
+     "unsicherheit_grad": 23
+    },
+    "belege": [
+     {
+      "art": "strasse",
+      "text": "Dreikönigenstraße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "ordnername",
+       "name": "119_Dreikönigenstraße"
+      },
+      "ort": "Mitte der Straße (26 Hausnummern)",
+      "radius_m": 98,
+      "abstand_zum_ergebnis_m": 84,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "punkt",
+      "text": "Display blickt fast parallel zur Straße Richtung Jülicher Straße",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "foto": "119_Dreikönigenstraße/foto-2026-08-13.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen (angegeben als 51°11'22.2\"N 6°41'18.0\"E); gilt für den Einsatz, in den das Foto fällt"
+      },
+      "ort": "Mast des Displays (Foto der Verwaltung vom 13.08.2026)",
+      "radius_m": 10,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Dreikönigenstraße, Höhe Kita, Nr. 6, FR Schillerstraße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "16735"
+      },
+      "ort": "Hausnummer 6 im Verzeichnis",
+      "radius_m": 30,
+      "abstand_zum_ergebnis_m": 15,
+      "verwendet": false,
+      "widerspricht": false
+     }
+    ]
+   },
+   "messungen": [
+    {
+     "datei": "_21.dsd",
+     "geraet": {
+      "konfiguration": "2109F16735B 38LH003",
+      "name": null,
+      "tempolimit_anzeige_kmh": 30,
+      "erfassung_ab_kmh": 9,
+      "verdeckte_messung": false
+     },
+     "verwaltung": []
+    }
+   ]
+  },
   "11_Thywissenstraße": {
    "ordner": "11_Thywissenstraße",
    "standort": {
@@ -3453,6 +3539,600 @@
       "name": null,
       "tempolimit_anzeige_kmh": 30,
       "erfassung_ab_kmh": 7,
+      "verdeckte_messung": false
+     },
+     "verwaltung": []
+    }
+   ]
+  },
+  "120_Brücke": {
+   "ordner": "120_Brücke",
+   "standort": {
+    "breite": 51.226359,
+    "laenge": 6.656447,
+    "utm32_ost": 336365,
+    "utm32_nord": 5677607,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
+    "strasse": "Brücke",
+    "beschreibung": "Mast des Displays (Foto der Verwaltung vom 13.08.2026)",
+    "ausrichtung": {
+     "blick_himmelsrichtung": "N",
+     "blick_grad": 9,
+     "verkehr_grad": 189,
+     "unsicherheit_grad": 24,
+     "grundlage": "Straßenachse",
+     "seite": "rechts"
+    },
+    "fahrtrichtung": {
+     "ziel": "Kaarster Straße",
+     "peilung_grad": 189,
+     "unsicherheit_grad": 24
+    },
+    "belege": [
+     {
+      "art": "strasse",
+      "text": "Brücke",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "ordnername",
+       "name": "120_Brücke"
+      },
+      "ort": "Mitte der Straße (70 Hausnummern)",
+      "radius_m": 259,
+      "abstand_zum_ergebnis_m": 6,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "punkt",
+      "text": "Display blickt dem Schatten nach fast parallel die Straße entlang Richtung Broicherseite (nach Norden, Gegenrichtung zur Fahrtrichtung Kaarster Straße)",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "foto": "120_Brücke/foto-2026-08-13.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      },
+      "ort": "Mast des Displays (Foto der Verwaltung vom 13.08.2026)",
+      "radius_m": 10,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Brücke, Höhe Werner-von-Braun-Straße, Nr. 30, FR Kaarster Straße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "17386"
+      },
+      "ort": "Hausnummer 30 im Verzeichnis",
+      "radius_m": 30,
+      "abstand_zum_ergebnis_m": 6,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Brücke, Höhe Werner-von-Braun-Straße, Nr. 30, FR Kaarster Straße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "17386"
+      },
+      "ort": "an der Kreuzung mit Wernher-von-Braun-Straße",
+      "radius_m": 52,
+      "abstand_zum_ergebnis_m": 40,
+      "verwendet": false,
+      "widerspricht": false
+     }
+    ]
+   },
+   "messungen": [
+    {
+     "datei": "DSD17386 Tempo30_7.dsd",
+     "geraet": {
+      "konfiguration": "2112F17386B 30LH003",
+      "name": "DSD17386 Tempo30",
+      "tempolimit_anzeige_kmh": 30,
+      "erfassung_ab_kmh": 9,
+      "verdeckte_messung": false
+     },
+     "verwaltung": []
+    }
+   ]
+  },
+  "121_Erprather Straße": {
+   "ordner": "121_Erprather Straße",
+   "standort": {
+    "breite": 51.164707,
+    "laenge": 6.684627,
+    "utm32_ost": 338116,
+    "utm32_nord": 5670690,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
+    "strasse": "Erprather Straße",
+    "beschreibung": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+    "ausrichtung": {
+     "blick_zu": "Bergheimer Straße",
+     "blick_grad": 302,
+     "verkehr_grad": 122,
+     "unsicherheit_grad": 10,
+     "seite": "rechts"
+    },
+    "belege": [
+     {
+      "art": "strasse",
+      "text": "Erprather Straße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "ordnername",
+       "name": "121_Erprather Straße"
+      },
+      "ort": "Mitte der Straße (79 Hausnummern)",
+      "radius_m": 372,
+      "abstand_zum_ergebnis_m": 341,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "punkt",
+      "text": "Display blickt nach Nordwesten zur Kreuzung Bergheimer Straße",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "foto": "121_Erprather Straße/foto-2026-08-12.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      },
+      "ort": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+      "radius_m": 10,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Erprather Straße, Höhe Lutherstraße, FR Weckhoven",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "17400"
+      },
+      "ort": "an der Kreuzung mit Lutherstraße",
+      "radius_m": 57,
+      "abstand_zum_ergebnis_m": 69,
+      "verwendet": false,
+      "widerspricht": true
+     }
+    ]
+   },
+   "messungen": [
+    {
+     "datei": "40 kmh.dsd",
+     "geraet": {
+      "konfiguration": "2112F17400B 30LH003",
+      "name": "40 kmh",
+      "tempolimit_anzeige_kmh": 40,
+      "erfassung_ab_kmh": 7,
+      "verdeckte_messung": false
+     },
+     "verwaltung": []
+    }
+   ]
+  },
+  "122_Lüttenglehner Straße": {
+   "ordner": "122_Lüttenglehner Straße",
+   "standort": {
+    "breite": 51.171405,
+    "laenge": 6.637343,
+    "utm32_ost": 334835,
+    "utm32_nord": 5671540,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
+    "strasse": "Lüttenglehner Straße",
+    "beschreibung": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+    "ausrichtung": {
+     "blick_himmelsrichtung": "W",
+     "blick_grad": 270,
+     "verkehr_grad": 90,
+     "unsicherheit_grad": 22,
+     "grundlage": "Himmelsrichtung",
+     "seite": "links"
+    },
+    "belege": [
+     {
+      "art": "strasse",
+      "text": "Lüttenglehner Straße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "ordnername",
+       "name": "122_Lüttenglehner Straße"
+      },
+      "ort": "Mitte der Straße (67 Hausnummern)",
+      "radius_m": 1107,
+      "abstand_zum_ergebnis_m": 234,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "punkt",
+      "text": "Display auf der linken Fahrbahnseite, blickt Richtung Kreisverkehr im Westen, vielleicht etwas zur Fahrbahn gedreht",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "foto": "122_Lüttenglehner Straße/foto-2026-08-12.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      },
+      "ort": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+      "radius_m": 10,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Lüttenglehner Straße, Höhe Sportanlage, FR Holzheim",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "16734"
+      },
+      "ort": "Hausnummer 505 im Verzeichnis",
+      "radius_m": 30,
+      "abstand_zum_ergebnis_m": 99,
+      "verwendet": false,
+      "widerspricht": true
+     }
+    ]
+   },
+   "messungen": [
+    {
+     "datei": "40 kmh (1).dsd",
+     "geraet": {
+      "konfiguration": "2109F16734B 38LH003",
+      "name": "40 kmh",
+      "tempolimit_anzeige_kmh": 40,
+      "erfassung_ab_kmh": 7,
+      "verdeckte_messung": false
+     },
+     "verwaltung": []
+    }
+   ]
+  },
+  "123_Nievenheimer Straße": {
+   "ordner": "123_Nievenheimer Straße",
+   "standort": {
+    "breite": 51.154684,
+    "laenge": 6.734693,
+    "utm32_ost": 341582,
+    "utm32_nord": 5669466,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
+    "strasse": "Nievenheimer Straße",
+    "beschreibung": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+    "ausrichtung": {
+     "blick_himmelsrichtung": "NNW",
+     "blick_grad": 334,
+     "verkehr_grad": 154,
+     "unsicherheit_grad": 31,
+     "grundlage": "Straßenachse",
+     "seite": "rechts"
+    },
+    "belege": [
+     {
+      "art": "strasse",
+      "text": "Nievenheimer Straße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "ordnername",
+       "name": "123_Nievenheimer Straße"
+      },
+      "ort": "Mitte der Straße (51 Hausnummern)",
+      "radius_m": 234,
+      "abstand_zum_ergebnis_m": 241,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "punkt",
+      "text": "Display blickt nach Nordnordwest",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "foto": "123_Nievenheimer Straße/foto-2026-08-12.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      },
+      "ort": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+      "radius_m": 10,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Nievenheimer Straße, zwischen Rilkestraße und zweitem Kreisel",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "16733"
+      },
+      "ort": "an der Kreuzung mit Rilkestraße, Abstand bis 300 m",
+      "radius_m": 373,
+      "abstand_zum_ergebnis_m": 31,
+      "verwendet": false,
+      "widerspricht": false
+     }
+    ]
+   },
+   "messungen": [
+    {
+     "datei": "_12.dsd",
+     "geraet": {
+      "konfiguration": "2109F16733B 38LH003",
+      "name": null,
+      "tempolimit_anzeige_kmh": 30,
+      "erfassung_ab_kmh": 9,
+      "verdeckte_messung": false
+     },
+     "verwaltung": []
+    }
+   ]
+  },
+  "124_Nixhütter Weg": {
+   "ordner": "124_Nixhütter Weg",
+   "standort": {
+    "breite": 51.179737,
+    "laenge": 6.724593,
+    "utm32_ost": 340962,
+    "utm32_nord": 5672274,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
+    "strasse": "Nixhütter Weg",
+    "beschreibung": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+    "ausrichtung": {
+     "blick_himmelsrichtung": "SW",
+     "blick_grad": 225,
+     "verkehr_grad": 45,
+     "unsicherheit_grad": 22,
+     "grundlage": "Himmelsrichtung",
+     "seite": "links"
+    },
+    "belege": [
+     {
+      "art": "strasse",
+      "text": "Nixhütter Weg",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "ordnername",
+       "name": "124_Nixhütter Weg"
+      },
+      "ort": "Mitte der Straße (109 Hausnummern)",
+      "radius_m": 1086,
+      "abstand_zum_ergebnis_m": 631,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "punkt",
+      "text": "Display auf der linken Fahrbahnseite, blickt nach Südwesten",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "foto": "124_Nixhütter Weg/foto-2026-08-12.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      },
+      "ort": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+      "radius_m": 10,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Nixhütter Weg, Höhe Nr. 13, FR Gnadental",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "17350"
+      },
+      "ort": "Hausnummer 13 im Verzeichnis",
+      "radius_m": 34,
+      "abstand_zum_ergebnis_m": 26,
+      "verwendet": false,
+      "widerspricht": false
+     }
+    ]
+   },
+   "messungen": [
+    {
+     "datei": "40 km.dsd",
+     "geraet": {
+      "konfiguration": "2112F17350B 30LP003",
+      "name": "40 km",
+      "tempolimit_anzeige_kmh": 40,
+      "erfassung_ab_kmh": 3,
+      "verdeckte_messung": false
+     },
+     "verwaltung": []
+    }
+   ]
+  },
+  "125_Himmelgeister Straße": {
+   "ordner": "125_Himmelgeister Straße",
+   "standort": {
+    "breite": 51.163449,
+    "laenge": 6.785426,
+    "utm32_ost": 345159,
+    "utm32_nord": 5670333,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
+    "strasse": "Himmelgeister Straße",
+    "beschreibung": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+    "ausrichtung": {
+     "blick_himmelsrichtung": "S",
+     "blick_grad": 180,
+     "verkehr_grad": 0,
+     "unsicherheit_grad": 22,
+     "grundlage": "Himmelsrichtung",
+     "seite": "rechts"
+    },
+    "belege": [
+     {
+      "art": "strasse",
+      "text": "Himmelgeister Straße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "ordnername",
+       "name": "125_Himmelgeister Straße"
+      },
+      "ort": "Mitte der Straße (4 Hausnummern)",
+      "radius_m": 40,
+      "abstand_zum_ergebnis_m": 71,
+      "verwendet": false,
+      "widerspricht": true
+     },
+     {
+      "art": "punkt",
+      "text": "Display an der Ecke Strevesdorff-Straße, blickt nach Süden",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "foto": "125_Himmelgeister Straße/foto-2026-08-12.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      },
+      "ort": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+      "radius_m": 10,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "kreuzung",
+      "text": "Himmelgeister Straße, Ecke Strevesdorff-Straße, FR Baugebiet",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "17385"
+      },
+      "ort": "an der Kreuzung mit Strevesdorff-Straße",
+      "radius_m": 86,
+      "abstand_zum_ergebnis_m": 23,
+      "verwendet": false,
+      "widerspricht": false
+     }
+    ]
+   },
+   "messungen": [
+    {
+     "datei": "0000000000000000_2.dsd",
+     "geraet": {
+      "konfiguration": "2112F17385B 30LP003",
+      "name": "0000000000000000",
+      "tempolimit_anzeige_kmh": 30,
+      "erfassung_ab_kmh": 3,
+      "verdeckte_messung": false
+     },
+     "verwaltung": []
+    }
+   ]
+  },
+  "126_Neuenberger Straße": {
+   "ordner": "126_Neuenberger Straße",
+   "standort": {
+    "breite": 51.127958,
+    "laenge": 6.738224,
+    "utm32_ost": 341738,
+    "utm32_nord": 5666487,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
+    "strasse": "Neuenberger Straße",
+    "beschreibung": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+    "ausrichtung": {
+     "blick_himmelsrichtung": "SW",
+     "blick_grad": 244,
+     "verkehr_grad": 64,
+     "unsicherheit_grad": 24,
+     "grundlage": "Straßenachse",
+     "seite": "rechts"
+    },
+    "belege": [
+     {
+      "art": "strasse",
+      "text": "Neuenberger Straße",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "ordnername",
+       "name": "126_Neuenberger Straße"
+      },
+      "ort": "Mitte der Straße (69 Hausnummern)",
+      "radius_m": 267,
+      "abstand_zum_ergebnis_m": 210,
+      "verwendet": false,
+      "widerspricht": false
+     },
+     {
+      "art": "punkt",
+      "text": "Display blickt nach Südwesten",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "foto": "126_Neuenberger Straße/foto-2026-08-12.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+      },
+      "ort": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)",
+      "radius_m": 10,
+      "abstand_zum_ergebnis_m": 0,
+      "verwendet": true,
+      "widerspricht": false
+     },
+     {
+      "art": "adresse",
+      "text": "Neuenberger Straße, Höhe Nr. 48, FR Ortsausgang",
+      "stufe": "benannt",
+      "quelle": {
+       "typ": "lieferung",
+       "datum": "2026-12-08",
+       "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer",
+       "geraet": "14178"
+      },
+      "ort": "Hausnummer 48 im Verzeichnis",
+      "radius_m": 48,
+      "abstand_zum_ergebnis_m": 36,
+      "verwendet": false,
+      "widerspricht": false
+     }
+    ]
+   },
+   "messungen": [
+    {
+     "datei": "DSD14178 Tempo30_7.dsd",
+     "geraet": {
+      "konfiguration": "2003F14178B 20LH003",
+      "name": "DSD14178 Tempo30",
+      "tempolimit_anzeige_kmh": 30,
+      "erfassung_ab_kmh": 10,
       "verdeckte_messung": false
      },
      "verwaltung": []

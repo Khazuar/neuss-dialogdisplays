@@ -17,8 +17,8 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Begründung: ris: Mitteilung 69/0460/2026 (Bezirksausschuss II - Nordstadt, 2026-06-24) nennt den Ort und den Zeitraum 2025-10-26 bis 2026-03-29; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.33)
-  - Tagesgang: offen. Tagesgang weicht etwas ab (+30 min, Korrelation 0.83)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.61, Abstand 0.34)
+  - Tagesgang: offen. Tagesgang weicht etwas ab (+30 min, Korrelation 0.84)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/0460/2026 (Bezirksausschuss II - Nordstadt, 2026-06-24) nennt den Ort und den Zeitraum 2025-10-26 bis 2026-03-29; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=245759&type=do>
   - Kontinuität: offen. Uhr wurde vor diesem Segment um 51 Minuten zurückgestellt

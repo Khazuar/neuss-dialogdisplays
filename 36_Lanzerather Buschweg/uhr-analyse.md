@@ -12,11 +12,11 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 
 ### 2024-04-22 09:20 bis 2024-07-24 07:11: plausibel (14.399 Fahrzeuge)
 
-- Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)
+- Begründung: wochenrhythmus: Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)
 - Begründung: ris: Mitteilung 69/309/2024 (Bezirksausschuss IV - Holzheim, 2024-11-05) nennt den Ort und den Zeitraum 2024-04-22 bis 2024-07-24; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.94)
+  - Wochenrhythmus: bestätigt. Wochenmuster passt zu den Kalendertagen (Korrelation 0.95)
   - Tagesgang: offen. Tagesgang weicht etwas ab (+75 min, Korrelation 0.93)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/309/2024 (Bezirksausschuss IV - Holzheim, 2024-11-05) nennt den Ort und den Zeitraum 2024-04-22 bis 2024-07-24; Beginn und Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=215168&type=do>

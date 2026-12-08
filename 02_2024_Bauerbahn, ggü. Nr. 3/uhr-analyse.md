@@ -15,7 +15,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Begründung: tagesgang: Tagesgang um +90 Minuten gegenüber dem typischen Verlauf verschoben
 - Belege:
   - Datum: bestätigt. Datum liegt zwischen 2020 und 2030 und ist nicht das Standarddatum
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.38, Abstand 0.04)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.37, Abstand 0.04)
   - Tagesgang: widerspricht. Tagesgang um +90 Minuten gegenüber dem typischen Verlauf verschoben
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: bestätigt. Mitteilung 69/313/2024 (Bezirksausschuss I - Innenstadt, 2024-12-04) nennt den Ort und den Zeitraum 2024-04-23 bis 2024-07-23; Ende des Abschnitts stimmt(en) auf den Tag überein Quelle: <https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=217893&type=do>

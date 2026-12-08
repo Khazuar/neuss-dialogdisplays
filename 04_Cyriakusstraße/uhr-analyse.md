@@ -29,7 +29,7 @@ Eigene Berechnung, nicht amtlich; Fehler in der Auswertung können nicht ausgesc
 - Begründung: Die Uhr lief nach dem Reset gleichmäßig weiter: relative Zeiten sind nutzbar, Datum, Wochentag und Uhrzeit müssen rekonstruiert werden
 - Belege:
   - Datum: widerspricht. Uhr nach einem Reset auf das Standarddatum 2020-01-01 12:00 nicht neu gestellt
-  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.48, Abstand 0.10)
+  - Wochenrhythmus: offen. Wochenmuster nicht eindeutig (beste Korrelation 0.48, Abstand 0.09)
   - Tagesgang: offen. Tagesgang weicht etwas ab (+75 min, Korrelation 0.97)
   - Zeitumstellung: offen. keine Zeitumstellung im Segment mit genug Daten davor und danach
   - Mitteilungen der Verwaltung: offen. Datum der Uhr nicht verwertbar

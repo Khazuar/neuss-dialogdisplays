@@ -206,11 +206,59 @@
    "unsicherheit_m": 60,
    "sicherheit": "vermutet"
   },
+  "119_Dreikönigenstraße": {
+   "breite": 51.1895,
+   "laenge": 6.688333,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
+  },
   "11_Thywissenstraße": {
    "breite": 51.191613,
    "laenge": 6.683107,
    "unsicherheit_m": 84,
    "sicherheit": "benannt"
+  },
+  "120_Brücke": {
+   "breite": 51.226359,
+   "laenge": 6.656447,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
+  },
+  "121_Erprather Straße": {
+   "breite": 51.164707,
+   "laenge": 6.684627,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
+  },
+  "122_Lüttenglehner Straße": {
+   "breite": 51.171405,
+   "laenge": 6.637343,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
+  },
+  "123_Nievenheimer Straße": {
+   "breite": 51.154684,
+   "laenge": 6.734693,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
+  },
+  "124_Nixhütter Weg": {
+   "breite": 51.179737,
+   "laenge": 6.724593,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
+  },
+  "125_Himmelgeister Straße": {
+   "breite": 51.163449,
+   "laenge": 6.785426,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
+  },
+  "126_Neuenberger Straße": {
+   "breite": 51.127958,
+   "laenge": 6.738224,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
   },
   "12_2024_Hüsenstraße": {
    "breite": 51.178273,
