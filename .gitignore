@@ -16,8 +16,8 @@
 !belege/**
 !uhr-analyse.md
 !metadaten.yaml
-# Fotos der Verwaltung zur Messstelle (Belege fuer die Lage, siehe docs/standorte.md)
-!foto-*.jpg
+# Fotos der Verwaltung zur Messstelle (foto-*.jpg im Standortordner) bleiben lokal, bis die Stadt der Veroeffentlichung zustimmt;
+# sie fallen unter das '*' oben (belege/fotos.json, veroeffentlicht)
 !site/**
 !.github/**
 __pycache__/

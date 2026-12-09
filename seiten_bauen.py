@@ -1096,29 +1096,37 @@ OSM_LIZENZ = '©<a href="https://www.openstreetmap.org/copyright">OpenStreetMap-
 OSM_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "osm.json")
 FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "fotos.json")
 FOTO_RECHTE = "Von der Stadt Neuss als Beleg für die Displayposition zur Verfügung gestellt, alle Rechte vorbehalten."
+FOTO_NICHT_VEROEFFENTLICHT = ("Die Fotos liegen dem Betreiber dieses Repositories vor und sind nicht veröffentlicht; die Angaben daraus "
+                              "(Lage, Blickrichtung, Zeitpunkt) sind von Hand eingetragen.")
 
 
 @functools.lru_cache(maxsize=None)
 def fotos_je_ordner(pfad=FOTOS):
-    """{Ordner: [Foto aus belege/fotos.json]}; {} ohne Datei."""
+    """({Ordner: [Foto aus belege/fotos.json]}, veroeffentlicht); ({}, False) ohne Datei."""
     if not os.path.exists(pfad):
-        return {}
+        return {}, False
     with open(pfad, encoding="utf-8") as fh:
-        out = collections.defaultdict(list)
-        for f in json.load(fh)["fotos"]:
-            out[f["ordner"]].append(f)
-        return dict(out)
+        d = json.load(fh)
+    out = collections.defaultdict(list)
+    for f in d["fotos"]:
+        out[f["ordner"]].append(f)
+    return dict(out), bool(d.get("veroeffentlicht"))
 
 
-def fotos_html(rel, daten_ab=None, fotos=None):
+def fotos_html(rel, daten_ab=None, fotos=None, veroeffentlicht=None):
     """Fotos der Verwaltung zum Ordner rel mit Beschriftung; daten_ab (ISO): Beginn der eigenen Auswertung. Liegt das Foto vor diesem Tag,
     hing das Display laut Foto schon dort, aufgezeichnet ist erst ab daten_ab (Montage ohne Aufzeichnung, docs/auswertungen.md)."""
-    liste = (fotos if fotos is not None else fotos_je_ordner()).get(rel) or []
+    if fotos is None:
+        fotos, standard = fotos_je_ordner()
+        veroeffentlicht = standard if veroeffentlicht is None else veroeffentlicht
+    liste = fotos.get(rel) or []
     if not liste:
         return ""
     zeilen = []
     for f in sorted(liste, key=lambda f: f["aufnahme"]):
-        link = f'<a href="{REPO}/blob/main/{quote_pfad(rel)}/{quote_pfad(f["datei"])}">Foto vom {e(iso_de(f["aufnahme"][:10]))}</a>'
+        link = f'Foto vom {e(iso_de(f["aufnahme"][:10]))}'
+        if veroeffentlicht:
+            link = f'<a href="{REPO}/blob/main/{quote_pfad(rel)}/{quote_pfad(f["datei"])}">{link}</a>'
         satz = (f'{link}, Uhrzeit laut Beschriftung etwa {e(f["aufnahme"][11:16])} (Richtwert): <q>{e(f["beschriftung"])}</q>'
                 + ("" if f["beschriftung"].endswith(".") else "."))
         if daten_ab and f["aufnahme"][:10] < daten_ab[:10]:
@@ -1126,7 +1134,8 @@ def fotos_html(rel, daten_ab=None, fotos=None):
             satz += (f' Die Aufzeichnung dieser Auswertung beginnt erst am {e(ab)}; laut Foto hing das Display schon vorher hier. '
                      "Für die Tage dazwischen liegen keine Messwerte vor.")
         zeilen.append(f"<li>{satz}</li>")
-    return ("<h4>Fotos der Verwaltung</h4><ul>" + "".join(zeilen) + f'</ul><p class="muted">{e(FOTO_RECHTE)}</p>')
+    hinweis = FOTO_RECHTE if veroeffentlicht else FOTO_NICHT_VEROEFFENTLICHT
+    return ("<h4>Fotos der Verwaltung</h4><ul>" + "".join(zeilen) + f'</ul><p class="muted">{e(hinweis)}</p>')
 
 
 @functools.lru_cache(maxsize=None)

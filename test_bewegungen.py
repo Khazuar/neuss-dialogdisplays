@@ -202,10 +202,10 @@ class FotoBelege(unittest.TestCase):
         self.assertEqual(k["stufe"], "inbetriebnahme")
 
     def test_fotos_des_repositories_passen_zu_den_dateien(self):
+        """Geraet laut belege/fotos.json = Geraet der DSD-Datei im Ordner. Die Fotos selbst liegen nur lokal (nicht veroeffentlicht)."""
         import os
         for f in B.fotos_laden():
             ordner = os.path.join(B.HIER, f["ordner"])
-            self.assertTrue(os.path.exists(os.path.join(ordner, f["datei"])), f)
             dsd = [n for n in os.listdir(ordner) if n.lower().endswith(".dsd")]
             geraete = {dsd2csv.parse(open(os.path.join(ordner, n), "rb").read())[0]["configuration_number"].strip() for n in dsd}
             self.assertIn(f["geraet"], geraete, f)

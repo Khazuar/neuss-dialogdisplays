@@ -73,12 +73,19 @@ class FotosDerVerwaltung(unittest.TestCase):
                                    "beschriftung": "Erprather Straße / 12.08.2026 / 10:20Uhr / Funktion I.O."}]}
 
     def test_foto_vor_dem_datenbeginn(self):
-        h = s.fotos_html("121_Erprather Straße", "2026-09-01T11:43:16", self.F)
+        h = s.fotos_html("121_Erprather Straße", "2026-09-01T11:43:16", self.F, veroeffentlicht=True)
         self.assertIn("Foto vom 12.08.2026", h)
         self.assertIn("etwa 10:20 (Richtwert)", h)
         self.assertIn("beginnt erst am 01.09.2026, 11:43 Uhr", h)
         self.assertIn("alle Rechte vorbehalten", h)
         self.assertIn("121_Erprather%20Stra%C3%9Fe/foto-2026-08-12.jpg", h)
+
+    def test_nicht_veroeffentlicht_ohne_verweis(self):
+        h = s.fotos_html("121_Erprather Straße", "2026-09-01T11:43:16", self.F, veroeffentlicht=False)
+        self.assertIn("Foto vom 12.08.2026", h)
+        self.assertNotIn("<a ", h)
+        self.assertIn("nicht veröffentlicht", h)
+        self.assertNotIn("alle Rechte vorbehalten", h)
 
     def test_foto_am_tag_des_datenbeginns_ohne_hinweis(self):
         h = s.fotos_html("121_Erprather Straße", "2026-08-12T10:05:00", self.F)

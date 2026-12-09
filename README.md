@@ -24,9 +24,9 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 
 - `<Nr>_<Straße>/*.dsd` – je Ordner eine oder mehrere Auslesungen; die Ordner ab `119_` hat der Betreiber dieses Repositories angelegt
   (die Lieferung vom Dezember 2026 kam ohne Ordner, Messstelle und Gerätenummer standen im Begleitschreiben)
-- `<Nr>_<Straße>/foto-<Datum>.jpg` – Foto der Verwaltung vom Display an der Messstelle (Kontrolle der Geräte; Ort, Datum und Uhrzeit
-  im Bild), unverändert aus dem PDF der Verwaltung gelöst; Beleg für Aufhängeort, Blickrichtung und den Zeitpunkt des Umhängens
-  (`belege/fotos.json`)
+- `belege/fotos.json` – Fotos der Verwaltung von den Displays (Kontrolle der Geräte; Ort, Datum und Uhrzeit im Bild): Aufnahmezeit, Gerät
+  und Beschriftung, Beleg für Aufhängeort, Blickrichtung und den Zeitpunkt des Umhängens. Die Fotos selbst sind **nicht veröffentlicht**:
+  Sie liegen dem Betreiber vor, bis die Stadt Neuss einer Veröffentlichung zustimmt; bis dahin sind die Angaben daraus von Hand eingetragen
 - `dsd2csv.py` – DSD → CSV und YAML-Auswertung
 - `uhr_belege.py` – prüft für jeden Abschnitt einer Aufzeichnung, ob man der Geräteuhr glauben darf
   (`plausibel`, `eingeschraenkt`, `unbrauchbar`), mit Belegen
@@ -194,7 +194,7 @@ prüfen.
 
 ## Lizenz
 
-In diesem Repository gelten fünf Lizenzen; für die Fotos der Verwaltung gilt keine davon:
+In diesem Repository gelten fünf Lizenzen:
 
 | Was | Lizenz |
 |-----|--------|
@@ -202,7 +202,6 @@ In diesem Repository gelten fünf Lizenzen; für die Fotos der Verwaltung gilt k
 | Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json`, `belege/zaehlstellen.json` und `belege/osm.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
 | Wetterdaten: `belege/wetter.json` (Daten des Deutschen Wetterdienstes, ausgewählt, auf Ortszeit-Tage umgerechnet und zusammengefasst) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), **Quelle: Deutscher Wetterdienst** |
 | Angaben aus OpenStreetMap: `belege/osm.json` (Verkehrsführung und Kreuzungen an den Messstellen, mit Versionen der OSM-Elemente) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **© OpenStreetMap-Mitwirkende** |
-| Fotos: `<Standortordner>/foto-*.jpg` | keine Lizenz: von der Stadt Neuss als Beleg für die Displayposition zur Verfügung gestellt, **alle Rechte vorbehalten** |
 | Radzählungen: `belege/zaehlstellen.json` (Zählstelle RS5 der Stadt Neuss und Zählstation Meerbusch des Rhein-Kreises Neuss, ausgewählt und auf Ortszeit-Stunden umgerechnet) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), **Quelle: Stadt Neuss, Rhein-Kreis Neuss** |
 
 Die Wetterdaten sind **nicht** CC0: Der Deutsche Wetterdienst gibt seine frei zugänglichen Wetter- und Klimadaten unter CC BY 4.0 mit
@@ -219,9 +218,9 @@ Die Radzählungen sind **nicht** CC0: Die Zählstelle am Radschnellweg RS5 verö
 (Namensnennung, Weitergabe unter gleichen Bedingungen), deshalb steht die ganze Datei `belege/zaehlstellen.json` unter dieser Lizenz; die
 Reihe aus Meerbusch (Rhein-Kreis Neuss) ist für sich CC0. Einzelheiten in `docs/zaehlstellen.md`.
 
-Die Fotos sind **nicht** CC0: Sie wurden von der Stadt Neuss als Beleg für die Displayposition zur Verfügung gestellt, alle Rechte vorbehalten.
-Der Betreiber hat sie zusammen mit den Messdaten erhalten und räumt an ihnen keine Rechte ein. Sie liegen hier als Beleg für Lage, Blickrichtung
-und Zeitpunkt des Umhängens (`belege/fotos.json`, `docs/auswertungen.md`); sie gehören zu den Angaben, die die Messungen erst interpretierbar machen.
+Fotos der Verwaltung von den Displays liegen nicht im Repository: Sie wurden dem Betreiber zusammen mit den Messdaten zur Verfügung
+gestellt und werden erst veröffentlicht, wenn die Stadt Neuss zustimmt. `belege/fotos.json` enthält nur Aufnahmezeit, Gerät und die
+Beschriftung im Bild.
 
 `belege/neuss-adressen.csv` enthält Hauskoordinaten der Stadt Neuss aus den Gebäudereferenzen von Geobasis NRW. Sie stehen unter der
 Datenlizenz Deutschland – Zero – Version 2.0 (<https://www.govdata.de/dl-de/zero-2-0>), also ohne Einschränkung und Bedingung und damit
