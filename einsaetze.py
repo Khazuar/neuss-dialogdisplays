@@ -72,6 +72,9 @@ import zwischenspeicher  # noqa: E402
 GEWICHT_DATEI, GEWICHT_ZEITRAUM = 3.0, 3.0
 STRAFE_KEINE, STRAFE_UNAEHNLICH, STRAFE_OHNE_BEWEGUNG, STRAFE_LEER = -0.5, -3.0, -2.0, -2.0
 SICHER_AB = 1.5
+# Foto der Verwaltung, das eine Montage belegt (bewegungen.py, belege/fotos.json): ein Datum mit hohem Vertrauen. Mehr als jeder einzelne andere
+# Beleg (Datei-Anteil, Erfassungszeitraum je 3), aber nicht unueberwindbar: mehrere unabhaengige Gegenbelege zusammen koennen es ueberstimmen
+FOTO_PUNKTE = 6.0
 VOLL_TAGE = 14                  # ab so vielen Tagen zaehlen Datei-Anteil und "keine Messung" voll
 MIN_TAGE_MERKMAL = 3            # mit weniger Werktagen gilt ein Teil als aehnlich (zu wenig Daten fuer ein Urteil)
 MAX_TVD, VERHAELTNIS = 0.1, (0.7, 1.4)
@@ -250,6 +253,27 @@ def loesen(teile, punkte, verboten=None):
     return weg, total
 
 
+def foto_belege(g, teile, reihe, punkte, gruende):
+    """Fotos der Verwaltung in der Zuordnung: Beginnt ein Aufenthalt mit einer Bewegung, die ein Foto belegt ("beleg": Ordner/Datei), bekommt
+    sein erstes Teil FOTO_PUNKTE fuer die Messungen aus dem Ordner des Fotos; Teile frueherer Aufenthalte verlieren sie dafuer (das Geraet
+    hing vor der Montage woanders). Spaetere Teile desselben Aufenthalts bleiben unberuehrt (ein Bruch danach kann ein neuer Ort sein)."""
+    for a in g["aufenthalte"]:
+        beleg = (a.get("beginn") or {}).get("beleg")
+        if not beleg:
+            continue
+        ordner = beleg.split("/")[0]
+        for j, m in enumerate(reihe):
+            if m["rel"] != ordner:
+                continue
+            for i, t in enumerate(teile):
+                if t["aufenthalt"] == a["nr"] and t["nr_im_aufenthalt"] == 0:
+                    punkte[i][j] += FOTO_PUNKTE
+                    gruende[i][j] = gruende[i][j] + [f"Foto der Verwaltung belegt die Montage hier ({beleg})"]
+                elif t["aufenthalt"] < a["nr"]:
+                    punkte[i][j] -= FOTO_PUNKTE
+                    gruende[i][j] = gruende[i][j] + [f"liegt vor der Montage, die ein Foto der Verwaltung belegt ({beleg})"]
+
+
 def zuordnen_geraet(g, messungen, zr):
     """Teile der Aufenthalte eines Geraets (g aus bewegungen.json) den Messungen zuordnen. Gibt (Teile mit 'messung', 'abstand', 'belege',
     Messungen in Reihenfolge) zurueck."""
@@ -269,6 +293,7 @@ def zuordnen_geraet(g, messungen, zr):
         zeile = [belege(t, m, zr) for m in reihe]
         punkte.append([p for p, _ in zeile])
         gruende.append([gz for _, gz in zeile])
+    foto_belege(g, teile, reihe, punkte, gruende)
     weg, total = loesen(teile, punkte)
     for i, t in enumerate(teile):
         j = weg[i]

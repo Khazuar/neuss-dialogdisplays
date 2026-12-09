@@ -165,7 +165,7 @@ class FotoBelege(unittest.TestCase):
     def test_luecke_vor_dem_foto_wird_zum_umhaengen(self):
         k = self.luecke("2026-08-13T08:50:03", "2026-08-13T09:34:07", 11.7)
         w = B.foto_belege_anwenden([k], [self.foto])
-        self.assertEqual((k["stufe"], k["beleg"]), ("umhaengen", "foto-2026-08-13.jpg"))
+        self.assertEqual((k["stufe"], k["beleg"]), ("umhaengen", "120_Brücke/foto-2026-08-13.jpg"))
         self.assertEqual(w[0]["wirkung"], "hochgestuft")
         self.assertEqual(B.konfidenz(k), "transportluecke")
 
@@ -180,7 +180,7 @@ class FotoBelege(unittest.TestCase):
 
     def test_was_nicht_passt_bleibt_wie_es_ist(self):
         zu_frueh = self.luecke("2026-08-13T02:00:00", "2026-08-13T03:00:00", 11.0)       # mehr als 6 Stunden vor dem Foto
-        nach_foto = self.luecke("2026-08-13T10:30:00", "2026-08-13T11:00:00", 11.0)      # endet nach dem Foto
+        nach_foto = self.luecke("2026-08-13T10:30:00", "2026-08-13T10:45:00", 11.0)      # endet mehr als eine halbe Stunde nach dem Foto
         anderer_tag = self.luecke("2026-08-12T09:00:00", "2026-08-12T09:40:00", 11.0)
         ohne_aenderung = self.luecke("2026-08-13T09:00:00", "2026-08-13T09:40:00", 1.0)
         muster = self.luecke("2026-08-13T09:00:00", "2026-08-13T09:40:00", 11.0, wochenmuster=True)

@@ -83,7 +83,9 @@ MIN_LUECKE_H = 0.25
 TAGE_VERGLEICH = 7
 Z_SICHER, Z_MOEGLICH, Z_STARK = 4.0, 2.5, 8.0
 PERMUTATIONEN, P_TAG, NAEHE_MIN = 300, 0.01, 30
-FOTO_VOR_H, FOTO_NACH_MIN = 6, 15  # die Luecke endet hoechstens so lange vor / so viele Minuten nach der Aufnahme des Fotos
+# die Luecke endet hoechstens so lange vor / so viele Minuten nach der Aufnahme des Fotos; die Uhrzeit auf dem Foto ist ein Richtwert
+# (Beschriftung von Hand, am 13.08.2026 auf volle Stunden gerundet), darum eine halbe Stunde Spielraum
+FOTO_VOR_H, FOTO_NACH_MIN = 6, 30
 TRENNEN = ("umhaengen", "inbetriebnahme", "inbetriebnahme_ungeprueft", "aktionstag")
 ZUSAMMEN_TAGE, ZUSAMMEN_MAX_FZ = 2, 50
 SUCHE_TAGE = 21
@@ -392,7 +394,7 @@ def foto_belege_anwenden(kand, fotos):
     """Hebt Kandidaten, zu denen ein Foto passt, zu Umhaengen oder Inbetriebnahmen (kand: Kandidaten eines Geraets, fotos: dessen Fotos aus
     belege/fotos.json mit "aufnahme" als ISO-Text). Passt: Luecke oder Pause am Tag der Aufnahme, die hoechstens FOTO_NACH_MIN Minuten nach
     ihr und hoechstens FOTO_VOR_H Stunden davor endet, mit Aenderung des Verkehrs (z >= Z_MOEGLICH) oder schon trennender Stufe. Setzt
-    "beleg" (Name der Datei) und die Stufe. Gibt je Foto zurueck, was daraus wurde: passt (der Kandidat trennte schon), hochgestuft,
+    "beleg" (Ordner/Datei des Fotos) und die Stufe. Gibt je Foto zurueck, was daraus wurde: passt (der Kandidat trennte schon), hochgestuft,
     keine_bewegung (nichts passt: das Foto widerspricht der Erkennung nicht, belegt aber auch kein Umhaengen).
     passt: der Kandidat trennte schon (die Tagesprobe laeuft aber nicht mehr; ohne Foto haette sie ihn verwerfen koennen)."""
     out = []
@@ -408,7 +410,7 @@ def foto_belege_anwenden(kand, fotos):
         wirkung = "passt" if k["stufe"] in TRENNEN else "hochgestuft"
         if k["stufe"] not in TRENNEN:
             k["stufe"] = "inbetriebnahme" if k["art"] == "pause" and k["stunden"] > PAUSE_LANG_H else "umhaengen"
-        k.setdefault("beleg", f["datei"])
+        k.setdefault("beleg", "%s/%s" % (f["ordner"], f["datei"]))
         out.append({"datei": f["datei"], "ordner": f["ordner"], "aufnahme": f["aufnahme"], "wirkung": wirkung, "von": k["von"], "bis": k["bis"],
                     "stufe": k["stufe"]})
     return out

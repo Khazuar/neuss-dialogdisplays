@@ -209,7 +209,7 @@ Die Fenster reichen höchstens 21 Tage weit und nicht über andere Montagen hinw
   Ohne stimmige Probe fällt ein Aktionstag weg, und ein Umhängen wird zum Eingriff. Fällt ein Kandidat weg, ist er keine Grenze der
   Vergleichsfenster mehr, und die übrigen werden neu geprüft.
 - **Foto-Beleg** (`belege/fotos.json`, Fotos der Verwaltung mit Ort, Datum und Uhrzeit im Bild): Ein Foto belegt, dass das Gerät zur Aufnahmezeit
-  an diesem Standort hing und lief. Eine Lücke oder Pause am selben Tag, die höchstens 15 Minuten nach der Aufnahme und höchstens 6 Stunden davor
+  an diesem Standort hing und lief. Eine Lücke oder Pause am selben Tag, die höchstens 30 Minuten nach der Aufnahme und höchstens 6 Stunden davor
   endet und nach der sich der Verkehr ändert (z ≥ 2,5), ist dann ein **Umhängen** (Pause über 48 h: Inbetriebnahme), ohne Tagesprobe und ohne
   Aktionstag; `bewegungen.csv` nennt das Foto in `beleg`. Ein Beweis geht der Erkennung vor: Die Bewegung trennt die Aufenthalte, bevor die
   Bruchsuche läuft, die Ferientage ausnimmt und einen Wechsel mitten in den Ferien erst am ersten Schultag sähe (Brücke, 13.08.2026: Lücke
@@ -255,6 +255,8 @@ wird nach dem ersten Fahrzeug ihrer Datei im Gesamtstrom. Jede Auslesung bekommt
 | Anteil des Teils im Erfassungszeitraum der Mitteilung (`belege/korrekturen.json`) | × 3; ohne Überlappung −1 |
 | Beginn bzw. Ende gleich dem des Erfassungszeitraums (±1 Tag) | je +1 |
 | V85 passt nicht zum Limit (Limit ab 50: V85 unter 35; Limit bis 30: V85 über Limit + 20) | −1 |
+| Foto der Verwaltung belegt die Montage, mit der der Aufenthalt beginnt (`beleg` der Bewegung): erstes Teil des Aufenthalts zur Auslesung im Ordner des Fotos | +6 |
+| Teil eines früheren Aufenthalts zur Auslesung im Ordner dieses Fotos (das Gerät hing vor der Montage woanders) | −6 |
 | Teil keiner Auslesung zugeordnet | −0,5 × Größe |
 | Zwei Aufenthalte nacheinander in derselben Auslesung, deutlich verschieden (TVD über 0,1 oder Menge außerhalb 0,7–1,4) | −3 |
 | Ein Aufenthalt auf zwei Auslesungen verteilt (Wechsel an einem Bruch, ohne Bewegung) | −2 |
@@ -262,7 +264,10 @@ wird nach dem ersten Fahrzeug ihrer Datei im Gesamtstrom. Jede Auslesung bekommt
 
 Die beste Gesamtzuordnung findet eine dynamische Programmierung. **Sicherheit** je Teil: Abstand der besten Lösung zur besten, in der das Teil
 woanders hingehört. Ab 1,5 Punkten gilt die Zuordnung als sicher. Der Datei-Anteil ist ein Hinweis, kein Beweis: Nach dem Muster „erst
-auslesen, dann umhängen“ beginnt eine Datei oft noch am vorigen Standort.
+auslesen, dann umhängen“ beginnt eine Datei oft noch am vorigen Standort. Ein Foto ist ebenfalls ein Datum, aber eines mit hohem Vertrauen:
+Es wiegt mehr als jeder einzelne andere Beleg, mehrere unabhängige Gegenbelege zusammen können es noch überstimmen. Seine Uhrzeit ist ein
+Richtwert (siehe Foto-Beleg oben). Beispiel: Die Datei der Himmelgeister Straße (Gerät 17385, nach einer Wartung auf Werkseinstellung) enthält
+vor der Montage am 12.08.2026 vier Tage im Juli mit ganz anderem Verkehr (V85 45 statt 10–28 km/h); sie gehören zu keiner Auslesung.
 
 ## Eigene Auswertungen
 

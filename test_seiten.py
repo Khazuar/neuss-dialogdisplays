@@ -67,6 +67,24 @@ def stadt_seite(row, meta, uhr, rel="07_2024_ Einsteinstraße"):
     return s.standortseite("Einsteinstraße", [m])
 
 
+
+class FotosDerVerwaltung(unittest.TestCase):
+    F = {"121_Erprather Straße": [{"ordner": "121_Erprather Straße", "datei": "foto-2026-08-12.jpg", "aufnahme": "2026-08-12T10:20:00",
+                                   "beschriftung": "Erprather Straße / 12.08.2026 / 10:20Uhr / Funktion I.O."}]}
+
+    def test_foto_vor_dem_datenbeginn(self):
+        h = s.fotos_html("121_Erprather Straße", "2026-09-01T11:43:16", self.F)
+        self.assertIn("Foto vom 12.08.2026", h)
+        self.assertIn("etwa 10:20 (Richtwert)", h)
+        self.assertIn("beginnt erst am 01.09.2026, 11:43 Uhr", h)
+        self.assertIn("alle Rechte vorbehalten", h)
+        self.assertIn("121_Erprather%20Stra%C3%9Fe/foto-2026-08-12.jpg", h)
+
+    def test_foto_am_tag_des_datenbeginns_ohne_hinweis(self):
+        h = s.fotos_html("121_Erprather Straße", "2026-08-12T10:05:00", self.F)
+        self.assertNotIn("beginnt erst", h)
+        self.assertEqual(s.fotos_html("anderer Ordner", None, self.F), "")
+
 class Hilfen(unittest.TestCase):
     def test_bereinige(self):
         self.assertEqual(s.bereinige("07_2024_ Einsteinstraße"), "Einsteinstraße")

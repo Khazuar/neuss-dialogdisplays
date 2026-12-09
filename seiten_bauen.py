@@ -1094,6 +1094,39 @@ OSM_LIZENZ = '©<a href="https://www.openstreetmap.org/copyright">OpenStreetMap-
 
 
 OSM_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "osm.json")
+FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "fotos.json")
+FOTO_RECHTE = "Von der Stadt Neuss als Beleg für die Displayposition zur Verfügung gestellt, alle Rechte vorbehalten."
+
+
+@functools.lru_cache(maxsize=None)
+def fotos_je_ordner(pfad=FOTOS):
+    """{Ordner: [Foto aus belege/fotos.json]}; {} ohne Datei."""
+    if not os.path.exists(pfad):
+        return {}
+    with open(pfad, encoding="utf-8") as fh:
+        out = collections.defaultdict(list)
+        for f in json.load(fh)["fotos"]:
+            out[f["ordner"]].append(f)
+        return dict(out)
+
+
+def fotos_html(rel, daten_ab=None, fotos=None):
+    """Fotos der Verwaltung zum Ordner rel mit Beschriftung; daten_ab (ISO): Beginn der eigenen Auswertung. Liegt das Foto vor diesem Tag,
+    hing das Display laut Foto schon dort, aufgezeichnet ist erst ab daten_ab (Montage ohne Aufzeichnung, docs/auswertungen.md)."""
+    liste = (fotos if fotos is not None else fotos_je_ordner()).get(rel) or []
+    if not liste:
+        return ""
+    zeilen = []
+    for f in sorted(liste, key=lambda f: f["aufnahme"]):
+        link = f'<a href="{REPO}/blob/main/{quote_pfad(rel)}/{quote_pfad(f["datei"])}">Foto vom {e(iso_de(f["aufnahme"][:10]))}</a>'
+        satz = (f'{link}, Uhrzeit laut Beschriftung etwa {e(f["aufnahme"][11:16])} (Richtwert): <q>{e(f["beschriftung"])}</q>'
+                + ("" if f["beschriftung"].endswith(".") else "."))
+        if daten_ab and f["aufnahme"][:10] < daten_ab[:10]:
+            ab = iso_de(daten_ab[:10]) + (f', {daten_ab[11:16]} Uhr' if len(daten_ab) > 10 else "")
+            satz += (f' Die Aufzeichnung dieser Auswertung beginnt erst am {e(ab)}; laut Foto hing das Display schon vorher hier. '
+                     "Für die Tage dazwischen liegen keine Messwerte vor.")
+        zeilen.append(f"<li>{satz}</li>")
+    return ("<h4>Fotos der Verwaltung</h4><ul>" + "".join(zeilen) + f'</ul><p class="muted">{e(FOTO_RECHTE)}</p>')
 
 
 @functools.lru_cache(maxsize=None)
@@ -1277,7 +1310,7 @@ def karte_svg(st, verz, breite=420, hoehe=300):
     return "".join(s)
 
 
-def standort_abschnitt(st, verz, rel=None):
+def standort_abschnitt(st, verz, rel=None, daten_ab=None):
     """Geschätzte Lage der Messstelle (metadaten.json, standorte.py) mit Skizze, Unsicherheit und Belegen."""
     art = {"benannt": "ok", "manuell korrigiert": "ok", "berichtet": "mid", "vermutet": "mid", "widersprüchlich": "bad"}.get(st["sicherheit"], "mid")
     lat, lon = st["breite"], st["laenge"]
@@ -1326,6 +1359,8 @@ def standort_abschnitt(st, verz, rel=None):
     t.append('<details><summary>Hinweise, aus denen die Lage folgt</summary><table><thead><tr><th>Hinweis</th><th>Stufe</th><th>Quelle</th>'
              "<th>Radius</th><th>Verwendung</th></tr></thead><tbody>" + "".join(zeilen) + "</tbody></table>"
              f'<p class="muted">Die Radien sind Annahmen, nicht gemessen; Verfahren und Grenzen in <a href="{REPO}/blob/main/docs/standorte.md">docs/standorte.md</a>.</p></details>')
+    if rel:
+        t.append(fotos_html(rel, daten_ab))
     return "".join(t)
 
 
@@ -1789,7 +1824,9 @@ def allgemein_teil(name, messungen, verz):
         bloecke[k]["rels"].append(rel)
         bloecke[k]["ids"] += eintrag_ids(messungen, rel)
     for b in bloecke.values():
-        inhalt = standort_abschnitt(b["st"], verz, b["rels"][0])
+        beginne = [m["einsatz_daten"].get("von_zeit") or m["einsatz_daten"]["von"] for m in messungen
+                   if m["rel"] in b["rels"] and m.get("einsatz_daten")]
+        inhalt = standort_abschnitt(b["st"], verz, b["rels"][0], min(beginne) if beginne else None)
         if len(rels) > 1:
             inhalt = (f'<div class="ordner-teil" data-messungen="{e(" ".join(b["ids"]))}"><p class="muted">Ordner {e(", ".join(b["rels"]))}:</p>'
                       + inhalt + "</div>")

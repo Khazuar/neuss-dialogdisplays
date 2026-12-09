@@ -273,6 +273,37 @@ class Teile(unittest.TestCase):
         self.assertEqual(len(eb["nicht_beruecksichtigt"]), 1)
         self.assertEqual(eb["status"], "gekuerzt")
 
+    def test_foto_belegte_montage(self):
+        """Wie 17385 (Himmelgeister Straße): die Datei m-h enthaelt vor einer langen Pause ein paar Tage anderen Verkehrs (Werkstatt, anderer
+        Ort); nach der Pause belegt ein Foto die Montage. Ohne Foto zaehlen die Tage zu m-h, mit Foto nicht."""
+        def pause(von, bis, beleg=None):
+            return {"stufe": "inbetriebnahme_ungeprueft", "art": "pause", "von": tz(von).isoformat(), "bis": tz(bis, 11).isoformat(), "z": None,
+                    "konfidenz": "ungeprueft", **({"beleg": beleg} if beleg else {})}
+
+        def g(beleg):
+            beginn = pause(44, 70, beleg)
+            kurz = teil(40, 43, {"m-h": 4}, HC, 20.0)
+            kurz["merkmal"]["tage"] = 2  # zwei Werktage (Fr bis Mo): zu wenig fuer ein Urteil ueber die Aehnlichkeit, wie im echten Fall
+            return {"geraet": "G", "aufenthalte": [aufenthalt(1, [teil(0, 30, {"m-a": 31}, HA)]), aufenthalt(2, [kurz], pause(31, 40)),
+                                                   aufenthalt(3, [teil(70, 100, {"m-h": 31}, HB)], beginn)]}
+        ms = [messung("m-a"), messung("m-h")]
+        zr = {"m-a/m-a.dsd": [(TB.tag(0), TB.tag(30))]}  # die vorige Messung hat einen Erfassungszeitraum, der vorher endet
+        ein, nicht, _o, _t = E.einsaetze_bilden([g(None)], ms, zr)
+        self.assertEqual(nicht, [])
+        ein, nicht, _o, _t = E.einsaetze_bilden([g("m-h/foto-x.jpg")], ms, zr)
+        self.assertEqual([n["von"][:10] for n in nicht], [TB.tag(40).isoformat()])
+        eh = next(e for e in ein if e["messung"] == "m-h")
+        self.assertEqual(eh["von"][:10], TB.tag(70).isoformat())
+
+    def test_foto_belegte_montage_staerkt_den_ersten_teil(self):
+        teile = [dict(teil(0, 30, {"m-a": 31}, HA), aufenthalt=1, nr_im_aufenthalt=0), dict(teil(31, 60, {"m-b": 30}, HB), aufenthalt=2, nr_im_aufenthalt=0),
+                 dict(teil(61, 90, {"m-b": 30}, HB), aufenthalt=2, nr_im_aufenthalt=1)]
+        reihe = [messung("m-a"), messung("m-b")]
+        punkte, gruende = [[0.0, 0.0] for _ in teile], [[[], []] for _ in teile]
+        E.foto_belege({"aufenthalte": [{"nr": 1}, {"nr": 2, "beginn": {"beleg": "m-b/foto.jpg"}}]}, teile, reihe, punkte, gruende)
+        self.assertEqual(punkte, [[0.0, -E.FOTO_PUNKTE], [0.0, E.FOTO_PUNKTE], [0.0, 0.0]])
+        self.assertIn("Foto der Verwaltung", gruende[1][1][0])
+
     def test_messung_ohne_daten(self):
         g = {"geraet": "G", "aufenthalte": [aufenthalt(1, [teil(0, 30, {"m-a": 31}, HA)])]}
         _e, _n, ohne, _ = E.einsaetze_bilden([g], [messung("m-a"), messung("m-c")], {})
