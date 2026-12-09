@@ -1,0 +1,61 @@
+{
+ "beschreibung": "Fotos der Verwaltung von den Displays (Kontrolle der Geräte, Beschriftung mit Ort, Datum und Uhrzeit im Bild; die Dateien liegen als foto-<Datum>.jpg im Standortordner). Ein Foto belegt, dass das Gerät zur Aufnahmezeit (Ortszeit, laut Beschriftung im Bild) an diesem Standort hing und lief. bewegungen.py stuft damit eine Lücke in der Aufzeichnung am selben Tag, die bis höchstens FOTO_NACH_MIN Minuten nach der Aufnahme und höchstens FOTO_VOR_H Stunden davor endet und nach der sich der Verkehr messbar ändert (z >= Z_MOEGLICH), zum Umhängen hoch, auch wenn die Tagesprobe sie nicht bestätigt (docs/auswertungen.md). Das Foto gibt nur den Ort nach der Lücke an; wo das Gerät vorher hing, folgt aus der Zuordnung der Messungen. Von der Stadt Neuss als Beleg für die Displayposition zur Verfügung gestellt, alle Rechte vorbehalten.",
+ "fotos": [
+  {
+   "ordner": "119_Dreikönigenstraße",
+   "datei": "foto-2026-08-13.jpg",
+   "geraet": "2109F16735B 38LH003",
+   "aufnahme": "2026-08-13T11:00:00",
+   "beschriftung": "Dreikönigenstraße 6 / 13.08.2026 / 11:00 Uhr / Funktion I.O."
+  },
+  {
+   "ordner": "120_Brücke",
+   "datei": "foto-2026-08-13.jpg",
+   "geraet": "2112F17386B 30LH003",
+   "aufnahme": "2026-08-13T10:00:00",
+   "beschriftung": "Brücke 30 / 13.08.2026 / 10:00 Uhr / Funktion I.O."
+  },
+  {
+   "ordner": "121_Erprather Straße",
+   "datei": "foto-2026-08-12.jpg",
+   "geraet": "2112F17400B 30LH003",
+   "aufnahme": "2026-08-12T10:20:00",
+   "beschriftung": "Erprather Straße/ Ecke Lutherstraße / 12.08.2026 / 10:20Uhr / Funktion I.O."
+  },
+  {
+   "ordner": "122_Lüttenglehner Straße",
+   "datei": "foto-2026-08-12.jpg",
+   "geraet": "2109F16734B 38LH003",
+   "aufnahme": "2026-08-12T16:00:00",
+   "beschriftung": "Lüttenglehner Str. / 12.08.2026 / 16:00Uhr / Funktion I.O."
+  },
+  {
+   "ordner": "123_Nievenheimer Straße",
+   "datei": "foto-2026-08-12.jpg",
+   "geraet": "2109F16733B 38LH003",
+   "aufnahme": "2026-08-12T13:50:00",
+   "beschriftung": "Nievenheimer Straße / 12.08.2026 / 13:50Uhr / Funktion I.O."
+  },
+  {
+   "ordner": "124_Nixhütter Weg",
+   "datei": "foto-2026-08-12.jpg",
+   "geraet": "2112F17350B 30LP003",
+   "aufnahme": "2026-08-12T15:00:00",
+   "beschriftung": "Nixhütter Weg 13 / 12.08.2026 / 15:00Uhr / Funktion I.O."
+  },
+  {
+   "ordner": "125_Himmelgeister Straße",
+   "datei": "foto-2026-08-12.jpg",
+   "geraet": "2112F17385B 30LP003",
+   "aufnahme": "2026-08-12T11:45:00",
+   "beschriftung": "Himmelgeister Str./ Strevesdorff-Str. / 12.08.2026 / 11:45Uhr / Funktion I.O."
+  },
+  {
+   "ordner": "126_Neuenberger Straße",
+   "datei": "foto-2026-08-12.jpg",
+   "geraet": "2003F14178B 20LH003",
+   "aufnahme": "2026-08-12T12:15:00",
+   "beschriftung": "Neuenberger Str. 48 / 12.08.2026 / 12:15Uhr / Funktion I.O."
+  }
+ ]
+}

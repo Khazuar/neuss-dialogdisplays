@@ -199,7 +199,7 @@ Aus dem Gesamtstrom aller Dateien eines Geräts ([docs/auswertungen.md](docs/aus
 `inbetriebnahme`, `inbetriebnahme_ungeprueft` trennen Auswertungen; `eingriff`, `pause_gleicher_ort`, `moeglich` nicht), `art` (`luecke`, `pause`,
 `aktionstag`), `von`, `bis` (letztes Fahrzeug davor, erstes danach), `z` (Stärke der Änderung des Verkehrs), `fahrzeuge_je_stunde_vorher`,
 `fahrzeuge_je_stunde_nachher`, `tempo_diff_kmh`, `tvd` (Unterschied der Tempoverteilungen, Werktage 7–19 Uhr), `wechsel_im_tagesverlauf`
-(Zeitpunkt aus der Tagesprobe), `aktionstag_mit` (Geräte, die am selben Tag sicher umgehängt wurden), `gehend_in_luecke` (Fahrzeuge der
+(Zeitpunkt aus der Tagesprobe), `beleg` (Foto der Verwaltung, das das Umhängen belegt, `docs/auswertungen.md`), `aktionstag_mit` (Geräte, die am selben Tag sicher umgehängt wurden), `gehend_in_luecke` (Fahrzeuge der
 Richtung gehend zwischen `von` und `bis`; leer, wenn die Richtung gehend um diese Zeit nicht aufgezeichnet hat. Beim Umhängen zählt das Gerät in keine
 Richtung; Fahrzeuge der Richtung gehend heißen, dass es in dieser Zeit lief).
 

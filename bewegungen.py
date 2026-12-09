@@ -27,6 +27,10 @@ Einstufung:
   aktionstag                  an einem Aktionstag (Werktag mit einem Umhaengen oder einer Inbetriebnahme mit z >= Z_STARK an einem anderen
                               Geraet) aendert sich der Verkehr ueber den Tag (z >= Z_MOEGLICH), mit einer Luecke ab MIN_STELLE_MIN Minuten
   eingriff                    Luecke am Tag mit Aenderung, aber ohne stimmige Tagesprobe (Wartung, Neuausrichtung?); trennt nichts
+Foto-Beleg (belege/fotos.json): Ein Foto der Verwaltung belegt, dass das Geraet zur Aufnahmezeit an einem Standort hing und lief. Eine Luecke
+(oder Pause) am selben Tag, die hoechstens FOTO_NACH_MIN Minuten nach der Aufnahme und hoechstens FOTO_VOR_H Stunden davor endet und nach der
+sich der Verkehr aendert (z >= Z_MOEGLICH), ist dann ein Umhaengen (Pause ueber PAUSE_LANG_H: Inbetriebnahme), auch ohne stimmige
+Tagesprobe und ohne Aktionstag; die Bruchsuche mit ihrer Ausnahme der Ferientage kommt erst danach. Ein Beweis geht der Erkennung vor.
   pause_gleicher_ort, moeglich, besuch, wochenmuster, unklar: trennen nichts
 Tagesprobe (fuer umhaengen und aktionstag am selben Tag): Wechselpunkt im Tag aus Tempoverteilung und Verkehrsmenge (Poisson mit dem
 Tagesgang der Tage davor und danach), PERMUTATIONEN Vertauschungen, p <= P_TAG, Richtung passend, hoechstens NAEHE_MIN Minuten neben der Luecke.
@@ -55,6 +59,7 @@ import collections
 import datetime as dt
 import functools
 import hashlib
+import json
 import math
 import os
 import random
@@ -78,6 +83,7 @@ MIN_LUECKE_H = 0.25
 TAGE_VERGLEICH = 7
 Z_SICHER, Z_MOEGLICH, Z_STARK = 4.0, 2.5, 8.0
 PERMUTATIONEN, P_TAG, NAEHE_MIN = 300, 0.01, 30
+FOTO_VOR_H, FOTO_NACH_MIN = 6, 15  # die Luecke endet hoechstens so lange vor / so viele Minuten nach der Aufnahme des Fotos
 TRENNEN = ("umhaengen", "inbetriebnahme", "inbetriebnahme_ungeprueft", "aktionstag")
 ZUSAMMEN_TAGE, ZUSAMMEN_MAX_FZ = 2, 50
 SUCHE_TAGE = 21
@@ -382,6 +388,32 @@ def einstufen(k):
     return "umhaengen" if k["z"] >= Z_SICHER else "moeglich" if k["z"] >= Z_MOEGLICH else "besuch"
 
 
+def foto_belege_anwenden(kand, fotos):
+    """Hebt Kandidaten, zu denen ein Foto passt, zu Umhaengen oder Inbetriebnahmen (kand: Kandidaten eines Geraets, fotos: dessen Fotos aus
+    belege/fotos.json mit "aufnahme" als ISO-Text). Passt: Luecke oder Pause am Tag der Aufnahme, die hoechstens FOTO_NACH_MIN Minuten nach
+    ihr und hoechstens FOTO_VOR_H Stunden davor endet, mit Aenderung des Verkehrs (z >= Z_MOEGLICH) oder schon trennender Stufe. Setzt
+    "beleg" (Name der Datei) und die Stufe. Gibt je Foto zurueck, was daraus wurde: passt (der Kandidat trennte schon), hochgestuft,
+    keine_bewegung (nichts passt: das Foto widerspricht der Erkennung nicht, belegt aber auch kein Umhaengen).
+    passt: der Kandidat trennte schon (die Tagesprobe laeuft aber nicht mehr; ohne Foto haette sie ihn verwerfen koennen)."""
+    out = []
+    for f in fotos:
+        t = dt.datetime.fromisoformat(f["aufnahme"])
+        passend = [k for k in kand if k["bis"].date() == t.date() and (k["von"].date() == t.date() or k["art"] == "pause")
+                   and dt.timedelta(0) <= t - k["bis"] + dt.timedelta(minutes=FOTO_NACH_MIN) <= dt.timedelta(hours=FOTO_VOR_H, minutes=FOTO_NACH_MIN)
+                   and (k["stufe"] in TRENNEN or ((k.get("z") or 0) >= Z_MOEGLICH and not k.get("wochenmuster")))]
+        k = max(passend, key=lambda k: (k["stufe"] in TRENNEN, k.get("z") or 0), default=None)
+        if k is None:
+            out.append({"datei": f["datei"], "ordner": f["ordner"], "aufnahme": f["aufnahme"], "wirkung": "keine_bewegung"})
+            continue
+        wirkung = "passt" if k["stufe"] in TRENNEN else "hochgestuft"
+        if k["stufe"] not in TRENNEN:
+            k["stufe"] = "inbetriebnahme" if k["art"] == "pause" and k["stunden"] > PAUSE_LANG_H else "umhaengen"
+        k.setdefault("beleg", f["datei"])
+        out.append({"datei": f["datei"], "ordner": f["ordner"], "aufnahme": f["aufnahme"], "wirkung": wirkung, "von": k["von"], "bis": k["bis"],
+                    "stufe": k["stufe"]})
+    return out
+
+
 def montagetage(kand):
     """Sortierte Tage, an denen das Geraet (de)montiert wurde: Beginn und Ende jeder trennenden Bewegung."""
     return sorted({d for k in kand if k["stufe"] in TRENNEN for d in (k["von"].date(), k["bis"].date())})
@@ -406,6 +438,7 @@ def geraet_auswerten(x):
             k.pop("null", None)
             k["z"] = bewerten(k, null)
             k["stufe"] = einstufen(k)
+        x["fotos_wirkung"] = foto_belege_anwenden(kand, x.get("fotos") or [])
         grenzen = montagetage(kand)
     x.update(agg=agg, null=null, grenzen=grenzen, kandidaten=kand)
 
@@ -427,7 +460,7 @@ def schwache_pruefen(geraete, tage):
     erreichen solche Werte auch)."""
     for x in geraete:
         for k in x["kandidaten"]:
-            if k["stufe"] == "umhaengen" and k["z"] < Z_STARK:
+            if k["stufe"] == "umhaengen" and k["z"] < Z_STARK and not k.get("beleg"):
                 if any(abs((k["bis"].date() - d).days) <= 1 for d in tage):
                     k["am_aktionstag"] = True
                 else:
@@ -552,7 +585,8 @@ def tagesproben(geraete):
     wird zum Eingriff. Luecken ueber Nacht behalten ihre Einstufung."""
     rng = random.Random(1)
     for x in geraete:
-        offen = [k for k in x["kandidaten"] if k["stufe"] in ("umhaengen", "aktionstag") and k["von"].date() == k["bis"].date()]
+        offen = [k for k in x["kandidaten"] if k["stufe"] in ("umhaengen", "aktionstag") and k["von"].date() == k["bis"].date()
+                 and not k.get("beleg")]  # ein Foto-Beleg braucht keine Tagesprobe
         weg = []
         for _durchgang in range(3):  # wegfallende Kandidaten sind keine Grenzen der Vergleichsfenster mehr; die anderen werden neu geprueft
             for k in offen:
@@ -588,7 +622,7 @@ def konfidenz(k):
     if not k:
         return "ungeprueft"
     if k["stufe"] == "umhaengen":
-        return "transportluecke" if k["z"] >= Z_STARK else "transportluecke_aktionstag"
+        return "transportluecke" if k["z"] >= Z_STARK or k.get("beleg") else "transportluecke_aktionstag"
     return {"aktionstag": "aktionstag", "inbetriebnahme": "inbetriebnahme"}.get(k["stufe"], "ungeprueft")
 
 
@@ -797,6 +831,7 @@ def _bewegung(k):
     return {"stufe": k["stufe"], "art": k["art"], "von": k["von"], "bis": k["bis"], "z": k.get("z"), "konfidenz": konfidenz(k),
             "fz_h": a.get("fz_h"), "tempo_diff": a.get("tempo_diff"), "tvd": a.get("tvd"),
             **({"tagesprobe": tp["schnitt"]} if tp.get("stimmig") else {}), **({"mit": k["mit"]} if k.get("mit") else {}),
+            **({"beleg": k["beleg"]} if k.get("beleg") else {}),
             **({"gehend_in_luecke": k["gehend_in_luecke"]} if k.get("gehend_in_luecke") is not None else {})}
 
 
@@ -812,19 +847,19 @@ def _dateien_je_geraet(auswertung):
     return je
 
 
-def _laeufe(je_dateien, gelesen, entscheidungen, jetzt, gehend=None):
+def _laeufe(je_dateien, gelesen, entscheidungen, jetzt, gehend=None, fotos=()):
     geraete = []
     for g, dateien in sorted(je_dateien.items()):
         s, spannen, rekon = strom(dateien, gelesen, entscheidungen, jetzt)
         if s:
-            x = {"geraet": g, "dateien": dateien, "s": s, "spannen": spannen, "rekon": rekon}
+            x = {"geraet": g, "dateien": dateien, "s": s, "spannen": spannen, "rekon": rekon, "fotos": [f for f in fotos if f["geraet"] == g]}
             if gehend:  # zweite Spur: Richtung gehend (erkannt wird nur in Richtung kommend, die Grenzen gelten fuer beide)
                 x["r"], x["spannen_r"] = strom_gehend(dateien, gelesen, gehend, entscheidungen, jetzt)
             geraete.append(x)
     return geraete, erkennen(geraete)
 
 
-def rechnen(auswertung, gelesen, jetzt=None, gehend=None):
+def rechnen(auswertung, gelesen, jetzt=None, gehend=None, fotos=()):
     """Bewegungen und Aufenthalte aller Geraete. gelesen: {(Ordner, Datei): (Fahrzeuge, Uhr-Segmente mit Bewertung)} aller DSD-Dateien,
     gehend: {(Ordner, Datei): Fahrzeuge der Richtung gehend} (die Segmente in gelesen dann mit dsd2csv.gehend_einordnen).
     Gibt ein JSON-faehiges dict zurueck (Zeiten als ISO-Text)."""
@@ -834,7 +869,7 @@ def rechnen(auswertung, gelesen, jetzt=None, gehend=None):
     vorlage, referenz, _ = uhr_belege.referenzen(profile)
     je_dateien = _dateien_je_geraet(auswertung)
     # erster Lauf ohne rekonstruierte Uhren: Montagetage als Anker der Rekonstruktion
-    geraete, _tage = _laeufe(je_dateien, gelesen, {}, jetzt)
+    geraete, _tage = _laeufe(je_dateien, gelesen, {}, jetzt, fotos=fotos)
     montage = {k["bis"].date() for x in geraete for k in x["kandidaten"] if k["stufe"] in ("umhaengen", "inbetriebnahme", "aktionstag")}
     segmente = collections.defaultdict(list)
     for g, dateien in je_dateien.items():
@@ -845,8 +880,9 @@ def rechnen(auswertung, gelesen, jetzt=None, gehend=None):
     rekon = uhr_rekonstruktion.rekonstruieren(segmente, vorlage, referenz, montage)
     entscheidungen = {(e["rel"], e["datei"], e["abschnitt"]): (dt.timedelta(seconds=e["delta_s"]), e["stufe"])
                       for e in rekon if e.get("stufe") in REKONSTRUIERT}
-    geraete, tage = _laeufe(je_dateien, gelesen, entscheidungen, jetzt, gehend)
+    geraete, tage = _laeufe(je_dateien, gelesen, entscheidungen, jetzt, gehend, fotos)
     return _json({"aktionstage": {d.isoformat(): g for d, g in sorted(tage.items())},
+                  "fotos": [w for x in geraete for w in x.get("fotos_wirkung") or []],
                   "geraete": [geraet_ausgabe(x, [e for e in rekon if e["geraet"] == x["geraet"]]) for x in geraete]})
 
 
@@ -870,7 +906,16 @@ def _json(x):
     return x
 
 
-def berechnen(auswertung, wurzel, cache=None):
+def fotos_laden(pfad=None):
+    """Fotos aus belege/fotos.json (leer ohne Datei)."""
+    pfad = pfad or os.path.join(HIER, "belege", "fotos.json")
+    if not os.path.exists(pfad):
+        return []
+    with open(pfad, encoding="utf-8") as fh:
+        return json.load(fh)["fotos"]
+
+
+def berechnen(auswertung, wurzel, cache=None, fotos_pfad=None):
     """rechnen() fuer alle DSD-Dateien unter wurzel, mit Zwischenspeicher (Ebene 'bewegungen', Schluessel aus Inhalt der Dateien, Geraeten
     und Tempolimits der Auswertung und Code; nicht aus dem Tag: Zeiten nach dem Tag der Rechnung sind Uhr-Muell und bleiben es). Gibt
     (Ergebnis, benutzte Eintraege des Zwischenspeichers) zurueck."""
@@ -885,6 +930,8 @@ def berechnen(auswertung, wurzel, cache=None):
             h.update(os.path.relpath(p, wurzel).encode("utf-8") + hashlib.sha256(fh.read()).digest())
     for r in auswertung["standorte"]:
         h.update(f'{r["standort"]}/{r["datei"]}|{r.get("geraet")}|{r.get("tempolimit_kmh")}'.encode("utf-8"))
+    fotos = fotos_laden(fotos_pfad)
+    h.update(json.dumps(fotos, sort_keys=True, ensure_ascii=False).encode("utf-8"))
     sp = zwischenspeicher.Zwischenspeicher(cache) if cache else None
     schl = None
     if sp:
@@ -895,7 +942,7 @@ def berechnen(auswertung, wurzel, cache=None):
             return erg, sp.benutzt
     gehend = {}
     gelesen = {(rel, f): (veh, segs) for rel, f, segs, veh, _hb in uhr_belege.sammle(wurzel, gehend)}
-    erg = rechnen(auswertung, gelesen, gehend=gehend)
+    erg = rechnen(auswertung, gelesen, gehend=gehend, fotos=fotos)
     if sp:
         sp.speichern("bewegungen", schl, erg)
     return erg, sp.benutzt if sp else set()

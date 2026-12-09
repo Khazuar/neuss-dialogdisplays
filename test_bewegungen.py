@@ -153,6 +153,74 @@ class Bewegungen(unittest.TestCase):
         self.assertEqual(len(s), 300)
 
 
+class FotoBelege(unittest.TestCase):
+    """Fotos der Verwaltung (belege/fotos.json) heben passende Luecken zum Umhaengen."""
+
+    @staticmethod
+    def luecke(von, bis, z, stufe="eingriff", **extra):
+        return dict({"art": "luecke", "von": dt.datetime.fromisoformat(von), "bis": dt.datetime.fromisoformat(bis), "z": z, "stufe": stufe}, **extra)
+
+    foto = {"datei": "foto-2026-08-13.jpg", "ordner": "120_Brücke", "aufnahme": "2026-08-13T10:00:00"}
+
+    def test_luecke_vor_dem_foto_wird_zum_umhaengen(self):
+        k = self.luecke("2026-08-13T08:50:03", "2026-08-13T09:34:07", 11.7)
+        w = B.foto_belege_anwenden([k], [self.foto])
+        self.assertEqual((k["stufe"], k["beleg"]), ("umhaengen", "foto-2026-08-13.jpg"))
+        self.assertEqual(w[0]["wirkung"], "hochgestuft")
+        self.assertEqual(B.konfidenz(k), "transportluecke")
+
+    def test_schwache_aenderung_braucht_nur_den_beleg_nicht_den_aktionstag(self):
+        k = self.luecke("2026-08-13T08:50:03", "2026-08-13T09:34:07", 3.0)
+        B.foto_belege_anwenden([k], [self.foto])
+        B.schwache_pruefen([{"kandidaten": [k]}], {})
+        self.assertEqual(k["stufe"], "umhaengen")
+        ohne = self.luecke("2026-08-13T08:50:03", "2026-08-13T09:34:07", 3.0, stufe="umhaengen")
+        B.schwache_pruefen([{"kandidaten": [ohne]}], {})
+        self.assertEqual(ohne["stufe"], "moeglich")
+
+    def test_was_nicht_passt_bleibt_wie_es_ist(self):
+        zu_frueh = self.luecke("2026-08-13T02:00:00", "2026-08-13T03:00:00", 11.0)       # mehr als 6 Stunden vor dem Foto
+        nach_foto = self.luecke("2026-08-13T10:30:00", "2026-08-13T11:00:00", 11.0)      # endet nach dem Foto
+        anderer_tag = self.luecke("2026-08-12T09:00:00", "2026-08-12T09:40:00", 11.0)
+        ohne_aenderung = self.luecke("2026-08-13T09:00:00", "2026-08-13T09:40:00", 1.0)
+        muster = self.luecke("2026-08-13T09:00:00", "2026-08-13T09:40:00", 11.0, wochenmuster=True)
+        kand = [zu_frueh, nach_foto, anderer_tag, ohne_aenderung, muster]
+        w = B.foto_belege_anwenden(kand, [self.foto])
+        self.assertEqual([k["stufe"] for k in kand], ["eingriff"] * 5)
+        self.assertEqual(w[0]["wirkung"], "keine_bewegung")
+
+    def test_trennende_luecke_wird_nur_bestaetigt(self):
+        k = self.luecke("2026-08-13T09:00:00", "2026-08-13T09:40:00", 9.0, stufe="umhaengen")
+        w = B.foto_belege_anwenden([k], [self.foto])
+        self.assertEqual((w[0]["wirkung"], k["stufe"]), ("passt", "umhaengen"))
+
+    def test_lange_pause_wird_zur_inbetriebnahme(self):
+        k = self.luecke("2026-08-10T09:00:00", "2026-08-13T09:00:00", 5.0, stufe="pause_gleicher_ort", art="pause", stunden=72.0)
+        k["von"] = k["von"].replace(day=13, hour=1)  # Pause endet am Tag des Fotos, begann am selben Tag (Test der Stufe)
+        k["stunden"] = 72.0
+        B.foto_belege_anwenden([k], [self.foto])
+        self.assertEqual(k["stufe"], "inbetriebnahme")
+
+    def test_fotos_des_repositories_passen_zu_den_dateien(self):
+        import os
+        for f in B.fotos_laden():
+            ordner = os.path.join(B.HIER, f["ordner"])
+            self.assertTrue(os.path.exists(os.path.join(ordner, f["datei"])), f)
+            dsd = [n for n in os.listdir(ordner) if n.lower().endswith(".dsd")]
+            geraete = {dsd2csv.parse(open(os.path.join(ordner, n), "rb").read())[0]["configuration_number"].strip() for n in dsd}
+            self.assertIn(f["geraet"], geraete, f)
+            self.assertEqual(f["datei"][5:15], f["aufnahme"][:10])  # Datum im Dateinamen = Aufnahmetag
+
+    def test_pause_die_am_fototag_endet_passt_auch_wenn_sie_frueher_begann(self):
+        k = self.luecke("2026-08-12T00:00:00", "2026-08-13T09:30:00", None, stufe="inbetriebnahme_ungeprueft", art="pause", stunden=33.5)
+        k["von"] = dt.datetime(2026, 7, 10, 8, 0)
+        w = B.foto_belege_anwenden([k], [self.foto])
+        self.assertEqual(w[0]["wirkung"], "passt")
+
+    def test_fotos_laden_ohne_datei(self):
+        self.assertEqual(B.fotos_laden("gibt-es-nicht.json"), [])
+
+
 class RichtungGehend(unittest.TestCase):
     """Zweite Spur des Gesamtstroms: erkannt wird in Richtung kommend, die Grenzen gelten fuer beide Richtungen."""
 

@@ -190,7 +190,7 @@ Die Fenster reichen höchstens 21 Tage weit und nicht über andere Montagen hinw
 
 | Stufe | Bedingung | trennt Aufenthalte |
 |---|---|---|
-| **umhaengen** | Lücke oder Pause bis 48 h mit z ≥ 8, oder z ≥ 4 an einem Aktionstag (±1 Tag) | ja |
+| **umhaengen** | Lücke oder Pause bis 48 h mit z ≥ 8, oder z ≥ 4 an einem Aktionstag (±1 Tag), oder mit Foto-Beleg und z ≥ 2,5 | ja |
 | **inbetriebnahme** | Pause über 48 h mit z ≥ 2,5; montiert spätestens beim ersten Fahrzeug danach | ja |
 | **inbetriebnahme_ungeprueft** | Pause über 48 h ohne Vergleich (zu wenige Werktage davor oder danach) | ja |
 | **aktionstag** | an einem Aktionstag ändert sich der Verkehr über den Tag (z ≥ 2,5), mit einer Lücke von mindestens 10 Minuten | ja |
@@ -208,6 +208,14 @@ Die Fenster reichen höchstens 21 Tage weit und nicht über andere Montagen hinw
 
   Ohne stimmige Probe fällt ein Aktionstag weg, und ein Umhängen wird zum Eingriff. Fällt ein Kandidat weg, ist er keine Grenze der
   Vergleichsfenster mehr, und die übrigen werden neu geprüft.
+- **Foto-Beleg** (`belege/fotos.json`, Fotos der Verwaltung mit Ort, Datum und Uhrzeit im Bild): Ein Foto belegt, dass das Gerät zur Aufnahmezeit
+  an diesem Standort hing und lief. Eine Lücke oder Pause am selben Tag, die höchstens 15 Minuten nach der Aufnahme und höchstens 6 Stunden davor
+  endet und nach der sich der Verkehr ändert (z ≥ 2,5), ist dann ein **Umhängen** (Pause über 48 h: Inbetriebnahme), ohne Tagesprobe und ohne
+  Aktionstag; `bewegungen.csv` nennt das Foto in `beleg`. Ein Beweis geht der Erkennung vor: Die Bewegung trennt die Aufenthalte, bevor die
+  Bruchsuche läuft, die Ferientage ausnimmt und einen Wechsel mitten in den Ferien erst am ersten Schultag sähe (Brücke, 13.08.2026: Lücke
+  08:50–09:34, Foto 10:00; ohne Foto fand die Bruchsuche den Wechsel erst am 02.09.). Das Foto sagt nur, wo das Gerät nach der Lücke hing; wo es vorher
+  hing, folgt aus der Zuordnung der Messungen. Passt keine Lücke, steht das Foto als `keine_bewegung` im Ergebnis (widerspricht der Erkennung
+  nicht, belegt aber kein Umhängen); widersprechen sich zwei Fotos, ist das ein Fall für die Hand.
 
 ### Brüche in den Aufenthalten und ihre Verfeinerung
 

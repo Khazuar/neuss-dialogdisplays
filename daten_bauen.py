@@ -152,12 +152,12 @@ def einsaetze_schreiben(ziel, einsaetze, auswertung, w_k):
     # alle Bewegungen der Geraete (bewegungen.py), auch die, die nichts trennen (Eingriff, Pause am selben Ort, moeglich)
     fh_w, w_w = _schreiber(os.path.join(ziel, "bewegungen.csv"), [
         "geraet", "stufe", "art", "von", "bis", "z", "fahrzeuge_je_stunde_vorher", "fahrzeuge_je_stunde_nachher", "tempo_diff_kmh", "tvd",
-        "wechsel_im_tagesverlauf", "aktionstag_mit", "gehend_in_luecke"])
+        "wechsel_im_tagesverlauf", "beleg", "aktionstag_mit", "gehend_in_luecke"])
     for g in einsaetze.get("geraete", []):
         for k in g["bewegungen"]:
             fz = k.get("fz_h") or [None, None]
             w_w.writerow([g["geraet"], k["stufe"], k["art"], k["von"], k["bis"], _zelle(k.get("z")), _zelle(fz[0]), _zelle(fz[1]),
-                          _zelle(k.get("tempo_diff")), _zelle(k.get("tvd")), k.get("tagesprobe") or "", " ".join(k.get("mit") or []),
+                          _zelle(k.get("tempo_diff")), _zelle(k.get("tvd")), k.get("tagesprobe") or "", k.get("beleg") or "", " ".join(k.get("mit") or []),
                           _zelle(k.get("gehend_in_luecke"))])
     fh_w.close()
     einschwingen_schreiben(ziel, einsaetze)
