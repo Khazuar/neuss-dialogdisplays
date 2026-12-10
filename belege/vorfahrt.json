@@ -1,0 +1,33 @@
+{
+ "hinweis": "Vorfahrtregelung an Kreuzungen und Einmündungen nahe den Displays, wo OpenStreetMap kein Schild nennt. Angaben aus Ortskenntnis, nicht aus OpenStreetMap; Stand ist der Tag der Angabe, nicht die Messzeit. Schlüssel: Standortordner; 'quer' ist der Name der Querstraße wie in belege/osm-umfeld.json.",
+ "regeln": {
+  "stopp": "Stoppschild (Zeichen 206) an der Querstraße 'wartet'",
+  "vorfahrt_gewaehren": "Vorfahrt gewähren (Zeichen 205) an der Querstraße 'wartet'",
+  "rechts_vor_links": "kein Schild, es gilt rechts vor links (§ 8 StVO), auch für die Messstraße"
+ },
+ "standorte": {
+  "120_Brücke": [
+   {"quer": "Zum Zörr", "regel": "rechts_vor_links",
+    "quelle": {"typ": "ortskenntnis", "datum": "2026-12-10", "angabe": "Betreiber dieses Repositories"}},
+   {"quer": "Benzstraße", "regel": "rechts_vor_links",
+    "quelle": {"typ": "ortskenntnis", "datum": "2026-12-10", "angabe": "Betreiber dieses Repositories"}}
+  ],
+  "122_Lüttenglehner Straße": [
+   {"quer": "Schwalbenweg", "regel": "vorfahrt_gewaehren", "wartet": "Schwalbenweg",
+    "quelle": {"typ": "ortskenntnis", "datum": "2026-12-10", "angabe": "Betreiber dieses Repositories"}}
+  ],
+  "123_Nievenheimer Straße": [
+   {"quer": "Thomas-Mann-Straße", "regel": "vorfahrt_gewaehren", "wartet": "Thomas-Mann-Straße",
+    "quelle": {"typ": "ortskenntnis", "datum": "2026-12-10", "angabe": "Betreiber dieses Repositories"}}
+  ],
+  "124_Nixhütter Weg": [
+   {"quer": "Magnolienweg", "regel": "vorfahrt_gewaehren", "wartet": "Magnolienweg",
+    "quelle": {"typ": "ortskenntnis", "datum": "2026-12-10", "angabe": "Betreiber dieses Repositories"}}
+  ],
+  "126_Neuenberger Straße": [
+   {"quer": "Ueckerather Straße", "regel": "stopp", "wartet": "Ueckerather Straße",
+    "bemerkung": "Gegenüber mündet nur ein kurzer Stichweg über einen Bordstein; wer von dort kommt, muss ebenfalls Vorfahrt gewähren (§ 10 StVO).",
+    "quelle": {"typ": "ortskenntnis", "datum": "2026-12-10", "angabe": "Betreiber dieses Repositories"}}
+  ]
+ }
+}

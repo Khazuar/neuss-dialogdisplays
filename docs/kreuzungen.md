@@ -212,6 +212,12 @@ oft auf Anforderung; einen festen Takt erzeugen sie selten). Sind alle Signale e
 eingetragen (`traffic_signals=pedestrian_crossing`), steht das dabei. Ist die Lage eines Standorts ungenauer als
 ±100 m, steht dort keine Liste, weil Entfernungen dann nichts aussagen.
 
+Wo OpenStreetMap kein Schild nennt, die Regelung aber aus Ortskenntnis bekannt ist, steht sie in `belege/vorfahrt.json`: je Standortordner
+die Querstraße (Name wie in `belege/osm-umfeld.json`), die Regel (`stopp`, `vorfahrt_gewaehren` mit der wartenden Straße, oder
+`rechts_vor_links`) und die Quelle mit dem Tag der Angabe. Die Spalte „Wartepflicht“ zeigt diese Angaben mit dem Vermerk „Ortskenntnis“. Ihr
+Stand ist der Tag der Angabe, nicht die Messzeit. Bei rechts vor links muss auch der Verkehr der Messstraße warten; G ist dort kein
+ungehinderter Strom. `test_seiten.py` prüft, dass jeder Eintrag eine Kreuzung aus `belege/osm-umfeld.json` nennt.
+
 ## Verkehrstaktung
 
 Viele Ampeln in Neuss fahren feste Signalprogramme mit ganzzahligem Umlauf (oft 85 s oder 95 s), ausgerichtet nach der Tageszeit:

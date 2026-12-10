@@ -12,6 +12,7 @@ import seiten_bauen as s
 
 s.ampeltakt_eintraege = lambda *a: {}  # Tests unabhaengig von einer ampeltakt.json (Verkehrstaktung: test_taktung)
 s.umfeld_eintraege = lambda *a: {}     # und von belege/osm-umfeld.json (test_umfeld)
+s.vorfahrt_eintraege = lambda *a: {}   # und von belege/vorfahrt.json (test_umfeld_vorfahrt_aus_ortskenntnis)
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 
@@ -793,6 +794,38 @@ class RichtungGehend(unittest.TestCase):
         self.assertIn("<td>Fußgängerampel ohne Kreuzung</td><td class=\"num\">40 m</td><td>ja</td>", h)
         u["D"]["kreuzungen"] = []
         self.assertNotIn("Keine Kreuzung", s.umfeld_html("D", u))
+
+    def test_umfeld_vorfahrt_aus_ortskenntnis(self):
+        """belege/vorfahrt.json ergänzt die Spalte Wartepflicht, mit Vermerk; ein Schild aus OSM steht nicht doppelt da."""
+        u = {"A": {"standort": "A", "unsicherheit_m": 10, "radius_m": 150, "messstrasse_gefunden": True,
+                   "kreuzungen": [{"quer": ["Q"], "form": "T", "entfernung_m": 46, "ampel": [], "wartepflicht": []},
+                                  {"quer": ["R"], "form": "T", "entfernung_m": 80, "ampel": [], "wartepflicht": []},
+                                  {"quer": ["W"], "form": "T", "entfernung_m": 90, "ampel": [], "wartepflicht": ["W"]},
+                                  {"quer": ["X"], "form": "T", "entfernung_m": 99, "ampel": [], "wartepflicht": []}]}}
+        vf = {"A": [{"quer": "Q", "regel": "stopp", "wartet": "Q"}, {"quer": "R", "regel": "rechts_vor_links"},
+                    {"quer": "W", "regel": "vorfahrt_gewaehren", "wartet": "W"}]}
+        h = s.umfeld_html("A", u, vf)
+        self.assertIn("<td>nein</td><td>Q (Stopp, Ortskenntnis)</td>", h)
+        self.assertIn("<td>rechts vor links (Ortskenntnis)</td>", h)
+        self.assertIn("<td>W (Vorfahrt gewähren, Ortskenntnis)</td>", h)
+        self.assertIn("<td>Einmündung X</td><td class=\"num\">99 m</td><td>nein</td><td>–</td>", h)
+        self.assertIn("belege/vorfahrt.json", h)
+        self.assertNotIn("belege/vorfahrt.json", s.umfeld_html("A", u, {}))
+
+    def test_vorfahrt_belege_passen_zum_umfeld(self):
+        """Jeder Eintrag in belege/vorfahrt.json nennt eine Kreuzung aus belege/osm-umfeld.json, eine bekannte Regel und eine Quelle."""
+        with open(s.VORFAHRT_BELEGE, encoding="utf-8") as fh:
+            vf = json.load(fh)
+        with open(s.UMFELD_BELEGE, encoding="utf-8") as fh:
+            umfeld = {x["standort"]: x for x in json.load(fh)["standorte"]}
+        for ordner, liste in vf["standorte"].items():
+            self.assertIn(ordner, umfeld, ordner)
+            quer = {q for k in umfeld[ordner].get("kreuzungen") or () for q in k["quer"]}
+            for v in liste:
+                self.assertIn(v["quer"], quer, (ordner, v["quer"]))
+                self.assertIn(v["regel"], vf["regeln"], (ordner, v))
+                self.assertEqual(v["regel"] == "rechts_vor_links", "wartet" not in v, (ordner, v))
+                self.assertTrue(v["quelle"].get("typ") and v["quelle"].get("datum"), (ordner, v))
 
     def test_ampel_optionen_nur_mit_daten(self):
         voll = {"tage": {"0|8": 0.5}, "z": {"0|8": [40, 1]}, "r": {}}

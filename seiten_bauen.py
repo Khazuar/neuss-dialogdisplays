@@ -1250,9 +1250,40 @@ def umfeld_eintraege(pfad=UMFELD_BELEGE):
         return {x["standort"]: x for x in json.load(fh)["standorte"]}
 
 
-def umfeld_html(rel, umfeld=None):
-    """Kreuzungen und Einmündungen der Messstraße in der Nähe des geschätzten Standorts, mit Ampel und Wartepflicht laut OpenStreetMap."""
+VORFAHRT_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "vorfahrt.json")
+VORFAHRT_TEXT = {"stopp": "Stopp", "vorfahrt_gewaehren": "Vorfahrt gewähren"}
+
+
+@functools.lru_cache(maxsize=None)
+def vorfahrt_eintraege(pfad=VORFAHRT_BELEGE):
+    """Vorfahrtregelung aus Ortskenntnis (belege/vorfahrt.json) nach Ordner; {} ohne Datei."""
+    if not os.path.exists(pfad):
+        return {}
+    with open(pfad, encoding="utf-8") as fh:
+        return json.load(fh)["standorte"]
+
+
+def wartepflicht_text(k, vorfahrt):
+    """Spalte Wartepflicht: Schilder laut OpenStreetMap, dazu Angaben aus Ortskenntnis zu dieser Kreuzung. (Text, aus Ortskenntnis?)"""
+    teile = list(k.get("wartepflicht") or ())
+    eigen = False
+    for v in vorfahrt:
+        if v["quer"] not in k["quer"]:
+            continue
+        eigen = True
+        if v["regel"] == "rechts_vor_links":
+            teile.append("rechts vor links (Ortskenntnis)")
+        else:
+            teile = [t for t in teile if t != v["wartet"]]
+            teile.append(f'{v["wartet"]} ({VORFAHRT_TEXT[v["regel"]]}, Ortskenntnis)')
+    return ", ".join(teile) or "–", eigen
+
+
+def umfeld_html(rel, umfeld=None, vorfahrt=None):
+    """Kreuzungen und Einmündungen der Messstraße in der Nähe des geschätzten Standorts, mit Ampel und Wartepflicht laut OpenStreetMap
+    (Wartepflicht ergänzt um Angaben aus Ortskenntnis, belege/vorfahrt.json)."""
     x = (umfeld if umfeld is not None else umfeld_eintraege()).get(rel)
+    vf = (vorfahrt if vorfahrt is not None else vorfahrt_eintraege()).get(rel) or []
     if not x:
         return ""
     kopf = "<h4>Kreuzungen und Einmündungen in der Nähe</h4>"
@@ -1271,16 +1302,21 @@ def umfeld_html(rel, umfeld=None):
     if not x.get("kreuzungen") and not x.get("ampeln_ohne_kreuzung"):
         return kopf + f'<p>Keine Kreuzung oder Einmündung der Messstraße bis {ganz(x["radius_m"])} m.</p>' + fuss
     zeilen = []
+    mit_ortskenntnis = False
     for k in x["kreuzungen"]:
         name = f'{FORM_TEXT.get(k.get("form"), "Kreuzung")} {", ".join(k["quer"])}'
         if k.get("abknickend"):
             name += f' (die Messstraße knickt ab, geradeaus {k["abknickend"]["geradeaus"]})'
         ampel = ("ja (in OpenStreetMap als Fußgängerampel)" if k.get("fussgaengerampel") else "ja") if k.get("ampel") else             "nur über die Querstraße" if k.get("ampel_quer") else "nein"
-        warte = ", ".join(k.get("wartepflicht") or ()) or "–"
+        warte, eigen = wartepflicht_text(k, vf)
+        mit_ortskenntnis |= eigen
         zeilen.append(f'<tr><td>{e(name)}</td><td class="num">{ganz(k["entfernung_m"])} m</td><td>{e(ampel)}</td><td>{e(warte)}</td></tr>')
     for a in x.get("ampeln_ohne_kreuzung") or ():
         art = "Fußgängerampel" if a.get("fussgaenger") else "Ampel"
         zeilen.append(f'<tr><td>{art} ohne Kreuzung</td><td class="num">{ganz(a["entfernung_m"])} m</td><td>ja</td><td>–</td></tr>')
+    if mit_ortskenntnis:
+        fuss += (f'<p class="muted">„Ortskenntnis“: Vorfahrtregelung, die OpenStreetMap nicht nennt, aus Ortskenntnis angegeben, Stand am Tag der '
+                 f'Angabe (<a href="{REPO}/blob/main/belege/vorfahrt.json">belege/vorfahrt.json</a>).</p>')
     return (kopf + '<table><thead><tr><th>Kreuzung</th><th>Entfernung</th><th>Ampel</th><th>Wartepflicht</th></tr></thead><tbody>' +
             "".join(zeilen) + "</tbody></table>" + fuss)
 
