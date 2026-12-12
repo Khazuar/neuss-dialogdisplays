@@ -8,15 +8,21 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "38_Konrad-Adenauer-Ring (Görresschule)"
 standort:
-  breite: 51.193378
-  laenge: 6.670394
-  utm32_ost: 337222
-  utm32_nord: 5673909
-  unsicherheit_m: 30
-  methode: "adresse"
+  breite: 51.192619
+  laenge: 6.669648
+  utm32_ost: 337168
+  utm32_nord: 5673826
+  unsicherheit_m: 10
+  methode: "punkt"
   sicherheit: "manuell korrigiert"
   strasse: "Konrad-Adenauer-Ring"
-  beschreibung: "Hausnummer 67 im Verzeichnis"
+  beschreibung: "Mast, nach einem Foto des Displays im Betrieb"
+  ausrichtung:
+    blick_himmelsrichtung: "S"
+    blick_grad: 170
+    verkehr_grad: 350
+    unsicherheit_grad: 27
+    grundlage: "Straßenachse"
   verkehr:
     - osm: "osm-38-konrad-adenauer-ring-goerresschule-verkehr"
       quelle:
@@ -31,17 +37,18 @@ standort:
         name: "38_Konrad-Adenauer-Ring (Görresschule)"
       ort: "Mitte der Straße (60 Hausnummern)"
       radius_m: 793
-      abstand_zum_ergebnis_m: 505
+      abstand_zum_ergebnis_m: 426
       verwendet: false
       widerspricht: false
-    - art: "adresse"
-      text: "Görresschule, Konrad-Adenauer-Ring 67, 41464 Neuss"
+    - art: "punkt"
+      text: "Mast bei 51,192619, 6,669648 vor der Görresschule, vor der Fußgängerbrücke über den Konrad-Adenauer-Ring, Blick nach Süden"
       stufe: "manuell"
       quelle:
         typ: "manuell"
-        angabe: "Betreiber dieses Repositories, 2026-10-12; der Ordnername nennt die Görresschule, die Anschrift stammt nicht aus den Unterlagen der Verwaltung"
-      ort: "Hausnummer 67 im Verzeichnis"
-      radius_m: 30
+        dokument: "https://www.sascha-karbowiak.de/2023/07/11/mehr-verkehrssicherheit-dialog-display-vor-goerresschule/"
+        angabe: "Betreiber dieses Repositories, 2026-12-13, nach dem Foto im Beitrag „Mehr Verkehrssicherheit: Dialog-Display vor Görresschule“ vom 11.07.2023 (das Foto ist hier nicht wiedergegeben); ersetzt die Schätzung über die Anschrift der Schule (Konrad-Adenauer-Ring 67, 2026-10-12)"
+      ort: "Mast, nach einem Foto des Displays im Betrieb"
+      radius_m: 10
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false
