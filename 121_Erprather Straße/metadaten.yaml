@@ -41,7 +41,7 @@ standort:
       quelle:
         typ: "manuell"
         foto: "121_Erprather Straße/foto-2026-08-12.jpg"
-        angabe: "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen; gilt für den Einsatz, in den das Foto fällt"
+        angabe: "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen (liegt dem Betreiber vor, nicht veröffentlicht); gilt für den Einsatz, in den das Foto fällt"
       ort: "Mast des Displays (Foto der Verwaltung vom 12.08.2026)"
       radius_m: 10
       abstand_zum_ergebnis_m: 0

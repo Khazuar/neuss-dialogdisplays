@@ -45,7 +45,7 @@ standort:
       quelle:
         typ: "manuell"
         foto: "119_Dreikönigenstraße/foto-2026-08-13.jpg"
-        angabe: "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen (angegeben als 51°11'22.2\"N 6°41'18.0\"E); gilt für den Einsatz, in den das Foto fällt"
+        angabe: "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen (liegt dem Betreiber vor, nicht veröffentlicht) (angegeben als 51°11'22.2\"N 6°41'18.0\"E); gilt für den Einsatz, in den das Foto fällt"
       ort: "Mast des Displays (Foto der Verwaltung vom 13.08.2026)"
       radius_m: 10
       abstand_zum_ergebnis_m: 0
