@@ -1,7 +1,7 @@
 {
  "lizenz": "© OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright). Diese Datei ist eine aus OpenStreetMap abgeleitete Datenbank und steht unter der ODbL, nicht unter der Lizenz der übrigen Daten.",
  "erzeugt_von": "tools/osm_umfeld.py",
- "erzeugt": "2026-12-08",
+ "erzeugt": "2026-12-13",
  "hinweis": "Kreuzungen und Einmündungen der Messstraße bis 150 m vom geschätzten Standort, Stand von OpenStreetMap je Ordner unter stand_osm; nur Ordner mit Lage bis ±100 m. Angaben aus OpenStreetMap, keine Beobachtung vor Ort.",
  "standorte": [
   {
@@ -5051,10 +5051,10 @@
    "standort": "38_Konrad-Adenauer-Ring (Görresschule)",
    "strasse": "Konrad-Adenauer-Ring",
    "punkt": [
-    51.193378,
-    6.670394
+    51.192619,
+    6.669648
    ],
-   "unsicherheit_m": 30,
+   "unsicherheit_m": 10,
    "radius_m": 150,
    "messzeit": [
     "2023-05-11",
@@ -5068,8 +5068,8 @@
       "Pastor-Bredo-Straße"
      ],
      "form": "T",
-     "entfernung_m": 60,
-     "peilung_grad": 255,
+     "entfernung_m": 69,
+     "peilung_grad": 355,
      "winkel_grad": 87,
      "knoten": [
       330719050
