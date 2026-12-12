@@ -1053,8 +1053,8 @@ def auswerten(auswertung, metadaten, wurzel=HIER, ereignisse_pfad=None, verwaltu
                     zellen[s["id"]]["gehend"] = r["zellen"]
     einschwingen_und_art(out["einsaetze"], aggregate, bew["geraete"])
     einschwingen_gehend(out["einsaetze"], aggregate_r)
-    if cache:  # nicht mehr benutzte Einsaetze, Bewegungen und Verhaltensgruppen entfernen (die Ebenen je Datei raeumt dsd2csv.py auf)
-        zwischenspeicher.Zwischenspeicher(cache).aufraeumen(benutzt, ("datei", "datei-ohne-numpy"))
+    if cache:  # nicht mehr benutzte Einsaetze, Bewegungen und Verhaltensgruppen entfernen (Ebenen je Datei: dsd2csv.py, Takt: ampelphasen.py)
+        zwischenspeicher.Zwischenspeicher(cache).aufraeumen(benutzt, ("datei", "datei-ohne-numpy", "ampeltakt"))
     return out, zellen, aggregate, aggregate_r
 
 

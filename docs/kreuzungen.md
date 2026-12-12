@@ -219,7 +219,9 @@ Gerechnet in Sekunden ab Mitternacht modulo Umlauf, kommt der Pulk jeden Tag zur
 Abschnitt einer eigenen Auswertung, Tagestyp und Stunde diesen Umlauf (Programmplan), bestimmt je Tag die Phase aus diesem und den
 benachbarten Tagen (die Geräteuhr hat einen Gang von einigen Sekunden je Tag, [uhr-bewertung.md](uhr-bewertung.md)) und zählt die Fahrzeuge
 je Richtung nach Lage im Umlauf und Tempo (Phasenbild, Reiter „Verkehrstaktung“). Ein Takt sagt nicht, woher er kommt: Er kann von einer
-Ampel in der Nähe stammen oder von einer weiter entfernten, deren Pulks bis zum Display zusammenbleiben.
+Ampel in der Nähe stammen oder von einer weiter entfernten, deren Pulks bis zum Display zusammenbleiben. Der Takt wird bei jedem Bau der
+Seite für alle eigenen Auswertungen gesucht (`ampelphasen.py`, Ergebnis in `ampeltakt.json` der Seite); neu gerechnet wird ein Abschnitt,
+wenn sich seine Fahrzeuge, seine Dateien, sein Tempolimit oder `tools/verhalten/ampeltakt.py` geändert haben.
 
 **Je Richtung.** Der Programmplan nimmt je Stunde den Umlauf der Richtung mit dem stärksten Takt; die Phase je Tag kommt aus dieser
 Bezugsrichtung. Ob die andere Richtung den Takt selbst zeigt, sagt das Taktmaß Z je Richtung (Median über die Tage in den Programmstunden;

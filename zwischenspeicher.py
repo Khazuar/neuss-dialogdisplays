@@ -3,7 +3,7 @@
 
 Jede Ebene hat Schluessel aus dem Inhalt ihrer Eingaben und dem Hash des Skripts, das sie berechnet. Aendert sich nichts davon,
 wird das gespeicherte Ergebnis wiederverwendet. Ebenen: "datei" bzw. "datei-ohne-numpy" (alles zu einer DSD-Datei),
-"verhalten" und "vorlagen" (Verhaltensgruppen je Abschnitt, verhalten.py). Der Ordner liegt nicht im Repository (GitHub Actions haelt ihn
+"verhalten" und "vorlagen" (Verhaltensgruppen je Abschnitt, verhalten.py), "ampeltakt" (Takt je Abschnitt, ampelphasen.py). Der Ordner liegt nicht im Repository (GitHub Actions haelt ihn
 zwischen den Laeufen vor). Nach einem vollstaendigen Lauf raeumt aufraeumen() alles weg, was nicht benutzt wurde.
 """
 import hashlib
@@ -53,12 +53,13 @@ class Zwischenspeicher:
         os.replace(tmp, pfad)
         self.benutzt.add((ebene, schluessel))
 
-    def aufraeumen(self, benutzt, schonen=()):
-        """Entfernt alle Eintraege, die nicht in 'benutzt' stehen, ausser in den Ebenen 'schonen'. Gibt die Zahl der entfernten zurueck."""
+    def aufraeumen(self, benutzt, schonen=(), nur=None):
+        """Entfernt alle Eintraege, die nicht in 'benutzt' stehen, ausser in den Ebenen 'schonen'; mit 'nur' nur in diesen Ebenen. Gibt die
+        Zahl der entfernten zurueck."""
         weg = 0
         for ebene in sorted(os.listdir(self.ordner)) if os.path.isdir(self.ordner) else []:
             pfad = os.path.join(self.ordner, ebene)
-            if not os.path.isdir(pfad) or ebene in schonen:
+            if not os.path.isdir(pfad) or ebene in schonen or (nur is not None and ebene not in nur):
                 continue
             for f in os.listdir(pfad):
                 if f.endswith(".json") and (ebene, f[:-5]) not in benutzt:

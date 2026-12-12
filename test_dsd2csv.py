@@ -415,6 +415,17 @@ class Zwischenspeicher(unittest.TestCase):
             self.assertIsNone(sp.holen("verhalten", "c"))
             self.assertEqual(sp.aufraeumen(set()), 1)
 
+    def test_aufraeumen_nur_eine_ebene(self):
+        with tempfile.TemporaryDirectory() as t:
+            sp = zwischenspeicher.Zwischenspeicher(t)
+            sp.speichern("ampeltakt", "a", {"x": 1})
+            sp.speichern("ampeltakt", "b", {"x": 2})
+            sp.speichern("einsatz", "c", {"x": 3})
+            self.assertEqual(sp.aufraeumen({("ampeltakt", "a")}, nur=("ampeltakt",)), 1)  # "einsatz" bleibt, obwohl nicht benutzt
+            self.assertIsNotNone(sp.holen("ampeltakt", "a"))
+            self.assertIsNone(sp.holen("ampeltakt", "b"))
+            self.assertIsNotNone(sp.holen("einsatz", "c"))
+
 
 if __name__ == "__main__":
     unittest.main()

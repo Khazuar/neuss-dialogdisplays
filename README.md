@@ -53,7 +53,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `tools/osm_umfeld.py` – Kreuzungen und Einmündungen bis 150 m um jedes genau genug bekannte Display, Stand OpenStreetMap zur Messzeit
   (`belege/osm-umfeld.json`, ODbL; Abschnitt „Lage“ der Detailseite)
 - `tools/verhalten/ampeltakt.py` – Ampeltakt fester Signalprogramme je Abschnitt (Programmplan, Phase je Tag, Phasenbild, Zeitfenster) und
-  Gang der Geräteuhr je Datei (`belege/ampeltakt.json`; Reiter „Verkehrstaktung“)
+  Gang der Geräteuhr je Datei (`ampeltakt.json` der Seite, gerechnet von `ampelphasen.py`; Reiter „Verkehrstaktung“)
 - `tools/verhalten/takt.py` – zeitliche Muster auf die Sekunde je Abschnitt: Ampeltakt und wie langsame Werte zum schnellen Verkehr liegen
   (`docs/kreuzungen.md`, Abschnitt „Zeitliche Muster“)
 - `tools/ort_hausnummer.py` – bildet Ortsangaben ohne Hausnummer („Höhe Kita“, „Ortseinfahrt“) über OpenStreetMap auf die Hausnummern der
@@ -84,7 +84,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `kalender.py` – Schulferien und Feiertage in NRW
 - `verhalten.py` – Verhaltensgruppen je Abschnitt (Modell, Placebo, Stadt-Vorlagen; braucht numpy, rechnet jeden Abschnitt einzeln mit Zwischenspeicher);
   `einsaetze.py` – ordnet die Brüche zu und bildet die eigenen und städtischen Auswertungen (`einsaetze.json`, `brueche.html`);
-  `ampelphasen.py` – Zeitscheiben nach dem Ampeltakt für die Auswahl „Ampelphase“ (`belege/ampeltakt.json`, `belege/osm-umfeld.json`);
+  `ampelphasen.py` – rechnet den Ampeltakt je Abschnitt (`ampeltakt.json`, mit Zwischenspeicher je Abschnitt) und daraus die Zeitscheiben für die Auswahl „Ampelphase“ (`belege/osm-umfeld.json`);
   `stadtgruppen.py` – fasst sie zu Gruppen je Standort (MS) und der Stadt (S) zusammen, vergibt Namen aus dem Register und schreibt `verhaltensgruppen.json`
 - `tools/verhalten/` – Forschungsskripte der Verhaltensanalyse (brauchen numpy, nicht Teil der Auswertung)
 - `bruch.py` – erkennt Brüche in der Reihe einer Datei (Verhalten des Verkehrs ändert sich dauerhaft) und zerlegt sie in Abschnitte mit Begründung und Wahrscheinlichkeit; `dsd2csv.py` wertet jeden Abschnitt einzeln aus (YAML-Block `abschnitte`)

@@ -18,8 +18,12 @@ diesen Takt zeigt, wandert seine Phase von Tag zu Tag nur um den Gang der Gerät
 
 Zeiten sind Ortszeit der Pipeline (uhr_belege.sammle, bewegungen.strom mit rekonstruierten Uhren), Abschnitte aus einsaetze.bilden.
 
-  NUMPY_PFAD=... python3 -I tools/verhalten/ampeltakt.py --auswertung _vorschau/auswertung.json [--cache ZWISCHENSPEICHER]
-      [--json belege/ampeltakt.json] [--nur ID-TEIL]
+In der Pipeline rechnet ampelphasen.py den Takt (abschnitte_rechnen) und schreibt ampeltakt.json neben die auswertung.json; der
+Zwischenspeicher (Ebene "ampeltakt") hält das Ergebnis je Abschnitt, mit Schlüssel aus seinen Fahrzeugen, Dateien, Tempolimit und diesem
+Skript. Für sich allein, etwa für einzelne Auswertungen:
+
+  NUMPY_PFAD=... python3 -I tools/verhalten/ampeltakt.py --auswertung _vorschau/auswertung.json --json AUSGABE.json
+      [--cache ZWISCHENSPEICHER] [--nur ID-TEIL[,ID-TEIL...]]
 """
 import argparse
 import collections
@@ -401,14 +405,90 @@ def geraete_stroeme(auswertung, wurzel, bew):
     return out
 
 
+CODE = None
+
+
+def code():
+    """Hash dieses Skripts: Ändert sich das Verfahren, rechnet der Zwischenspeicher jeden Abschnitt neu."""
+    global CODE
+    if CODE is None:
+        import zwischenspeicher
+        CODE = zwischenspeicher.code_hash(os.path.abspath(__file__))
+    return CODE
+
+
+def cache_schluessel(b, dateien, datei_start, limit):
+    """Schlüssel eines Abschnitts aus seinen Eingaben: Fahrzeuge (Sekunden, v, Datei, Richtung), Name und erster Eintrag der beteiligten
+    Dateien, Tempolimit und Code. Gleicher Schlüssel, gleiches Ergebnis."""
+    import zwischenspeicher
+    idx = sorted(int(i) for i in np.unique(b[:, 2]))
+    zusatz = [(dateien[i], datei_start[i]) for i in idx]
+    return zwischenspeicher.inhalts_hash(np.ascontiguousarray(b, dtype=float).tobytes(), zusatz, limit, code())
+
+
+def abschnitte_rechnen(einsaetze, stroeme, cache=None, nur=None, ausgabe=sys.stderr):
+    """Takt je Abschnitt aller eigenen Auswertungen einsaetze (einsaetze.json oder einsaetze.bilden) aus den Strömen (geraete_stroeme).
+    Mit cache (Ordner) kommen Abschnitte mit unveränderten Eingaben aus der Ebene "ampeltakt" des Zwischenspeichers, auch solche ohne
+    Takt. Gibt (Abschnitte mit Takt, benutzte Einträge des Zwischenspeichers, Zahl gerechnet, Zahl aus dem Zwischenspeicher) zurück."""
+    import zwischenspeicher
+    sp = zwischenspeicher.Zwischenspeicher(cache) if cache else None
+    abschnitte, gerechnet, gespeichert = [], 0, 0
+    for e in einsaetze:
+        if nur and not nur(e["id"]):
+            continue
+        if e["geraet"] not in stroeme:
+            continue
+        arr, dateien, start = stroeme[e["geraet"]]
+        for ab in e["abschnitte"]:
+            von, bis = sekunden(dt.datetime.fromisoformat(ab["von"])), sekunden(dt.datetime.fromisoformat(ab["bis"]))
+            b = arr[(arr[:, 0] >= von) & (arr[:, 0] < bis)]
+            if len(b) < 1000:
+                continue
+            x = None
+            if sp:
+                schl = cache_schluessel(b, dateien, start, e["limit"])
+                x = sp.holen("ampeltakt", schl)
+            if x is None:
+                x = json.loads(json.dumps(abschnitt_auswerten(b, dateien, start, e["limit"])))
+                gerechnet += 1
+                if sp:
+                    sp.speichern("ampeltakt", schl, x)
+            else:
+                gespeichert += 1
+            if not x.get("umlauf_s"):
+                continue
+            x = dict({"eigen_id": e["id"], "abschnitt": ab["nr"], "geraet": e["geraet"], "limit": e["limit"], "von": ab["von"], "bis": ab["bis"]}, **x)
+            abschnitte.append(x)
+            print("%s|%d  Umlauf %d s (%s), Gang: %s" % (e["id"], ab["nr"], x["umlauf_s"], x["richtung"],
+                  ", ".join("%+.2f" % g["gang_s_je_tag"] for g in x["gang"])), file=ausgabe)
+    return abschnitte, (sp.benutzt if sp else set()), gerechnet, gespeichert
+
+
+def ergebnis(abschnitte):
+    """Inhalt von ampeltakt.json."""
+    return {"erzeugt_von": "tools/verhalten/ampeltakt.py",
+            "hinweis": "Eigene Berechnung, nicht amtlich. Takt fester Ampelprogramme je Abschnitt einer eigenen Auswertung (Programmplan, Phase je "
+                       "Tag, Phasenbild, Zeitfenster des schnellen Verkehrs) und Gang der Geräteuhr; Zeiten in Ortszeit.",
+            "verfahren": {"umlaeufe_s": list(UMLAEUFE), "stunden": list(STUNDEN), "schnell_ab_kmh": SCHNELL,
+                          "treffer": "Z > %g * Median + %g, mindestens %d Tage" % (TREFFER_FAKTOR, TREFFER_PLUS, MIN_TAGE),
+                          "min_treffer": MIN_TREFFER, "min_gang_tage": MIN_GANG_TAGE, "min_sprung_tage": MIN_SPRUNG_TAGE},
+            "abschnitte": abschnitte}
+
+
+def schreiben(pfad, erg):
+    with open(pfad, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(erg, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--auswertung", required=True)
     ap.add_argument("--metadaten", default=os.path.join(HIER, "belege", "metadaten.json"))
     ap.add_argument("--daten", default=HIER)
     ap.add_argument("--cache")
-    ap.add_argument("--json", default=os.path.join(HIER, "belege", "ampeltakt.json"))
-    ap.add_argument("--nur", help="nur eigene Auswertungen, deren ID dies enthält")
+    ap.add_argument("--json", required=True, help="Ausgabe, z. B. _vorschau/ampeltakt.json")
+    ap.add_argument("--nur", help="nur eigene Auswertungen, deren ID dies enthält (mehrere durch Komma getrennt)")
     a = ap.parse_args()
     import bewegungen
     import einsaetze
@@ -422,36 +502,12 @@ def main():
     out, _teile, _m = einsaetze.bilden(auswertung, metadaten, bew, a.daten, einsaetze.ereignisse_laden(os.path.join(B, "ereignisse.json")),
                                        einsaetze.verwaltung_laden(os.path.join(B, "brueche-verwaltung.json")),
                                        einsaetze.zeitraeume_laden(os.path.join(B, "korrekturen.json"), pdf), pdf)
-    stroeme = geraete_stroeme(auswertung, a.daten, bew)
-    abschnitte = []
-    for e in out["einsaetze"]:
-        if a.nur and a.nur not in e["id"]:
-            continue
-        if e["geraet"] not in stroeme:
-            continue
-        arr, dateien, start = stroeme[e["geraet"]]
-        for ab in e["abschnitte"]:
-            von, bis = sekunden(dt.datetime.fromisoformat(ab["von"])), sekunden(dt.datetime.fromisoformat(ab["bis"]))
-            b = arr[(arr[:, 0] >= von) & (arr[:, 0] < bis)]
-            if len(b) < 1000:
-                continue
-            x = abschnitt_auswerten(b, dateien, start, e["limit"])
-            if not x.get("umlauf_s"):
-                continue
-            x = dict({"eigen_id": e["id"], "abschnitt": ab["nr"], "geraet": e["geraet"], "limit": e["limit"], "von": ab["von"], "bis": ab["bis"]}, **x)
-            abschnitte.append(x)
-            print("%s|%d  Umlauf %d s (%s), Gang: %s" % (e["id"], ab["nr"], x["umlauf_s"], x["richtung"],
-                  ", ".join("%+.2f" % g["gang_s_je_tag"] for g in x["gang"])), file=sys.stderr)
-    erg = {"erzeugt_von": "tools/verhalten/ampeltakt.py",
-           "hinweis": "Eigene Berechnung, nicht amtlich. Takt fester Ampelprogramme je Abschnitt einer eigenen Auswertung (Programmplan, Phase je "
-                      "Tag, Phasenbild, Zeitfenster des schnellen Verkehrs) und Gang der Geräteuhr; Zeiten in Ortszeit.",
-           "verfahren": {"umlaeufe_s": list(UMLAEUFE), "stunden": list(STUNDEN), "schnell_ab_kmh": SCHNELL,
-                         "treffer": "Z > %g * Median + %g, mindestens %d Tage" % (TREFFER_FAKTOR, TREFFER_PLUS, MIN_TAGE),
-                         "min_treffer": MIN_TREFFER, "min_gang_tage": MIN_GANG_TAGE, "min_sprung_tage": MIN_SPRUNG_TAGE},
-           "abschnitte": abschnitte}
-    with open(a.json, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(erg, fh, ensure_ascii=False, indent=1)
-        fh.write("\n")
+    nur = None
+    if a.nur:
+        teile = [t for t in a.nur.split(",") if t]
+        nur = lambda i: any(t in i for t in teile)  # noqa: E731
+    abschnitte, _, _, _ = abschnitte_rechnen(out["einsaetze"], geraete_stroeme(auswertung, a.daten, bew), a.cache, nur)
+    schreiben(a.json, ergebnis(abschnitte))
 
 
 if __name__ == "__main__":

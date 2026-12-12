@@ -1,9 +1,12 @@
 # SPDX-License-Identifier: MIT
 """Tests fuer tools/verhalten/ampeltakt.py (Ampeltakt, Gang der Geraeteuhr, Spruenge an Dateigrenzen) mit erzeugten Fahrzeugen."""
 import datetime as dt
+import io
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools", "verhalten"))
 import ampeltakt as A  # noqa: E402
@@ -160,6 +163,50 @@ class Takt(unittest.TestCase):
     def test_wickeln(self):
         self.assertEqual(A.wickeln(80, 85), -5)
         self.assertEqual(A.wickeln(-50, 85), 35)
+
+
+
+@unittest.skipIf(np is None, "numpy fehlt")
+class Zwischenspeicher(unittest.TestCase):
+    """abschnitte_rechnen: Ergebnis je Abschnitt aus dem Zwischenspeicher, neu bei geänderten Daten, Tempolimit oder Verfahren."""
+
+    def setUp(self):
+        rng = np.random.RandomState(5)
+        zufall = []
+        for t in range(14):
+            for s in rng.rand(2000) * 12 * 3600:
+                zufall.append((A.sekunden(START + dt.timedelta(days=t)) + 7 * 3600 + s, rng.randint(20, 50), 0, 1))
+        self.stroeme = {"G1": (array(fahrzeuge(range(14))), ["a/x.dsd"], {0: 0.0}),
+                        "G2": (array(zufall), ["b/y.dsd"], {0: 0.0})}
+        von, bis = START.isoformat(), (START + dt.timedelta(days=14)).isoformat()
+        self.einsaetze = [{"id": "e-1-takt", "geraet": "G1", "limit": 50, "abschnitte": [{"nr": 1, "von": von, "bis": bis}]},
+                          {"id": "e-2-ohne", "geraet": "G2", "limit": 30, "abschnitte": [{"nr": 1, "von": von, "bis": bis}]}]
+
+    def rechnen(self, ordner, **kw):
+        return A.abschnitte_rechnen(self.einsaetze, self.stroeme, ordner, ausgabe=io.StringIO(), **kw)
+
+    def test_wiederverwenden_und_neu_rechnen(self):
+        with tempfile.TemporaryDirectory() as d:
+            liste, benutzt, neu, alt = self.rechnen(d)
+            self.assertEqual([x["eigen_id"] for x in liste], ["e-1-takt"])
+            self.assertEqual((neu, alt, len(benutzt)), (2, 0, 2))  # auch der Abschnitt ohne Takt kommt in den Zwischenspeicher
+            liste2, _, neu, alt = self.rechnen(d)
+            self.assertEqual((neu, alt), (0, 2))
+            self.assertEqual(liste2, liste)
+            self.einsaetze[0]["limit"] = 30  # anderes Tempolimit: nur dieser Abschnitt neu
+            _, _, neu, alt = self.rechnen(d)
+            self.assertEqual((neu, alt), (1, 1))
+            a, dateien, start = self.stroeme["G2"]  # andere Fahrzeuge
+            self.stroeme["G2"] = (a[1:], dateien, start)
+            _, _, neu, alt = self.rechnen(d)
+            self.assertEqual((neu, alt), (1, 1))
+            with mock.patch.object(A, "CODE", "anderes-verfahren"):
+                _, _, neu, alt = self.rechnen(d)
+            self.assertEqual((neu, alt), (2, 0))
+
+    def test_ohne_zwischenspeicher_und_auswahl(self):
+        liste, benutzt, neu, alt = self.rechnen(None, nur=lambda i: i == "e-2-ohne")
+        self.assertEqual((liste, benutzt, neu, alt), ([], set(), 1, 0))
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ import dsd2csv
 import gruppen
 import seiten_bauen as s
 
-s.ampeltakt_eintraege = lambda *a: {}  # Tests unabhaengig von belege/ampeltakt.json (Verkehrstaktung: test_taktung)
+s.ampeltakt_eintraege = lambda *a: {}  # Tests unabhaengig von einer ampeltakt.json (Verkehrstaktung: test_taktung)
 s.umfeld_eintraege = lambda *a: {}     # und von belege/osm-umfeld.json (test_umfeld)
 
 HIER = os.path.dirname(os.path.abspath(__file__))

@@ -1,9 +1,13 @@
 # SPDX-License-Identifier: MIT
 """Zeitscheiben nach dem Ampeltakt für die Auswahl „Ampelphase“ der Detailseite (docs/kreuzungen.md, Abschnitt „Verkehrstaktung“).
 
+Zuerst sucht dieser Schritt in jedem Abschnitt jeder eigenen Auswertung den Takt fester Ampelprogramme (tools/verhalten/ampeltakt.py) und
+schreibt ihn nach ampeltakt.json neben die auswertung.json (Reiter „Verkehrstaktung“, seiten_bauen.py). Mit --cache kommt das Ergebnis
+eines Abschnitts aus dem Zwischenspeicher, solange seine Fahrzeuge, Dateien, sein Tempolimit und tools/verhalten/ampeltakt.py gleich sind.
+
 Für jede eigene Auswertung, deren Ordner laut belege/osm-umfeld.json eine Kreuzung mit Ampel (Signalanlage auf einem Arm der Messstraße)
-bis zum Radius des Umfelds hat und für die belege/ampeltakt.json einen Takt mit Zeitfenster des schnellen Verkehrs in einer Richtung kennt,
-teilt dieser Schritt die Fahrzeuge dieser Richtung nach ihrer Lage im Umlauf (Phase je Tag aus dem Beleg):
+bis zum Radius des Umfelds hat und für die der Takt ein Zeitfenster des schnellen Verkehrs in einer Richtung kennt,
+teilt dieser Schritt die Fahrzeuge dieser Richtung nach ihrer Lage im Umlauf (Phase je Tag aus dem Takt):
 
   gruen     geschätzte Grünphase (tools/verhalten/ampeltakt.py: Stufenmodell der schnellen Ankünfte)
   kern      dieselbe ohne die ersten 10 und die letzten 5 Sekunden (Anfahren, Bremsen, Abbieger am Ende)
@@ -160,6 +164,22 @@ def einfuegen(daten, x):
             a["ampel"] = x[a["nr"]]
 
 
+def takt_rechnen(einsaetze, stroeme, pfad, cache=None):
+    """Takt je Abschnitt aller eigenen Auswertungen (tools/verhalten/ampeltakt.py), nach pfad geschrieben. Mit cache rechnet er nur
+    Abschnitte neu, deren Fahrzeuge, Dateien, Tempolimit oder Verfahren sich geändert haben, und räumt die übrigen Einträge der Ebene
+    "ampeltakt" weg. Gibt den Inhalt der Datei zurück."""
+    liste, benutzt, neu, alt = A.abschnitte_rechnen(einsaetze, stroeme, cache)
+    erg = A.ergebnis(liste)
+    A.schreiben(pfad, erg)
+    weg = 0
+    if cache:
+        import zwischenspeicher
+        weg = zwischenspeicher.Zwischenspeicher(cache).aufraeumen(benutzt, nur=("ampeltakt",))
+    print(f"ampeltakt: {len(liste)} Abschnitte mit Takt; {neu} Abschnitte gerechnet, {alt} aus dem Zwischenspeicher, {weg} veraltete "
+          f"entfernt", file=sys.stderr)
+    return erg
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--auswertung", required=True)
@@ -167,7 +187,7 @@ def main():
     ap.add_argument("--zellen", help="einsaetze-zellen.json (Standard: neben der auswertung.json); wird ergänzt")
     ap.add_argument("--einsaetze", help="einsaetze.json (Standard: neben der auswertung.json)")
     ap.add_argument("--metadaten", default=os.path.join(HIER, "belege", "metadaten.json"))
-    ap.add_argument("--takt", default=os.path.join(HIER, "belege", "ampeltakt.json"))
+    ap.add_argument("--takt", help="Ausgabe des Takts je Abschnitt (Standard: ampeltakt.json neben der auswertung.json)")
     ap.add_argument("--umfeld", default=os.path.join(HIER, "belege", "osm-umfeld.json"))
     ap.add_argument("--daten", default=HIER)
     ap.add_argument("--cache")
@@ -177,8 +197,15 @@ def main():
     ordner_der_auswertung = os.path.dirname(a.auswertung)
     zellen_pfad = a.zellen or os.path.join(ordner_der_auswertung, "einsaetze-zellen.json")
     lies = lambda p: json.load(open(p, encoding="utf-8"))  # noqa: E731
-    takt, umfeld, metadaten = lies(a.takt), lies(a.umfeld), lies(a.metadaten)
+    if np is None:
+        print("ampelphasen: ohne numpy kein Takt und keine Ampelphasen", file=sys.stderr)
+        return
+    umfeld, metadaten = lies(a.umfeld), lies(a.metadaten)
     einsaetze = lies(a.einsaetze or os.path.join(ordner_der_auswertung, "einsaetze.json"))["einsaetze"]
+    auswertung = lies(a.auswertung)
+    bew, _ = bewegungen.berechnen(auswertung, a.daten, a.cache)
+    stroeme = A.geraete_stroeme(auswertung, a.daten, bew)
+    takt = takt_rechnen(einsaetze, stroeme, a.takt or os.path.join(ordner_der_auswertung, "ampeltakt.json"), a.cache)
     zellen_alle = lies(zellen_pfad)
     agg = {"kommend": lies(os.path.join(a.aggregat, "einsaetze.aggregat.json")),
            "gehend": lies(os.path.join(a.aggregat, "einsaetze-gehend.aggregat.json"))}
@@ -191,9 +218,6 @@ def main():
     if not auftraege:
         print("ampelphasen: keine eigene Auswertung mit Ampel in der Nähe und Takt", file=sys.stderr)
         return
-    auswertung = lies(a.auswertung)
-    bew, _ = bewegungen.berechnen(auswertung, a.daten, a.cache)
-    stroeme = A.geraete_stroeme(auswertung, a.daten, bew)
     for e in auftraege:
         if e["geraet"] not in stroeme:
             continue

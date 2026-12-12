@@ -1395,7 +1395,7 @@ def main():
               f"warnungen={s['warnungen']}", file=sys.stderr)
     if a.cache and os.path.isdir(a.eingabe) and not any(isinstance(s, str) for _, s, _ in ergebnisse):
         # ohne numpy bleiben die Ergebnisse mit numpy stehen (ein spaeterer Lauf mit numpy braucht sie wieder)
-        schonen = ("einsatz", "verhalten", "vorlagen") + (() if verhalten.verfuegbar() else NUR_MIT_NUMPY)  # die raeumt einsaetze.py auf
+        schonen = ("einsatz", "verhalten", "vorlagen", "ampeltakt") + (() if verhalten.verfuegbar() else NUR_MIT_NUMPY)  # einsaetze.py, ampelphasen.py
         weg = zwischenspeicher.Zwischenspeicher(a.cache).aufraeumen(benutzt, schonen)
         print(f"Zwischenspeicher: {len(benutzt)} Eintraege benutzt, {weg} veraltete entfernt", file=sys.stderr)
     if os.path.isdir(a.eingabe) and rows:

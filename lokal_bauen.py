@@ -6,6 +6,7 @@
 Dieselben Schritte wie .github/workflows/pages.yml (ohne Tests):
   1. dsd2csv.py   Auswertungen, Zellen und Zusammenfassungen aus den DSD-Dateien (mit Zwischenspeicher, mehrere Prozesse;
                   die Verhaltensgruppen je Abschnitt nur mit numpy, siehe verhalten.py)
+     einsaetze.py, ampelphasen.py   eigene Auswertungen; Ampeltakt je Abschnitt (ampeltakt.json) und Zeitscheiben danach
   2. daten_bauen.py   bereinigte Daten als CSV (daten/, siehe DATEN.md)
   3. stadtgruppen.py   Verhaltensgruppen auf Standort- und Stadtebene (verhaltensgruppen.json)
   4. seiten_bauen.py   Detailseiten der Standorte und Uebersicht der Verhaltensgruppen

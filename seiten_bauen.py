@@ -2488,13 +2488,14 @@ def ohne_reiter(m):
     return out
 
 
-AMPELTAKT_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "ampeltakt.json")
+AMPELTAKT = None  # ampeltakt.json von ampelphasen.py (main: neben der auswertung.json)
 
 
 @functools.lru_cache(maxsize=None)
-def ampeltakt_eintraege(pfad=AMPELTAKT_BELEGE):
-    """{eigen_id: [Abschnitte mit Takt]} aus belege/ampeltakt.json (tools/verhalten/ampeltakt.py); {} ohne Datei."""
-    if not os.path.exists(pfad):
+def ampeltakt_eintraege(pfad=None):
+    """{eigen_id: [Abschnitte mit Takt]} aus ampeltakt.json (ampelphasen.py, tools/verhalten/ampeltakt.py); {} ohne Datei."""
+    pfad = pfad or AMPELTAKT
+    if not pfad or not os.path.exists(pfad):
         return {}
     out = collections.defaultdict(list)
     with open(pfad, encoding="utf-8") as fh:
@@ -2682,7 +2683,7 @@ def taktung_richtung(ab_liste, r, limit_text, mit_ampel=True):
 
 
 def taktung_teil(m, takt=None, umfeld=None):
-    """Reiter Verkehrstaktung einer eigenen Auswertung (belege/ampeltakt.json): Programme, Phasenbild je Richtung (Auswahl wie bei den anderen
+    """Reiter Verkehrstaktung einer eigenen Auswertung (ampeltakt.json): Programme, Phasenbild je Richtung (Auswahl wie bei den anderen
     Reitern), Zeitfenster, Gang der Uhr. Beschreibt den Takt in den Daten; woher er kommt, sagt er nicht."""
     abschnitte = takt_abschnitte(eigen_id(m), takt)
     if not abschnitte:
@@ -3055,12 +3056,15 @@ def main():
     ap.add_argument("--ziel", required=True, help="Ausgabeordner (die Seiten landen in <ziel>/standorte/)")
     ap.add_argument("--zellen", help="Ordner mit den .zellen.json von dsd2csv.py (Standard: Ordner der auswertung.json)")
     ap.add_argument("--einsaetze", help="einsaetze.json von einsaetze.py (Standard: neben der auswertung.json, falls vorhanden)")
+    ap.add_argument("--takt", help="ampeltakt.json von ampelphasen.py (Standard: neben der auswertung.json, falls vorhanden)")
     a = ap.parse_args()
+    global AMPELTAKT
     daten = []
     for pfad in (a.auswertung, a.metadaten, a.uhr):
         with open(pfad, encoding="utf-8") as fh:
             daten.append(json.load(fh))
     ordner = os.path.dirname(os.path.abspath(a.auswertung))
+    AMPELTAKT = a.takt or os.path.join(ordner, "ampeltakt.json")
     slugs = bauen(*daten, a.ziel, a.zellen or ordner, a.adressen, a.verhalten or os.path.join(ordner, "verhaltensgruppen.json"),
                   a.einsaetze or os.path.join(ordner, "einsaetze.json"))
     print(f"{len(slugs)} Standortseiten in {os.path.join(a.ziel, 'standorte')}", file=sys.stderr)
