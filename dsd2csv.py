@@ -965,6 +965,80 @@ def regenfunktion(pfad=WETTER, ort=None):
     return regen
 
 
+@functools.lru_cache(maxsize=None)
+def regenstationen(pfad=WETTER, ort=None):
+    """Funktion (Datum, Stunde) -> [mm] der naechsten Stationen, die fuer diese Ortszeit-Stunde einen Wert haben (naechste zuerst, hoechstens
+    rauschen.REGEN_STATIONEN; [] ohne Wert) aus den Reihen je Station in belege/wetter.json. Ohne `ort` oder ohne Reihen: die Tabelle fuer
+    Neuss als einzige Station (regenfunktion). None ohne Wetterdatei. Grundlage fuer rauschen.regenklassen (docs/wetter.md)."""
+    w = _wetter(pfad)
+    if w is None:
+        return None
+    folge = [w["reihen"][sid]["tage"] for _, sid, _ in stationen_nach_abstand(ort, pfad)] or [w["tage"]]
+    n = rauschen.REGEN_STATIONEN
+
+    def regen(datum, stunde):
+        k = datum.isoformat()
+        out = []
+        for tage in folge:
+            tag = tage.get(k)
+            if not tag or "mm" not in tag:
+                continue
+            v = 0.0 if "std" not in tag else tag["std"][stunde]  # ohne std: Tag unter 0,1 mm
+            if v is not None:
+                out.append(v)
+                if len(out) == n:
+                    break
+        return out
+    return regen
+
+
+REGENTAG_MM = 2.0  # Regentag: Tagessumme an der naechsten Station mit Tageswert ab so viel mm
+TROCKENTAG_MM = 0.1  # trockener Tag: darunter
+# Auswahl "Wetter" der eigenen Auswertungen (Zellen je Variante, Detailseite): alle Tage, Regentage, trockene Tage, jeweils ohne Regenstunden
+WETTER_VARIANTEN = ("trocken", "regentage", "trockentage")
+
+
+@functools.lru_cache(maxsize=None)
+def tagesregen(pfad=WETTER, ort=None):
+    """Funktion Datum -> Niederschlag des Ortszeit-Tages in mm an der naechsten Station, die fuer den Tag Werte hat (wie regenfunktion), oder None."""
+    w = _wetter(pfad)
+    if w is None:
+        return None
+    folge = [w["reihen"][sid]["tage"] for _, sid, _ in stationen_nach_abstand(ort, pfad)] or [w["tage"]]
+
+    def mm(datum):
+        k = datum.isoformat()
+        for tage in folge:
+            tag = tage.get(k)
+            if tag and tag.get("mm") is not None:
+                return tag["mm"]
+        return None
+    return mm
+
+
+def ohne_regen(klasse):
+    """True fuer eine Stunde ohne Regen am Standort: Regenklasse TROCKEN oder keine Klasse (kein Wetterwert; rauschen.regenklassen)."""
+    return klasse is None or klasse == rauschen.TROCKEN
+
+
+def wetter_filter(klasse_von, tagesregen_f):
+    """{Variante aus WETTER_VARIANTEN: Filter (Datum, Stunde) -> bool}: Stunden ohne Regen (ohne_regen), an allen Tagen, an Regentagen
+    (ab REGENTAG_MM) oder an trockenen Tagen (unter TROCKENTAG_MM). klasse_von: (Datum, Stunde) -> Regenklasse oder None."""
+    def tag(d):
+        return tagesregen_f(d) if tagesregen_f else None
+
+    def regentag(k):
+        x = tag(k[0])
+        return x is not None and x >= REGENTAG_MM
+
+    def trockentag(k):
+        x = tag(k[0])
+        return x is not None and x < TROCKENTAG_MM
+    return {"trocken": lambda k: ohne_regen(klasse_von(k)),
+            "regentage": lambda k: ohne_regen(klasse_von(k)) and regentag(k),
+            "trockentage": lambda k: ohne_regen(klasse_von(k)) and trockentag(k)}
+
+
 def rauschen_je_abschnitt(rbs, abgezogen, roh, ort):
     """YAML-Block zum Rauschboden einer Auslesung: bei einem Abschnitt wie rauschen_block, sonst Summe und Hinweis (die Bloecke je Abschnitt stehen
     in abschnitte.liste). rbs: [(rauschen.pruefen, abgezogen, Fahrzeuge, davon Regen)] je Abschnitt."""
@@ -1051,7 +1125,7 @@ def rechnen(meta, veh, status, warn, standort, name, limit, kor, min_kmh, speich
     herkunft, segs = {}, []
     uhr, bereinigt, teil, spannen, utc, spannen_utc = analysiere_uhr(veh, status, mit_utc=True, quelle=herkunft, segs_aus=segs)
     ort = koordinaten(standort)
-    regen_f = regenfunktion(ort=ort)
+    regen_f = regenstationen(ort=ort)
     # Brueche auf den unkorrigierten Fahrzeugen (docs/auswertungen.md): Rauschboden und Regenanteil haengen vom Ort ab, ein Ortswechsel erzeugt
     # aber auch ohne Korrektur einen Bruch. Die Bruchsuche zaehlt ohnehin erst ab der halben Hoechstgeschwindigkeit.
     br = bruch.erkenne(bereinigt, spannen, max(10, int(round(0.5 * lim))) if lim else 15, lim, kalender.besonderer_tag)
@@ -1146,11 +1220,11 @@ def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft
     res["uhr"] = uhr
     res["rauschen"] = rauschen_je_abschnitt(rbs, anzahl_ganz - len(veh) if belegt else 0, anzahl_ganz, ort)
     daten = gruppen.datentabelle(gruppen.zellen_bauen(bereinigt_vorher, bereinigt, spannen), lim)  # Zellen fuer die Auswahl der Detailseite
-    # Regenklasse je Ortszeit-Stunde (wie im Rauschboden-Modell): fuer die Auswahl "nur trockene Stunden" und das Aggregat (docs/totzeit.md:
-    # Regenphantome verdecken Fahrzeuge, die Verkehrsmenge in Regenstunden ist zu niedrig)
-    klassen = (rauschen.regenklassen(regen_f, rauschen.abgedeckte_stunden(spannen) | {(t.date(), t.hour) for t, _ in bereinigt})
-               if regen_f else None)
-    trocken = (lambda x: klassen.get(x) == rauschen.TROCKEN) if klassen else None
+    # Regenklasse je Ortszeit-Stunde (wie im Rauschboden-Modell: naechste Stationen und Regenphantome): fuer die Auswahl "nur trockene Stunden"
+    # und das Aggregat (docs/totzeit.md: Regenphantome verdecken Fahrzeuge, die Verkehrsmenge in Regenstunden ist zu niedrig)
+    klassen = (rauschen.klassen_am_standort(regen_f, rauschen.abgedeckte_stunden(spannen) | {(t.date(), t.hour) for t, _ in bereinigt},
+                                            bereinigt_vorher) if regen_f else None)
+    trocken = (lambda x: ohne_regen(klassen.get(x))) if klassen else None
     if daten and trocken:
         daten["trocken"] = gruppen.zellen_json(gruppen.zellen_bauen(bereinigt_vorher, bereinigt, spannen, trocken))
     res["bereinigt"], res["teilzeitraeume"] = kennzahlen_je_zeitraum(bereinigt, teil, lim, min_kmh, zusatz, rauschen.abgedeckte_stunden(spannen))

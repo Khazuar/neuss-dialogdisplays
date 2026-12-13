@@ -201,15 +201,15 @@ class Regenklassen(unittest.TestCase):
         regen = regen_mm()
         tag = (START + dt.timedelta(days=1)).date()  # tag % 3 == 1: Regentag
         k = r.regenklassen(regen, [(tag, h) for h in range(24)])
-        erwartet = {7: r.TROCKEN, 8: 1, 9: 2, 10: 2, 11: 3, 12: 3, 13: 3, 14: 2, 15: 1, 16: r.UNKLAR, 17: r.UNKLAR, 18: r.TROCKEN}
+        erwartet = {7: r.TROCKEN, 8: 1, 9: 2, 10: 2, 11: 3, 12: 3, 13: 3, 14: 2, 15: 1, 16: r.TROCKEN, 17: r.TROCKEN, 18: r.TROCKEN}
         for h, x in erwartet.items():
             self.assertEqual(k[(tag, h)], x, h)
         trocken_tag = (START + dt.timedelta(days=2)).date()
         self.assertEqual(r.regenklassen(regen, [(trocken_tag, 12)])[(trocken_tag, 12)], r.TROCKEN)
 
-    def test_ohne_wert_ist_die_stunde_unklar(self):
+    def test_ohne_wert_keine_klasse_ohne_nachbarwert_unklar(self):
         k = r.regenklassen(lambda d, h: None if h == 12 else 0.0, [(START.date(), 12), (START.date(), 13), (START.date(), 20)])
-        self.assertEqual(k[(START.date(), 12)], r.UNKLAR)
+        self.assertNotIn((START.date(), 12), k)  # ohne Wert: keine Klasse
         self.assertEqual(k[(START.date(), 13)], r.UNKLAR)  # die Vorstunde fehlt
         self.assertEqual(k[(START.date(), 20)], r.TROCKEN)
 
@@ -217,10 +217,46 @@ class Regenklassen(unittest.TestCase):
         fahrten, spannen, _ = synthetisch(tage=10, rausch_je_stunde=0)
         klassen = r.regenklassen(regen_mm(), r.abgedeckte_stunden(spannen))
         counts, D = r.zellen(fahrten, spannen, klassen=klassen)
-        self.assertEqual({k[2] for k in D}, {r.TROCKEN, 1, 2, 3, r.UNKLAR})
+        self.assertEqual({k[2] for k in D}, {r.TROCKEN, 1, 2, 3})
         self.assertEqual(sum(sum(c.values()) for c in counts.values()), len(fahrten))
         c0, d0 = r.zellen(fahrten, spannen)  # ohne Klassen: alles trocken
         self.assertEqual({k[2] for k in d0}, {r.TROCKEN})
+
+
+class RegenAmStandort(unittest.TestCase):
+    def test_regen_an_einer_der_naechsten_stationen_ist_nicht_trocken(self):
+        tag = START.date()
+        k = r.regenklassen(lambda d, h: [0.0, 0.0, 0.4] if h == 12 else [0.0, 0.0, 0.0], [(tag, h) for h in (10, 11, 12, 13, 14)])
+        self.assertEqual([k[(tag, h)] for h in (10, 11, 12, 13, 14)], [r.TROCKEN, r.UNKLAR, r.UNKLAR, r.UNKLAR, r.TROCKEN])
+        # nur die REGEN_STATIONEN naechsten zaehlen
+        k = r.regenklassen(lambda d, h: [0.0, 0.0, 0.0, 5.0], [(tag, 12)])
+        self.assertEqual(k[(tag, 12)], r.TROCKEN)
+
+    def test_radar_macht_trockene_stunden_unklar(self):
+        tag = START.date()
+        k = r.regenklassen(lambda d, h: 0.0, [(tag, h) for h in (10, 11, 12, 13, 14)], radar={(tag, 12)})
+        self.assertEqual([k[(tag, h)] for h in (10, 11, 12, 13, 14)], [r.TROCKEN, r.UNKLAR, r.UNKLAR, r.UNKLAR, r.TROCKEN])
+
+    def test_radarregen_findet_phantome_nur_bei_niedriger_erfassung(self):
+        rnd = random.Random(3)
+        fahrten, stunden = [], set()
+        for tag in range(21):
+            for h in range(24):
+                t0 = START + dt.timedelta(days=tag, hours=h)
+                stunden.add((t0.date(), t0.hour))
+                for _ in range(20):
+                    fahrten.append((t0 + dt.timedelta(seconds=rnd.randrange(3600)), rnd.randint(25, 45)))
+                if rnd.random() < 0.5:
+                    fahrten.append((t0 + dt.timedelta(seconds=rnd.randrange(3600)), 4))
+        nass = (START + dt.timedelta(days=10, hours=12))
+        fahrten += [(nass + dt.timedelta(seconds=60 * i), 3) for i in range(25)]  # Regenphantome ohne Regen an der Station
+        klassen = r.regenklassen(lambda d, h: 0.0, stunden)
+        self.assertEqual(r.radarregen(fahrten, stunden, klassen), {(nass.date(), nass.hour)})
+        hoch = [(t, v) for t, v in fahrten if v >= 9]  # Geraet erfasst erst ab 9 km/h: keine Phantome als Regenmelder
+        self.assertEqual(r.radarregen(hoch, stunden, klassen), set())
+        k = r.klassen_am_standort(lambda d, h: 0.0, stunden, fahrten)
+        self.assertEqual(k[(nass.date(), nass.hour)], r.UNKLAR)
+        self.assertEqual(sum(1 for x in k.values() if x == r.UNKLAR), 3)
 
 
 class Regenanteil(unittest.TestCase):

@@ -54,7 +54,8 @@ Station, die der geschätzten Lage des Standortordners am nächsten liegt ([stan
 `belege/wetter.json` unter `reihen` den Niederschlag jeder Station einzeln (Tage mit mindestens 22 gültigen Stunden, Felder `mm` und `std` wie
 unten, dazu Name und Lage). Je Tag gilt die nächste Station, die für den Tag Werte hat; vor August 2024, als es in Neuss noch keine Stationen
 gab, und bei Lücken ist das der Rückfall auf Düsseldorf, Dormagen-Zons oder eine weiter entfernte Station. Die Station steht in der
-Auswertung unter `rauschen.regen.wetterstation` (nächste Station und die beiden nächsten danach). Das Ergebnis: Von 99 Dateien mit Regenblock
+Auswertung unter `rauschen.regen.wetterstation` (nächste Station und die beiden nächsten danach). Ob eine Stunde trocken ist, entscheiden
+seit Dezember 2026 die drei nächsten Stationen mit Wert zusammen (Abschnitt „Regen am Standort“). Das Ergebnis: Von 99 Dateien mit Regenblock
 sind 65 belegt (vorher mit der Stadtmitte als Bezug 64). Einen Vorteil gegenüber der Stadtmitte belegt das nicht; die Stationen in Neuss liegen
 höchstens 8 km auseinander, der Regen fällt nicht überall gleich, die Entscheidung folgt aber der Lage.
 
@@ -121,6 +122,85 @@ bereinigten Fahrzeuge fällt im Median von −3,13 auf −0,24 km/h, bei Regenta
 von −4,5 auf −0,4 km/h (Regenstunden). Das Tempo der Fahrzeuge ab halbem Limit wird nicht verändert (−0,01 km/h), die Menge ab halbem Limit auch
 nicht (0,965). Die Verzerrung bleibt bei den Dateien ohne belegten Regenanteil, bei etwa einem Drittel von ihnen über 1 km/h. Fahrzeuge ohne
 nutzbare Uhrzeit sind nicht korrigiert (Gesamtwerte): Ohne Uhrzeit weiß man nicht, ob es regnete.
+
+## Regen am Standort
+
+Seit Dezember 2026 gilt eine Stunde nicht mehr nach einer einzelnen Station als trocken, sondern nach dem Regen am Standort
+(`rauschen.klassen_am_standort`, `dsd2csv.regenstationen`). Grundlage sind zwei Prüfungen an den Daten.
+
+**Wie ähnlich ist der Regen an zwei Stationen?** Stundenwerte aller Stationen in `reihen`, je Paar ausgewertet und nach Abstand gemittelt
+(`tools/regen_stationen.py`; die sieben Neusser Stationen ab August 2024, die übrigen ab 2022):
+
+| Abstand | Korrelation der Stundenmengen | nass an der einen → nass an der anderen | ab 0,5 mm an der einen, obwohl die andere nach der früheren Regel trocken war |
+| --- | --- | --- | --- |
+| bis 4 km | 0,87 | 84 % | 0,03 % der Stunden |
+| 4–8 km | 0,75–0,80 | 78–80 % | 0,06–0,09 % |
+| 8–12 km | 0,74 | 77 % | 0,11 % |
+| 12–20 km | 0,62 | 71 % | 0,17 % |
+| 20–40 km | 0,44 | 68 % | 0,24 % |
+
+Um zu prüfen, welche Regel einen Standort gut trifft, dient jede Neusser Station als Ersatz für einen Standort, und die übrigen Stationen sagen
+ihren Regen vorher. Vor August 2024 gab es in Neuss keine Station; dafür stehen die Stationen außerhalb (die nächste im Median 10,8 km weit).
+
+| Regel | ab August 2024: behalten / verpasst ab 0,1 mm / ab 0,5 mm | vor August 2024: behalten / verpasst ab 0,1 mm / ab 0,5 mm |
+| --- | --- | --- |
+| nächste Station, diese Stunde, drei davor, eine danach (frühere Regel) | 77,2 % / 0,90 % / 0,033 % | 80,2 % / 1,42 % / 0,101 % |
+| **drei nächste Stationen, diese Stunde, eine davor, eine danach** (jetzige Regel) | 77,8 % / 0,64 % / 0,015 % | 78,7 % / 0,94 % / 0,036 % |
+
+Die drei nächsten Stationen zusammen gleichen eine ferne Station aus: Vor August 2024 verpasst die jetzige Regel stärkeren Regen etwa so selten
+wie die frühere mit einer Station in Neuss. Ein längerer Vorlauf (drei Stunden) bringt weniger als eine weitere Station.
+
+**Zeigt das Gerät selbst, wann es regnet?** Regen erzeugt Datensätze bei 0 bis 6 km/h (oben). Geräte, die ab 3 bis 5 km/h aufzeichnen, sehen
+sie, Geräte ab 7 km/h zum Teil, Geräte ab 9 oder 10 km/h kaum. Eine Stunde zählt als Regen am Gerät (`rauschen.radarregen`), wenn sie mehr
+langsame Datensätze hat (bis 6 km/h bzw. 7 bis 12 km/h), als in trockenen Stunden derselben Zelle (Tagtyp, Stunde) mit 99,9 % Wahrscheinlichkeit
+vorkommen (Poisson, mindestens 3). Die Erfassungsgrenze ist die kleinste gemessene Geschwindigkeit. `tools/regen_phantome.py` prüft das an allen
+Dateien (Stunden mit mindestens 0,5 mm an einer Station bis 5 km; „sicher trocken“: alle Stationen bis 12 km in den drei Stunden davor und
+danach unter 0,1 mm):
+
+| Erfassung ab | Dateien | Regenstunden ab 0,5 mm gemeldet | sicher trockene Stunden gemeldet |
+| --- | --- | --- | --- |
+| 3–5 km/h | 22 | 96 % | 2,5 % |
+| 7 km/h | 17 | 56 % | 1,5 % |
+| 9–10 km/h | 69 | 15 % | 0,8 % |
+
+Bei 9 bis 10 km/h sind die gemeldeten Stunden eher langsamer Verkehr als Regen; dort entscheidet allein die Station.
+
+**Die Regel.** Trocken (Klasse 0) ist eine Stunde, wenn die drei nächsten Stationen mit Wert in ihr, der Stunde davor und der danach unter
+0,1 mm haben und das Gerät (bei Erfassung ab höchstens 7 km/h) in diesen drei Stunden keinen Regen zeigt. Die Regenklasse 1 bis 3 folgt der
+nächsten Station. Eine Stunde ohne Wert bekommt keine Klasse. Ob die behaltenen Stunden sauber sind, zeigt die Zahl der Fahrzeuge ab 18 km/h
+gegen sicher trockene Stunden derselben Zelle (`tools/regen_phantome.py`):
+
+| Erfassung ab | frühere Regel behält | jetzige Regel behält | nur die frühere behält | nur die jetzige behält |
+| --- | --- | --- | --- | --- |
+| 3–5 km/h | 30 386 h, Fahrzeuge ×0,998 | 27 941 h, ×1,000 | 3 649 h, ×0,987 | 1 204 h, ×0,989 |
+| 7 km/h | 24 690 h, ×0,991 | 23 688 h, ×1,000 | 2 231 h, ×0,894 | 1 229 h, ×0,976 |
+| 9–10 km/h | 114 820 h, ×0,997 | 112 640 h, ×1,000 | 7 762 h, ×0,964 | 5 582 h, ×1,004 |
+
+Die jetzige Regel behält 2 bis 8 % weniger Stunden; in den behaltenen fehlen keine Fahrzeuge mehr. Die Stunden, die nur die frühere Regel
+behielt, haben bis zu 11 % zu wenig Fahrzeuge (gestört, ohne dass die nächste Station Regen meldete).
+
+**Regentage und trockene Tage.** Für die Auswahl im Reiter Analyse der eigenen Auswertungen ist ein Regentag ein Tag mit mindestens 2 mm an der
+nächsten Station mit Tageswert, ein trockener Tag einer mit weniger als 0,1 mm (`dsd2csv.tagesregen`). Gezählt werden auch dort nur die Stunden
+ohne Regen. Tempo und Einhaltung unterscheiden sich zwischen Regentagen und trockenen Tagen kaum (`tools/regentage_vergleich.py`, 95 eigene
+Auswertungen mit mindestens 8 Regentagen, angeglichen an Tagtyp und Stunde: V85 in 72 gleich, sonst ±1 km/h; Einhaltung bei 80 % der
+Auswertungen zwischen −1,8 und +1,9 Prozentpunkten; Fahrzeuge je Stunde im Median −1,3 %). Zwei zufällige Gruppen trockener Tage unterscheiden
+sich etwa ebenso (V85 in 80 % gleich, Einhaltung −1,4 bis +1,4). Die Zahl der Regentage ist klein (im Median 23 je Auswertung); die Auswahl
+nennt sie.
+
+**Wirkung auf die Kennzahlen der eigenen Auswertungen** (Vorschau vom 13.12.2026 gegen den Stand davor, 108 Auswertungen, ganztags): V85 in 94
+gleich, sonst ±1 km/h; Einhaltung im Median unverändert (80 % zwischen −0,8 und +0,6 Prozentpunkten); gezählte Fahrzeuge im Median −25 %,
+weil etwa ein Viertel der Stunden wegfällt, Fahrzeuge je Stunde +0,3 %. Größer ist der Unterschied nachts (V85 bei 9 Auswertungen ±2 bis 3 km/h,
+Einhaltung bis −28 Prozentpunkte): Dort war der Regenanteil nicht überall belegt und herausgerechnet, und die Regenphantome zählten als langsame
+Fahrzeuge (Schluchenhausstraße: nachts in den weggelassenen Stunden 74 % der Datensätze bis 12 km/h, in den übrigen 10 %).
+
+**Wo es gilt.** Ohne Regenstunden rechnen die Kennzahlen der eigenen Auswertungen (`kennzahlen.csv` mit `bereich` = `eigen`, die Seiten, auch
+wo eine eigene Auswertung mit ihrer Auslesung zusammenfällt). Die städtischen Auswertungen und die Kennzahlen je Auslesung (`bereich` =
+`auslesung`, `abschnitt`) zählen alle Stunden; die Stundendateien enthalten alle Stunden mit ihrer `regenklasse`. Die Regenklassen gelten
+überall gleich, auch für den Regenanteil im Rauschboden (rauschen.md).
+
+**Grenzen.** Die Stationen messen Stundensummen; Beginn und Ende eines Schauers sind auf die Stunde genau. Die Lage der Standorte ist geschätzt
+(standorte.md). Der DWD bietet für die Neusser Stationen, Düsseldorf und Dormagen-Zons auch 10-Minuten-Werte an; sie sind noch nicht
+verwendet.
 
 ## Erzeugen
 

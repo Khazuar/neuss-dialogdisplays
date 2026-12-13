@@ -972,6 +972,39 @@ class FilterSeite(unittest.TestCase):
         m = re.search(r'<script type="application/json" class="filter-daten">(.*?)</script>', h, re.S)
         self.assertEqual(json.loads(m.group(1))["trocken"], daten["trocken"])  # die Zellen kommen mit in die Datentabelle
 
+    def test_eigene_auswertung_regentage_und_trockene_tage(self):
+        daten = self.daten()
+        daten["trocken"] = {"tage": {"0|7": 1}, "z": {"0|7": [30, 1]}, "r": {}}
+        daten["regentage"] = {"tage": {"0|7": 1}, "z": {"0|7": [30, 1]}, "r": {}, "anzahl_tage": 1}
+        h = self.html(daten)
+        for t in (">Alle Tage (ohne Regenstunden)<", ">Regentage (ab 2 mm, ohne Regenstunden)<", ">Trockene Tage (unter 0,1 mm)<",
+                  ">Alle Stunden, auch mit Regen<", "docs/wetter.md"):
+            self.assertIn(t, h)
+        self.assertLess(h.index(">Alle Tage (ohne Regenstunden)<"), h.index(">Alle Stunden, auch mit Regen<"))  # ohne Regen ist die erste Wahl
+        self.assertNotIn(">Nur trockene Stunden<", h)
+
+    def test_auslesung_gleich_eigener_auswertung_nimmt_deren_kennzahlen_und_wetterzellen(self):
+        row = {"anzahl_fahrzeuge": 100, "bereinigt": {"anzahl_fahrzeuge": 90}, "teilzeitraeume": {"nacht": {"anzahl_fahrzeuge": 9}},
+               "abschnitte": {"liste": [{"nr": 1, "von": "2024-01-01", "anzahl_fahrzeuge": 90, "beginn": {"art": "Bruch"}}]},
+               "gehend": {"bereinigt": {"anzahl_fahrzeuge": 50}}}
+        x = {"kennzahlen": {"bereinigt": {"anzahl_fahrzeuge": 70, "regenstunden_weggelassen": 5}, "teilzeitraeume": {"nacht": {"anzahl_fahrzeuge": 7}},
+                            "abschnitte": {"liste": [{"nr": 1, "von": "2024-01-01", "bis": "2024-02-01", "anzahl_fahrzeuge": 70}]}},
+             "gehend": {"kennzahlen": {"bereinigt": {"anzahl_fahrzeuge": 40}}}}
+        r = s.mit_einsatz_kennzahlen(row, x)
+        self.assertEqual((r["anzahl_fahrzeuge"], r["bereinigt"]["anzahl_fahrzeuge"], r["teilzeitraeume"]["nacht"]["anzahl_fahrzeuge"]), (100, 70, 7))
+        self.assertEqual(r["abschnitte"]["liste"][0]["anzahl_fahrzeuge"], 70)
+        self.assertEqual(r["abschnitte"]["liste"][0]["beginn"], {"art": "Bruch"})  # Angaben der Auslesung bleiben
+        self.assertEqual(r["gehend"]["bereinigt"]["anzahl_fahrzeuge"], 40)
+        z = s.mit_ampelscheiben({"z": {}, "trocken": {"z": {"alt": 1}}}, {"trocken": {"z": {"neu": 1}}, "regentage": {"z": {"r": 1}}})
+        self.assertEqual((z["trocken"], z["regentage"]), ({"z": {"neu": 1}}, {"z": {"r": 1}}))
+        self.assertNotIn("trockentage", z)
+
+    def test_hinweis_kennzahlen_ohne_regenstunden(self):
+        h = s.messqualitaet({"bereinigt": {"regenstunden_weggelassen": 120, "fahrzeuge_in_regenstunden": 4567}}, mit_filter=False)
+        self.assertIn("nur Stunden ohne Regen am Standort", h)
+        self.assertIn("4.567", h)
+        self.assertNotIn("ohne Regen am Standort: ", s.messqualitaet({"bereinigt": {}}, mit_filter=False))
+
     def test_namen_kommen_in_die_datentabelle(self):
         daten = self.daten()
         daten["abschnitte"] = [{"nr": 1, "von": "2024-07-24", "bis": "2024-09-03", "tage": {}, "z": {}, "r": {},

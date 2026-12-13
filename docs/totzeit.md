@@ -126,8 +126,13 @@ durch die Sperre (Untergrenze, siehe Vorbehalt in Versuch 2), nicht 10 %. Regens
 ## Was daraus folgt
 
 **Umgesetzt (Oktober 2026):** Statt zu korrigieren, lassen sich Regenstunden weglassen. Die Auswahl „Wetter: nur trockene Stunden“ im Reiter
-Analyse der Detailseiten und die Spalte `regenklasse` der Stundendaten ([DATEN.md](../DATEN.md)) beschränken auf Stunden ohne Regen (auch nicht
-in den drei Stunden davor und der danach). Der Vergleich mit allen Stunden zeigt, wie stark Regen die Zahlen einer Messung bewegt.
+Analyse der Detailseiten und die Spalte `regenklasse` der Stundendaten ([DATEN.md](../DATEN.md)) beschränken auf Stunden ohne Regen. Der
+Vergleich mit allen Stunden zeigt, wie stark Regen die Zahlen einer Messung bewegt.
+
+**Seit Dezember 2026** zählen die Kennzahlen der eigenen Auswertungen nur noch Stunden ohne Regen am Standort; was „Regen am Standort“ heißt
+(drei nächste Stationen, Störungen am Gerät), steht in [wetter.md](wetter.md#regen-am-standort). Im Reiter Analyse der eigenen Auswertungen
+heißt die Auswahl jetzt „Alle Tage (ohne Regenstunden)“, „Regentage“, „Trockene Tage“ und zum Vergleich „Alle Stunden, auch mit Regen“. Die Zahlen
+unten beziehen sich auf die frühere Regel (nächste Station, drei Stunden davor und eine danach).
 
 Über alle Messungen (`tools/trocken_vergleich.py`; 94 Messungen mit mindestens 200 trockenen und 50 Regenstunden, Regenstunden im Median 17 %
 der Stunden): Nur trockene Stunden haben im Median **0,6 % mehr Fahrzeuge je Stunde** als alle Stunden (10 % der Messungen unter −2,4 %,

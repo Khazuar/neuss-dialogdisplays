@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import bewegungen as B
+import dsd2csv
 import einsaetze as E
 import test_bewegungen as TB
 
@@ -87,15 +88,29 @@ class Zuordnung(unittest.TestCase):
         self.assertEqual((br[0]["zuordnung"]["art"], br[0]["zuordnung"]["stufe"]), ("bewegung", "belegt"))
         self.assertIn("Umhängen", br[0]["zuordnung"]["text"])
 
+    def test_eigene_auswertung_ohne_regenstunden_stadt_mit_allen(self):
+        e = self.von["m-a"]
+        auftrag = E._auftrag(e, self.teile[e["id"]], None, (51.2, 6.7))
+        eigen = E.einsatz_rechnen(auftrag)
+        stadt = E.einsatz_rechnen(dict(auftrag, status="stadt"))
+        ke, ks = eigen["kennzahlen"]["bereinigt"], stadt["kennzahlen"]["bereinigt"]
+        self.assertGreater(ke["regenstunden_weggelassen"], 0)
+        self.assertEqual(ke["anzahl_fahrzeuge"] + ke["fahrzeuge_in_regenstunden"], ks["anzahl_fahrzeuge"])
+        self.assertNotIn("regenstunden_weggelassen", ks)
+        self.assertTrue({"trocken", "regentage", "trockentage"} <= set(eigen["zellen"]))
+        self.assertIn("trocken", stadt["zellen"])
+        self.assertNotIn("regentage", stadt["zellen"])
+
     def test_einsatz_rechnen(self):
         e = self.von["m-a"]
         auftrag = E._auftrag(e, self.teile[e["id"]], None, (51.2, 6.7))
         erg = E.einsatz_rechnen(auftrag)
         k = erg["kennzahlen"]
         n = sum(sum(z[4][1::2]) for a in auftrag["abschnitte"] for z in a["zeilen"])
-        self.assertEqual(k["bereinigt"]["anzahl_fahrzeuge"] + k["rauschen"].get("abgezogen_fahrzeuge", 0), n)
+        regen = k["bereinigt"].get("fahrzeuge_in_regenstunden", 0)  # eigene Auswertung: Kennzahlen ohne Regenstunden
+        self.assertEqual(k["bereinigt"]["anzahl_fahrzeuge"] + regen + k["rauschen"].get("abgezogen_fahrzeuge", 0), n)
         self.assertIn("raten", k["bereinigt"])
-        self.assertEqual(sum(sum(z[6][1::2]) for z in erg["aggregat"]), k["bereinigt"]["anzahl_fahrzeuge"])
+        self.assertEqual(sum(sum(z[6][1::2]) for z in erg["aggregat"]), k["bereinigt"]["anzahl_fahrzeuge"] + regen)  # Aggregat: alle Stunden
         with tempfile.TemporaryDirectory() as ordner:  # ueber den Zwischenspeicher: beim zweiten Mal aus dem Speicher, dasselbe Ergebnis
             _, erst, _ = E._arbeit((auftrag, ordner))
             _, zweit, benutzt = E._arbeit((auftrag, ordner))

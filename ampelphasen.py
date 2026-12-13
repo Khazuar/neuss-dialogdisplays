@@ -243,7 +243,9 @@ def main():
                 if m.any():
                     sc[m], ant = scheiben_je_fahrzeug(s[m], tk, richtung)
                     stunden_anteile.update(ant)
-            x = seite_aus_scheiben(s, v, sc, stunden_je, stunden_anteile, rauschen_je_stunde(s, v, agg[richtung].get(e["id"])))
+            import dsd2csv
+            x = seite_aus_scheiben(s, v, sc, stunden_je, stunden_anteile, rauschen_je_stunde(s, v, agg[richtung].get(e["id"])),
+                                   dsd2csv.tagesregen(ort=dsd2csv.koordinaten(ordner.get(e["messung"]))))
             if x:
                 einfuegen(daten, x)
                 n = sum(sum(c[1::2]) for c in x["ganz"]["kern"]["z"].values())
@@ -252,17 +254,25 @@ def main():
         json.dump(zellen_alle, fh, ensure_ascii=False, separators=(",", ":"))
 
 
-def seite_aus_scheiben(s, v, sc, stunden_je, stunden_anteile=None, rausch=None):
-    """Zellen der Scheiben einer Richtung (Scheibe sc je Fahrzeug): {"ganz": {...}, Abschnittsnummer: {...}} oder None ohne Stunde mit Scheibe."""
+def seite_aus_scheiben(s, v, sc, stunden_je, stunden_anteile=None, rausch=None, tagesregen=None):
+    """Zellen der Scheiben einer Richtung (Scheibe sc je Fahrzeug): {"ganz": {...}, Abschnittsnummer: {...}} oder None ohne Stunde mit Scheibe.
+
+    Je Scheibe dazu die Varianten der Auswahl "Wetter" (dsd2csv.WETTER_VARIANTEN: Stunden ohne Regen an allen Tagen, an Regentagen, an trockenen
+    Tagen; tagesregen: Datum -> mm des Tages am Standort, ohne nur die erste)."""
+    import dsd2csv
     alle = {k: x for d in stunden_je.values() for k, x in d.items()}
+    varianten = dsd2csv.wetter_filter(alle.get, tagesregen)
+    if not tagesregen:
+        varianten = {"trocken": varianten["trocken"]}
 
     def mit_trocken(stunden):
         x = zellen(s, v, sc, stunden, None, stunden_anteile, rausch)
         if x:
-            tr = zellen(s, v, sc, stunden, lambda k: stunden.get(k) == rauschen.TROCKEN, stunden_anteile, rausch)
-            for k in x:
-                if tr and tr.get(k) and tr[k]["z"]:
-                    x[k]["trocken"] = tr[k]
+            for name, f in varianten.items():
+                tr = zellen(s, v, sc, stunden, f, stunden_anteile, rausch)
+                for k in x:
+                    if tr and tr.get(k) and tr[k]["z"]:
+                        x[k][name] = tr[k]
         return x
     ganz = mit_trocken(alle)
     if not ganz:

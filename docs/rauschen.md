@@ -33,8 +33,9 @@ Geschwindigkeit v
 - `a(v)` zählt nur, wenn es mindestens **3 Standardfehler** über 0 liegt (`SIGMA`).
 - Geschätzt wird nur unterhalb der Verkehrsschwelle und nur aus Zeiten mit nutzbarer Uhr und aus Stunden, die ein Abschnitt
   vollständig abdeckt. Zellen mit weniger als 3 Tagen bleiben draußen.
-- Mit Wetterdaten (`belege/wetter.json`) werden `a(v)` und `b(v)` **nur aus trockenen Stunden** geschätzt: Stunden mit Regen,
-  im Vor- und Nachlauf des Regens (eine Stunde danach, drei davor) und ohne Wetterwert bleiben draußen. Vorher gingen die Regenstunden in
+- Mit Wetterdaten (`belege/wetter.json`) werden `a(v)` und `b(v)` **nur aus trockenen Stunden** geschätzt: Stunden mit Regen am Standort,
+  die Stunde davor und die danach und Stunden ohne Wetterwert bleiben draußen ([wetter.md](wetter.md#regen-am-standort): die drei nächsten
+  Stationen und, wo das Gerät sie sieht, die Störungen des Radars). Vorher gingen die Regenstunden in
   den Mittelwert ein, und der angebliche „Rauschboden“ war bei 27 Dateien im Kern Regenstörung.
 
 ## Regenanteil
@@ -48,8 +49,11 @@ Verkehr abhängt:
 - **Regenklassen** nach der Intensität der Stunde: Niederschlag der Stunde plus je die Hälfte der beiden Nachbarstunden (mm):
   Klasse 1 von 0,1 bis 0,5, Klasse 2 von 0,5 bis 2, Klasse 3 ab 2 mm. Sie erklärt die Schwankung der langsamen Datensätze etwas besser
   als der Niederschlag der Stunde allein (Anteil der erklärten Varianz 0,252 gegen 0,245; die Unterschiede zwischen den getesteten Definitionen
-  sind klein). Trocken ist eine Stunde, wenn sie, ihre Nachbarn und die drei Stunden davor unter 0,1 mm haben. Stunden im Vor- und Nachlauf des
-  Regens und ohne Wert („unklar“) gehen nicht in die Schätzung ein; von ihnen wird nur a(v) abgezogen.
+  sind klein). Die Klasse folgt der nächsten Station mit Wert. Trocken ist eine Stunde, wenn die drei nächsten Stationen mit Wert in ihr und
+  ihren beiden Nachbarstunden unter 0,1 mm haben und das Gerät in diesen Stunden keine Regenstörungen zeigt ([wetter.md](wetter.md#regen-am-standort)).
+  Die übrigen Stunden („unklar“: Vor- und Nachlauf, Regen nur an einer der anderen Stationen, Störungen am Gerät, eine Nachbarstunde ohne Wert)
+  gehen nicht in die Schätzung ein; von ihnen wird nur a(v) abgezogen. Bis Dezember 2026 galt eine Stunde als trocken, wenn an der nächsten
+  Station sie, die drei Stunden davor und die danach unter 0,1 mm hatten.
 - **Schätzung:** c_k(v) sind die Datensätze je Regenstunde, die in Stunden der Klasse k über a(v) + b(v) · Verkehr hinausgehen, mit dem Verkehr
   der Regenstunden. Es gilt nur dort, wo die Datensätze mindestens 1,5-mal so häufig sind wie ohne Regen erwartet (Fahrzeuge sind kleine
   Abweichungen vom Modell, das Störsignal ein Vielfaches), mindestens 1 Standardfehler über 0 liegen und einen **zusammenhängenden Lauf** von

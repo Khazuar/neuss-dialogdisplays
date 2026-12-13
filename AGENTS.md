@@ -24,7 +24,7 @@ Die Hauptauswertung folgt den **eigenen Auswertungen** (`e-…`: wann ein Gerät
 | Frage | Datei unter /daten/ |
 | --- | --- |
 | Zeitraum, Gerät, Status einer eigenen Auswertung; welche Teile anderer Dateien dazugehören | `auswertungen-eigen.csv` |
-| V85, Mittel, Einhaltung, Raten eines Standorts, auch nach Tageszeit | `kennzahlen.csv` mit `bereich` = `eigen` und `id` = `eigen_id` |
+| V85, Mittel, Einhaltung, Raten eines Standorts, auch nach Tageszeit (nur Stunden ohne Regen am Standort) | `kennzahlen.csv` mit `bereich` = `eigen` und `id` = `eigen_id` |
 | eigene Zeitfenster, Verteilungen | `auswertungen-eigen-stunden.csv.gz` |
 | Zeitraum und Zahlen der Verwaltung | `auswertungen-stadt.csv`, `kennzahlen.csv` mit `bereich` = `stadt` |
 | Umhängen, Inbetriebnahme (minutengenau) | `bewegungen.csv` |

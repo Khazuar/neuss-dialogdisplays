@@ -175,7 +175,26 @@ class FilterJs(unittest.TestCase):
         self.assertEqual(out["a"], [trocken["z"], trocken["tage"], None, True, daten["limit"]])
         self.assertEqual(out["b"], [{"1|8": [40, 1]}, daten["limit"], "2024-01-01"])
         self.assertEqual(out["c"], [False, True, False])  # ohne Wetterauswahl alles wie bisher
-        self.assertIn("Nur trockene Stunden: 2 von", out["html"])
+        self.assertIn("Ohne Regenstunden: 2 von", out["html"])
+
+    def test_regentage_und_trockene_tage(self):
+        """Eigene Auswertungen: die Varianten 'regentage' und 'trockentage' nehmen ihre Zellen; fehlt eine, ist die Auswahl leer."""
+        daten = mit_verhalten(self.daten)
+        daten["trocken"] = {"tage": {"0|7": 4}, "z": {"0|7": [30, 6]}, "r": {}, "anzahl_tage": 4}
+        daten["regentage"] = {"tage": {"0|7": 1}, "z": {"0|7": [30, 2]}, "r": {}, "anzahl_tage": 1}
+        skript = ("const f=require(process.argv[1]); const d=JSON.parse(require('fs').readFileSync(process.argv[2],'utf8'));"
+                  "const a=f.datenFuer(d,'alle','regentage'), b=f.datenFuer(d,'alle','trockentage');"
+                  "console.log(JSON.stringify({a:[a.z,a.verhalten,a.anzahlTage], b:b.z, html: f.ergebnisHtml(a,{zeit:'alle',tage:'alle',gruppe:'alle'})}));")
+        with tempfile.TemporaryDirectory() as t:
+            p = os.path.join(t, "d.json")
+            with open(p, "w", encoding="utf-8") as fh:
+                json.dump(daten, fh)
+            out = json.loads(subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js"), p], stdout=subprocess.PIPE, check=True,
+                                            timeout=60).stdout.decode("utf-8"))
+        self.assertEqual(out["a"], [{"0|7": [30, 2]}, None, 1])
+        self.assertEqual(out["b"], {})
+        self.assertIn("Regentage, ohne Regenstunden: 1 von", out["html"])
+        self.assertIn("1 Tag mit solchen Stunden", out["html"])
 
     def test_ampelphase(self):
         """Die Auswahl 'Ampelphase' nimmt die Zellen der Zeitscheibe (auch nur trocken), ohne Rauschboden und Verhaltensgruppen."""

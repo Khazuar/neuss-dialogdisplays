@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimm
 import einschwingen  # noqa: E402
 import gruppen  # noqa: E402
 import standorte  # noqa: E402
-from dsd2csv import aufprall_kmh, standort_slug  # noqa: E402
+from dsd2csv import WETTER_VARIANTEN, aufprall_kmh, standort_slug  # noqa: E402
 from uhr_belege import gesamturteil  # noqa: E402
 
 REPO = "https://github.com/Khazuar/neuss-dialogdisplays"
@@ -594,6 +594,9 @@ TAGE_OPTIONEN = [("alle", "Alle Tage"), ("werktag", "Werktage (Mo–Fr)"), ("sam
 
 
 WETTER_OPTIONEN = [("alle", "Alle Stunden"), ("trocken", "Nur trockene Stunden")]
+# eigene Auswertungen: ohne Regenstunden (erste Option, wie die Kennzahlen), getrennt nach Regentagen und trockenen Tagen; zum Vergleich alle Stunden
+WETTER_OPTIONEN_EIGEN = [("trocken", "Alle Tage (ohne Regenstunden)"), ("regentage", "Regentage (ab 2 mm, ohne Regenstunden)"),
+                         ("trockentage", "Trockene Tage (unter 0,1 mm)"), ("alle", "Alle Stunden, auch mit Regen")]
 AMPEL_OPTIONEN = [("alle", "Alle Fahrzeuge"), ("takt", "Alle Phasen"),
                   ("gruen", "Grünphase (geschätzt)"), ("kern", "Grünphase ohne die ersten 10 und letzten 5 s"),
                   ("rot", "Rotphase (außerhalb der geschätzten Grünphase)")]
@@ -653,9 +656,10 @@ def filter_abschnitt(row, daten, sid, namen=None):
                 "".join(f'<option value="{e(v)}">{e(t)}</option>' for v, t in opts) + "</select></div>")
 
     mit_trocken = bool(daten.get("trocken") or any(a.get("trocken") for a in abschnitte_))
+    mit_tagen = bool(daten.get("regentage") or daten.get("trockentage") or any(a.get("regentage") or a.get("trockentage") for a in abschnitte_))
     mit_ampel = bool(daten.get("ampel") or any(a.get("ampel") for a in abschnitte_))
     felder = (auswahl("zeit", "Tageszeit", ZEIT_OPTIONEN) + auswahl("tage", "Tage", TAGE_OPTIONEN) +
-              (auswahl("wetter", "Wetter", WETTER_OPTIONEN) if mit_trocken else "") +
+              (auswahl("wetter", "Wetter", WETTER_OPTIONEN_EIGEN if mit_tagen else WETTER_OPTIONEN) if mit_trocken else "") +
               (auswahl("ampel", "Ampelphase", ampel_optionen(daten)) if mit_ampel else "") +
               (auswahl("abschnitt", "Abschnitt", abschnitt_opt) if abschnitt_opt else "") +
               (auswahl("gruppe", "Gruppe", gruppen_opt) if gruppen_opt else ""))
@@ -667,9 +671,16 @@ def filter_abschnitt(row, daten, sid, namen=None):
             'Es zählen vollständig aufgezeichnete Stunden mit nutzbarer Uhrzeit (Ortszeit); der Rauschboden ist herausgerechnet, wo belegt. '
             + ('<span class="labor">Gruppen sind die Verhaltensgruppen des Abschnitts (Reiter „Gruppen“): Bei einer Gruppe bleiben alle aufgezeichneten '
                'Fahrten grau sichtbar, farbig ist, was die Gruppe nach dem Modell davon erklärt.</span>' if mit_vg else '') +
-            (' Mit „nur trockene Stunden“ fallen Stunden mit Regen weg, dazu die drei Stunden davor und die Stunde danach: Bei Regen erzeugt '
-               'das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass in Regenstunden Fahrzeuge fehlen '
-               f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). Der Vergleich zeigt, wie stark das die Zahlen bewegt.' if mit_trocken else '') +
+            (' Ohne Regenstunden heißt: Die Stunden mit Regen am Standort fallen weg, dazu die Stunde davor und die danach. Regen am Standort zeigen '
+             'die drei nächsten Wetterstationen und, bei Geräten, die schon sehr langsame Werte aufzeichnen, die Störungen des Radars selbst. Bei Regen '
+             'erzeugt das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass in Regenstunden Fahrzeuge fehlen '
+             f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>, <a href="{REPO}/blob/main/docs/wetter.md">Regen am Standort</a>). '
+             'Die Kennzahlen dieser Auswertung zählen deshalb nur Stunden ohne Regen. Regentage haben an der nächsten Wetterstation mindestens 2 mm '
+             'Niederschlag, trockene Tage weniger als 0,1 mm; gezählt werden auch dort nur die Stunden ohne Regen. „Alle Stunden, auch mit Regen“ '
+             'zeigt zum Vergleich, wie stark der Regen die Zahlen bewegt.' if mit_tagen else
+             ' Mit „nur trockene Stunden“ fallen Stunden mit Regen am Standort weg, dazu die Stunde davor und die danach: Bei Regen erzeugt '
+             'das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass in Regenstunden Fahrzeuge fehlen '
+             f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). Der Vergleich zeigt, wie stark das die Zahlen bewegt.' if mit_trocken else '') +
             (' „Ampelphase“ teilt die Fahrzeuge nach ihrer Lage im Umlauf des Ampeltakts (Reiter „Verkehrstaktung“): Die Grünphase ist aus den '
              'Daten geschätzt, als der Teil des Umlaufs, in dem der schnelle Verkehr mit hoher Rate am Display ankommt; die Signalzeiten selbst '
              'sind nicht bekannt. „Ohne die ersten 10 und letzten 5 s“ lässt Anfahren und Bremsen am Rand weg. Mit '
@@ -935,7 +946,15 @@ def messqualitaet(row, mit_filter):
     st = rg.get("wetterstation")
     if st:
         z.append(f'<p class="muted">Niederschlag von der Station {e(st["name"])} ({dez(st["abstand_km"], 1)}&nbsp;km von der geschätzten Lage); fehlen dort '
-                 f'Werte, gilt die nächste weitere ({e(", ".join(st.get("weitere", [])))}). Quelle: Deutscher Wetterdienst.</p>')
+                 f'Werte, gilt die nächste weitere ({e(", ".join(st.get("weitere", [])))}). Als Regen am Standort gilt eine Stunde, wenn eine der drei '
+                 'nächsten Stationen mit Wert in ihr, der Stunde davor oder der danach Regen meldet oder das Gerät selbst die Störungen eines Regens '
+                 f'zeigt (<a href="{REPO}/blob/main/docs/wetter.md">Regen am Standort</a>). Quelle: Deutscher Wetterdienst.</p>')
+    b = row.get("bereinigt") or {}
+    if b.get("regenstunden_weggelassen") is not None:
+        z.append(f'<p>Die Kennzahlen dieser Auswertung zählen nur Stunden ohne Regen am Standort: {ganz(b["regenstunden_weggelassen"])} Stunden mit Regen '
+                 f'(oder kurz davor und danach) sind weggelassen, mit {ganz(b.get("fahrzeuge_in_regenstunden", 0))} Fahrzeugen. In Regenstunden sperren '
+                 f'die Störungen des Radars das Gerät, sodass Fahrzeuge fehlen (<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). '
+                 'Im Reiter Analyse lassen sich Regentage, trockene Tage und alle Stunden vergleichen.</p>')
     return "".join(z)
 
 
@@ -2559,21 +2578,56 @@ def ampeltakt_eintraege(pfad=None):
     return dict(out)
 
 
+EINSATZ_ZELLEN = ("ampel",) + tuple(WETTER_VARIANTEN)  # was eine Auslesung von der gleichen eigenen Auswertung uebernimmt
+
+
 def mit_ampelscheiben(zellen, ez):
-    """Zellen einer Auslesung mit den Zeitscheiben ("ampel") der gleichen eigenen Auswertung ez, im Ganzen, je Abschnitt und gehend."""
+    """Zellen einer Auslesung mit den Zeitscheiben ("ampel") und den Varianten der Auswahl „Wetter“ (ohne Regenstunden, Regentage, trockene
+    Tage) der gleichen eigenen Auswertung ez, im Ganzen, je Abschnitt und gehend. Eine Variante, die die eigene Auswertung nicht hat, entfaellt."""
     def teil(z, e_):
         if not e_ or not z:
             return z
         z = dict(z)
-        if e_.get("ampel"):
-            z["ampel"] = e_["ampel"]
+        for k in EINSATZ_ZELLEN:
+            if e_.get(k):
+                z[k] = e_[k]
+            elif k != "ampel":
+                z.pop(k, None)
         if z.get("abschnitte"):
             ea = {a.get("nr"): a for a in e_.get("abschnitte") or ()}
-            z["abschnitte"] = [dict(a, ampel=ea[a["nr"]]["ampel"]) if (ea.get(a["nr"]) or {}).get("ampel") else a for a in z["abschnitte"]]
+            neu = []
+            for a in z["abschnitte"]:
+                a = dict(a)
+                for k in EINSATZ_ZELLEN:
+                    if (ea.get(a["nr"]) or {}).get(k):
+                        a[k] = ea[a["nr"]][k]
+                    elif k != "ampel":
+                        a.pop(k, None)
+                neu.append(a)
+            z["abschnitte"] = neu
         return z
     out = teil(zellen, ez)
     if out.get("gehend") and ez.get("gehend"):
         out["gehend"] = teil(out["gehend"], ez["gehend"])
+    return out
+
+
+def mit_einsatz_kennzahlen(row, x):
+    """Zeile einer Auslesung, die mit ihrer eigenen Auswertung x zusammenfaellt, mit deren Kennzahlen (bereinigt, Tageszeiten und Abschnitte, nur
+    Stunden ohne Regen am Standort; einsaetze.py), auch fuer die Richtung gehend. Die Angaben zur ganzen Datei (alle Fahrzeuge) bleiben."""
+    def teil(r, k):
+        if not r or not k or not k.get("bereinigt"):
+            return r
+        r = dict(r, bereinigt=k["bereinigt"], teilzeitraeume=k.get("teilzeitraeume") or r.get("teilzeitraeume"))
+        alt = (r.get("abschnitte") or {}).get("liste") or []
+        neu = {a["nr"]: a for a in (k.get("abschnitte") or {}).get("liste") or []}
+        if alt and all(a.get("nr") in neu and neu[a["nr"]].get("von") == str(a.get("von", ""))[:10] for a in alt):
+            r["abschnitte"] = dict(r["abschnitte"], liste=[dict(a, **{key: v for key, v in neu[a["nr"]].items() if key not in ("nr", "von", "bis", "tage", "rauschen")})
+                                                           for a in alt])
+        return r
+    out = teil(row, x.get("kennzahlen"))
+    if out.get("gehend") and (x.get("gehend") or {}).get("kennzahlen"):
+        out = dict(out, gehend=teil(out["gehend"], x["gehend"]["kennzahlen"]))
     return out
 
 
@@ -3062,8 +3116,10 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
                         m["zellen"]["abschnitte"] = [dict(d, verhalten=vz[d["nr"]]) if d["nr"] in vz else d for d in m["zellen"]["abschnitte"]]
                     elif vz.get(1):
                         m["zellen"]["verhalten"] = vz[1]
-            if x and not m.get("einsatz_eintrag") and m["zellen"]:  # eigene Auswertung = Auslesung: ihre Zeitscheiben nach dem Ampeltakt
-                m["zellen"] = mit_ampelscheiben(m["zellen"], ein_zellen.get(x["id"]) or {})
+            if x and not m.get("einsatz_eintrag"):  # eigene Auswertung = Auslesung: ihre Kennzahlen (ohne Regenstunden) und Zellen
+                m["row"] = mit_einsatz_kennzahlen(m["row"], x)
+                if m["zellen"]:
+                    m["zellen"] = mit_ampelscheiben(m["zellen"], ein_zellen.get(x["id"]) or {})
         with open(os.path.join(ziel, "standorte", slug + ".html"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(standortseite(name, messungen, verz, gleich, vg, slug, index, brueche))
         seiten[slug] = rels

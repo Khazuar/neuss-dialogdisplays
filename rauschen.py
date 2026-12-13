@@ -29,8 +29,15 @@ INSTABIL_REL = 0.5  # ... und um mehr als diesen Teil des groesseren Werts ab: n
 TYPEN = ("Werktag", "Samstag", "Sonn-/Feiertag")
 # Regenklassen nach der Intensitaet der Stunde: Niederschlag der Stunde plus je die Haelfte der beiden Nachbarstunden (mm)
 REGEN_KLASSEN = ((1, 0.1, 0.5), (2, 0.5, 2.0), (3, 2.0, float("inf")))  # (Klasse, von, bis)
-TROCKEN = 0  # trockene Stunde: diese und die drei Stunden davor und die danach unter 0,1 mm
-UNKLAR = 9  # Nachlauf oder Vorlauf des Regens oder kein Wert: nicht fuer die Schaetzung, abgezogen wird nur a(v)
+TROCKEN = 0  # trockene Stunde: an den REGEN_STATIONEN naechsten Stationen diese, die davor und die danach unter 0,1 mm, keine Regenphantome
+UNKLAR = 9  # Vorlauf oder Nachlauf des Regens, Regen nur an einer anderen der naechsten Stationen, Regenphantome am Geraet oder eine Nachbarstunde
+# ohne Wert: nicht fuer die Schaetzung, abgezogen wird nur a(v). Eine Stunde ohne Wert bekommt keine Klasse.
+REGEN_STATIONEN = 3  # so viele naechste Stationen (mit Wert in der Stunde) muessen trocken sein (docs/wetter.md: Abstand und Uebereinstimmung)
+REGEN_PUFFER = (1, 1)  # Stunden davor und danach, die ebenfalls trocken sein muessen
+RADAR_P = 0.999  # Regenphantome: eine Stunde zaehlt, wenn ihre langsamen Datensaetze ueber diesem Poisson-Quantil der trockenen Erwartung liegen
+RADAR_MIN = 3  # ... und mindestens so viele sind
+RADAR_BIS_KMH = ((6, 6), (7, 12))  # (kleinste gemessene Geschwindigkeit hoechstens, Phantome bis km/h); Geraete, die erst hoeher erfassen,
+# sehen die Regenechos (0 bis 6 km/h) kaum: dort keine Phantome als Regenmelder (docs/wetter.md)
 MIN_REGENSTUNDEN = 12  # Klassen mit weniger Stunden uebernehmen die Schaetzung der naechsten Klasse
 REGEN_REL = 0.5  # Regenanteil zaehlt nur, wo er mindestens so viel (Anteil) ueber dem Erwarteten ohne Regen liegt: 1,5-fach
 REGEN_LAUF = 3  # ... und nur in zusammenhaengenden Laeufen von mindestens so vielen Geschwindigkeiten (Luecken bis 1 km/h): Das Stoersignal
@@ -94,30 +101,91 @@ def abgedeckte_stunden(spannen):
     return s
 
 
-def regenklassen(regen, stunden):
+def _werte(x):
+    """Werte der naechsten Stationen als Liste: regen() liefert eine Zahl (eine Station) oder eine Liste (naechste zuerst); None: keine."""
+    if x is None:
+        return []
+    return list(x) if isinstance(x, (list, tuple)) else [x]
+
+
+def regenklassen(regen, stunden, radar=None):
     """{(Datum, Stunde): Regenklasse} fuer die Ortszeit-Stunden `stunden`.
 
-    regen(datum, stunde) -> Niederschlag der Stunde in mm oder None. Klasse 1 bis 3 nach REGEN_KLASSEN (Stunde plus je die Haelfte der
-    Nachbarstunden), TROCKEN, wenn Stunde und Nachbarn und die drei Stunden davor trocken sind (unter 0,1 mm), sonst UNKLAR."""
+    regen(datum, stunde) -> Niederschlag der Stunde in mm an der naechsten Station oder Liste [mm] der naechsten Stationen mit Wert (naechste
+    zuerst; None oder [] ohne Wert). Klasse 1 bis 3 nach REGEN_KLASSEN fuer die naechste Station (Stunde plus je die Haelfte der
+    Nachbarstunden). TROCKEN, wenn die REGEN_STATIONEN naechsten Stationen in der Stunde und REGEN_PUFFER Stunden davor und danach unter
+    0,1 mm haben und `radar` (Menge (Datum, Stunde) mit Regenphantomen am Geraet, radarregen) keine dieser Stunden enthaelt; sonst UNKLAR.
+    Eine Stunde ohne Wert bekommt keine Klasse (fehlt im Ergebnis), ausser das Radar meldet Regen (UNKLAR)."""
     out = {}
+    vor, nach = REGEN_PUFFER
     for key in stunden:
         t = dt.datetime(key[0].year, key[0].month, key[0].day, key[1])
         m = {}
-        for o in (-3, -2, -1, 0, 1):
+        for o in range(-max(vor, 1), max(nach, 1) + 1):
             u = t + dt.timedelta(hours=o)
-            m[o] = regen(u.date(), u.hour)
-        if m[0] is None:
-            out[key] = UNKLAR
+            m[o] = _werte(regen(u.date(), u.hour))[:REGEN_STATIONEN]
+        phantome = bool(radar) and any(((t + dt.timedelta(hours=o)).date(), (t + dt.timedelta(hours=o)).hour) in radar for o in (-1, 0, 1))
+        if not m[0]:
+            if phantome:
+                out[key] = UNKLAR
             continue
-        r = m[0] + 0.5 * ((m[-1] or 0.0) + (m[1] or 0.0))
+        r = m[0][0] + 0.5 * ((m[-1] or [0.0])[0] + (m[1] or [0.0])[0])
         klasse = None
         for k, lo, hi in REGEN_KLASSEN:
             if lo <= r < hi:
                 klasse = k
         if klasse is None:
-            klasse = UNKLAR if any(m[o] is None or m[o] >= 0.1 for o in (-3, -2, -1, 1)) else TROCKEN
+            nass = phantome or any(not m[o] or any(x >= 0.1 for x in m[o]) for o in range(-vor, nach + 1))
+            klasse = UNKLAR if nass else TROCKEN
         out[key] = klasse
     return out
+
+
+def _poisson_quantil(lam, p):
+    k, term = 0, math.exp(-lam)
+    c = term
+    while c < p and k < 10000:
+        k += 1
+        term *= lam / k
+        c += term
+    return k
+
+
+def radarregen(fahrten, stunden, klassen):
+    """Stunden (Datum, Stunde) aus `stunden` mit Regenphantomen am Geraet: so viele langsame Datensaetze, wie in trockenen Stunden (klassen,
+    gleiche Zelle Tagtyp x Stunde, mindestens MIN_TAGE) kaum vorkommen (ueber dem RADAR_P-Quantil einer Poisson-Verteilung, mindestens RADAR_MIN).
+
+    Langsam heisst nach RADAR_BIS_KMH, je nach der kleinsten gemessenen Geschwindigkeit (der Erfassungsgrenze des Geraets); Geraete, die erst
+    hoeher erfassen, liefern eine leere Menge. fahrten: [(Ortszeit, v)] vor jedem Abzug."""
+    if not fahrten or not klassen:
+        return set()
+    vmin = min(v for _, v in fahrten)
+    bis = next((b for grenze, b in RADAR_BIS_KMH if vmin <= grenze), None)
+    if bis is None:
+        return set()
+    n = collections.Counter((t.date(), t.hour) for t, v in fahrten if v <= bis)
+    summe, zahl = collections.Counter(), collections.Counter()
+    for key in stunden:
+        if klassen.get(key) == TROCKEN:
+            z = (tagtyp(dt.datetime(key[0].year, key[0].month, key[0].day)), key[1])
+            summe[z] += n[key]
+            zahl[z] += 1
+    schwelle = {z: max(RADAR_MIN, _poisson_quantil(summe[z] / zahl[z], RADAR_P)) for z in zahl if zahl[z] >= MIN_TAGE}
+    out = set()
+    for key in stunden:
+        z = (tagtyp(dt.datetime(key[0].year, key[0].month, key[0].day)), key[1])
+        if z in schwelle and n[key] >= schwelle[z]:
+            out.add(key)
+    return out
+
+
+def klassen_am_standort(regen, stunden, fahrten=None):
+    """Regenklassen der Stunden aus den naechsten Stationen und, wo das Geraet sie sieht, den Regenphantomen (radarregen): erst nach den
+    Stationen, dann mit den Stunden, in denen das Radar Regen zeigt. fahrten: [(Ortszeit, v)] vor jedem Abzug oder None (nur Stationen)."""
+    stunden = set(stunden)
+    k0 = regenklassen(regen, stunden)
+    radar = radarregen(fahrten, stunden, k0) if fahrten else set()
+    return regenklassen(regen, stunden, radar) if radar else k0
 
 
 def zellen(fahrten, spannen, tage_filter=None, klassen=None):
@@ -323,14 +391,15 @@ def _bewerte_regen(ue, st, haelften, limit):
 def pruefen(fahrten, spannen, limit, regen=None):
     """Schaetzt und bewertet den Rauschboden einer Datei. fahrten: [(Ortszeit, v)] mit nutzbarer Zeit.
 
-    regen: Funktion (Datum, Stunde) -> Niederschlag der Ortszeit-Stunde in mm oder None (Wetterdaten); ohne gibt es keinen Regenanteil.
+    regen: Funktion (Datum, Stunde) -> Niederschlag der Ortszeit-Stunde in mm oder Liste der naechsten Stationen (regenklassen); ohne gibt es
+    keinen Regenanteil. Die Regenklassen kommen aus klassen_am_standort (Stationen und Regenphantome).
     Gibt None zurueck, wenn die Datei zu klein ist. Sonst ein dict mit den Kennzahlen und 'belegt' (True: wird
     abgezogen) samt 'grund'; unter 'regen' der Befund zum Regenanteil (None ohne Wetterdaten), unter '_modell', was fuer den Abzug
     gebraucht wird. 'abzug' ist True, wo etwas abgezogen wird (trockener Rauschboden und/oder Regenanteil belegt).
     """
     if limit is None or len(fahrten) < MIN_FAHRZEUGE:
         return None
-    klassen = regenklassen(regen, abgedeckte_stunden(spannen)) if regen else None
+    klassen = klassen_am_standort(regen, abgedeckte_stunden(spannen), fahrten) if regen else None
     counts, D = zellen(fahrten, spannen, klassen=klassen)
     est = schaetzen(counts, D, limit)
     if not est["keys"]:

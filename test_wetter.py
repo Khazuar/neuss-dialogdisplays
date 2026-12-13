@@ -158,6 +158,19 @@ class Tabelle(unittest.TestCase):
             self.assertEqual([n for _, _, n in dsd2csv.stationen_nach_abstand((51.11, 6.70), pfad)], ["Sued", "Nord"])
             self.assertEqual(dsd2csv.stationen_nach_abstand(None, pfad), [])
             self.assertIsNone(im_sueden(dt.date(2030, 1, 1), 5))  # kein Wert
+            # Regen am Standort: die naechsten Stationen mit Wert, naechste zuerst; Tagesregen der naechsten Station
+            st = dsd2csv.regenstationen(pfad, ort=(51.11, 6.70))
+            self.assertEqual(st(tag, stunde), [0.4, 1.0])
+            self.assertEqual(st(dt.date(2030, 1, 1), 5), [])
+            self.assertEqual(dsd2csv.tagesregen(pfad, ort=(51.11, 6.70))(tag), 0.4)
+            self.assertEqual(dsd2csv.tagesregen(pfad, ort=(51.29, 6.70))(tag), 1.0)
+            self.assertIsNone(dsd2csv.tagesregen(pfad, ort=(51.29, 6.70))(dt.date(2030, 1, 1)))
+            f = dsd2csv.wetter_filter({(tag, 3): 0, (tag, 4): 9}.get, dsd2csv.tagesregen(pfad, ort=(51.29, 6.70)))
+            self.assertEqual([f[k]((tag, 3)) for k in ("trocken", "regentage", "trockentage")], [True, False, False])  # 1 mm: weder noch
+            self.assertFalse(f["trocken"]((tag, 4)))
+            self.assertTrue(f["trocken"]((tag, 5)))  # ohne Klasse (kein Wert): gilt als ohne Regen
+            f2 = dsd2csv.wetter_filter({(tag, 3): 0}.get, lambda d: 2.5)
+            self.assertEqual([f2[k]((tag, 3)) for k in ("regentage", "trockentage")], [True, False])
 
     def test_tage_ohne_jede_station_haben_nur_klimawerte_oder_fehlen(self):
         klima = {dt.date(2025, 5, 2): {"tmk": 5.0}}

@@ -772,7 +772,7 @@ def einsatz_rechnen(auftrag, speicher=None):
 def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
     """einsatz_rechnen fuer eine Richtung (auftrag["abschnitte"])."""
     lim, ort = auftrag["limit"], tuple(auftrag["ort"])
-    regen_f = dsd2csv.regenfunktion(ort=ort)
+    regen_f = dsd2csv.regenstationen(ort=ort)
     zeile = auftrag["messung_zeile"]
     roh, sauber_alle, stunden_alle, rausch_bloecke, grenzen, roh_je, sauber_je, stunden_je = [], [], [], [], [], [], [], []
     liste_zeile = ((zeile or {}).get("abschnitte") or {}).get("liste") or []
@@ -803,18 +803,45 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
         stunden_je.append(stunden)
     sp_alle = _spannen(stunden_alle)
     abged = set(stunden_alle)
+    # Regenklasse je Stunde am Standort (naechste Stationen, Regenphantome; docs/wetter.md). Eigene Auswertungen rechnen ihre Kennzahlen nur aus
+    # Stunden ohne Regen (docs/totzeit.md: Regenphantome sperren das Geraet); die staedtischen bleiben bei allen Stunden wie die Verwaltung.
+    klassen = dsd2csv.rauschen.klassen_am_standort(regen_f, abged, roh) if regen_f else None
+    eigen = auftrag.get("status") != "stadt"
+    if eigen and klassen:
+        def behalten(key):
+            return dsd2csv.ohne_regen(klassen.get(key))
+        sauber_k = [f for f in sauber_alle if behalten((f[0].date(), f[0].hour))]
+        abged_k = {x for x in abged if behalten(x)}
+        sauber_je_k = [[f for f in s_ if behalten((f[0].date(), f[0].hour))] for s_ in sauber_je]
+        stunden_je_k = [[x for x in st if behalten(x)] for st in stunden_je]
+    else:
+        sauber_k, abged_k, sauber_je_k, stunden_je_k = sauber_alle, abged, sauber_je, stunden_je
 
     def zusatz(vehs, ab=None):
         r = dsd2csv.raten(vehs, lim, ab) if ab else None
         return {k: x for k, x in (("histogramm", dsd2csv.histogramm(vehs)), ("raten", r), ("gefaehrdung", dsd2csv.gefaehrdung(vehs, lim, ab)),
                                   ("laerm", dsd2csv.laerm(vehs, lim, ab))) if x}
-    teil = {k: [f for f in sauber_alle if in_zeitraum(f[0])] for k, (_, in_zeitraum) in dsd2csv.TEILZEITRAEUME.items()}
-    block, teilzeitraeume = dsd2csv.kennzahlen_je_zeitraum(sauber_alle, teil, lim, 0, zusatz, abged)
-    klassen = dsd2csv.rauschen.regenklassen(regen_f, abged) if regen_f else None
-    trocken = (lambda x: klassen.get(x) == dsd2csv.rauschen.TROCKEN) if klassen else None
+    teil = {k: [f for f in sauber_k if in_zeitraum(f[0])] for k, (_, in_zeitraum) in dsd2csv.TEILZEITRAEUME.items()}
+    block, teilzeitraeume = dsd2csv.kennzahlen_je_zeitraum(sauber_k, teil, lim, 0, zusatz, abged_k)
+    if eigen and klassen:
+        block["beschreibung"] = "alle Tageszeiten, nur Stunden ohne Regen am Standort (Regenklasse trocken oder ohne Wetterwert), Zeiten in Ortszeit"
+        block["regenstunden_weggelassen"] = len(abged) - len(abged_k)
+        block["fahrzeuge_in_regenstunden"] = len(sauber_alle) - len(sauber_k)
+    # Zellen fuer die Auswahl der Detailseite: alle Stunden, dazu je Variante "Wetter" nur die Stunden ohne Regen (alle Tage, Regentage, trockene
+    # Tage; bei der Verwaltung nur "trocken")
+    if klassen:
+        varianten = dsd2csv.wetter_filter(klassen.get, dsd2csv.tagesregen(ort=ort))
+        if not eigen:
+            varianten = {"trocken": varianten["trocken"]}
+    else:
+        varianten = {}
     daten = gruppen.datentabelle(gruppen.zellen_bauen(roh, sauber_alle, sp_alle), lim)
-    if daten and trocken:
-        daten["trocken"] = gruppen.zellen_json(gruppen.zellen_bauen(roh, sauber_alle, sp_alle, trocken))
+    if daten:
+        for name, f in varianten.items():
+            x = gruppen.zellen_json(gruppen.zellen_bauen(roh, sauber_alle, sp_alle, f))
+            if x.get("z"):
+                x["anzahl_tage"] = len({d for d, h in abged if f((d, h))})
+                daten[name] = x
     liste, daten_abschnitte = [], []
     if len(auftrag["abschnitte"]) > 1:
         for i, a in enumerate(auftrag["abschnitte"]):
@@ -822,18 +849,22 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
             r_i, s_i = roh_je[i], sauber_je[i]
             st_i = set(stunden_je[i])
             sp_i = _spannen(st_i)
-            teil_i = {k: [f for f in s_i if in_zeitraum(f[0])] for k, (_, in_zeitraum) in dsd2csv.TEILZEITRAEUME.items()}
+            s_k, st_k = sauber_je_k[i], set(stunden_je_k[i])  # Kennzahlen: eigene Auswertungen ohne Regenstunden
+            teil_i = {k: [f for f in s_k if in_zeitraum(f[0])] for k, (_, in_zeitraum) in dsd2csv.TEILZEITRAEUME.items()}
             e_i = {"nr": i + 1, "von": von, "bis": bis, "tage": (dt.date.fromisoformat(bis) - dt.date.fromisoformat(von)).days + 1,
-                   **(dsd2csv.stats(s_i, lim) or {"anzahl_fahrzeuge": 0})}
+                   **(dsd2csv.stats(s_k, lim) or {"anzahl_fahrzeuge": 0})}
             if e_i["anzahl_fahrzeuge"]:
-                e_i.update(zusatz(s_i, st_i))
-                e_i["teilzeitraeume"] = dsd2csv.kennzahlen_je_zeitraum(s_i, teil_i, lim, 0, zusatz, st_i)[1]
+                e_i.update(zusatz(s_k, st_k))
+                e_i["teilzeitraeume"] = dsd2csv.kennzahlen_je_zeitraum(s_k, teil_i, lim, 0, zusatz, st_k)[1]
             e_i["rauschen"] = rausch_bloecke[i]
             liste.append(e_i)
             z_i = gruppen.datentabelle(gruppen.zellen_bauen(r_i, s_i, sp_i), lim)
             if z_i:
-                if trocken:
-                    z_i["trocken"] = gruppen.zellen_json(gruppen.zellen_bauen(r_i, s_i, sp_i, trocken))
+                for name, f in varianten.items():
+                    x = gruppen.zellen_json(gruppen.zellen_bauen(r_i, s_i, sp_i, f))
+                    if x.get("z"):
+                        x["anzahl_tage"] = len({d for d, h in st_i if f((d, h))})
+                        z_i[name] = x
                 daten_abschnitte.append({"nr": i + 1, "von": von, "bis": bis, **z_i})
     if daten and daten_abschnitte:
         daten["abschnitte"] = daten_abschnitte

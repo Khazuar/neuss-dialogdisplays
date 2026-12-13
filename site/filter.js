@@ -21,6 +21,8 @@
   var PROFIL_BREITE = 2;  // km/h je Klasse der Profile (verhalten.py), die letzte Klasse ist "ab 90"
 
   // Histogramm {v: Anzahl} der Auswahl (cleaned oder Rauschboden) und die Summe der aufgezeichneten Stunden dieser Zellen
+  var WETTER_NAMEN = { trocken: "Ohne Regenstunden", regentage: "Regentage, ohne Regenstunden", trockentage: "Trockene Tage" };
+
   function waehle(daten, zeit, tage, rausch) {
     var quelle = rausch ? daten.r : daten.z, hist = {}, stunden = 0;
     var ts = TAGE[tage] || [], hs = ZEIT[zeit] || [];
@@ -246,8 +248,10 @@
     html += '</tr></tbody></table></div>';
     if (daten.tageAlle) {  // nur trockene Stunden: wie viel von der Auswahl bleibt
       var alleStunden = waehle({ tage: daten.tageAlle, z: {} }, auswahl.zeit, auswahl.tage, false).stunden;
-      html += '<p class="muted">Nur trockene Stunden: ' + de(basis.stunden, 0) + ' von ' + de(alleStunden, 0) + ' vollständig aufgezeichneten Stunden der Auswahl' +
-        (alleStunden ? ' (' + de(100 * basis.stunden / alleStunden, 0) + ' %)' : '') + '.</p>';
+      var wName = WETTER_NAMEN[daten.wetter] || "Nur trockene Stunden";
+      html += '<p class="muted">' + wName + ': ' + de(basis.stunden, 0) + ' von ' + de(alleStunden, 0) + ' vollständig aufgezeichneten Stunden der Auswahl' +
+        (alleStunden ? ' (' + de(100 * basis.stunden / alleStunden, 0) + ' %)' : '') +
+        (daten.anzahlTage !== undefined && daten.anzahlTage !== null ? '; im ganzen Zeitraum ' + de(daten.anzahlTage, 0) + (daten.anzahlTage === 1 ? ' Tag' : ' Tage') + ' mit solchen Stunden' : '') + '.</p>';
     }
     if (daten.ampel) {  // Zeitscheibe nach dem Ampeltakt
       html += '<p class="muted">Ampelphase: nur Stunden der Programmzeiten des Takts, deren Tag eine Phase hat (Reiter „Verkehrstaktung“). ' +
@@ -315,15 +319,19 @@
     for (k in quelle) { if (quelle.hasOwnProperty(k)) { d[k] = quelle[k]; } }
     d.limit = daten.limit;
     d.v = daten.v;
-    if (wetter === "trocken" && quelle.trocken) {
+    var mitWetter = wetter && wetter !== "alle";
+    if (mitWetter) {  // Variante "Wetter" (Zellen "trocken", "regentage", "trockentage"); fehlt sie, ist die Auswahl leer
+      var w = quelle[wetter] || { tage: {}, z: {}, r: {} };
       d.tageAlle = quelle.tage;
-      d.tage = quelle.trocken.tage;
-      d.z = quelle.trocken.z;
-      d.r = quelle.trocken.r;
+      d.tage = w.tage;
+      d.z = w.z;
+      d.r = w.r;
+      d.wetter = wetter;
+      d.anzahlTage = w.anzahl_tage;
       d.verhalten = null;
     }
     if (ampel && ampel !== "alle") {  // Zeitscheibe nach dem Ampeltakt: einzelne Fahrzeuge, ohne Rauschboden, nur Programmstunden mit Phase
-      var sch = (quelle.ampel || {})[ampel] || { tage: {}, z: {} }, x = (wetter === "trocken" && quelle.trocken) ? (sch.trocken || { tage: {}, z: {} }) : sch;
+      var sch = (quelle.ampel || {})[ampel] || { tage: {}, z: {} }, x = mitWetter ? (sch[wetter] || { tage: {}, z: {} }) : sch;
       d.tageAlle = null;
       d.tage = x.tage;
       d.z = x.z;
