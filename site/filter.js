@@ -145,7 +145,14 @@
     var pw = HIST.B - HIST.L - HIST.R, ph = HIST.H - HIST.T - HIST.U, sc = pw / (bis - von + 1);
     function x(w) { return HIST.L + (w - 0.5 - von) * sc; }
     function y(p) { return HIST.T + ph * (1 - p / ytop); }
-    var s = ['<svg class="hist" viewBox="0 0 ' + HIST.B + ' ' + HIST.H + '" role="img" aria-label="Histogramm der Auswahl, Klassenbreite ' + breite + ' km/h">'];
+    var s = ['<svg class="hist" viewBox="0 0 ' + HIST.B + ' ' + HIST.H + '" role="img" aria-label="Histogramm der Auswahl, Klassenbreite ' + breite + ' km/h"' +
+             ' data-von="' + von + '" data-bis="' + bis + '" data-sc="' + sc + '" data-breite="' + breite + '" data-versatz="' + versatz + '">'];
+    if (opt.bereich) {  // gewaehlter Geschwindigkeitsbereich: hinterlegtes Band
+      var bv = Math.max(opt.bereich.von, von), bb = Math.min(opt.bereich.bis, bis);
+      if (bb >= bv) {
+        s.push('<rect class="hist-bereich" x="' + x(bv).toFixed(1) + '" y="' + HIST.T + '" width="' + ((bb - bv + 1) * sc).toFixed(1) + '" height="' + ph + '"/>');
+      }
+    }
     var k = Math.round(ytop / schritt);
     for (i = 0; i <= k; i++) {
       a = i * schritt;
@@ -232,9 +239,30 @@
       anteil = true;
       titel = "Kennzahlen der Verhaltensgruppe " + name + " (Schätzung des Modells)";
     }
+    // Geschwindigkeitsbereich (auswahl.bereich {von, bis}, km/h, beide eingeschlossen): Kennzahlen nur aus diesem Bereich; das Histogramm zeigt
+    // weiter alles, mit dem Bereich hinterlegt
+    var bereich = auswahl.bereich || null, nOhneBereich = nBasis;
+    function imBereich(h) {
+      if (!bereich || !h) { return h; }
+      var out = {};
+      for (var w in h) { if (Number(w) >= bereich.von && Number(w) <= bereich.bis) { out[w] = h[w]; } }
+      return out;
+    }
+    var histVoll = basis.hist, vorderVoll = vorder, kzVoll = kennzahlen(histVoll, limit);
+    if (bereich) {
+      basis = { hist: imBereich(basis.hist), stunden: basis.stunden };
+      vorder = imBereich(vorder);
+      nBasis = summe(basis.hist);
+      titel += " im Bereich " + bereich.von + " bis " + bereich.bis + " km/h";
+    }
     var kzAlle = kennzahlen(basis.hist, limit), kz = vorder ? kennzahlen(vorder, limit) : kzAlle;
-    if (!kz || kz.n < 0.5) { return rausch ? "<p>Für diese Auswahl wurde kein Rauschboden herausgerechnet.</p>" : "<p>Für diese Auswahl liegt nichts in dieser Gruppe.</p>"; }
+    var bild = histogrammTeil(daten, auswahl, optionen, histVoll, kzVoll, vorderVoll, linie, kz, nOhneBereich, rausch, vg, limit, basis.stunden, bereich);
+    if (!kz || kz.n < 0.5) {
+      return (bereich ? "<p>Im gewählten Bereich (" + bereich.von + " bis " + bereich.bis + " km/h) liegen keine Fahrzeuge dieser Auswahl.</p>" :
+        rausch ? "<p>Für diese Auswahl wurde kein Rauschboden herausgerechnet.</p>" : "<p>Für diese Auswahl liegt nichts in dieser Gruppe.</p>") + (bereich ? bild : "");
+    }
     var je = basis.stunden ? de(kz.n / basis.stunden, 1) : "–";
+    if (bereich && !anteil) { anteil = true; nBasis = nOhneBereich; }
     var html = '<div class="tablewrap"><table><caption class="muted">' + titel + '</caption><thead><tr><th class="num">Fahrzeuge</th>' +
       (anteil ? '<th class="num">Anteil an allen</th>' : "") + '<th class="num">je Stunde</th>' +
       '<th class="num">Ø km/h</th><th class="num">V85</th><th class="num">V95</th><th class="num">V99</th>' + (limit ? '<th class="num">Einhaltung</th><th class="num">Qualifiziert</th>' : "") +
@@ -270,7 +298,13 @@
     if (anteil && nBasis < HIST.WENIG_FAHRZEUGE) {
       html += '<p class="muted">Wenige Fahrzeuge in dieser Auswahl: Die Anteile der Gruppen sind unsicher.</p>';
     }
-    if (nBasis < HIST.MIN_FAHRZEUGE) { return html + "<p class=\"muted\">Zu wenige Fahrzeuge für ein Histogramm.</p>"; }
+    return html + bild;
+  }
+
+  // Histogramm der Auswahl (immer ueber alle Geschwindigkeiten; ein gewaehlter Bereich ist hinterlegt) mit Unterschrift.
+  function histogrammTeil(daten, auswahl, optionen, hist, kzHist, vorder, linie, kz, nAlle, rausch, vg, limit, stundenAuswahl, bereich) {
+    var basis = { hist: hist, stunden: stundenAuswahl }, nBasis = nAlle, kzAlle = kzHist;
+    if (nBasis < HIST.MIN_FAHRZEUGE) { return "<p class=\"muted\">Zu wenige Fahrzeuge für ein Histogramm.</p>"; }
     // Gesamtkurve: alle Fahrzeuge des ganzen Zeitraums grau, die Auswahl farbig in derselben Hoehe-Skala (Anteil an allen); so zeigt sich, wie
     // klein oder gross die Auswahl ist. Mit "isoliert" stattdessen nur die Auswahl, Hoehe bezogen auf sie selbst.
     var gesamt = null, gesamtN = 0, gesamtQuelle = optionen.gesamt || daten;
@@ -285,9 +319,9 @@
     }
     var bezug = gesamt ? waehle(gesamtQuelle, "alle", "alle", false).stunden : basis.stunden, h;
     if (gesamt) {
-      h = histogrammSvg(gesamt, kennzahlen(gesamt, limit), limit, { vorder: vorder || basis.hist, linie: linie, v85: kz.v85, stunden: bezug });
+      h = histogrammSvg(gesamt, kennzahlen(gesamt, limit), limit, { vorder: vorder || basis.hist, linie: linie, v85: kz ? kz.v85 : null, stunden: bezug, bereich: bereich });
     } else {
-      h = histogrammSvg(basis.hist, kzAlle, limit, { vorder: vorder, linie: linie, v85: vorder ? kz.v85 : undefined, stunden: bezug });
+      h = histogrammSvg(basis.hist, kzAlle, limit, { vorder: vorder, linie: linie, v85: (vorder || bereich) && kz ? kz.v85 : undefined, stunden: bezug, bereich: bereich });
     }
     var hoeheText = bezug > 0 ?
       'Fahrzeuge je Stunde (Autos / h) in der Klasse, bezogen auf ' + (gesamt ? 'alle' : 'die') + ' ' + de(bezug, 0) + ' vollständig aufgezeichneten Stunden ' +
@@ -304,7 +338,31 @@
         ' (Fahrzeuge und Rauschboden). Farbig: ' +
         (rausch ? 'der Rauschboden, der herausgerechnet wurde' : 'der Teil, den die Verhaltensgruppe erklärt (höchstens so hoch wie die Säule), Linie: die Gruppe selbst') + '.';
     }
-    return html + '<figure class="histfig">' + h.svg + '<figcaption class="muted">' + unterschrift + '</figcaption></figure>';
+    if (bereich) {
+      unterschrift += ' Hinterlegt: der gewählte Geschwindigkeitsbereich (' + bereich.von + ' bis ' + bereich.bis + ' km/h); die Tabelle gilt nur für ihn.';
+    }
+    return '<figure class="histfig">' + h.svg + '<figcaption class="muted">' + unterschrift + '</figcaption></figure>';
+  }
+
+  // km/h unter einer Stelle des Histogramms (clientX) und die Grenzen seiner Klasse; null ausserhalb der Achse
+  function klasseBei(svg, clientX) {
+    var r = svg.getBoundingClientRect();
+    if (!r.width) { return null; }
+    var px = (clientX - r.left) * HIST.B / r.width, von = Number(svg.getAttribute("data-von")), bis = Number(svg.getAttribute("data-bis"));
+    var sc = Number(svg.getAttribute("data-sc")), breite = Number(svg.getAttribute("data-breite")), versatz = Number(svg.getAttribute("data-versatz"));
+    var v = Math.floor((px - HIST.L) / sc + von + 0.5);
+    v = Math.max(von, Math.min(bis, v));
+    var start = v - (((v - versatz) % breite) + breite) % breite;
+    return { von: start, bis: start + breite - 1 };
+  }
+
+  // Bereich aus zwei Eingaben (leer: offen); null, wenn beide leer sind
+  function bereichAus(vonText, bisText) {
+    var a = vonText === "" ? null : Math.round(Number(vonText)), b = bisText === "" ? null : Math.round(Number(bisText));
+    if ((a === null || isNaN(a)) && (b === null || isNaN(b))) { return null; }
+    a = a === null || isNaN(a) ? 0 : a;
+    b = b === null || isNaN(b) ? HIST.VMAX : b;
+    return a <= b ? { von: a, bis: b } : { von: b, bis: a };
   }
 
   // Daten fuer die Auswahl: ganzer Zeitraum oder ein Abschnitt (eigene Zellen und Gruppen, gleiches Tempolimit), auf Wunsch nur die trockenen
@@ -375,6 +433,63 @@
       if (!gefunden) { grWahl.value = "alle"; }
       if (grWahl.parentNode) { grWahl.parentNode.hidden = opts.length < 2; }  // nur "Alle Daten": die Auswahl entfaellt
     }
+    // Geschwindigkeitsbereich: zwei Eingaben und Ziehen im Histogramm (ein Klick waehlt die Klasse der Saeule)
+    var bereich = null, doc = wurzel.document;
+    var bw = doc.createElement("div");
+    bw.className = "bereich-wahl";
+    bw.innerHTML = '<label>Geschwindigkeitsbereich <input type="number" min="0" max="' + HIST.VMAX + '" step="1" inputmode="numeric" data-bereich="von" aria-label="von km/h"></label>' +
+      '<label>bis <input type="number" min="0" max="' + HIST.VMAX + '" step="1" inputmode="numeric" data-bereich="bis" aria-label="bis km/h"> km/h</label>' +
+      '<button type="button" data-bereich="aus">Ganzer Bereich</button>' +
+      '<span class="muted">Im Histogramm lässt sich ein Bereich auch ziehen oder eine Säule anklicken; die Kennzahlen gelten dann nur für diese Geschwindigkeiten.</span>';
+    ziel.parentNode.insertBefore(bw, ziel);
+    var bVon = bw.querySelector('[data-bereich="von"]'), bBis = bw.querySelector('[data-bereich="bis"]'), bAus = bw.querySelector('[data-bereich="aus"]');
+    function bereichSetzen(b) {
+      bereich = b;
+      bVon.value = b ? b.von : "";
+      bBis.value = b ? (b.bis >= HIST.VMAX ? "" : b.bis) : "";
+      bAus.disabled = !b;
+      zeichnen();
+    }
+    function ausEingaben() { bereichSetzen(bereichAus(bVon.value, bBis.value)); }
+    bVon.addEventListener("change", ausEingaben);
+    bBis.addEventListener("change", ausEingaben);
+    bAus.addEventListener("click", function () { bereichSetzen(null); });
+    bAus.disabled = true;
+    var zug = null;
+    ziel.addEventListener("pointerdown", function (ev) {
+      var svg = ev.target.closest ? ev.target.closest("svg.hist") : null;
+      if (!svg || (ev.pointerType === "mouse" && ev.button !== 0)) { return; }
+      var k = klasseBei(svg, ev.clientX);
+      if (!k) { return; }
+      zug = { svg: svg, start: k, ende: k, id: ev.pointerId, band: null };
+      if (svg.setPointerCapture) { try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* ohne Capture weiter */ } }
+    });
+    ziel.addEventListener("pointermove", function (ev) {
+      if (!zug || ev.pointerId !== zug.id) { return; }
+      var k = klasseBei(zug.svg, ev.clientX);
+      if (!k) { return; }
+      zug.ende = k;
+      var a = Math.min(zug.start.von, k.von), b = Math.max(zug.start.bis, k.bis), sc = Number(zug.svg.getAttribute("data-sc")), von = Number(zug.svg.getAttribute("data-von"));
+      if (!zug.band) {
+        zug.band = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
+        zug.band.setAttribute("class", "hist-bereich-zug");
+        zug.band.setAttribute("y", HIST.T);
+        zug.band.setAttribute("height", HIST.H - HIST.T - HIST.U);
+        zug.svg.appendChild(zug.band);
+      }
+      zug.band.setAttribute("x", (HIST.L + (a - 0.5 - von) * sc).toFixed(1));
+      zug.band.setAttribute("width", ((b - a + 1) * sc).toFixed(1));
+    });
+    function zugEnde(ev) {
+      if (!zug || ev.pointerId !== zug.id) { return; }
+      var a = Math.min(zug.start.von, zug.ende.von), b = Math.max(zug.start.bis, zug.ende.bis);
+      zug = null;
+      if (ev.type === "pointerup") { bereichSetzen({ von: a, bis: b }); }
+      else { zeichnen(); }
+    }
+    ziel.addEventListener("pointerup", zugEnde);
+    ziel.addEventListener("pointercancel", zugEnde);
+
     function zeichnen() {
       var nr = abWahl ? abWahl.value : null, wetter = wetterWahl ? wetterWahl.value : "alle";
       var ampel = ampelWahl ? ampelWahl.value : "alle";
@@ -390,6 +505,7 @@
       }
       var auswahl = {};
       for (var i = 0; i < felder.length; i++) { auswahl[felder[i].getAttribute("data-feld")] = felder[i].value; }
+      auswahl.bereich = bereich;
       ziel.innerHTML = ergebnisHtml(d, auswahl, { gesamt: daten, isoliert: !!(isolWahl && isolWahl.checked) });
     }
     for (var i = 0; i < felder.length; i++) { felder[i].addEventListener("change", zeichnen); }
@@ -398,7 +514,7 @@
     zeichnen();
   }
 
-  var api = { waehle: waehle, datenFuer: datenFuer, verhaltensgruppe: verhaltensgruppe, kennzahlen: kennzahlen, klasseV85: klasseV85, klassenbreite: klassenbreite,
+  var api = { waehle: waehle, datenFuer: datenFuer, bereichAus: bereichAus, verhaltensgruppe: verhaltensgruppe, kennzahlen: kennzahlen, klasseV85: klasseV85, klassenbreite: klassenbreite,
               histogrammSvg: histogrammSvg, ergebnisHtml: ergebnisHtml };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   if (wurzel.document) {

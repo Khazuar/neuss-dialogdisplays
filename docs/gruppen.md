@@ -57,10 +57,16 @@ Abschnitt, eine Nacht oder trockene Stunden erscheinen entsprechend niedriger. M
 bezieht sich die Höhe auf die Auswahl selbst, ohne Gesamtkurve; das ist besser lesbar, wenn die Auswahl sehr klein ist. Die Kennzahlen darüber
 gelten immer für die Auswahl.
 
+**Geschwindigkeitsbereich:** Zieht man im Histogramm über einen Bereich (oder klickt eine Säule an) oder gibt „Geschwindigkeitsbereich von … bis
+… km/h“ ein, gelten die Kennzahlen nur für die Fahrzeuge in diesem Bereich (beide Grenzen eingeschlossen; beim Ziehen an den Klassengrenzen):
+Fahrzeuge, Fahrzeuge je Stunde, Mittel, V85, V95, V99, Einhaltung und der Anteil an allen Fahrzeugen der Auswahl. V85 und Einhaltung sind dann
+die des Bereichs, nicht die aller Fahrzeuge. Das Histogramm zeigt weiter alle Geschwindigkeiten und hinterlegt den Bereich; er bleibt beim
+Wechsel von Tageszeit, Tagen, Wetter oder Abschnitt erhalten, „Ganzer Bereich“ hebt ihn auf.
+
 Gruppen in der Auswahl sind die **Verhaltensgruppen** des gewählten Abschnitts ([verhalten.md](verhalten.md), „Auf den Seiten“, nur im
 Labor-Modus) und, wo ein Rauschboden abgezogen wurde, „Rauschboden (herausgerechnet)“: Grau bleiben alle aufgezeichneten Fahrten der ganzen
-Messung, farbig ist der herausgerechnete Rauschboden. Die Auswahl „Nur trockene Stunden“ nimmt eigene Zellen nur aus Stunden ohne
-Regen ([totzeit.md](totzeit.md)).
+Messung, farbig ist der herausgerechnete Rauschboden. Die Auswahl „Wetter“ nimmt eigene Zellen nur aus Stunden ohne Regen, bei eigenen
+Auswertungen auch getrennt nach Regentagen und trockenen Tagen ([totzeit.md](totzeit.md), [wetter.md](wetter.md#regen-am-standort)).
 
 Die Zellen enthalten nur vollständig aufgezeichnete Stunden mit nutzbarer Zeit; die Zahl der Fahrzeuge einer Auswahl kann
 deshalb geringfügig unter der Zahl in den Tabellen liegen.

@@ -82,6 +82,27 @@ class FilterJs(unittest.TestCase):
         cls.daten = gruppen.datentabelle(gruppen.zellen_bauen(fahrten, fahrten, spannen), 30)
         cls.fahrzeuge = sum(1 for t, _ in fahrten if (t.date(), t.hour) in __import__("rauschen").abgedeckte_stunden(spannen))
 
+    def test_geschwindigkeitsbereich(self):
+        """Mit einem Bereich gelten die Kennzahlen nur fuer seine Geschwindigkeiten; das Histogramm zeigt alles und hinterlegt den Bereich."""
+        alle, mit = laufe(self.daten, [{"zeit": "alle", "tage": "alle", "gruppe": "alle"},
+                                        {"zeit": "alle", "tage": "alle", "gruppe": "alle", "bereich": {"von": 20, "bis": 30}}])
+        n = sum(c for v, c in alle["hist"].items() if 20 <= int(v) <= 30)
+        self.assertIn("im Bereich 20 bis 30 km/h", mit["html"])
+        self.assertIn('<td class="num">' + f"{n:,}".replace(",", ".") + "</td>", mit["html"])
+        self.assertIn("Anteil an allen", mit["html"])
+        self.assertIn('class="hist-bereich"', mit["html"])
+        self.assertNotIn('class="hist-bereich"', alle["html"])
+        self.assertEqual(re.findall(r'data-sc="[^"]+"', mit["html"]), re.findall(r'data-sc="[^"]+"', alle["html"]))  # dieselbe Achse
+        self.assertEqual(re.findall(r'<rect class="hist-(?:ok|ueber)"', mit["html"]), re.findall(r'<rect class="hist-(?:ok|ueber)"', alle["html"]))
+        (leer,) = laufe(self.daten, [{"zeit": "alle", "tage": "alle", "gruppe": "alle", "bereich": {"von": 200, "bis": 210}}])
+        self.assertIn("Im gewählten Bereich (200 bis 210 km/h) liegen keine Fahrzeuge", leer["html"])
+        self.assertIn("<svg", leer["html"])  # das Histogramm bleibt, um neu zu waehlen
+        skript = ("const f=require(process.argv[1]);console.log(JSON.stringify([f.bereichAus('10','25'),f.bereichAus('25','10'),"
+                  "f.bereichAus('','40'),f.bereichAus('50',''),f.bereichAus('','')]));")
+        out = json.loads(subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js")], stdout=subprocess.PIPE, check=True,
+                                        timeout=60).stdout.decode("utf-8"))
+        self.assertEqual(out, [{"von": 10, "bis": 25}, {"von": 10, "bis": 25}, {"von": 0, "bis": 40}, {"von": 50, "bis": 255}, None])
+
     def test_alles_stimmt_mit_der_python_rechnung(self):
         (r,) = laufe(self.daten, [{"zeit": "alle", "tage": "alle", "gruppe": "alle"}])
         h, std = zelle_hist(self.daten, "z", range(8), range(24))

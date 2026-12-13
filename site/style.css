@@ -105,6 +105,12 @@ svg.hist .hist-v85 { stroke-dasharray: 1 3; }
 svg.hist .hist-limit-text, svg.hist .hist-v85-text { fill: var(--fg); }
 svg.hist .hist-linie { fill: none; stroke-width: 2; stroke-linejoin: round; }
 svg.hist .hist-grau { fill: var(--muted); fill-opacity: 0.32; }
+section.filter svg.hist { cursor: crosshair; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+svg.hist .hist-bereich { fill: var(--fg); fill-opacity: 0.08; }
+svg.hist .hist-bereich-zug { fill: var(--fg); fill-opacity: 0.12; stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+.bereich-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 8px 0; }
+.bereich-wahl input { width: 5em; }
+.bereich-wahl .muted { flex-basis: 100%; font-size: 0.9em; }
 svg.hist .hist-modell { fill: none; stroke: var(--fg); stroke-width: 1.8; stroke-linejoin: round; }
 svg.hist .hist-modell-links { fill: none; stroke: var(--fg); stroke-width: 1.5; stroke-dasharray: 5 4; stroke-linejoin: round; opacity: 0.75; }
 svg.hist .rausch-alle { fill: var(--h-gitter); }
