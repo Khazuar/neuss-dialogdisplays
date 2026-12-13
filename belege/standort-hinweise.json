@@ -302,6 +302,9 @@
    {"art": "punkt", "strasse": "Neuenberger Straße", "breite": 51.1279582, "laenge": 6.7382236, "blick_himmelsrichtung": "SW", "seite": "rechts", "stufe": "manuell", "text": "Display blickt nach Südwesten", "ort": "Mast des Displays (Foto der Verwaltung vom 12.08.2026)", "quelle": {"typ": "manuell", "foto": "126_Neuenberger Straße/foto-2026-08-12.jpg", "angabe": "Betreiber dieses Repositories, 2026-12-08: Lage, Blickrichtung und Fahrbahnseite aus dem Foto der Verwaltung abgelesen (liegt dem Betreiber vor, nicht veröffentlicht); gilt für den Einsatz, in den das Foto fällt"}},
    {"art": "adresse", "strasse": "Neuenberger Straße", "nr": "48", "rolle": "hoehe", "stufe": "benannt", "text": "Neuenberger Straße, Höhe Nr. 48, FR Ortsausgang", "quelle": {"typ": "lieferung", "datum": "2026-12-08", "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer", "geraet": "14178"}},
    {"art": "fahrtrichtung", "ziel": "Ortsausgang", "stufe": "benannt", "text": "Neuenberger Straße, Höhe Nr. 48, FR Ortsausgang", "quelle": {"typ": "lieferung", "datum": "2026-12-08", "angabe": "Begleitschreiben der Verwaltung zur Lieferung der DSD-Dateien vom 2026-12-08 (nicht im Repository); nennt je Datei Messstelle, Fahrtrichtung und Gerätenummer", "geraet": "14178"}}
+  ],
+  "Stationär_Villestraße/FR Norf": [
+   {"art": "punkt", "strasse": "Villestraße", "breite": 51.140516, "laenge": 6.705901, "blick_himmelsrichtung": "SW", "stufe": "manuell", "text": "Display an der Laterne bei 51,140516, 6,705901, für den Verkehr in Fahrtrichtung Bettikum (nach Nordosten, Richtung Norf), Blick nach Südwesten", "ort": "Laterne, an der das Display hing", "quelle": {"typ": "manuell", "angabe": "Betreiber dieses Repositories, 2026-12-13, Ortskenntnis: Laterne und Fahrtrichtung Bettikum"}}
   ]
  }
 }

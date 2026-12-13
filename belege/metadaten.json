@@ -8785,16 +8785,22 @@
   "Stationär_Villestraße/FR Norf": {
    "ordner": "Stationär_Villestraße/FR Norf",
    "standort": {
-    "breite": 51.140043,
-    "laenge": 6.705468,
-    "utm32_ost": 339488,
-    "utm32_nord": 5667902,
-    "unsicherheit_m": 719,
-    "methode": "strasse",
-    "sicherheit": "benannt",
+    "breite": 51.140516,
+    "laenge": 6.705901,
+    "utm32_ost": 339520,
+    "utm32_nord": 5667953,
+    "unsicherheit_m": 10,
+    "methode": "punkt",
+    "sicherheit": "manuell korrigiert",
     "strasse": "Villestraße",
-    "beschreibung": "Mitte der Straße (11 Hausnummern)",
-    "mehrdeutig": "Straße besteht aus getrennten Abschnitten; der Standort kann in jedem liegen",
+    "beschreibung": "Laterne, an der das Display hing",
+    "ausrichtung": {
+     "blick_himmelsrichtung": "SW",
+     "blick_grad": 224,
+     "verkehr_grad": 44,
+     "unsicherheit_grad": 15,
+     "grundlage": "Straßenachse"
+    },
     "belege": [
      {
       "art": "strasse",
@@ -8806,6 +8812,20 @@
       },
       "ort": "Mitte der Straße (11 Hausnummern)",
       "radius_m": 719,
+      "abstand_zum_ergebnis_m": 61,
+      "verwendet": false,
+      "widerspricht": true
+     },
+     {
+      "art": "punkt",
+      "text": "Display an der Laterne bei 51,140516, 6,705901, für den Verkehr in Fahrtrichtung Bettikum (nach Nordosten, Richtung Norf), Blick nach Südwesten",
+      "stufe": "manuell",
+      "quelle": {
+       "typ": "manuell",
+       "angabe": "Betreiber dieses Repositories, 2026-12-13, Ortskenntnis: Laterne und Fahrtrichtung Bettikum"
+      },
+      "ort": "Laterne, an der das Display hing",
+      "radius_m": 10,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
       "widerspricht": false

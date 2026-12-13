@@ -609,10 +609,10 @@
    "sicherheit": "benannt"
   },
   "Stationär_Villestraße/FR Norf": {
-   "breite": 51.140043,
-   "laenge": 6.705468,
-   "unsicherheit_m": 719,
-   "sicherheit": "benannt"
+   "breite": 51.140516,
+   "laenge": 6.705901,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
   }
  }
 }

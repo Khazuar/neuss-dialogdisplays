@@ -7583,11 +7583,270 @@
    "standort": "Stationär_Villestraße/FR Norf",
    "strasse": "Villestraße",
    "punkt": [
-    51.140043,
-    6.705468
+    51.140516,
+    6.705901
    ],
-   "unsicherheit_m": 719,
-   "lage_zu_ungenau": true
+   "unsicherheit_m": 10,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-03-01",
+    "2025-03-18"
+   ],
+   "stand_osm": "2025-03-18",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "Gohrerberg",
+      "Tonhallenstraße"
+     ],
+     "form": "X",
+     "entfernung_m": 73,
+     "peilung_grad": 54,
+     "winkel_grad": 59,
+     "knoten": [
+      30934989
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Tonhallenstraße",
+       "art": "residential",
+       "weg": 8464899,
+       "version": 14,
+       "zeitstempel": "2024-05-01T18:22:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Gohrerberg",
+       "art": "residential",
+       "weg": 27093149,
+       "version": 15,
+       "zeitstempel": "2024-05-10T19:49:32Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 95385300,
+       "version": 7,
+       "zeitstempel": "2020-07-12T02:10:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 300626962,
+       "version": 2,
+       "zeitstempel": "2017-06-07T07:02:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Am Hummelbach"
+     ],
+     "form": "T",
+     "entfernung_m": 99,
+     "peilung_grad": 57,
+     "winkel_grad": 80,
+     "knoten": [
+      30934880
+     ],
+     "ampel": [
+      717489395
+     ],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Am Hummelbach",
+       "art": "residential",
+       "weg": 205650903,
+       "version": 8,
+       "zeitstempel": "2024-06-17T17:17:38Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 300626962,
+       "version": 2,
+       "zeitstempel": "2017-06-07T07:02:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50",
+       "ampel": [
+        717489395
+       ]
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 427952599,
+       "version": 3,
+       "zeitstempel": "2022-11-16T21:34:34Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Kreuzstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 109,
+     "peilung_grad": 242,
+     "winkel_grad": 68,
+     "knoten": [
+      31814089
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Kreuzstraße",
+       "art": "residential",
+       "weg": 4819900,
+       "version": 12,
+       "zeitstempel": "2024-05-01T18:22:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 95385300,
+       "version": 7,
+       "zeitstempel": "2020-07-12T02:10:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 95385300,
+       "version": 7,
+       "zeitstempel": "2020-07-12T02:10:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Pilgramstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 124,
+     "peilung_grad": 241,
+     "winkel_grad": 66,
+     "knoten": [
+      3005517873
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Pilgramstraße",
+       "art": "residential",
+       "weg": 27917039,
+       "version": 11,
+       "zeitstempel": "2021-09-26T06:49:05Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 95385300,
+       "version": 7,
+       "zeitstempel": "2020-07-12T02:10:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 95385300,
+       "version": 7,
+       "zeitstempel": "2020-07-12T02:10:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Pfeifenbäckerstraße"
+     ],
+     "form": "T",
+     "entfernung_m": 132,
+     "peilung_grad": 241,
+     "winkel_grad": 89,
+     "knoten": [
+      306456286
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "arme": [
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 95385300,
+       "version": 7,
+       "zeitstempel": "2020-07-12T02:10:23Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Pfeifenbäckerstraße",
+       "art": "residential",
+       "weg": 300626966,
+       "version": 6,
+       "zeitstempel": "2024-05-01T18:22:28Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Villestraße",
+       "art": "secondary",
+       "weg": 825312635,
+       "version": 3,
+       "zeitstempel": "2022-02-25T17:11:38Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
   }
  ]
 }
