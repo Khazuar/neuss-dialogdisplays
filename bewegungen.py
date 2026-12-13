@@ -399,6 +399,8 @@ def foto_belege_anwenden(kand, fotos):
     passt: der Kandidat trennte schon (die Tagesprobe laeuft aber nicht mehr; ohne Foto haette sie ihn verwerfen koennen)."""
     out = []
     for f in fotos:
+        if len(f["aufnahme"]) <= 10:  # nur ein Datum: belegt den Standort an dem Tag, aber keinen Zeitpunkt
+            continue
         t = dt.datetime.fromisoformat(f["aufnahme"])
         passend = [k for k in kand if k["bis"].date() == t.date() and (k["von"].date() == t.date() or k["art"] == "pause")
                    and dt.timedelta(0) <= t - k["bis"] + dt.timedelta(minutes=FOTO_NACH_MIN) <= dt.timedelta(hours=FOTO_VOR_H, minutes=FOTO_NACH_MIN)

@@ -1114,28 +1114,46 @@ def fotos_je_ordner(pfad=FOTOS):
 
 
 def fotos_html(rel, daten_ab=None, fotos=None, veroeffentlicht=None):
-    """Fotos der Verwaltung zum Ordner rel mit Beschriftung; daten_ab (ISO): Beginn der eigenen Auswertung. Liegt das Foto vor diesem Tag,
-    hing das Display laut Foto schon dort, aufgezeichnet ist erst ab daten_ab (Montage ohne Aufzeichnung, docs/auswertungen.md)."""
+    """Fotos zum Ordner rel; daten_ab (ISO): Beginn der eigenen Auswertung. Liegt das Foto vor diesem Tag, hing das Display laut Foto schon
+    dort, aufgezeichnet ist erst ab daten_ab (Montage ohne Aufzeichnung, docs/auswertungen.md). Fotos der Verwaltung mit Beschriftung im
+    Bild; veroeffentlicht gilt fuer sie (Vorgabe aus belege/fotos.json). Weitere Fotos (herkunft privat) tragen veroeffentlicht, urheber,
+    rechte und beschreibung selbst."""
     if fotos is None:
         fotos, standard = fotos_je_ordner()
         veroeffentlicht = standard if veroeffentlicht is None else veroeffentlicht
     liste = fotos.get(rel) or []
     if not liste:
         return ""
-    zeilen = []
-    for f in sorted(liste, key=lambda f: f["aufnahme"]):
-        link = f'Foto vom {e(iso_de(f["aufnahme"][:10]))}'
-        if veroeffentlicht:
-            link = f'<a href="{REPO}/blob/main/{quote_pfad(rel)}/{quote_pfad(f["datei"])}">{link}</a>'
-        satz = (f'{link}, Uhrzeit laut Beschriftung etwa {e(f["aufnahme"][11:16])} (Richtwert): <q>{e(f["beschriftung"])}</q>'
-                + ("" if f["beschriftung"].endswith(".") else "."))
-        if daten_ab and f["aufnahme"][:10] < daten_ab[:10]:
-            ab = iso_de(daten_ab[:10]) + (f', {daten_ab[11:16]} Uhr' if len(daten_ab) > 10 else "")
-            satz += (f' Die Aufzeichnung dieser Auswertung beginnt erst am {e(ab)}; laut Foto hing das Display schon vorher hier. '
-                     "Für die Tage dazwischen liegen keine Messwerte vor.")
-        zeilen.append(f"<li>{satz}</li>")
-    hinweis = FOTO_RECHTE if veroeffentlicht else FOTO_NICHT_VEROEFFENTLICHT
-    return ("<h4>Fotos der Verwaltung</h4><ul>" + "".join(zeilen) + f'</ul><p class="muted">{e(hinweis)}</p>')
+    teile = []
+    for privat in (False, True):
+        zeilen = []
+        for f in sorted((f for f in liste if (f.get("herkunft") == "privat") == privat), key=lambda f: f["aufnahme"]):
+            frei = f.get("veroeffentlicht", False) if privat else veroeffentlicht
+            link = f'Foto vom {e(iso_de(f["aufnahme"][:10]))}'
+            if frei:
+                link = f'<a href="{REPO}/blob/main/{quote_pfad(rel)}/{quote_pfad(f["datei"])}">{link}</a>'
+            if privat:
+                satz = link + (f' (Urheber: {e(f["urheber"])})' if f.get("urheber") else "")
+                satz += (f', etwa {e(f["aufnahme"][11:16])} Uhr' if len(f["aufnahme"]) > 10 else "") + f': {e(f.get("beschreibung") or "")}'
+                satz += "" if satz.endswith(".") else "."
+                if f.get("rechte"):
+                    satz += f' <span class="muted">{e(f["rechte"])}</span>'
+            else:
+                satz = (f'{link}, Uhrzeit laut Beschriftung etwa {e(f["aufnahme"][11:16])} (Richtwert): <q>{e(f["beschriftung"])}</q>'
+                        + ("" if f["beschriftung"].endswith(".") else "."))
+            if daten_ab and f["aufnahme"][:10] < daten_ab[:10]:
+                ab = iso_de(daten_ab[:10]) + (f', {daten_ab[11:16]} Uhr' if len(daten_ab) > 10 else "")
+                satz += (f' Die Aufzeichnung dieser Auswertung beginnt erst am {e(ab)}; laut Foto hing das Display schon vorher hier. '
+                         "Für die Tage dazwischen liegen keine Messwerte vor.")
+            zeilen.append(f"<li>{satz}</li>")
+        if not zeilen:
+            continue
+        if privat:
+            teile.append("<h4>Weitere Fotos</h4><ul>" + "".join(zeilen) + "</ul>")
+        else:
+            hinweis = FOTO_RECHTE if veroeffentlicht else FOTO_NICHT_VEROEFFENTLICHT
+            teile.append("<h4>Fotos der Verwaltung</h4><ul>" + "".join(zeilen) + f'</ul><p class="muted">{e(hinweis)}</p>')
+    return "".join(teile)
 
 
 @functools.lru_cache(maxsize=None)

@@ -26,7 +26,9 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   (die Lieferung vom Dezember 2026 kam ohne Ordner, Messstelle und Gerätenummer standen im Begleitschreiben)
 - `belege/fotos.json` – Fotos der Verwaltung von den Displays (Kontrolle der Geräte; Ort, Datum und Uhrzeit im Bild): Aufnahmezeit, Gerät
   und Beschriftung, Beleg für Aufhängeort, Blickrichtung und den Zeitpunkt des Umhängens. Die Fotos selbst sind **nicht veröffentlicht**:
-  Sie liegen dem Betreiber vor, bis die Stadt Neuss einer Veröffentlichung zustimmt; bis dahin sind die Angaben daraus von Hand eingetragen
+  Sie liegen dem Betreiber vor, bis die Stadt Neuss einer Veröffentlichung zustimmt; bis dahin sind die Angaben daraus von Hand eingetragen.
+  Weitere Fotos (Herkunft `privat`, etwa `Stationär_Villestraße/FR Norf/foto-2026-12-13.jpg`) sind mit Erlaubnis des Urhebers im Repository,
+  mit eigenen Angaben zu Urheber und Rechten; sie sind nicht CC0
 - `dsd2csv.py` – DSD → CSV und YAML-Auswertung
 - `uhr_belege.py` – prüft für jeden Abschnitt einer Aufzeichnung, ob man der Geräteuhr glauben darf
   (`plausibel`, `eingeschraenkt`, `unbrauchbar`), mit Belegen
@@ -221,7 +223,8 @@ Reihe aus Meerbusch (Rhein-Kreis Neuss) ist für sich CC0. Einzelheiten in `docs
 
 Fotos der Verwaltung von den Displays liegen nicht im Repository: Sie wurden dem Betreiber zusammen mit den Messdaten zur Verfügung
 gestellt und werden erst veröffentlicht, wenn die Stadt Neuss zustimmt. `belege/fotos.json` enthält nur Aufnahmezeit, Gerät und die
-Beschriftung im Bild.
+Beschriftung im Bild. Fotos anderer Herkunft, die im Repository liegen, stehen **nicht** unter CC0: Die Rechte liegen beim Urheber, der der Veröffentlichung
+hier zugestimmt hat (`urheber` und `rechte` am Foto in `belege/fotos.json`).
 
 `belege/neuss-adressen.csv` enthält Hauskoordinaten der Stadt Neuss aus den Gebäudereferenzen von Geobasis NRW. Sie stehen unter der
 Datenlizenz Deutschland – Zero – Version 2.0 (<https://www.govdata.de/dl-de/zero-2-0>), also ohne Einschränkung und Bedingung und damit

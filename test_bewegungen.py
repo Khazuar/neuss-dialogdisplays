@@ -217,6 +217,11 @@ class FotoBelege(unittest.TestCase):
         w = B.foto_belege_anwenden([k], [self.foto])
         self.assertEqual(w[0]["wirkung"], "passt")
 
+    def test_foto_ohne_uhrzeit_belegt_kein_umhaengen(self):
+        k = self.luecke("2026-08-12T00:00:00", "2026-08-13T09:30:00", None, stufe="inbetriebnahme_ungeprueft", art="pause", stunden=33.5)
+        self.assertEqual(B.foto_belege_anwenden([k], [dict(self.foto, aufnahme="2026-08-13")]), [])
+        self.assertEqual(k["stufe"], "inbetriebnahme_ungeprueft")
+
     def test_fotos_laden_ohne_datei(self):
         self.assertEqual(B.fotos_laden("gibt-es-nicht.json"), [])
 

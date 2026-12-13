@@ -18,6 +18,8 @@
 !metadaten.yaml
 # Fotos der Verwaltung zur Messstelle (foto-*.jpg im Standortordner) bleiben lokal, bis die Stadt der Veroeffentlichung zustimmt;
 # sie fallen unter das '*' oben (belege/fotos.json, veroeffentlicht)
+# Fotos mit Erlaubnis zur Veroeffentlichung (belege/fotos.json, "veroeffentlicht": true am Foto) werden einzeln freigegeben:
+!Stationär_Villestraße/FR Norf/foto-2026-12-13.jpg
 !site/**
 !.github/**
 __pycache__/

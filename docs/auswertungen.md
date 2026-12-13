@@ -215,7 +215,8 @@ Die Fenster reichen höchstens 21 Tage weit und nicht über andere Montagen hinw
   Bruchsuche läuft, die Ferientage ausnimmt und einen Wechsel mitten in den Ferien erst am ersten Schultag sähe (Brücke, 13.08.2026: Lücke
   08:50–09:34, Foto 10:00; ohne Foto fand die Bruchsuche den Wechsel erst am 02.09.). Das Foto sagt nur, wo das Gerät nach der Lücke hing; wo es vorher
   hing, folgt aus der Zuordnung der Messungen. Passt keine Lücke, steht das Foto als `keine_bewegung` im Ergebnis (widerspricht der Erkennung
-  nicht, belegt aber kein Umhängen); widersprechen sich zwei Fotos, ist das ein Fall für die Hand.
+  nicht, belegt aber kein Umhängen); widersprechen sich zwei Fotos, ist das ein Fall für die Hand. Ein Foto mit bloßem Datum (ohne Uhrzeit)
+  belegt nur den Standort an diesem Tag und zählt hier nicht.
 
 ### Brüche in den Aufenthalten und ihre Verfeinerung
 

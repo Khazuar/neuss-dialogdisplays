@@ -93,6 +93,17 @@ class FotosDerVerwaltung(unittest.TestCase):
         self.assertNotIn("beginnt erst", h)
         self.assertEqual(s.fotos_html("anderer Ordner", None, self.F), "")
 
+    def test_privates_foto_mit_eigener_freigabe(self):
+        p = {"ordner": "Stationär_Villestraße/FR Norf", "datei": "foto-2026-12-13.jpg", "aufnahme": "2026-12-13", "herkunft": "privat",
+             "veroeffentlicht": True, "urheber": "ein Bekannter", "rechte": "Mit Erlaubnis veröffentlicht.", "beschreibung": "Display an einer Laterne"}
+        f = {"Stationär_Villestraße/FR Norf": [p, dict(self.F["121_Erprather Straße"][0], ordner="Stationär_Villestraße/FR Norf")]}
+        h = s.fotos_html("Stationär_Villestraße/FR Norf", "2023-03-01T17:38:07", f, veroeffentlicht=False)
+        self.assertIn("<h4>Weitere Fotos</h4>", h)
+        self.assertIn("Stationär".replace("ä", "%C3%A4") + "_Villestra%C3%9Fe/FR%20Norf/foto-2026-12-13.jpg", h)
+        self.assertIn("Foto vom 13.12.2026</a> (Urheber: ein Bekannter): Display an einer Laterne.", h)
+        self.assertEqual(h.count("<a "), 1)  # das Foto der Verwaltung bleibt ohne Verweis
+        self.assertIn("nicht veröffentlicht", h)
+
 class Hilfen(unittest.TestCase):
     def test_bereinige(self):
         self.assertEqual(s.bereinige("07_2024_ Einsteinstraße"), "Einsteinstraße")

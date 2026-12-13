@@ -8793,7 +8793,7 @@
     "methode": "punkt",
     "sicherheit": "manuell korrigiert",
     "strasse": "Villestraße",
-    "beschreibung": "Laterne, an der das Display hing",
+    "beschreibung": "Laterne mit dem Display (Ortskenntnis für die Messungen 2023–2025, Foto vom 13.12.2026)",
     "ausrichtung": {
      "blick_himmelsrichtung": "SW",
      "blick_grad": 224,
@@ -8818,13 +8818,14 @@
      },
      {
       "art": "punkt",
-      "text": "Display an der Laterne bei 51,140516, 6,705901, für den Verkehr in Fahrtrichtung Bettikum (nach Nordosten, Richtung Norf), Blick nach Südwesten",
+      "text": "Display an der Laterne bei 51,140516, 6,705901, für den Verkehr in Fahrtrichtung Bettikum (nach Nordosten, Richtung Norf), Blick nach Südwesten; stationäre Messstelle",
       "stufe": "manuell",
       "quelle": {
        "typ": "manuell",
-       "angabe": "Betreiber dieses Repositories, 2026-12-13, Ortskenntnis: Laterne und Fahrtrichtung Bettikum"
+       "foto": "Stationär_Villestraße/FR Norf/foto-2026-12-13.jpg",
+       "angabe": "Betreiber dieses Repositories, 2026-12-13, Ortskenntnis: Laterne und Fahrtrichtung Bettikum; bestätigt durch ein Foto eines Bekannten vom selben Tag (veröffentlicht, belege/fotos.json), Aufnahmeort laut Handy etwa 4 m von der Laterne"
       },
-      "ort": "Laterne, an der das Display hing",
+      "ort": "Laterne mit dem Display (Ortskenntnis für die Messungen 2023–2025, Foto vom 13.12.2026)",
       "radius_m": 10,
       "abstand_zum_ergebnis_m": 0,
       "verwendet": true,
