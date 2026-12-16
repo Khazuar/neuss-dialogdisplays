@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Fabian Grewing
-"""Wetterdaten des Deutschen Wetterdienstes (DWD) fuer die Auswertung: erzeugt belege/wetter.json.
+"""Wetterdaten des Deutschen Wetterdienstes (DWD) fuer die Auswertung: erzeugt belege/wetter.json und belege/regen10.json.
 
 Quelle: Deutscher Wetterdienst, Climate Data Center (https://opendata.dwd.de/climate_environment/CDC/), Lizenz CC BY 4.0,
 Quellenvermerk "Quelle: Deutscher Wetterdienst". Siehe docs/wetter.md.
@@ -12,6 +12,9 @@ Je Kalendertag (Ortszeit):
     Wechselt sie von Tag zu Tag, steht das in der Tabelle und wird auf den Seiten ausgezeichnet.
   - Tageswerte der Klimastation (Temperatur, Wind, Schnee) aus den DWD-Tageswerten.
 
+Dazu je Station der Stundenreihen der Niederschlag je 10 Minuten (belege/regen10.json, Fenster in Ortszeit): Grundlage der
+Regenfenster am Standort (rauschen.fenster_ohne_regen, docs/wetter.md). Zeitangabe wie bei den Stunden: UTC, Ende des Intervalls.
+
 Zeitangabe der DWD-Stundenwerte: UTC, der Zeitstempel ist das Ende der Stunde. Der Niederschlag der Ortszeit-Stunde [h, h+1)
 ist der Wert zum Zeitstempel UTC(h) + 1 Stunde. Das folgt aus dem Stoersignal, das Regen im Radar der Geraete erzeugt
 (docs/wetter.md).
@@ -19,6 +22,7 @@ ist der Wert zum Zeitstempel UTC(h) + 1 Stunde. Das folgt aus dem Stoersignal, d
 Aufruf:
   python3 -I wetter.py --von 2022-03-01 --bis 2026-09-01 --laden ROHDATEN -o belege/wetter.json
   python3 -I wetter.py --von 2022-03-01 --bis 2026-09-01 --roh ROHDATEN -o belege/wetter.json    (ohne Download)
+Die 10-Minuten-Reihe steht neben der Ausgabe (regen10.json, --zehn aendert den Pfad).
 Die heruntergeladenen Dateien gelten als fremde Daten: eigener Ordner, nur die Datei produkt_*.txt der ZIP-Archive wird gelesen.
 """
 import argparse
@@ -45,6 +49,8 @@ VERMERK = "Quelle: Deutscher Wetterdienst"
 AENDERUNG = ("Datenbasis: Deutscher Wetterdienst, Stundenwerte des Niederschlags auf Ortszeit-Tage umgerechnet, Station je Tag nach "
              "Abstand zu Neuss gewaehlt, Einzelwerte ausgewaehlt und zusammengefasst")
 HOUR = dt.timedelta(hours=1)
+ZEHN = dt.timedelta(minutes=10)
+FENSTER = 144  # 10-Minuten-Fenster eines Tages
 
 
 def km(a, b):
@@ -94,6 +100,22 @@ def stundenwerte(zeilen):
         except ValueError:
             continue
         out[t[1]] = None if r1 <= -999 else r1
+    return out
+
+
+def zehnminutenwerte(zeilen):
+    """DWD-10-Minuten-Werte des Niederschlags -> {'JJJJMMTTHHMM' (UTC, Ende des Intervalls): mm}; fehlende Werte fehlen."""
+    out = {}
+    for z in zeilen:
+        t = [x.strip() for x in z.split(";")]
+        if len(t) < 5 or not t[1].isdigit():
+            continue
+        try:
+            r = float(t[4])
+        except ValueError:
+            continue
+        if r > -999:
+            out[t[1]] = r
     return out
 
 
@@ -197,6 +219,89 @@ def bauen(von, bis, reihe, klima, stationen_info):
             "stationswechsel": wechsel, "von": von.isoformat(), "bis": bis.isoformat(), "tage": tage}
 
 
+def zehn_fenster(tag, werte):
+    """FENSTER Werte (mm oder None) der Ortszeit-Fenster [h:m0, h:m0+10) des Kalendertags `tag` (Fenster 6 * Stunde + Minute // 10)."""
+    out = []
+    for i in range(FENSTER):
+        u = dsd2csv.ortszeit_zu_utc(dt.datetime(tag.year, tag.month, tag.day, i // 6, 10 * (i % 6))) + ZEHN  # Zeitstempel = Ende
+        out.append(werte.get(u.strftime("%Y%m%d%H%M")))
+    return out
+
+
+def zehn_bauen(von, bis, reihe10, stationen_info):
+    """Tabelle belege/regen10.json als dict. reihe10: [(ID, {UTC-Zeitstempel: mm})].
+
+    Je Station: 'ohne' = Bereiche [erster, letzter Tag] ohne jeden Wert; 'tage' = nur Tage mit Niederschlag oder Luecken:
+    'r' = [Fenster, mm in Hundertstel, ...] (Fenster mit mehr als 0 mm), 'f' = [von, bis, ...] (Fenster ohne Wert, bis ausschliesslich).
+    Alle anderen Fenster im Zeitraum haben 0 mm."""
+    reihen = {}
+    for sid, werte in reihe10:
+        info = stationen_info.get(sid, {})
+        tage, ohne = {}, []
+        tag = von
+        while tag <= bis:
+            w = zehn_fenster(tag, werte)
+            if all(x is None for x in w):
+                if ohne and ohne[-1][1] == (tag - dt.timedelta(days=1)).isoformat():
+                    ohne[-1][1] = tag.isoformat()
+                else:
+                    ohne.append([tag.isoformat(), tag.isoformat()])
+            else:
+                e = {}
+                r = [x for i, v in enumerate(w) if v is not None and v > 0 for x in (i, int(round(100 * v)))]
+                if r:
+                    e["r"] = r
+                f, i = [], 0
+                while i < FENSTER:
+                    if w[i] is None:
+                        j = i
+                        while j < FENSTER and w[j] is None:
+                            j += 1
+                        f += [i, j]
+                        i = j
+                    else:
+                        i += 1
+                if f:
+                    e["f"] = f
+                if e:
+                    tage[tag.isoformat()] = e
+            tag += dt.timedelta(days=1)
+        reihen[sid] = {"name": info.get("name"), "breite": info.get("breite"), "laenge": info.get("laenge"), "ohne": ohne, "tage": tage}
+    return {"quelle": "Deutscher Wetterdienst (DWD), Climate Data Center, " + BASIS.rsplit("/", 2)[0] + "/",
+            "lizenz": "CC BY 4.0 (Creative Commons Namensnennung, https://creativecommons.org/licenses/by/4.0/), nicht CC0",
+            "quellenvermerk": VERMERK,
+            "aenderungen": "Datenbasis: Deutscher Wetterdienst, 10-Minuten-Werte des Niederschlags auf Ortszeit-Fenster umgerechnet und verdichtet",
+            "zeitangabe": "Tage und Fenster in Ortszeit (MEZ/MESZ); Fenster i = [Stunde i // 6, Minute 10 * (i % 6)) fuer 10 Minuten",
+            "felder": {"ohne": "Bereiche [erster, letzter Tag] ohne jeden Wert", "r": "[Fenster, Niederschlag in 0,01 mm, ...], nur Fenster ueber 0 mm",
+                       "f": "[von, bis, ...] Fenster ohne Wert (bis ausschliesslich)"},
+            "hinweis": "Tage im Zeitraum ohne Eintrag und nicht in 'ohne': alle Fenster 0 mm",
+            "von": von.isoformat(), "bis": bis.isoformat(), "reihen": reihen}
+
+
+def sammle10(roh, laden, ids):
+    """[(ID, {UTC-Zeitstempel: mm})] der 10-Minuten-Werte fuer die Stationen `ids` (historical und recent)."""
+    zips = {}
+    if laden:
+        for art in ("historical", "recent"):
+            zips[art] = dateiliste("%s/10_minutes/precipitation/%s/" % (BASIS, art))
+    out = []
+    for sid in ids:
+        werte = {}
+        for art in ("historical", "recent"):
+            muster = "10minutenwerte_nieder_%s_" % sid
+            namen = [n for n in zips.get(art, []) if os.path.basename(n).startswith(muster)] or \
+                    [n for n in (os.listdir(roh) if os.path.isdir(roh) else []) if n.startswith(muster) and (("_hist" in n) == (art == "historical"))]
+            for n in sorted(namen):
+                p = os.path.join(roh, os.path.basename(n))
+                if laden:
+                    hole("%s/10_minutes/precipitation/%s/%s" % (BASIS, art, os.path.basename(n)), p)
+                if os.path.exists(p):
+                    werte.update(zehnminutenwerte(lies_zip(open(p, "rb").read())))
+        if werte:
+            out.append((sid, werte))
+    return out
+
+
 # ------------------------------------------------------------------ Laden und Zusammenstellen
 
 def hole(url, ziel=None):
@@ -269,8 +374,15 @@ def main():
     g.add_argument("--laden", metavar="ORDNER", help="DWD-Dateien in diesen Ordner laden und lesen")
     g.add_argument("--roh", metavar="ORDNER", help="bereits geladene DWD-Dateien in diesem Ordner lesen")
     ap.add_argument("-o", "--ausgabe", default="belege/wetter.json")
+    ap.add_argument("--zehn", help="Ausgabe der 10-Minuten-Reihe (Standard: regen10.json neben --ausgabe)")
+    ap.add_argument("--nur-zehn", action="store_true", help="nur die 10-Minuten-Reihe; Stationen aus der vorhandenen --ausgabe")
     a = ap.parse_args()
     von, bis = dt.date.fromisoformat(a.von), dt.date.fromisoformat(a.bis)
+    if a.nur_zehn:
+        with open(a.ausgabe, encoding="utf-8") as fh:
+            erg = json.load(fh)
+        zehn_schreiben(a, erg, von, bis)
+        return
     reihe, klima, info = sammle(a.laden or a.roh, bool(a.laden), von, bis)
     erg = bauen(von, bis, reihe, klima, info)
     os.makedirs(os.path.dirname(os.path.abspath(a.ausgabe)), exist_ok=True)
@@ -281,6 +393,17 @@ def main():
     print("%d Tage (%d mit Niederschlag von %d Stationen: %s), %d Stationswechsel -> %s" % (
         len(erg["tage"]), mit, len(erg["stationen"]), ", ".join("%s %s (%.1f km)" % (s["id"], s["name"], s["km"]) for s in erg["stationen"].values()),
         erg["stationswechsel"], a.ausgabe), file=sys.stderr)
+    zehn_schreiben(a, erg, von, bis)
+
+
+def zehn_schreiben(a, erg, von, bis):
+    zehn_pfad = a.zehn or os.path.join(os.path.dirname(os.path.abspath(a.ausgabe)), "regen10.json")
+    reihe10 = sammle10(a.laden or a.roh, bool(a.laden), sorted(erg["reihen"]))
+    z = zehn_bauen(von, bis, reihe10, {sid: {k: r[k] for k in ("name", "breite", "laenge")} for sid, r in erg["reihen"].items()})
+    with open(zehn_pfad, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(z, fh, ensure_ascii=False, separators=(",", ":"))
+        fh.write("\n")
+    print("10-Minuten-Werte von %d Stationen -> %s" % (len(z["reihen"]), zehn_pfad), file=sys.stderr)
 
 
 if __name__ == "__main__":

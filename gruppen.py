@@ -36,25 +36,29 @@ def tagschluessel(zeit):
     return 7 if zeit.date() in _FEIERTAGE[zeit.year] else zeit.weekday()
 
 
-def zellen_bauen(vorher, nachher, spannen, stunden_filter=None):
+def zellen_bauen(vorher, nachher, spannen, fenster_filter=None):
     """Zellen (Tagschluessel, Stunde) mit Histogrammen der Fahrzeuge in vollstaendig aufgezeichneten Stunden.
 
     vorher: [(Ortszeit, v)] mit nutzbarer Zeit vor dem Abzug des Rauschbodens, nachher: dieselbe Liste danach (gleiche Objekte,
-    Teilmenge). stunden_filter: nur (Datum, Stunde), fuer die er True liefert (etwa trockene Stunden). Gibt dict mit D (abgedeckte
-    Stunden je Zelle), z (Fahrzeuge je Zelle und Geschwindigkeit) und r (der herausgerechnete Rauschboden) zurueck.
+    Teilmenge). fenster_filter: nur die 10-Minuten-Fenster (Datum, Stunde, Fenster 0-5), fuer die er True liefert (etwa ohne Regen am
+    Standort); eine Stunde zaehlt dann mit ihrem Teil (D in Sechsteln einer Stunde). Gibt dict mit D (abgedeckte Stunden je Zelle, in
+    Sechsteln), z (Fahrzeuge je Zelle und Geschwindigkeit) und r (der herausgerechnete Rauschboden) zurueck.
     """
-    abgedeckt = rauschen.abgedeckte_stunden(spannen)
-    if stunden_filter is not None:  # etwa nur trockene Stunden (Auswahl auf der Detailseite)
-        abgedeckt = {x for x in abgedeckt if stunden_filter(x)}
+    abgedeckt = {}
+    for datum, h in rauschen.abgedeckte_stunden(spannen):
+        n = rauschen.FENSTER_JE_STUNDE if fenster_filter is None else \
+            sum(1 for f in range(rauschen.FENSTER_JE_STUNDE) if fenster_filter((datum, h, f)))
+        if n:
+            abgedeckt[(datum, h)] = n
     behalten = {id(f) for f in nachher}
     D = collections.Counter()
-    for datum, h in abgedeckt:
-        D[(tagschluessel(dt.datetime(datum.year, datum.month, datum.day)), h)] += 1
+    for (datum, h), n in abgedeckt.items():
+        D[(tagschluessel(dt.datetime(datum.year, datum.month, datum.day)), h)] += n
     z = collections.defaultdict(collections.Counter)
     r = collections.defaultdict(collections.Counter)
     for f in vorher:
         t, v = f
-        if (t.date(), t.hour) not in abgedeckt:
+        if (t.date(), t.hour) not in abgedeckt or (fenster_filter is not None and not fenster_filter(rauschen.fenster_von(t))):
             continue
         zelle = (tagschluessel(t), t.hour)
         if id(f) in behalten:
@@ -62,6 +66,12 @@ def zellen_bauen(vorher, nachher, spannen, stunden_filter=None):
         else:
             r[zelle][v] += 1
     return {"D": D, "z": z, "r": r}
+
+
+def _stunden(sechstel):
+    """Sechstel einer Stunde -> Stunden (ganze als int, sonst auf drei Stellen)."""
+    x = round(sechstel / rauschen.FENSTER_JE_STUNDE, 3)
+    return int(x) if x == int(x) else x
 
 
 def zelle_kodiert(c):
@@ -74,7 +84,7 @@ def zelle_kodiert(c):
 
 def zellen_json(zd):
     """Die Zellen von zellen_bauen fuer die Datentabelle der Detailseite: {tage, z, r} mit Schluesseln 'Tag|Stunde'."""
-    return {"tage": {f"{d}|{h}": c for (d, h), c in sorted(zd["D"].items()) if c},
+    return {"tage": {f"{d}|{h}": _stunden(c) for (d, h), c in sorted(zd["D"].items()) if c},
             "z": {f"{d}|{h}": zelle_kodiert(c) for (d, h), c in sorted(zd["z"].items())},
             "r": {f"{d}|{h}": zelle_kodiert(c) for (d, h), c in sorted(zd["r"].items()) if c}}
 

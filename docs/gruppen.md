@@ -65,8 +65,9 @@ Wechsel von Tageszeit, Tagen, Wetter oder Abschnitt erhalten, „Ganzer Bereich�
 
 Gruppen in der Auswahl sind die **Verhaltensgruppen** des gewählten Abschnitts ([verhalten.md](verhalten.md), „Auf den Seiten“, nur im
 Labor-Modus) und, wo ein Rauschboden abgezogen wurde, „Rauschboden (herausgerechnet)“: Grau bleiben alle aufgezeichneten Fahrten der ganzen
-Messung, farbig ist der herausgerechnete Rauschboden. Die Auswahl „Wetter“ nimmt eigene Zellen nur aus Stunden ohne Regen, bei eigenen
-Auswertungen auch getrennt nach Regentagen und trockenen Tagen ([totzeit.md](totzeit.md), [wetter.md](wetter.md#regen-am-standort)).
+Messung, farbig ist der herausgerechnete Rauschboden. Die Auswahl „Wetter“ nimmt eigene Zellen nur aus Zeiten ohne Regen: bei eigenen
+Auswertungen in 10-Minuten-Schritten (eine Stunde zählt mit ihrem Teil ohne Regen) und auch getrennt nach Regentagen und trockenen Tagen, bei
+Auslesungen ganze Stunden ([totzeit.md](totzeit.md), [wetter.md](wetter.md#regen-am-standort)).
 
 Die Zellen enthalten nur vollständig aufgezeichnete Stunden mit nutzbarer Zeit; die Zahl der Fahrzeuge einer Auswahl kann
 deshalb geringfügig unter der Zahl in den Tabellen liegen.

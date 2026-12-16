@@ -618,7 +618,7 @@ def fenster_der_gruppe(gr, g):
 def _fahrzeuge_zwischen(aufenthalt, von, bis):
     """Fahrzeuge (Richtung kommend, roh) eines Aufenthalts in [von, bis], nach Stunden gezaehlt (Mitte der Stunde): eine Naeherung."""
     n = 0
-    for d, h, _o, _voll, flach in aufenthalt["zeilen"]:
+    for d, h, _o, _voll, flach, *_ in aufenthalt["zeilen"]:
         datum = dt.date.fromisoformat(d)
         if von <= dt.datetime(datum.year, datum.month, datum.day, h, 30) <= bis:
             n += sum(flach[1::2])
@@ -745,10 +745,17 @@ def _spannen(stunden):
 
 
 def _fahrzeuge_aus(zeilen):
-    """Fahrzeuge [(Ortszeit, v)] aus Stunden-Zeilen [Datum, Stunde, Versatz, voll, [km/h, Anzahl, ...]] (Zeit: Mitte der Stunde)."""
+    """Fahrzeuge [(Ortszeit, v)] aus Stunden-Zeilen [Datum, Stunde, Versatz, voll, [km/h, Anzahl, ...], [Fenster, km/h, Anzahl, ...]]
+    (bewegungen.stunden; Zeit: Mitte des 10-Minuten-Fensters, ohne Fenster Mitte der Stunde)."""
     out = []
-    for d, h, _off, _voll, flach in zeilen:
+    for z in zeilen:
+        d, h, flach = z[0], z[1], z[4]
         datum = dt.date.fromisoformat(d)
+        if len(z) > 5:
+            f_ = z[5]
+            for f, v, n in zip(f_[0::3], f_[1::3], f_[2::3]):
+                out.extend([(dt.datetime(datum.year, datum.month, datum.day, h, 10 * f + 5), v)] * n)
+            continue
         t_ = dt.datetime(datum.year, datum.month, datum.day, h, 30)
         for v, n in zip(flach[0::2], flach[1::2]):
             out.extend([(t_, v)] * n)
@@ -806,16 +813,20 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
     # Regenklasse je Stunde am Standort (naechste Stationen, Regenphantome; docs/wetter.md). Eigene Auswertungen rechnen ihre Kennzahlen nur aus
     # Stunden ohne Regen (docs/totzeit.md: Regenphantome sperren das Geraet); die staedtischen bleiben bei allen Stunden wie die Verwaltung.
     klassen = dsd2csv.rauschen.klassen_am_standort(regen_f, abged, roh) if regen_f else None
+    # ... und je 10-Minuten-Fenster (Bitmaske je Stunde): die naechsten Stationen mit 10-Minuten-Werten und die Regenphantome je Fenster; ohne
+    # 10-Minuten-Werte gilt die Regenklasse der Stunde (rauschen.fenster_ohne_regen)
+    masken = (dsd2csv.rauschen.fenster_ohne_regen(dsd2csv.regenfenster(ort=ort), abged | {(t_.date(), t_.hour) for t_, _ in roh}, klassen, roh)
+              if klassen else None)
     eigen = auftrag.get("status") != "stadt"
-    if eigen and klassen:
-        def behalten(key):
-            return dsd2csv.ohne_regen(klassen.get(key))
-        sauber_k = [f for f in sauber_alle if behalten((f[0].date(), f[0].hour))]
-        abged_k = {x for x in abged if behalten(x)}
-        sauber_je_k = [[f for f in s_ if behalten((f[0].date(), f[0].hour))] for s_ in sauber_je]
-        stunden_je_k = [[x for x in st if behalten(x)] for st in stunden_je]
+    if eigen and masken:
+        def behalten(t_):
+            return bool(masken.get((t_.date(), t_.hour), dsd2csv.rauschen.ALLE_FENSTER) >> (t_.minute // 10) & 1)
+        sauber_k = [f for f in sauber_alle if behalten(f[0])]
+        abged_k = dsd2csv.rauschen.anteile(abged, masken)
+        sauber_je_k = [[f for f in s_ if behalten(f[0])] for s_ in sauber_je]
+        stunden_je_k = [dsd2csv.rauschen.anteile(st, masken) for st in stunden_je]
     else:
-        sauber_k, abged_k, sauber_je_k, stunden_je_k = sauber_alle, abged, sauber_je, stunden_je
+        sauber_k, abged_k, sauber_je_k, stunden_je_k = sauber_alle, abged, sauber_je, [set(st) for st in stunden_je]
 
     def zusatz(vehs, ab=None):
         r = dsd2csv.raten(vehs, lim, ab) if ab else None
@@ -823,14 +834,15 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
                                   ("laerm", dsd2csv.laerm(vehs, lim, ab))) if x}
     teil = {k: [f for f in sauber_k if in_zeitraum(f[0])] for k, (_, in_zeitraum) in dsd2csv.TEILZEITRAEUME.items()}
     block, teilzeitraeume = dsd2csv.kennzahlen_je_zeitraum(sauber_k, teil, lim, 0, zusatz, abged_k)
-    if eigen and klassen:
-        block["beschreibung"] = "alle Tageszeiten, nur Stunden ohne Regen am Standort (Regenklasse trocken oder ohne Wetterwert), Zeiten in Ortszeit"
-        block["regenstunden_weggelassen"] = len(abged) - len(abged_k)
+    if eigen and masken:
+        block["beschreibung"] = ("alle Tageszeiten, nur 10-Minuten-Fenster ohne Regen am Standort (naechste Stationen und Regenphantome, "
+                                 "docs/wetter.md), Zeiten in Ortszeit")
+        block["regenstunden_weggelassen"] = round(len(abged) - dsd2csv.stundenzahl(abged_k), 1)
         block["fahrzeuge_in_regenstunden"] = len(sauber_alle) - len(sauber_k)
     # Zellen fuer die Auswahl der Detailseite: alle Stunden, dazu je Variante "Wetter" nur die Stunden ohne Regen (alle Tage, Regentage, trockene
     # Tage; bei der Verwaltung nur "trocken")
-    if klassen:
-        varianten = dsd2csv.wetter_filter(klassen.get, dsd2csv.tagesregen(ort=ort))
+    if masken:
+        varianten = dsd2csv.wetter_filter(masken.get, dsd2csv.tagesregen(ort=ort))
         if not eigen:
             varianten = {"trocken": varianten["trocken"]}
     else:
@@ -840,7 +852,7 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
         for name, f in varianten.items():
             x = gruppen.zellen_json(gruppen.zellen_bauen(roh, sauber_alle, sp_alle, f))
             if x.get("z"):
-                x["anzahl_tage"] = len({d for d, h in abged if f((d, h))})
+                x["anzahl_tage"] = len({d for d, h in abged if any(f((d, h, n)) for n in range(dsd2csv.rauschen.FENSTER_JE_STUNDE))})
                 daten[name] = x
     liste, daten_abschnitte = [], []
     if len(auftrag["abschnitte"]) > 1:
@@ -849,7 +861,7 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
             r_i, s_i = roh_je[i], sauber_je[i]
             st_i = set(stunden_je[i])
             sp_i = _spannen(st_i)
-            s_k, st_k = sauber_je_k[i], set(stunden_je_k[i])  # Kennzahlen: eigene Auswertungen ohne Regenstunden
+            s_k, st_k = sauber_je_k[i], stunden_je_k[i]  # Kennzahlen: eigene Auswertungen ohne Regenfenster
             teil_i = {k: [f for f in s_k if in_zeitraum(f[0])] for k, (_, in_zeitraum) in dsd2csv.TEILZEITRAEUME.items()}
             e_i = {"nr": i + 1, "von": von, "bis": bis, "tage": (dt.date.fromisoformat(bis) - dt.date.fromisoformat(von)).days + 1,
                    **(dsd2csv.stats(s_k, lim) or {"anzahl_fahrzeuge": 0})}
@@ -863,7 +875,7 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
                 for name, f in varianten.items():
                     x = gruppen.zellen_json(gruppen.zellen_bauen(r_i, s_i, sp_i, f))
                     if x.get("z"):
-                        x["anzahl_tage"] = len({d for d, h in st_i if f((d, h))})
+                        x["anzahl_tage"] = len({d for d, h in st_i if any(f((d, h, n)) for n in range(dsd2csv.rauschen.FENSTER_JE_STUNDE))})
                         z_i[name] = x
                 daten_abschnitte.append({"nr": i + 1, "von": von, "bis": bis, **z_i})
     if daten and daten_abschnitte:
@@ -880,16 +892,21 @@ def _einsatz_seite(auftrag, speicher=None, mit_verhalten=True):
         for d, h, o in a["versatz"]:
             versatz[(dt.date.fromisoformat(d), h)] = o
             abschnitt_von[(dt.date.fromisoformat(d), h)] = i + 1
+    # dazu [Fenster ohne Regen (Bitmaske, rauschen.fenster_ohne_regen), [km/h, Anzahl, ...] nur der Fahrzeuge in diesen Fenstern]
     je_stunde = collections.defaultdict(collections.Counter)
+    je_stunde_ohne = collections.defaultdict(collections.Counter)
     for t_, v in sauber_alle:
         je_stunde[(t_.date(), t_.hour)][v] += 1
+        if masken and masken.get((t_.date(), t_.hour), dsd2csv.rauschen.ALLE_FENSTER) >> (t_.minute // 10) & 1:
+            je_stunde_ohne[(t_.date(), t_.hour)][v] += 1
+
+    def flach_von(c):
+        return [x for v in sorted(c) for x in (v, c[v])]
     agg = []
     for (d, h), c in sorted(je_stunde.items()):
-        flach = []
-        for v in sorted(c):
-            flach += [v, c[v]]
+        m = masken.get((d, h)) if masken else None
         agg.append([d.isoformat(), h, versatz.get((d, h)), abschnitt_von.get((d, h), 1), 1 if (d, h) in abged else 0,
-                    klassen.get((d, h)) if klassen else None, flach])
+                    klassen.get((d, h)) if klassen else None, flach_von(c), m, flach_von(je_stunde_ohne[(d, h)]) if masken else None])
     kennzahlen = {"bereinigt": block, "teilzeitraeume": teilzeitraeume, "rauschen": rausch_bloecke[0] if len(rausch_bloecke) == 1 else
                   {"geprueft": True, "je_abschnitt": True, "belegt": any(b_.get("belegt") for b_ in rausch_bloecke),
                    "abgezogen_fahrzeuge": len(roh) - len(sauber_alle),
@@ -910,7 +927,8 @@ def _code():
     global CODE
     if CODE is None:
         dateien = [os.path.join(HIER, f) for f in ("einsaetze.py", "dsd2csv.py", "rauschen.py", "gruppen.py", "verhalten.py",
-                                                   os.path.join("belege", "wetter.json"), os.path.join("belege", "standorte.json"))]
+                                                   os.path.join("belege", "wetter.json"), os.path.join("belege", "regen10.json"),
+                                                   os.path.join("belege", "standorte.json"))]
         CODE = zwischenspeicher.code_hash(*[f for f in dateien if os.path.exists(f)]) + ("n" if verhalten_da() else "")
     return CODE
 

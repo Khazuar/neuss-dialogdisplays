@@ -9,6 +9,9 @@ Je DSD-Datei (Richtung kommend, Fahrzeuge mit nutzbarer Zeit, vor jedem Abzug), 
 2. Frühere Regel (nächste Station, diese Stunde, drei davor und die danach unter 0,1 mm) gegen die jetzige (rauschen.klassen_am_standort):
    behaltene Stunden, Phantome und Fahrzeuge je Stunde gegen die Erwartung. Bei der jetzigen Regel sind die Phantome nicht unabhängig (das
    Radar wählt nach ihnen aus); unabhängig sind die Fahrzeuge.
+3. Stunden gegen 10-Minuten-Fenster (rauschen.fenster_ohne_regen, dazu ohne das Radar je Stunde): behaltene Zeit, Phantome und Fahrzeuge in der behaltenen Zeit gegen die
+   Erwartung, und der Anteil behaltener Zeit an Regentagen (ab 2 mm an der nächsten Station mit Tageswert), anderen Tagen und trockenen Tagen
+   (unter 0,1 mm). Nur Stunden, in denen alle Fenster 10-Minuten-Werte von drei Stationen haben.
 Aufruf: python3 -I tools/regen_phantome.py [--auswertung _vorschau/auswertung.json] [--jobs 8]"""
 import argparse
 import collections
@@ -70,15 +73,22 @@ def eine(a):
                 return False
         return True
     neu = r.klassen_am_standort(d.regenstationen(ort=ort), abged, ber)
+    regen10 = d.regenfenster(ort=ort)
+    masken = r.fenster_ohne_regen(regen10, abged, neu, ber)
+    masken_ohne = r.fenster_ohne_regen(regen10, abged, neu, ber, radar_je_stunde=False)  # zum Vergleich: ohne Radar je Stunde
+    tagesregen = d.tagesregen(ort=ort)
     radar = r.radarregen(ber, abged, r.regenklassen(d.regenstationen(ort=ort), abged))
     bis = (0, 6) if erf <= 5 else (7, 12) if erf <= 7 else None
-    ph, fz = collections.Counter(), collections.Counter()
+    ph, fz, phf, fzf = collections.Counter(), collections.Counter(), collections.Counter(), collections.Counter()
     for t, v in ber:
         k = (t.date(), t.hour)
+        f = t.minute // 10
         if bis and bis[0] <= v <= bis[1]:
             ph[k] += 1
+            phf[k + (f,)] += 1
         if v >= 18:
             fz[k] += 1
+            fzf[k + (f,)] += 1
     zeit = {k: dt.datetime(k[0].year, k[0].month, k[0].day, k[1]) for k in abged}
     tr = {k for k in abged if sicher(zeit[k])}
     erw = collections.defaultdict(lambda: [0, 0, 0])
@@ -93,8 +103,15 @@ def eine(a):
         m = mw(zeit[k])
         if not z or z[2] < 3 or not z[1] or not m:
             continue
+        fe = [f for f in range(6) if masken[k] >> f & 1]
+        fe2 = [f for f in range(6) if masken_ohne[k] >> f & 1]
+        mit10 = all(len(regen10(k[0], k[1], f)) >= 3 for f in range(6)) if regen10 else False
+        mm = tagesregen(k[0]) if tagesregen else None
         zeilen.append({"alt": alt_trocken(zeit[k]), "neu": d.ohne_regen(neu.get(k)), "sicher": k in tr, "radar": k in radar,
-                       "st05": m[0][0] <= 5 and m[0][1] >= 0.5, "ph": ph[k], "ph_e": z[0] / z[2], "fz": fz[k], "fz_e": z[1] / z[2]})
+                       "st05": m[0][0] <= 5 and m[0][1] >= 0.5, "ph": ph[k], "ph_e": z[0] / z[2], "fz": fz[k], "fz_e": z[1] / z[2],
+                       "mit10": mit10, "n_f": len(fe), "ph_f": sum(phf[k + (f,)] for f in fe), "fz_f": sum(fzf[k + (f,)] for f in fe),
+                       "n_f2": len(fe2), "ph_f2": sum(phf[k + (f,)] for f in fe2), "fz_f2": sum(fzf[k + (f,)] for f in fe2),
+                       "tag": None if mm is None else "regen" if mm >= d.REGENTAG_MM else "trocken" if mm < d.TROCKENTAG_MM else "mittel"})
     return {"datei": f"{rel}/{datei}", "erf": erf, "zeilen": zeilen}
 
 
@@ -134,6 +151,26 @@ def main():
         print("    jetzige Regel behält   %s" % summe([z for z in zs if z["neu"]]))
         print("    nur die frühere        %s" % summe([z for z in zs if z["alt"] and not z["neu"]]))
         print("    nur die jetzige        %s" % summe([z for z in zs if z["neu"] and not z["alt"]]))
+
+    def summe_f(zs):
+        h = sum(z["n_f"] for z in zs) / 6
+        pe = sum(z["ph_e"] * z["n_f"] / 6 for z in zs)
+        return "%8.0f Stunden  Phantome x%s  Fahrzeuge x%.3f" % (h, "%.2f" % (sum(z["ph_f"] for z in zs) / pe) if pe else " -  ",
+                                                                 sum(z["fz_f"] for z in zs) / sum(z["fz_e"] * z["n_f"] / 6 for z in zs))
+    print("\n3. Ganze Stunden gegen 10-Minuten-Fenster (nur Stunden mit 10-Minuten-Werten):")
+    for g in namen:
+        zs = [z for e in erg if gruppe(e) == g for z in e["zeilen"] if z["mit10"]]
+        if not zs:
+            continue
+        print("  Erfassung %s: %d Stunden" % (g, len(zs)))
+        print("    Stundenregel behält  %s" % summe([z for z in zs if z["neu"]]))
+        print("    Fensterregel behält  %s" % summe_f(zs))
+        print("    ohne Radar je Stunde %s" % summe_f([dict(z, n_f=z["n_f2"], ph_f=z["ph_f2"], fz_f=z["fz_f2"]) for z in zs]))
+        for tag in ("regen", "mittel", "trocken"):
+            zt = [z for z in zs if z["tag"] == tag]
+            if zt:
+                print("    %-8s Tage: %6d Stunden, Stundenregel behält %5.1f %%, Fensterregel %5.1f %%" % (
+                    tag, len(zt), 100 * sum(z["neu"] for z in zt) / len(zt), 100 * sum(z["n_f"] for z in zt) / 6 / len(zt)))
 
 
 if __name__ == "__main__":

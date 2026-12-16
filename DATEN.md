@@ -144,8 +144,20 @@ rund 280 MB entpackt), die Dateien je Standortseite jeweils nur deren Auslesunge
 Wie `stunden.csv.gz`, aber je eigener Auswertung und mit deren eigenem Abzug von Rauschboden und Regenanteil (geschätzt je Abschnitt, mit der
 Wetterstation des Standorts). Grundlage ist der Gesamtstrom des Geräts (alle Auslesungen, doppelt ausgelesene Fahrzeuge einmal), also auch
 Abschnitte mit rekonstruierter Geräteuhr: `eigen_id`, `eigen_abschnitt_nr` (Abschnitt der Auswertung; Grenzen sind Bewegungen und Brüche,
-nicht Dateigrenzen), `datum`, `wochentag`, `stunde`, `utc_versatz_h`, `zeitraum`, `ferien`, `feiertag`, `voll`, `regenklasse`, `kmh`, `anzahl`.
-Für Auswertungen nach dem tatsächlichen Standort ist das die bessere Grundlage; `stunden.csv.gz` bleibt die Sicht je Auslesung.
+nicht Dateigrenzen), `datum`, `wochentag`, `stunde`, `utc_versatz_h`, `zeitraum`, `ferien`, `feiertag`, `voll`, `regenklasse`,
+`minuten_ohne_regen`, `kmh`, `anzahl`, `anzahl_ohne_regen`. Für Auswertungen nach dem tatsächlichen Standort ist das die bessere Grundlage;
+`stunden.csv.gz` bleibt die Sicht je Auslesung.
+
+Die Kennzahlen der eigenen Auswertungen zählen nur Zeiten ohne Regen am Standort, in 10-Minuten-Schritten
+([wetter.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/wetter.md#regen-am-standort)). Dafür stehen zwei Spalten mehr da:
+
+| Spalte | Inhalt |
+| --- | --- |
+| `minuten_ohne_regen` | Minuten der Stunde ohne Regen am Standort (0 bis 60 in Schritten von 10); leer ohne Wetterwerte |
+| `anzahl_ohne_regen` | Fahrzeuge dieser Geschwindigkeit in den Minuten ohne Regen; leer ohne Wetterwerte |
+
+`anzahl` zählt alle Fahrzeuge der Stunde. Wer wie die Kennzahlen rechnen will, nimmt `anzahl_ohne_regen` und als Stunden
+`minuten_ohne_regen / 60` (nur Zeilen mit `voll` = 1, je Stunde einmal).
 
 ### `auswertungen-stadt-stunden.csv.gz` (je städtischer Auswertung, Tag, Stunde und km/h)
 
@@ -286,8 +298,10 @@ def kennzahlen(g):
 w = stunden[(stunden.wochentag <= 5) & (stunden.stunde == 7) & (stunden.ferien == 0) & (stunden.feiertag == 0)]
 print(w.groupby(["eigen_id", "eigen_abschnitt_nr"]).apply(kennzahlen))
 
-# Nur Stunden ohne Regen am Standort (wie die Kennzahlen der eigenen Auswertungen): In Regenstunden verdecken Störungen Fahrzeuge (docs/totzeit.md)
-trocken = stunden[(stunden.regenklasse == 0) | stunden.regenklasse.isna()]
+# Nur Zeiten ohne Regen am Standort (wie die Kennzahlen der eigenen Auswertungen): Bei Regen verdecken Störungen Fahrzeuge (docs/totzeit.md)
+ohne = stunden.assign(anzahl=stunden.anzahl_ohne_regen.fillna(stunden.anzahl))
+ohne_stunden = (stunden[stunden.voll == 1].drop_duplicates(["eigen_id", "datum", "stunde", "utc_versatz_h"])
+                .minuten_ohne_regen.fillna(60).sum() / 60)
 
 # Zeitreihen und Verknüpfung mit UTC-Daten (zum Beispiel Wetter): UTC-Stunde aus Datum, Stunde und Versatz
 stunden["utc"] = pd.to_datetime(stunden.datum) + pd.to_timedelta(stunden.stunde - stunden.utc_versatz_h, unit="h")
@@ -320,8 +334,9 @@ Für ganze Auslesungen, Auswertungen, Abschnitte und die üblichen Zeiträume is
 - **Regenstunden.** Bei Regen erzeugen die Geräte Störungen, und jede sperrt das Gerät für einige Sekunden. In Regenstunden fehlen deshalb
   Fahrzeuge, im Mittel etwa doppelt so viel wie die Sperrzeit der Störungen ([totzeit.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/totzeit.md)).
   Die Daten sind darum nicht korrigiert. **Die Kennzahlen der eigenen Auswertungen** (`kennzahlen.csv` mit `bereich` = `eigen`) zählen deshalb
-  nur Stunden ohne Regen am Standort (`regenklasse` 0 oder leer); die Stundendateien enthalten alle Stunden, wer selbst rechnet, filtert mit
-  `regenklasse` = 0 (oder leer). Die Zahlen der Verwaltung (`bereich` = `stadt`) und je Auslesung zählen alle Stunden.
+  nur Zeiten ohne Regen am Standort, in 10-Minuten-Schritten; die Stundendateien der Auswertungen enthalten alle Fahrzeuge und dazu
+  `minuten_ohne_regen` und `anzahl_ohne_regen`. Die Zahlen der Verwaltung (`bereich` = `stadt`) und je Auslesung zählen alle Stunden; die
+  Stundendateien je Auslesung haben nur `regenklasse` (ganze Stunden).
 - **Abschnitte** sind erkannte Brüche mit Wahrscheinlichkeit, keine bestätigten Ereignisse.
 - **Messdauer.** Eine Auslesung dauert im Median 11 Wochen (die kürzesten 10 % unter 2, die längsten 10 % über 19 Wochen). Aussagen zum
   Jahresverlauf oder zu Zeiten außerhalb des Messzeitraums sind nicht möglich. Messzeiträume über viele Monate oder Jahre entstehen nur bei

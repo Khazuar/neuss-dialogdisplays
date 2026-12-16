@@ -977,10 +977,10 @@ class FilterSeite(unittest.TestCase):
         daten["trocken"] = {"tage": {"0|7": 1}, "z": {"0|7": [30, 1]}, "r": {}}
         daten["regentage"] = {"tage": {"0|7": 1}, "z": {"0|7": [30, 1]}, "r": {}, "anzahl_tage": 1}
         h = self.html(daten)
-        for t in (">Alle Tage (ohne Regenstunden)<", ">Regentage (ab 2 mm, ohne Regenstunden)<", ">Trockene Tage (unter 0,1 mm)<",
+        for t in (">Alle Tage (ohne Regen)<", ">Regentage (ab 2 mm, ohne Regen)<", ">Trockene Tage (unter 0,1 mm)<",
                   ">Alle Stunden, auch mit Regen<", "docs/wetter.md"):
             self.assertIn(t, h)
-        self.assertLess(h.index(">Alle Tage (ohne Regenstunden)<"), h.index(">Alle Stunden, auch mit Regen<"))  # ohne Regen ist die erste Wahl
+        self.assertLess(h.index(">Alle Tage (ohne Regen)<"), h.index(">Alle Stunden, auch mit Regen<"))  # ohne Regen ist die erste Wahl
         self.assertNotIn(">Nur trockene Stunden<", h)
 
     def test_auslesung_gleich_eigener_auswertung_nimmt_deren_kennzahlen_und_wetterzellen(self):
@@ -1000,9 +1000,12 @@ class FilterSeite(unittest.TestCase):
         self.assertNotIn("trockentage", z)
 
     def test_hinweis_kennzahlen_ohne_regenstunden(self):
-        h = s.messqualitaet({"bereinigt": {"regenstunden_weggelassen": 120, "fahrzeuge_in_regenstunden": 4567}}, mit_filter=False)
-        self.assertIn("nur Stunden ohne Regen am Standort", h)
+        h = s.messqualitaet({"bereinigt": {"regenstunden_weggelassen": 120.4, "fahrzeuge_in_regenstunden": 4567}}, mit_filter=False)
+        self.assertIn("nur Zeiten ohne Regen am Standort: 120 Stunden", h)
         self.assertIn("4.567", h)
+        st = {"wetterstation": {"name": "Neuss", "abstand_km": 1.2, "weitere": []}}
+        self.assertIn("gelten 10 Minuten", s.messqualitaet({"bereinigt": {"regenstunden_weggelassen": 1.5}, "rauschen": {"regen": st}}, mit_filter=False))
+        self.assertIn("gilt eine Stunde", s.messqualitaet({"bereinigt": {}, "rauschen": {"regen": st}}, mit_filter=False))  # Auslesung
         self.assertNotIn("ohne Regen am Standort: ", s.messqualitaet({"bereinigt": {}}, mit_filter=False))
 
     def test_namen_kommen_in_die_datentabelle(self):

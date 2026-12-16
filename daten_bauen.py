@@ -36,7 +36,7 @@ from uhr_belege import gesamturteil  # noqa: E402
 
 ZEITRAEUME = ["alle", "nacht", "vormittag", "nachmittag", "abend", "schulweg"]
 SPALTEN_EIGEN_STUNDEN = ["eigen_id", "eigen_abschnitt_nr", "datum", "wochentag", "stunde", "utc_versatz_h", "zeitraum", "ferien", "feiertag",
-                         "voll", "regenklasse", "kmh", "anzahl"]
+                         "voll", "regenklasse", "minuten_ohne_regen", "kmh", "anzahl", "anzahl_ohne_regen"]
 SPALTEN_STADT_STUNDEN = ["stadt_id", "stadt_abschnitt_nr"] + SPALTEN_EIGEN_STUNDEN[2:]
 KOPF_KENNZAHLEN = ["id", "bereich", "abschnitt_nr", "zeitraum"]
 KENNZAHLEN = ["fahrzeuge", "mittel_kmh", "v85_kmh", "v95_kmh", "v99_kmh", "einhaltung_prozent", "qualifiziert_prozent",
@@ -356,11 +356,15 @@ def auswertung_stunden_schreiben(pfad, ziel, stunde_zeitraum):
         fh_e, w_e = _schreiber_gz(os.path.join(ziel, f"auswertungen-{art}-stunden.csv.gz"), kopf)
         n = 0
         for eid in sorted(x for x in agg_e if x.startswith(praefix)):
-            for datum, stunde, versatz, nr, voll, klasse, flach in agg_e[eid]:
+            for z in agg_e[eid]:
+                datum, stunde, versatz, nr, voll, klasse, flach = z[:7]
+                maske, ohne = (z[7], z[8]) if len(z) > 8 else (None, None)
+                minuten = "" if maske is None else 10 * bin(maske).count("1")
+                ohne = dict(zip(ohne[0::2], ohne[1::2])) if ohne is not None else None
                 wt, fe, ft = tage_flags(datum)
                 for i in range(0, len(flach), 2):
                     w_e.writerow([eid, nr, datum, wt, stunde, _zelle(versatz), stunde_zeitraum[stunde], fe, ft, voll,
-                                  "" if klasse is None else klasse, flach[i], flach[i + 1]])
+                                  "" if klasse is None else klasse, minuten, flach[i], flach[i + 1], "" if ohne is None else ohne.get(flach[i], 0)])
                     n += 1
         fh_e.close()
         out[f"{art}_stunden"] = n

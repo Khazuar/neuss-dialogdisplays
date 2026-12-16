@@ -180,7 +180,7 @@ Die jetzige Regel behält 2 bis 8 % weniger Stunden; in den behaltenen fehlen ke
 behielt, haben bis zu 11 % zu wenig Fahrzeuge (gestört, ohne dass die nächste Station Regen meldete).
 
 **Regentage und trockene Tage.** Für die Auswahl im Reiter Analyse der eigenen Auswertungen ist ein Regentag ein Tag mit mindestens 2 mm an der
-nächsten Station mit Tageswert, ein trockener Tag einer mit weniger als 0,1 mm (`dsd2csv.tagesregen`). Gezählt werden auch dort nur die Stunden
+nächsten Station mit Tageswert, ein trockener Tag einer mit weniger als 0,1 mm (`dsd2csv.tagesregen`). Gezählt werden auch dort nur die Zeiten
 ohne Regen. Tempo und Einhaltung unterscheiden sich zwischen Regentagen und trockenen Tagen kaum (`tools/regentage_vergleich.py`, 95 eigene
 Auswertungen mit mindestens 8 Regentagen, angeglichen an Tagtyp und Stunde: V85 in 72 gleich, sonst ±1 km/h; Einhaltung bei 80 % der
 Auswertungen zwischen −1,8 und +1,9 Prozentpunkten; Fahrzeuge je Stunde im Median −1,3 %). Zwei zufällige Gruppen trockener Tage unterscheiden
@@ -193,21 +193,57 @@ weil etwa ein Viertel der Stunden wegfällt, Fahrzeuge je Stunde +0,3 %. Größe
 Einhaltung bis −28 Prozentpunkte): Dort war der Regenanteil nicht überall belegt und herausgerechnet, und die Regenphantome zählten als langsame
 Fahrzeuge (Schluchenhausstraße: nachts in den weggelassenen Stunden 74 % der Datensätze bis 12 km/h, in den übrigen 10 %).
 
-**Wo es gilt.** Ohne Regenstunden rechnen die Kennzahlen der eigenen Auswertungen (`kennzahlen.csv` mit `bereich` = `eigen`, die Seiten, auch
-wo eine eigene Auswertung mit ihrer Auslesung zusammenfällt). Die städtischen Auswertungen und die Kennzahlen je Auslesung (`bereich` =
-`auslesung`, `abschnitt`) zählen alle Stunden; die Stundendateien enthalten alle Stunden mit ihrer `regenklasse`. Die Regenklassen gelten
+**10-Minuten-Fenster.** Die eigenen Auswertungen schneiden den Regen seit Dezember 2026 in 10-Minuten-Schritten heraus statt in ganzen
+Stunden (`rauschen.fenster_ohne_regen`). Grundlage sind die 10-Minuten-Werte des DWD für dieselben Stationen (`belege/regen10.json`,
+`dsd2csv.regenfenster`). Ein Fenster gilt als ohne Regen, wenn die drei nächsten Stationen mit Wert in ihm, dem Fenster davor und dem danach
+0 mm melden und das Gerät in zwei Fenstern davor und danach keine Regenphantome zeigt (wie oben, aber je 10 Minuten; Erwartung je Zelle aus
+den Fenstern ohne Regen an den Stationen). Geräte mit Erfassung ab 7 km/h sehen den Regen je Fenster nur zum Teil; bei ihnen gilt zusätzlich
+das Radar je Stunde (die Stunde, die davor und die danach). Fehlen 10-Minuten-Werte, gilt die Stunde nach der Stundenregel ganz oder gar
+nicht. Eine Stunde zählt mit ihrem Teil ohne Regen; „Fahrzeuge je Stunde“ teilt durch diese Teilstunden.
+
+Prüfung wie oben an allen Dateien (`tools/regen_phantome.py`, Teil 3; Fahrzeuge in der behaltenen Zeit gegen sicher trockene Stunden
+derselben Zelle):
+
+| Erfassung ab | Stundenregel behält | Fensterregel behält | Fensterregel ohne Radar je Stunde |
+| --- | --- | --- | --- |
+| 3–5 km/h | 27 941 h, Fahrzeuge ×1,000 | 32 044 h, ×0,999 | 32 044 h, ×0,999 |
+| 7 km/h | 23 688 h, ×1,000 | 25 576 h, ×1,000 | 26 985 h, ×0,990 |
+| 9–10 km/h | 112 640 h, ×1,000 | 127 973 h, ×0,999 | 127 973 h, ×0,999 |
+
+Am meisten gewinnen die Regentage, an denen die Stundenregel mehr als die Hälfte der Zeit wegließ:
+
+| Erfassung ab | Regentage: Stundenregel / Fensterregel | übrige Tage mit Regen | trockene Tage |
+| --- | --- | --- | --- |
+| 3–5 km/h | 39,8 % / 55,8 % | 62,5 % / 77,1 % | 91,4 % / 95,5 % |
+| 7 km/h | 42,2 % / 54,5 % | 68,5 % / 78,9 % | 93,7 % / 93,3 % |
+| 9–10 km/h | 43,4 % / 62,8 % | 69,6 % / 85,1 % | 95,1 % / 97,6 % |
+
+**Wirkung der Fenster auf die Kennzahlen** (Vorschau vom 13.12.2026 gegen die Stundenregel, 108 eigene Auswertungen, ganztags): gezählte
+Fahrzeuge im Median +12 %; V85 in 96 gleich, sonst ±1 km/h; Einhaltung im Median −0,06 Prozentpunkte (80 % zwischen −0,4 und +0,2);
+Fahrzeuge je Stunde im Median unverändert (80 % zwischen −2,1 und +1,8 %). In den Tageszeiten ebenso (V85 in 93 bis 96 gleich).
+
+**Wo es gilt.** Ohne Regen (in 10-Minuten-Fenstern) rechnen die Kennzahlen der eigenen Auswertungen (`kennzahlen.csv` mit `bereich` =
+`eigen`, die Seiten, auch wo eine eigene Auswertung mit ihrer Auslesung zusammenfällt) und ihre Auswahl „Wetter“ im Reiter Analyse. Die
+städtischen Auswertungen und die Kennzahlen je Auslesung (`bereich` = `auslesung`, `abschnitt`) zählen alle Stunden; die Auswahl „Nur
+trockene Stunden“ der Auslesungen nimmt ganze Stunden nach der Regenklasse. Die Stundendateien enthalten alle Stunden mit ihrer
+`regenklasse`, die der Auswertungen dazu `minuten_ohne_regen` und `anzahl_ohne_regen` (DATEN.md). Die Regenklassen der Stunden gelten
 überall gleich, auch für den Regenanteil im Rauschboden (rauschen.md).
 
-**Grenzen.** Die Stationen messen Stundensummen; Beginn und Ende eines Schauers sind auf die Stunde genau. Die Lage der Standorte ist geschätzt
-(standorte.md). Der DWD bietet für die Neusser Stationen, Düsseldorf und Dormagen-Zons auch 10-Minuten-Werte an; sie sind noch nicht
-verwendet.
+**Grenzen.** Beginn und Ende eines Schauers sind auf 10 Minuten genau, wo 10-Minuten-Werte da sind, sonst auf die Stunde. Die Lage der
+Standorte ist geschätzt (standorte.md); bei Stationen in einigen Kilometern Abstand regnet es am Standort nicht immer gleichzeitig, das deckt nur
+der Puffer und bei Geräten mit niedriger Erfassungsgrenze das Radar ab.
 
 ## Erzeugen
 
 ```sh
 python3 -I wetter.py --von 2022-03-01 --bis 2026-09-01 --laden ROHDATEN -o belege/wetter.json
 python3 -I wetter.py --von 2022-03-01 --bis 2026-09-01 --roh ROHDATEN -o belege/wetter.json    # ohne Download
+python3 -I wetter.py --von 2022-03-01 --bis 2026-12-01 --roh ROHDATEN --nur-zehn -o belege/wetter.json  # nur belege/regen10.json
 ```
+
+Neben `belege/wetter.json` entsteht `belege/regen10.json`: die 10-Minuten-Werte des Niederschlags für die Stationen der Stundenreihen
+(`10_minutes/precipitation`, historical und recent), auf Ortszeit-Fenster umgerechnet (Zeitstempel UTC, Ende des Intervalls, wie bei den
+Stunden). Gespeichert sind nur Fenster mit Niederschlag und Lücken; alle anderen Fenster im Zeitraum haben 0 mm.
 
 `--laden` lädt die DWD-Dateien (Stationen im Umkreis von 25 km) in den angegebenen Ordner. Die Dateien sind Fremddaten: eigener Ordner,
 nur die Produktdatei der Archive wird gelesen, mit `-I` starten. Ist die Zertifikatsprüfung nicht möglich (unter Windows fehlte dem hier

@@ -54,16 +54,25 @@ class Zellen(unittest.TestCase):
         n_r = sum(sum(c.values()) for c in zd["r"].values())
         self.assertEqual(n_z, len(behalten))
         self.assertEqual(n_z + n_r, len(fahrten))
-        self.assertEqual(sum(zd["D"].values()), 14 * 24)  # jede Stunde war aufgezeichnet
-        self.assertEqual(zd["D"][(0, 8)], 2)  # zwei Montage
+        self.assertEqual(sum(zd["D"].values()), 14 * 24 * 6)  # jede Stunde war aufgezeichnet (D in Sechsteln einer Stunde)
+        self.assertEqual(zd["D"][(0, 8)], 2 * 6)  # zwei Montage
         self.assertTrue(all(v < 8 for c in zd["r"].values() for v in c))
 
     def test_teilstunden_am_rand_zaehlen_nicht(self):
         fahrten, _ = fahrten_und_spannen(tage=2)
         start = dt.datetime(2025, 3, 3, 0, 30)
         zd = g.zellen_bauen(fahrten, fahrten, [(start, start + dt.timedelta(hours=10, minutes=15))])
-        self.assertEqual(sum(zd["D"].values()), 9)  # 1:00 bis 10:00 vollstaendig
+        self.assertEqual(sum(zd["D"].values()), 9 * 6)  # 1:00 bis 10:00 vollstaendig
         self.assertNotIn((0, 0), zd["z"])
+
+    def test_fenster_filter_zaehlt_teilstunden(self):
+        fahrten, spannen = fahrten_und_spannen(tage=1)
+        nur_erste_haelfte = lambda k: k[2] < 3  # noqa: E731  (Fenster 0 bis 2: Minute 0 bis 29)
+        zd = g.zellen_bauen(fahrten, fahrten, spannen, nur_erste_haelfte)
+        self.assertEqual(sum(zd["D"].values()), 24 * 3)  # 24 halbe Stunden
+        self.assertEqual(sum(sum(c.values()) for c in zd["z"].values()), sum(1 for t, _ in fahrten if t.minute < 30))
+        self.assertEqual(g.zellen_json(zd)["tage"]["0|8"], 0.5)
+        self.assertEqual(g.zellen_json(g.zellen_bauen(fahrten, fahrten, spannen))["tage"]["0|8"], 1)
 
     def test_kodierung(self):
         self.assertEqual(g.zelle_kodiert(collections.Counter({30: 5, 12: 2})), [12, 2, 30, 5])

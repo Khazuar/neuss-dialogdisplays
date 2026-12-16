@@ -98,6 +98,12 @@ class Zuordnung(unittest.TestCase):
         self.assertEqual(ke["anzahl_fahrzeuge"] + ke["fahrzeuge_in_regenstunden"], ks["anzahl_fahrzeuge"])
         self.assertNotIn("regenstunden_weggelassen", ks)
         self.assertTrue({"trocken", "regentage", "trockentage"} <= set(eigen["zellen"]))
+        # Aggregat: dazu die Fenster ohne Regen und die Fahrzeuge darin; die Kennzahlen zaehlen genau diese
+        self.assertTrue(all(len(z) == 9 for z in eigen["aggregat"]))
+        self.assertEqual(sum(sum(z[8][1::2]) for z in eigen["aggregat"]), ke["anzahl_fahrzeuge"])
+        teil = [z for z in eigen["aggregat"] if z[7] not in (0, 63)]
+        self.assertTrue(teil)  # Stunden, von denen nur ein Teil ohne Regen ist
+        self.assertEqual(ke["raten"]["stunden"], round(sum(bin(z[7]).count("1") for z in eigen["aggregat"] if z[4]) / 6, 2))
         self.assertIn("trocken", stadt["zellen"])
         self.assertNotIn("regentage", stadt["zellen"])
 

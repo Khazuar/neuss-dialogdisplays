@@ -21,7 +21,7 @@
   var PROFIL_BREITE = 2;  // km/h je Klasse der Profile (verhalten.py), die letzte Klasse ist "ab 90"
 
   // Histogramm {v: Anzahl} der Auswahl (cleaned oder Rauschboden) und die Summe der aufgezeichneten Stunden dieser Zellen
-  var WETTER_NAMEN = { trocken: "Ohne Regenstunden", regentage: "Regentage, ohne Regenstunden", trockentage: "Trockene Tage" };
+  var WETTER_NAMEN = { trocken: "Ohne Regen", regentage: "Regentage, ohne Regen", trockentage: "Trockene Tage" };
 
   function waehle(daten, zeit, tage, rausch) {
     var quelle = rausch ? daten.r : daten.z, hist = {}, stunden = 0;

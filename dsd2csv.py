@@ -767,6 +767,18 @@ def histogramm(vehs):
     return {"ab_kmh": lo, "anzahl": [zaehler.get(v, 0) for v in range(lo, hi + 1)]}
 
 
+def stundenzahl(abgedeckt):
+    """Zahl der Stunden einer Auswahl: Menge von (Datum, Stunde) oder {(Datum, Stunde): Teil der Stunde} (Regenfenster, rauschen.anteile)."""
+    return sum(abgedeckt.values()) if isinstance(abgedeckt, dict) else len(abgedeckt)
+
+
+def stunden_teilmenge(abgedeckt, bedingung):
+    """Die Stunden der Auswahl, fuer die bedingung((Datum, Stunde)) gilt, in derselben Form (Menge oder dict mit Teilen der Stunde)."""
+    if isinstance(abgedeckt, dict):
+        return {x: a for x, a in abgedeckt.items() if bedingung(x)}
+    return {x for x in abgedeckt if bedingung(x)}
+
+
 def raten(vehs, limit, abgedeckt):
     """Absolute Kennzahlen je Stunde statt Anteile: Fahrzeuge, Ueberschreitungen und Zusatzrisiko (docs/raten.md).
 
@@ -774,14 +786,14 @@ def raten(vehs, limit, abgedeckt):
     gilt je Stunde dieser Auswahl, also auch fuer Nacht oder Schulweg unmittelbar vergleichbar. Zusatzrisiko: Summe von
     max(0, (v/Limit)^4 - 1) je Stunde; Fahrzeuge bis zum Tempolimit zaehlen 0, schnellere die Mehrgefahr gegenueber dem Limit
     (Potenzmodell nach Nilsson). None ohne Tempolimit oder vollstaendige Stunden."""
-    stunden = len(abgedeckt)
+    stunden = stundenzahl(abgedeckt)
     if not limit or not stunden:
         return None
     zaehler = collections.Counter(v for t, v in vehs if v > 0 and (t.date(), t.hour) in abgedeckt)
     ueber = sum(c for v, c in zaehler.items() if v > limit)
     ueber_tol = sum(c for v, c in zaehler.items() if v - toleranz(v) > limit)
     zusatz = sum(c * max(0.0, (v / limit) ** GEFAEHRDUNG["exponent"] - 1) for v, c in zaehler.items())
-    return {"stunden": stunden,
+    return {"stunden": stunden if isinstance(stunden, int) else round(stunden, 2),
             "fahrzeuge_je_stunde": round(sum(zaehler.values()) / stunden, 2),
             "ueber_limit_je_stunde": round(ueber / stunden, 2),
             "ueber_limit_plus_toleranz_je_stunde": round(ueber_tol / stunden, 2),
@@ -808,7 +820,7 @@ def gefaehrdung(vehs, limit, abgedeckt=None):
     erg = {}
     if abgedeckt:  # wer ueberhaupt auftrifft, faehrt ueber dem Limit: raten()["ueber_limit_je_stunde"]
         for schwelle in GEFAEHRDUNG["aufprall_schwellen_kmh"]:
-            erg[f"aufprall_ueber_{schwelle}_kmh_je_stunde"] = round(sum(c for v, c in zaehler.items() if auf[v] > schwelle) / len(abgedeckt), 2)
+            erg[f"aufprall_ueber_{schwelle}_kmh_je_stunde"] = round(sum(c for v, c in zaehler.items() if auf[v] > schwelle) / stundenzahl(abgedeckt), 2)
     if treffer:
         erg["aufprall_mittel_der_aufprallenden_kmh"] = round(sum(c * auf[v] for v, c in zaehler.items() if auf[v] > 0.05) / treffer, 1)
     kumul, perz = 0, {}
@@ -853,7 +865,7 @@ def laerm(vehs, limit, abgedeckt=None):
     erg = {"spitzenpegel_p99_gegenueber_limit_db": round(delta[v99], 1)}
     if abgedeckt:
         for db in (3, 6):
-            erg[f"mind_{db}_db_lauter_je_stunde"] = round(sum(c for v, c in zaehler.items() if delta[v] >= db) / len(abgedeckt), 2)
+            erg[f"mind_{db}_db_lauter_je_stunde"] = round(sum(c for v, c in zaehler.items() if delta[v] >= db) / stundenzahl(abgedeckt), 2)
     return erg
 
 
@@ -902,6 +914,7 @@ HINWEIS_AUSWERTUNG = ("Eigene Berechnung aus den Rohdaten, nicht amtlich. Fehler
 
 
 WETTER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "wetter.json")
+REGEN10 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "regen10.json")  # 10-Minuten-Niederschlag je Station (wetter.py)
 
 
 STANDORTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "standorte.json")
@@ -1016,14 +1029,66 @@ def tagesregen(pfad=WETTER, ort=None):
     return mm
 
 
+@functools.lru_cache(maxsize=None)
+def regenfenster(pfad=REGEN10, ort=None):
+    """Funktion (Datum, Stunde, Fenster 0-5) -> [mm] der naechsten Stationen, die fuer dieses Ortszeit-Fenster (10 Minuten) einen Wert haben
+    (naechste zuerst, hoechstens rauschen.REGEN_STATIONEN; [] ohne Wert) aus belege/regen10.json (wetter.py). None ohne Datei oder `ort`.
+    Grundlage fuer rauschen.fenster_ohne_regen (docs/wetter.md#regen-am-standort)."""
+    w = _wetter(pfad)
+    if w is None or not ort or not w.get("reihen"):
+        return None
+    folge = [sid for _, sid in sorted((_km(ort, (r["breite"], r["laenge"])), sid) for sid, r in w["reihen"].items() if r.get("breite") is not None)]
+    von, bis = dt.date.fromisoformat(w["von"]), dt.date.fromisoformat(w["bis"])
+    ohne = {sid: [(dt.date.fromisoformat(a), dt.date.fromisoformat(b)) for a, b in w["reihen"][sid].get("ohne") or ()] for sid in folge}
+    tage = {}
+
+    def tag(sid, datum):
+        k = (sid, datum)
+        if k not in tage:
+            x = None
+            if von <= datum <= bis and not any(a <= datum <= b for a, b in ohne[sid]):
+                x = [0.0] * 144
+                e = w["reihen"][sid]["tage"].get(datum.isoformat()) or {}
+                r = e.get("r") or []
+                for i in range(0, len(r), 2):
+                    x[r[i]] = r[i + 1] / 100
+                f = e.get("f") or []
+                for i in range(0, len(f), 2):
+                    for j in range(f[i], f[i + 1]):
+                        x[j] = None
+            tage[k] = x
+        return tage[k]
+    n = rauschen.REGEN_STATIONEN
+
+    def regen(datum, stunde, fenster):
+        i, out = 6 * stunde + fenster, []
+        for sid in folge:
+            x = tag(sid, datum)
+            if x is not None and x[i] is not None:
+                out.append(x[i])
+                if len(out) == n:
+                    break
+        return out
+    return regen
+
+
 def ohne_regen(klasse):
     """True fuer eine Stunde ohne Regen am Standort: Regenklasse TROCKEN oder keine Klasse (kein Wetterwert; rauschen.regenklassen)."""
     return klasse is None or klasse == rauschen.TROCKEN
 
 
-def wetter_filter(klasse_von, tagesregen_f):
-    """{Variante aus WETTER_VARIANTEN: Filter (Datum, Stunde) -> bool}: Stunden ohne Regen (ohne_regen), an allen Tagen, an Regentagen
-    (ab REGENTAG_MM) oder an trockenen Tagen (unter TROCKENTAG_MM). klasse_von: (Datum, Stunde) -> Regenklasse oder None."""
+def maske_aus_klasse(klasse):
+    """Bitmaske der Fenster einer Stunde (rauschen.fenster_ohne_regen) aus ihrer Regenklasse: alle Fenster ohne Regen (ohne_regen) oder keines."""
+    return rauschen.ALLE_FENSTER if ohne_regen(klasse) else 0
+
+
+def wetter_filter(maske_von, tagesregen_f):
+    """{Variante aus WETTER_VARIANTEN: Filter (Datum, Stunde, Fenster) -> bool}: 10-Minuten-Fenster ohne Regen am Standort, an allen Tagen, an
+    Regentagen (ab REGENTAG_MM) oder an trockenen Tagen (unter TROCKENTAG_MM). maske_von: (Datum, Stunde) -> Bitmaske der Fenster ohne Regen
+    (rauschen.fenster_ohne_regen) oder None (ganze Stunde)."""
+    def ohne(k):
+        m = maske_von(k[:2])
+        return m is None or bool(m >> k[2] & 1)
     def tag(d):
         return tagesregen_f(d) if tagesregen_f else None
 
@@ -1034,9 +1099,7 @@ def wetter_filter(klasse_von, tagesregen_f):
     def trockentag(k):
         x = tag(k[0])
         return x is not None and x < TROCKENTAG_MM
-    return {"trocken": lambda k: ohne_regen(klasse_von(k)),
-            "regentage": lambda k: ohne_regen(klasse_von(k)) and regentag(k),
-            "trockentage": lambda k: ohne_regen(klasse_von(k)) and trockentag(k)}
+    return {"trocken": ohne, "regentage": lambda k: ohne(k) and regentag(k), "trockentage": lambda k: ohne(k) and trockentag(k)}
 
 
 def rauschen_je_abschnitt(rbs, abgezogen, roh, ort):
@@ -1096,7 +1159,7 @@ def rauschen_block(rb, abgezogen, roh=0, regen_abgezogen=0):
 
 
 CODE_DATEIEN = ("dsd2csv.py", "rauschen.py", "gruppen.py", "bruch.py", "kalender.py", "verhalten.py", "aggregat.py", os.path.join("belege", "wetter.json"),
-                os.path.join("belege", "standorte.json"), os.path.join("belege", "verhaltensgruppen-register.json"))  # davon haengt das Ergebnis je Datei ab (Zwischenspeicher)
+                os.path.join("belege", "regen10.json"), os.path.join("belege", "standorte.json"), os.path.join("belege", "verhaltensgruppen-register.json"))  # davon haengt das Ergebnis je Datei ab (Zwischenspeicher)
 
 
 def _code_hash(dateien=CODE_DATEIEN):
@@ -1224,7 +1287,7 @@ def _seite(veh, uhr, bereinigt_vorher, teil, spannen, utc, spannen_utc, herkunft
     # und das Aggregat (docs/totzeit.md: Regenphantome verdecken Fahrzeuge, die Verkehrsmenge in Regenstunden ist zu niedrig)
     klassen = (rauschen.klassen_am_standort(regen_f, rauschen.abgedeckte_stunden(spannen) | {(t.date(), t.hour) for t, _ in bereinigt},
                                             bereinigt_vorher) if regen_f else None)
-    trocken = (lambda x: ohne_regen(klassen.get(x))) if klassen else None
+    trocken = (lambda k: ohne_regen(klassen.get(k[:2]))) if klassen else None  # je Fenster (Datum, Stunde, Fenster), hier ganze Stunden
     if daten and trocken:
         daten["trocken"] = gruppen.zellen_json(gruppen.zellen_bauen(bereinigt_vorher, bereinigt, spannen, trocken))
     res["bereinigt"], res["teilzeitraeume"] = kennzahlen_je_zeitraum(bereinigt, teil, lim, min_kmh, zusatz, rauschen.abgedeckte_stunden(spannen))
@@ -1257,7 +1320,8 @@ def verhalten_auswerten(fahrzeuge, spannen, grenzen, lim, ort, speicher):
 def kennzahlen_je_zeitraum(bereinigt, teil, lim, min_kmh, zusatz, abgedeckt):
     """(Block 'bereinigt', Block 'teilzeitraeume') fuer Fahrzeuge mit nutzbarer Zeit und die Tageszeit-Teilmengen.
 
-    abgedeckt: vollstaendig aufgezeichnete Stunden (Datum, Stunde) der Fahrzeuge; je Teilzeitraum die Stunden darin (Basis der Raten)."""
+    abgedeckt: vollstaendig aufgezeichnete Stunden (Datum, Stunde) der Fahrzeuge, als Menge oder mit Teil der Stunde (stundenzahl); je
+    Teilzeitraum die Stunden darin (Basis der Raten)."""
     b = stats(bereinigt, lim, min_kmh) or {"anzahl_fahrzeuge": 0}
     bereinigt_block = {"beschreibung": "alle Tageszeiten, nur Fahrzeuge mit nutzbarer Zeit (siehe uhr), Zeiten in Ortszeit",
                        **b, **zusatz(bereinigt, abgedeckt)}
@@ -1265,7 +1329,7 @@ def kennzahlen_je_zeitraum(bereinigt, teil, lim, min_kmh, zusatz, abgedeckt):
     for tname, (definition, in_zeitraum) in TEILZEITRAEUME.items():
         t = stats(teil[tname], lim, min_kmh) or {"anzahl_fahrzeuge": 0}
         t.pop("messzeitraum", None)
-        stunden = {x for x in abgedeckt if in_zeitraum(dt.datetime(x[0].year, x[0].month, x[0].day, x[1]))}
+        stunden = stunden_teilmenge(abgedeckt, lambda x: in_zeitraum(dt.datetime(x[0].year, x[0].month, x[0].day, x[1])))
         teilzeitraeume[tname] = {"definition": definition, **t, **zusatz(teil[tname], stunden)}
     return bereinigt_block, teilzeitraeume
 

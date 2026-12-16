@@ -196,7 +196,7 @@ class FilterJs(unittest.TestCase):
         self.assertEqual(out["a"], [trocken["z"], trocken["tage"], None, True, daten["limit"]])
         self.assertEqual(out["b"], [{"1|8": [40, 1]}, daten["limit"], "2024-01-01"])
         self.assertEqual(out["c"], [False, True, False])  # ohne Wetterauswahl alles wie bisher
-        self.assertIn("Ohne Regenstunden: 2 von", out["html"])
+        self.assertIn("Ohne Regen: 2 von", out["html"])
 
     def test_regentage_und_trockene_tage(self):
         """Eigene Auswertungen: die Varianten 'regentage' und 'trockentage' nehmen ihre Zellen; fehlt eine, ist die Auswahl leer."""
@@ -214,7 +214,7 @@ class FilterJs(unittest.TestCase):
                                             timeout=60).stdout.decode("utf-8"))
         self.assertEqual(out["a"], [{"0|7": [30, 2]}, None, 1])
         self.assertEqual(out["b"], {})
-        self.assertIn("Regentage, ohne Regenstunden: 1 von", out["html"])
+        self.assertIn("Regentage, ohne Regen: 1 von", out["html"])
         self.assertIn("1 Tag mit solchen Stunden", out["html"])
 
     def test_ampelphase(self):

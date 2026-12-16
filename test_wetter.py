@@ -165,12 +165,47 @@ class Tabelle(unittest.TestCase):
             self.assertEqual(dsd2csv.tagesregen(pfad, ort=(51.11, 6.70))(tag), 0.4)
             self.assertEqual(dsd2csv.tagesregen(pfad, ort=(51.29, 6.70))(tag), 1.0)
             self.assertIsNone(dsd2csv.tagesregen(pfad, ort=(51.29, 6.70))(dt.date(2030, 1, 1)))
-            f = dsd2csv.wetter_filter({(tag, 3): 0, (tag, 4): 9}.get, dsd2csv.tagesregen(pfad, ort=(51.29, 6.70)))
-            self.assertEqual([f[k]((tag, 3)) for k in ("trocken", "regentage", "trockentage")], [True, False, False])  # 1 mm: weder noch
-            self.assertFalse(f["trocken"]((tag, 4)))
-            self.assertTrue(f["trocken"]((tag, 5)))  # ohne Klasse (kein Wert): gilt als ohne Regen
-            f2 = dsd2csv.wetter_filter({(tag, 3): 0}.get, lambda d: 2.5)
-            self.assertEqual([f2[k]((tag, 3)) for k in ("regentage", "trockentage")], [True, False])
+            f = dsd2csv.wetter_filter({(tag, 3): 63, (tag, 4): 0b000110}.get, dsd2csv.tagesregen(pfad, ort=(51.29, 6.70)))
+            self.assertEqual([f[k]((tag, 3, 0)) for k in ("trocken", "regentage", "trockentage")], [True, False, False])  # 1 mm: weder noch
+            self.assertEqual([f["trocken"]((tag, 4, n)) for n in range(6)], [False, True, True, False, False, False])  # Fenster 1 und 2
+            self.assertTrue(f["trocken"]((tag, 5, 3)))  # ohne Maske (kein Wert): gilt als ohne Regen
+            f2 = dsd2csv.wetter_filter({(tag, 3): 63}.get, lambda d: 2.5)
+            self.assertEqual([f2[k]((tag, 3, 5)) for k in ("regentage", "trockentage")], [True, False])
+            self.assertEqual(dsd2csv.maske_aus_klasse(0), 63)
+            self.assertEqual(dsd2csv.maske_aus_klasse(None), 63)
+            self.assertEqual(dsd2csv.maske_aus_klasse(9), 0)
+
+    def test_zehn_minuten_reihe_und_regenfenster(self):
+        import json
+        import tempfile
+        import dsd2csv
+        zeilen = ["STATIONS_ID;MESS_DATUM;  QN;RWS_DAU_10;RWS_10;RWS_IND_10;eor"]
+        anfang = dt.datetime(2025, 4, 30, 22, 10)  # UTC, Ende des ersten Intervalls: 00:00 bis 00:10 Ortszeit (MESZ) am 1. Mai
+        for i in range(144 * 2):
+            u = anfang + dt.timedelta(minutes=10 * i)
+            mm = "0.30" if i == 6 * 12 + 2 else ("-999" if 6 * 15 <= i < 6 * 15 + 3 else "0.00")  # 12:20 Regen, 15:00 bis 15:30 ohne Wert
+            zeilen.append("19839;%s;    3;-999;%s;-999;eor" % (u.strftime("%Y%m%d%H%M"), mm))
+        werte = w.zehnminutenwerte(zeilen)
+        self.assertEqual(werte["202505011030"], 0.3)  # UTC 10:30 = Ende des Fensters 12:20 bis 12:30 Ortszeit
+        self.assertNotIn("202505011310", werte)
+        info = {"19839": {"name": "Neuss", "breite": 51.2, "laenge": 6.7}, "01078": {"name": "D", "breite": 51.3, "laenge": 6.77}}
+        t = w.zehn_bauen(dt.date(2025, 5, 1), dt.date(2025, 5, 3), [("19839", werte)], info)
+        r = t["reihen"]["19839"]
+        self.assertEqual(r["tage"]["2025-05-01"], {"r": [74, 30], "f": [90, 93]})
+        self.assertNotIn("2025-05-02", r["tage"])  # ganz trocken
+        self.assertEqual(r["ohne"], [["2025-05-03", "2025-05-03"]])
+        with tempfile.TemporaryDirectory() as ordner:
+            pfad = os.path.join(ordner, "regen10.json")
+            with open(pfad, "w", encoding="utf-8") as fh:
+                json.dump(t, fh)
+            f = dsd2csv.regenfenster(pfad, ort=(51.2, 6.7))
+            tag = dt.date(2025, 5, 1)
+            self.assertEqual(f(tag, 12, 2), [0.3])
+            self.assertEqual(f(tag, 12, 3), [0.0])
+            self.assertEqual(f(tag, 15, 1), [])
+            self.assertEqual(f(dt.date(2025, 5, 3), 8, 0), [])
+            self.assertEqual(f(dt.date(2025, 5, 4), 8, 0), [])
+            self.assertIsNone(dsd2csv.regenfenster(pfad))
 
     def test_tage_ohne_jede_station_haben_nur_klimawerte_oder_fehlen(self):
         klima = {dt.date(2025, 5, 2): {"tmk": 5.0}}

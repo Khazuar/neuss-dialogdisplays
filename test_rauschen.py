@@ -259,6 +259,65 @@ class RegenAmStandort(unittest.TestCase):
         self.assertEqual(sum(1 for x in k.values() if x == r.UNKLAR), 3)
 
 
+class RegenFenster(unittest.TestCase):
+    """10-Minuten-Fenster ohne Regen am Standort (rauschen.fenster_ohne_regen)."""
+
+    def test_regen_in_einem_fenster_nimmt_es_und_die_nachbarn(self):
+        tag = START.date()
+        regen = lambda d, h, f: [0.0, 0.0, 0.2] if (h, f) == (12, 3) else [0.0, 0.0, 0.0]  # noqa: E731
+        m = r.fenster_ohne_regen(regen, [(tag, 11), (tag, 12), (tag, 13)], {})
+        self.assertEqual(m[(tag, 12)], 0b100011)  # Fenster 2, 3 und 4 (12:20 bis 12:50) weg
+        self.assertEqual((m[(tag, 11)], m[(tag, 13)]), (r.ALLE_FENSTER, r.ALLE_FENSTER))
+        self.assertEqual(r.anteile([(tag, 11), (tag, 12)], m), {(tag, 11): 1.0, (tag, 12): 0.5})
+        # am Rand der Stunde: Regen um 13:00 nimmt auch 12:50
+        m = r.fenster_ohne_regen(lambda d, h, f: [0.1, 0.0, 0.0] if (h, f) == (13, 0) else [0.0] * 3, [(tag, 12), (tag, 13)], {})
+        self.assertEqual((m[(tag, 12)], m[(tag, 13)]), (0b011111, 0b111100))
+
+    def test_ohne_10_minuten_werte_gilt_die_stunde(self):
+        tag = START.date()
+        klassen = {(tag, 12): r.UNKLAR, (tag, 13): r.TROCKEN}
+        m = r.fenster_ohne_regen(lambda d, h, f: [0.0], [(tag, 12), (tag, 13), (tag, 14)], klassen)  # nur eine Station mit Wert
+        self.assertEqual([m[(tag, h)] for h in (12, 13, 14)], [0, r.ALLE_FENSTER, r.ALLE_FENSTER])  # 14 Uhr: keine Klasse
+        self.assertEqual(r.fenster_ohne_regen(None, [(tag, 12)], klassen), {(tag, 12): 0})
+
+    def test_radar_je_fenster(self):
+        rnd = random.Random(5)
+        fahrten, stunden = [], set()
+        for tag in range(21):
+            for h in range(24):
+                t0 = START + dt.timedelta(days=tag, hours=h)
+                stunden.add((t0.date(), t0.hour))
+                for _ in range(20):
+                    fahrten.append((t0 + dt.timedelta(seconds=rnd.randrange(3600)), rnd.randint(25, 45)))
+        nass = START + dt.timedelta(days=10, hours=12, minutes=30)
+        fahrten += [(nass + dt.timedelta(seconds=20 * i), 3) for i in range(20)]  # Regenphantome 12:30 bis 12:37
+        m = r.fenster_ohne_regen(lambda d, h, f: [0.0] * 3, stunden, {}, fahrten)
+        self.assertEqual(m[(nass.date(), 12)], 0b000001)  # Fenster 12:30 markiert, zwei davor und danach: 12:10 bis 12:59 weg
+        self.assertEqual(m[(nass.date(), 13)], r.ALLE_FENSTER)
+        self.assertEqual(sum(1 for x in m.values() if x != r.ALLE_FENSTER), 1)
+        hoch = [(t, v) for t, v in fahrten if v >= 9]  # erfasst erst ab 9 km/h: kein Radar
+        self.assertTrue(all(x == r.ALLE_FENSTER for x in r.fenster_ohne_regen(lambda d, h, f: [0.0] * 3, stunden, {}, hoch).values()))
+
+    def test_ab_7_kmh_auch_radar_je_stunde(self):
+        rnd = random.Random(6)
+        fahrten, stunden = [], set()
+        for tag in range(21):
+            for h in range(24):
+                t0 = START + dt.timedelta(days=tag, hours=h)
+                stunden.add((t0.date(), t0.hour))
+                for _ in range(20):
+                    fahrten.append((t0 + dt.timedelta(seconds=rnd.randrange(3600)), rnd.randint(25, 45)))
+        fahrten.append((START, 7))  # kleinste gemessene Geschwindigkeit 7 km/h: Phantome 7 bis 12 km/h
+        nass = START + dt.timedelta(days=10, hours=12)
+        fahrten += [(nass + dt.timedelta(seconds=90 * i), 10) for i in range(30)]  # ueber die ganze Stunde verteilt
+        regen = lambda d, h, f: [0.0] * 3  # noqa: E731
+        klassen = r.klassen_am_standort(lambda d, h: [0.0] * 3, stunden, fahrten)
+        m = r.fenster_ohne_regen(regen, stunden, klassen, fahrten)
+        self.assertEqual([m[(nass.date(), h)] for h in (11, 12, 13)], [0, 0, 0])  # die Stunde, die davor und die danach
+        m2 = r.fenster_ohne_regen(regen, stunden, klassen, fahrten, radar_je_stunde=False)
+        self.assertEqual(m2[(nass.date(), 11)], 0b001111)  # nur das Radar je Fenster: 11:40 und 11:50 weg (zwei vor 12:00)
+
+
 class Regenanteil(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

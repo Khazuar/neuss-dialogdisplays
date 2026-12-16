@@ -650,11 +650,15 @@ def merkmal(fz):
 
 
 def stunden(fz, spannen, von, bis):
-    """Stunden eines Zeitraums im Format des Rohaggregats: ([[Datum, Stunde, UTC-Versatz, voll, [km/h, Anzahl, ...]]] mit Fahrzeugen,
-    [[Datum, Stunde]] vollstaendig aufgezeichneter Stunden ohne Fahrzeug). voll: die Stunde liegt ganz in einer Spanne und in [von, bis]."""
+    """Stunden eines Zeitraums im Format des Rohaggregats: ([[Datum, Stunde, UTC-Versatz, voll, [km/h, Anzahl, ...], [Fenster, km/h, Anzahl, ...]]]
+    mit Fahrzeugen, [[Datum, Stunde]] vollstaendig aufgezeichneter Stunden ohne Fahrzeug). voll: die Stunde liegt ganz in einer Spanne und in
+    [von, bis]. Fenster: 10 Minuten der Stunde (0 bis 5), fuer die Regenfenster der Auswertungen (rauschen.fenster_ohne_regen)."""
     je = collections.defaultdict(collections.Counter)
+    je_f = collections.defaultdict(collections.Counter)
     for t, v in fz:
-        je[t.replace(minute=0, second=0, microsecond=0)][v] += 1
+        h = t.replace(minute=0, second=0, microsecond=0)
+        je[h][v] += 1
+        je_f[h][(t.minute // 10, v)] += 1
     voll = set()
     for a, b in spannen:
         a, b = max(a, von), min(b, bis)
@@ -669,7 +673,8 @@ def stunden(fz, spannen, von, bis):
         flach = []
         for v in sorted(je[h]):
             flach += [v, je[h][v]]
-        zeilen.append([h.date().isoformat(), h.hour, dsd2csv.utc_versatz_h(dsd2csv.ortszeit_zu_utc(h)), 1 if h in voll else 0, flach])
+        fenster = [x for (f, v), n in sorted(je_f[h].items()) for x in (f, v, n)]
+        zeilen.append([h.date().isoformat(), h.hour, dsd2csv.utc_versatz_h(dsd2csv.ortszeit_zu_utc(h)), 1 if h in voll else 0, flach, fenster])
     leer = [[h.date().isoformat(), h.hour] for h in sorted(voll - set(je))]
     return zeilen, leer
 

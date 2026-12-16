@@ -47,11 +47,14 @@ def ampel_in_der_naehe(umfeld):
 
 
 def stunden_der_zeilen(zeilen):
-    """Aus Aggregatzeilen [Datum, Stunde, Versatz, Abschnitt, voll, Regenklasse, flach]: {Abschnitt: {(Datum, Stunde): Regenklasse}}, nur volle Stunden."""
+    """Aus Aggregatzeilen [Datum, Stunde, Versatz, Abschnitt, voll, Regenklasse, flach, Fenster ohne Regen, ...] (einsaetze.py):
+    {Abschnitt: {(Datum, Stunde): Bitmaske der 10-Minuten-Fenster ohne Regen}}, nur volle Stunden. Ohne Maske (aeltere Zeilen) aus der Regenklasse."""
+    import dsd2csv
     out = collections.defaultdict(dict)
     for z in zeilen or ():
         if z[4]:
-            out[z[3]][(dt.date.fromisoformat(z[0]), z[1])] = z[5]
+            m = z[7] if len(z) > 7 and z[7] is not None else dsd2csv.maske_aus_klasse(z[5])
+            out[z[3]][(dt.date.fromisoformat(z[0]), z[1])] = m
     return out
 
 
@@ -111,25 +114,27 @@ def zellen(s, v, sc, stunden, filter_=None, stunden_anteile=None, rausch=None):
     """{Scheibe: {tage, z, r}} wie gruppen.zellen_json: Fahrzeuge (Sekunden s, km/h v, Scheibe sc) in den Stunden 'stunden' (Datum, Stunde),
     die eine Scheibe haben; abgedeckte Stunden = Stunden, in denen mindestens ein Fahrzeug eine Scheibe hat (Programmstunde mit Phase).
     rausch: der Rauschboden je Stunde und km/h (rauschen_je_stunde); jede Scheibe verliert davon ihren Anteil am Umlauf (stunden_anteile),
-    höchstens so viel, wie sie in der Zelle hat. Der Abzug steht unter r."""
+    höchstens so viel, wie sie in der Zelle hat. Der Abzug steht unter r. filter_: nur die 10-Minuten-Fenster (Datum, Stunde, Fenster), für
+    die er True liefert (dsd2csv.wetter_filter); eine Stunde zählt dann mit ihrem Teil, ihr Rauschboden ebenso."""
     zeiten = [A.zeitpunkt(x) for x in s]
-    D_stunden = {(t.date(), t.hour) for t, x in zip(zeiten, sc) if x is not None and (t.date(), t.hour) in stunden}
-    if filter_ is not None:
-        D_stunden = {x for x in D_stunden if filter_(x)}
+    D_stunden = {(t.date(), t.hour): 1.0 for t, x in zip(zeiten, sc) if x is not None and (t.date(), t.hour) in stunden}
+    if filter_ is not None:  # 10-Minuten-Fenster (Datum, Stunde, Fenster): die Stunde zaehlt mit ihrem Teil
+        D_stunden = {k: n / rauschen.FENSTER_JE_STUNDE for k, n in
+                     ((k, sum(1 for f in range(rauschen.FENSTER_JE_STUNDE) if filter_(k + (f,)))) for k in D_stunden) if n}
     if not D_stunden:
         return None
     ts = {}
     namen = SCHEIBEN + ("takt",)
     D = {k: collections.Counter() for k in namen}  # Stunden je Zelle, für jede Scheibe nur ihr Anteil am Umlauf: Raten je Stunde dieser Phase
-    for d, h in D_stunden:
+    for (d, h), teil in D_stunden.items():
         if d not in ts:
             ts[d] = gruppen.tagschluessel(dt.datetime(d.year, d.month, d.day))
         ant = (stunden_anteile or {}).get((d, h))
         for k in namen:
-            D[k][(ts[d], h)] += ant[k] if ant else 1.0
+            D[k][(ts[d], h)] += (ant[k] if ant else 1.0) * teil
     z = {k: collections.defaultdict(collections.Counter) for k in namen}
     for t, x, w in zip(zeiten, sc, v):
-        if x is None or (t.date(), t.hour) not in D_stunden:
+        if x is None or (t.date(), t.hour) not in D_stunden or (filter_ is not None and not filter_(rauschen.fenster_von(t))):
             continue
         zelle = (ts[t.date()], t.hour)
         for k in ZU_SCHEIBEN[x]:
@@ -140,7 +145,7 @@ def zellen(s, v, sc, stunden, filter_=None, stunden_anteile=None, rausch=None):
             continue
         for k, anteil in stunden_anteile[(d, h)].items():
             for w, n in weg.items():
-                erwartet[k][(ts[d], h)][w] += n * anteil
+                erwartet[k][(ts[d], h)][w] += n * anteil * D_stunden[(d, h)]
     out = {}
     for k in namen:
         r = collections.defaultdict(collections.Counter)
@@ -152,7 +157,7 @@ def zellen(s, v, sc, stunden, filter_=None, stunden_anteile=None, rausch=None):
                     z[k][zelle][w] -= ab
                     if not z[k][zelle][w]:
                         del z[k][zelle][w]
-        out[k] = gruppen.zellen_json({"D": {x: round(n, 3) for x, n in D[k].items()}, "z": z[k], "r": r})
+        out[k] = gruppen.zellen_json({"D": {x: n * rauschen.FENSTER_JE_STUNDE for x, n in D[k].items()}, "z": z[k], "r": r})
     return out
 
 

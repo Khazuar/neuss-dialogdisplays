@@ -594,8 +594,9 @@ TAGE_OPTIONEN = [("alle", "Alle Tage"), ("werktag", "Werktage (Mo–Fr)"), ("sam
 
 
 WETTER_OPTIONEN = [("alle", "Alle Stunden"), ("trocken", "Nur trockene Stunden")]
-# eigene Auswertungen: ohne Regenstunden (erste Option, wie die Kennzahlen), getrennt nach Regentagen und trockenen Tagen; zum Vergleich alle Stunden
-WETTER_OPTIONEN_EIGEN = [("trocken", "Alle Tage (ohne Regenstunden)"), ("regentage", "Regentage (ab 2 mm, ohne Regenstunden)"),
+# eigene Auswertungen: ohne Regen (10-Minuten-Fenster, erste Option, wie die Kennzahlen), getrennt nach Regentagen und trockenen Tagen; zum
+# Vergleich alle Stunden
+WETTER_OPTIONEN_EIGEN = [("trocken", "Alle Tage (ohne Regen)"), ("regentage", "Regentage (ab 2 mm, ohne Regen)"),
                          ("trockentage", "Trockene Tage (unter 0,1 mm)"), ("alle", "Alle Stunden, auch mit Regen")]
 AMPEL_OPTIONEN = [("alle", "Alle Fahrzeuge"), ("takt", "Alle Phasen"),
                   ("gruen", "Grünphase (geschätzt)"), ("kern", "Grünphase ohne die ersten 10 und letzten 5 s"),
@@ -671,12 +672,13 @@ def filter_abschnitt(row, daten, sid, namen=None):
             'Es zählen vollständig aufgezeichnete Stunden mit nutzbarer Uhrzeit (Ortszeit); der Rauschboden ist herausgerechnet, wo belegt. '
             + ('<span class="labor">Gruppen sind die Verhaltensgruppen des Abschnitts (Reiter „Gruppen“): Bei einer Gruppe bleiben alle aufgezeichneten '
                'Fahrten grau sichtbar, farbig ist, was die Gruppe nach dem Modell davon erklärt.</span>' if mit_vg else '') +
-            (' Ohne Regenstunden heißt: Die Stunden mit Regen am Standort fallen weg, dazu die Stunde davor und die danach. Regen am Standort zeigen '
-             'die drei nächsten Wetterstationen und, bei Geräten, die schon sehr langsame Werte aufzeichnen, die Störungen des Radars selbst. Bei Regen '
-             'erzeugt das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass in Regenstunden Fahrzeuge fehlen '
-             f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>, <a href="{REPO}/blob/main/docs/wetter.md">Regen am Standort</a>). '
-             'Die Kennzahlen dieser Auswertung zählen deshalb nur Stunden ohne Regen. Regentage haben an der nächsten Wetterstation mindestens 2 mm '
-             'Niederschlag, trockene Tage weniger als 0,1 mm; gezählt werden auch dort nur die Stunden ohne Regen. „Alle Stunden, auch mit Regen“ '
+            (' Ohne Regen heißt: Die 10 Minuten mit Regen am Standort fallen weg, dazu die 10 Minuten davor und danach; eine Stunde zählt dann nur '
+             'mit ihrem Rest. Regen am Standort zeigen die drei nächsten Wetterstationen (10-Minuten-Werte, wo es keine gibt Stundenwerte mit der '
+             'Stunde davor und danach) und, bei Geräten, die schon sehr langsame Werte aufzeichnen, die Störungen des Radars selbst. Bei Regen '
+             'erzeugt das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass bei Regen Fahrzeuge fehlen '
+             f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>, <a href="{REPO}/blob/main/docs/wetter.md#regen-am-standort">Regen am Standort</a>). '
+             'Die Kennzahlen dieser Auswertung zählen deshalb nur Zeiten ohne Regen. Regentage haben an der nächsten Wetterstation mindestens 2 mm '
+             'Niederschlag, trockene Tage weniger als 0,1 mm; gezählt werden auch dort nur die Zeiten ohne Regen. „Alle Stunden, auch mit Regen“ '
              'zeigt zum Vergleich, wie stark der Regen die Zahlen bewegt.' if mit_tagen else
              ' Mit „nur trockene Stunden“ fallen Stunden mit Regen am Standort weg, dazu die Stunde davor und die danach: Bei Regen erzeugt '
              'das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass in Regenstunden Fahrzeuge fehlen '
@@ -944,16 +946,22 @@ def messqualitaet(row, mit_filter):
     z = [rauschen_abschnitt(row, mit_filter=mit_filter)]
     rg = (row.get("rauschen") or {}).get("regen") or {}
     st = rg.get("wetterstation")
-    if st:
-        z.append(f'<p class="muted">Niederschlag von der Station {e(st["name"])} ({dez(st["abstand_km"], 1)}&nbsp;km von der geschätzten Lage); fehlen dort '
-                 f'Werte, gilt die nächste weitere ({e(", ".join(st.get("weitere", [])))}). Als Regen am Standort gilt eine Stunde, wenn eine der drei '
-                 'nächsten Stationen mit Wert in ihr, der Stunde davor oder der danach Regen meldet oder das Gerät selbst die Störungen eines Regens '
-                 f'zeigt (<a href="{REPO}/blob/main/docs/wetter.md">Regen am Standort</a>). Quelle: Deutscher Wetterdienst.</p>')
     b = row.get("bereinigt") or {}
-    if b.get("regenstunden_weggelassen") is not None:
-        z.append(f'<p>Die Kennzahlen dieser Auswertung zählen nur Stunden ohne Regen am Standort: {ganz(b["regenstunden_weggelassen"])} Stunden mit Regen '
-                 f'(oder kurz davor und danach) sind weggelassen, mit {ganz(b.get("fahrzeuge_in_regenstunden", 0))} Fahrzeugen. In Regenstunden sperren '
-                 f'die Störungen des Radars das Gerät, sodass Fahrzeuge fehlen (<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). '
+    fenster = b.get("regenstunden_weggelassen") is not None  # eigene Auswertung: Regen je 10 Minuten
+    if st:
+        regel = ('Als Regen am Standort gelten 10 Minuten, wenn eine der drei nächsten Stationen mit Wert in ihnen, den 10 Minuten davor oder danach '
+                 'Regen meldet oder das Gerät selbst die Störungen eines Regens zeigt; wo es keine 10-Minuten-Werte gibt, gilt das für die ganze '
+                 'Stunde mit der Stunde davor und danach' if fenster else
+                 'Als Regen am Standort gilt eine Stunde, wenn eine der drei nächsten Stationen mit Wert in ihr, der Stunde davor oder der danach '
+                 'Regen meldet oder das Gerät selbst die Störungen eines Regens zeigt')
+        z.append(f'<p class="muted">Niederschlag von der Station {e(st["name"])} ({dez(st["abstand_km"], 1)}&nbsp;km von der geschätzten Lage); fehlen dort '
+                 f'Werte, gilt die nächste weitere ({e(", ".join(st.get("weitere", [])))}). {regel} '
+                 f'(<a href="{REPO}/blob/main/docs/wetter.md#regen-am-standort">Regen am Standort</a>). Quelle: Deutscher Wetterdienst.</p>')
+    if fenster:
+        z.append(f'<p>Die Kennzahlen dieser Auswertung zählen nur Zeiten ohne Regen am Standort: {ganz(int(round(b["regenstunden_weggelassen"])))} '
+                 f'Stunden mit Regen (oder kurz davor und danach, in 10-Minuten-Schritten) sind weggelassen, mit '
+                 f'{ganz(b.get("fahrzeuge_in_regenstunden", 0))} Fahrzeugen. Bei Regen sperren die Störungen des Radars das Gerät, sodass Fahrzeuge '
+                 f'fehlen (<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). '
                  'Im Reiter Analyse lassen sich Regentage, trockene Tage und alle Stunden vergleichen.</p>')
     return "".join(z)
 

@@ -38,6 +38,13 @@ RADAR_P = 0.999  # Regenphantome: eine Stunde zaehlt, wenn ihre langsamen Datens
 RADAR_MIN = 3  # ... und mindestens so viele sind
 RADAR_BIS_KMH = ((6, 6), (7, 12))  # (kleinste gemessene Geschwindigkeit hoechstens, Phantome bis km/h); Geraete, die erst hoeher erfassen,
 # sehen die Regenechos (0 bis 6 km/h) kaum: dort keine Phantome als Regenmelder (docs/wetter.md)
+# Regenfenster: 10-Minuten-Fenster ohne Regen am Standort (fenster_ohne_regen; docs/wetter.md#regen-am-standort)
+FENSTER_JE_STUNDE = 6  # Fenster s einer Stunde: Minute 10 * s bis 10 * s + 10
+ALLE_FENSTER = (1 << FENSTER_JE_STUNDE) - 1  # Bitmaske einer Stunde, in der jedes Fenster zaehlt
+FENSTER_PUFFER = 1  # Fenster davor und danach, in denen die naechsten Stationen ebenfalls 0 mm melden muessen
+RADAR_FENSTER_PUFFER = 2  # Fenster davor und danach ohne Regenphantome am Geraet
+RADAR_STUNDE_BIS_KMH = 12  # Geraete mit Phantomen bis so viel km/h (Erfassung ab 7 km/h) sehen Regen je Fenster nur zum Teil: dort zusaetzlich das
+# Radar je Stunde (radarregen, die Stunde davor und danach), wie in der Stundenregel (docs/wetter.md, tools/regen_phantome.py)
 MIN_REGENSTUNDEN = 12  # Klassen mit weniger Stunden uebernehmen die Schaetzung der naechsten Klasse
 REGEN_REL = 0.5  # Regenanteil zaehlt nur, wo er mindestens so viel (Anteil) ueber dem Erwarteten ohne Regen liegt: 1,5-fach
 REGEN_LAUF = 3  # ... und nur in zusammenhaengenden Laeufen von mindestens so vielen Geschwindigkeiten (Luecken bis 1 km/h): Das Stoersignal
@@ -151,6 +158,12 @@ def _poisson_quantil(lam, p):
     return k
 
 
+def _radar_bis(fahrten):
+    """Phantome bis so viel km/h nach RADAR_BIS_KMH (kleinste gemessene Geschwindigkeit) oder None (Geraet erfasst erst hoeher)."""
+    vmin = min(v for _, v in fahrten)
+    return next((b for grenze, b in RADAR_BIS_KMH if vmin <= grenze), None)
+
+
 def radarregen(fahrten, stunden, klassen):
     """Stunden (Datum, Stunde) aus `stunden` mit Regenphantomen am Geraet: so viele langsame Datensaetze, wie in trockenen Stunden (klassen,
     gleiche Zelle Tagtyp x Stunde, mindestens MIN_TAGE) kaum vorkommen (ueber dem RADAR_P-Quantil einer Poisson-Verteilung, mindestens RADAR_MIN).
@@ -159,8 +172,7 @@ def radarregen(fahrten, stunden, klassen):
     hoeher erfassen, liefern eine leere Menge. fahrten: [(Ortszeit, v)] vor jedem Abzug."""
     if not fahrten or not klassen:
         return set()
-    vmin = min(v for _, v in fahrten)
-    bis = next((b for grenze, b in RADAR_BIS_KMH if vmin <= grenze), None)
+    bis = _radar_bis(fahrten)
     if bis is None:
         return set()
     n = collections.Counter((t.date(), t.hour) for t, v in fahrten if v <= bis)
@@ -186,6 +198,112 @@ def klassen_am_standort(regen, stunden, fahrten=None):
     k0 = regenklassen(regen, stunden)
     radar = radarregen(fahrten, stunden, k0) if fahrten else set()
     return regenklassen(regen, stunden, radar) if radar else k0
+
+
+def _fenster_zeit(key):
+    d, h, f = key
+    return dt.datetime(d.year, d.month, d.day, h, 10 * f)
+
+
+def fenster_von(t):
+    """(Datum, Stunde, Fenster) eines Zeitpunkts in Ortszeit."""
+    return (t.date(), t.hour, t.minute // 10)
+
+
+def anteile(stunden, masken):
+    """{(Datum, Stunde): Teil der Stunde} aus den Bitmasken (fenster_ohne_regen) fuer `stunden`; Stunden ohne Fenster fehlen, Stunden ohne
+    Maske zaehlen ganz."""
+    out = {}
+    for key in stunden:
+        n = bin(masken.get(key, ALLE_FENSTER)).count("1")
+        if n:
+            out[key] = n / FENSTER_JE_STUNDE
+    return out
+
+
+def radarfenster(fahrten, station):
+    """Fenster (Datum, Stunde, Fenster) mit Regenphantomen am Geraet, wie radarregen, aber je 10 Minuten: so viele langsame Datensaetze, wie in
+    Fenstern ohne Regen an den Stationen (station: {Fenster: True trocken, False nass, None ohne Werte}; gleiche Zelle Tagtyp x Stunde,
+    mindestens MIN_TAGE Stunden) kaum vorkommen. Leer bei Geraeten, die erst hoeher erfassen (RADAR_BIS_KMH)."""
+    if not fahrten:
+        return set()
+    bis = _radar_bis(fahrten)
+    if bis is None:
+        return set()
+    n = collections.Counter(fenster_von(t) for t, v in fahrten if v <= bis)
+    summe, zahl, zelle = collections.Counter(), collections.Counter(), {}
+    for key, trocken in station.items():
+        z = zelle[key] = (tagtyp(dt.datetime(key[0].year, key[0].month, key[0].day)), key[1])
+        if trocken:
+            summe[z] += n[key]
+            zahl[z] += 1
+    schwelle = {z: max(RADAR_MIN, _poisson_quantil(summe[z] / zahl[z], RADAR_P)) for z in zahl if zahl[z] >= MIN_TAGE * FENSTER_JE_STUNDE}
+    return {key for key, z in zelle.items() if z in schwelle and n[key] >= schwelle[z]}
+
+
+def fenster_ohne_regen(regen10, stunden, klassen, fahrten=None, radar_je_stunde=True):
+    """{(Datum, Stunde): Bitmaske der 10-Minuten-Fenster ohne Regen am Standort} fuer `stunden` (Bit s: Fenster s, FENSTER_JE_STUNDE).
+
+    Ein Fenster ist ohne Regen, wenn die REGEN_STATIONEN naechsten Stationen mit 10-Minuten-Wert (regen10(Datum, Stunde, Fenster) -> [mm],
+    naechste zuerst) in ihm und FENSTER_PUFFER Fenstern davor und danach 0 mm melden und das Geraet in RADAR_FENSTER_PUFFER Fenstern davor
+    und danach keine Regenphantome zeigt (radarfenster, fahrten: [(Ortszeit, v)] vor jedem Abzug); bei Geraeten mit Phantomen bis
+    RADAR_STUNDE_BIS_KMH ausserdem keine in der Stunde, der davor und der danach (radarregen; radar_je_stunde=False laesst das weg). Fehlen dafuer 10-Minuten-Werte (oder ist
+    regen10 None), gilt die Regenklasse der Stunde (klassen, klassen_am_standort): TROCKEN oder keine Klasse = alle Fenster, sonst keines."""
+    stunden = set(stunden)
+    klassen = klassen or {}
+
+    def stunde_ohne(key):
+        k = klassen.get(key)
+        return k is None or k == TROCKEN
+    if regen10 is None:
+        return {key: ALLE_FENSTER if stunde_ohne(key) else 0 for key in stunden}
+    zehn = dt.timedelta(minutes=10)
+    nass = {}
+
+    def station_nass(t):
+        k = fenster_von(t)
+        if k not in nass:
+            w = _werte(regen10(*k))[:REGEN_STATIONEN]
+            nass[k] = None if len(w) < REGEN_STATIONEN else any(x > 0 for x in w)
+        return nass[k]
+    station = {}
+    for d, h in stunden:
+        for f in range(FENSTER_JE_STUNDE):
+            t = _fenster_zeit((d, h, f))
+            erg = True
+            for o in range(-FENSTER_PUFFER, FENSTER_PUFFER + 1):
+                x = station_nass(t + o * zehn)
+                if x is None:
+                    erg = None
+                    break
+                if x:
+                    erg = False
+            station[(d, h, f)] = erg
+    radar = radarfenster(fahrten, station) if fahrten else set()
+    radar_h = set()
+    if radar_je_stunde and fahrten and _radar_bis(fahrten) == RADAR_STUNDE_BIS_KMH:
+        rs = radarregen(fahrten, stunden, klassen)
+        stunde = dt.timedelta(hours=1)
+        for d, h in stunden:
+            t = dt.datetime(d.year, d.month, d.day, h)
+            if any(((t + o * stunde).date(), (t + o * stunde).hour) in rs for o in (-1, 0, 1)):
+                radar_h.add((d, h))
+    out = {}
+    for d, h in stunden:
+        if (d, h) in radar_h:
+            out[(d, h)] = 0
+            continue
+        m = 0
+        for f in range(FENSTER_JE_STUNDE):
+            st = station[(d, h, f)]
+            ok = stunde_ohne((d, h)) if st is None else st
+            if ok and radar:
+                t = _fenster_zeit((d, h, f))
+                ok = not any(fenster_von(t + o * zehn) in radar for o in range(-RADAR_FENSTER_PUFFER, RADAR_FENSTER_PUFFER + 1))
+            if ok:
+                m |= 1 << f
+        out[(d, h)] = m
+    return out
 
 
 def zellen(fahrten, spannen, tage_filter=None, klassen=None):

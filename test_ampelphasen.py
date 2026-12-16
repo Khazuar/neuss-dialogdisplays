@@ -31,7 +31,7 @@ class Scheiben(unittest.TestCase):
     def test_zellen_mit_trocken_und_abschnitten(self):
         sc, _ = P.scheiben_je_fahrzeug(self.s, [self.takt], "kommend")
         d = dt.date(2024, 3, 4)
-        stunden = {1: {(d, 8): 0, (d, 9): 0}}
+        stunden = {1: {(d, 8): 63, (d, 9): 63}}  # Bitmasken: alle Fenster ohne Regen
         x = P.seite_aus_scheiben(self.s, self.v, sc, stunden)
         g = x["ganz"]
         self.assertEqual(g["takt"]["tage"], {"0|8": 1})  # 9 Uhr ist keine Programmstunde
@@ -53,7 +53,7 @@ class Scheiben(unittest.TestCase):
         sc, ant = P.scheiben_je_fahrzeug(s, [self.takt], "kommend")
         rausch = P.rauschen_je_stunde(s, v, [["2024-03-04", 8, 1, 1, 1, 0, [20, 1, 40, 1, 45, 2]]])
         self.assertEqual(rausch, {(d, 8): {45: 2}})
-        g = P.seite_aus_scheiben(s, v, sc, {1: {(d, 8): 0}}, ant, rausch)["ganz"]
+        g = P.seite_aus_scheiben(s, v, sc, {1: {(d, 8): 63}}, ant, rausch)["ganz"]
         self.assertEqual(g["rot"]["z"], {"0|8": [20, 1, 45, 3]})  # 2 * 55/85 = 1,3 -> 1 abgezogen
         self.assertEqual(g["rot"]["r"], {"0|8": [45, 1]})
         self.assertEqual(g["takt"]["r"], {"0|8": [45, 2]})
