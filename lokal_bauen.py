@@ -50,6 +50,7 @@ def befehle(eingabe, ziel, cache, jobs):
             + (["--cache", cache] if cache else []),
             py + [os.path.join(HIER, "daten_bauen.py"), "--auswertung", auswertung, "--aggregat", zwischen, "--ziel", os.path.join(ziel, "daten")],
             py + [os.path.join(HIER, "stadtgruppen.py"), "--auswertung", auswertung],
+            py + [os.path.join(HIER, "stadtzahlen.py"), "--daten", os.path.join(ziel, "daten"), "--ziel", os.path.join(ziel, "start.json")],
             py + [os.path.join(HIER, "seiten_bauen.py"), "--auswertung", auswertung, "--ziel", ziel]]
 
 

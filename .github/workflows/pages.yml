@@ -47,6 +47,8 @@ jobs:
         run: python -I daten_bauen.py --auswertung _site/auswertung.json --aggregat _aggregat --ziel _site/daten
       - name: Verhaltensgruppen auf Standort- und Stadtebene
         run: python -I stadtgruppen.py --auswertung _site/auswertung.json
+      - name: Zahlen ueber alle Messstellen (Startseite, Karte, Befunde)
+        run: python -I stadtzahlen.py --daten _site/daten --ziel _site/start.json
       - name: Detailseiten der Standorte bauen
         run: python -I seiten_bauen.py --auswertung _site/auswertung.json --ziel _site
       - name: Feste Seiten mit gemeinsamem Kopf und Fuss, Stylesheet, Skripte, Schrift, Bilder

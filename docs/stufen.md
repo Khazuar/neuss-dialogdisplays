@@ -58,4 +58,4 @@ Die Verwaltung stuft in ihren Mitteilungen großzügiger ein. Bei den Messstelle
 
 Diese Wörter stehen auf der Seite nur dort, wo wir die Mitteilung wiedergeben, und sind als Einstufung der Verwaltung gekennzeichnet.
 
-Code: `seiten_bauen.py` (`klasse_v85`, `klasse_quote`), dieselben Grenzen in `site/filter.js` und `site/index.html`. Tests: `test_seiten.py`, `test_filter.py`.
+Code: `stufen.py` (`klasse_v85`, `klasse_quote`), dieselben Grenzen in `site/filter.js` und `site/index.html`. Tests: `test_stadtzahlen.py`, `test_seiten.py`, `test_filter.py`.

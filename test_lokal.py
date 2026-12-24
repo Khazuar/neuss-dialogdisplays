@@ -17,7 +17,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 class Befehle(unittest.TestCase):
     def test_befehle(self):
         b = lb.befehle("eingabe", "ziel", "cache", 3)
-        self.assertEqual(len(b), 6)
+        self.assertEqual(len(b), 7)
         self.assertIn("--aggregat", b[0])
         self.assertTrue(any(x.endswith("einsaetze.py") for x in b[1]))  # Einsaetze vor den Daten und Seiten
         self.assertTrue(any(x.endswith("ampelphasen.py") for x in b[2]))  # ergaenzt die Zellen der Einsaetze
@@ -30,8 +30,10 @@ class Befehle(unittest.TestCase):
         self.assertEqual(b[0][b[0].index("--cache") + 1], "cache")
         self.assertNotIn("--cache", lb.befehle("e", "z", None, 1)[0])
         self.assertTrue(any(x.endswith("stadtgruppen.py") for x in b[2]))
-        self.assertTrue(any(x.endswith("seiten_bauen.py") for x in b[3]))
-        for x in b[1:]:
+        self.assertTrue(any(x.endswith("stadtzahlen.py") for x in b[3]))  # rechnet nur aus den veroeffentlichten Daten
+        self.assertIn(os.path.join("ziel", "daten"), b[3])
+        self.assertTrue(any(x.endswith("seiten_bauen.py") for x in b[4]))
+        for x in b[1:3] + b[4:]:
             self.assertIn(os.path.join("ziel", "auswertung.json"), x)
 
 

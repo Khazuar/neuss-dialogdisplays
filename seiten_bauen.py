@@ -32,6 +32,7 @@ import gruppen  # noqa: E402
 import rahmen  # noqa: E402
 import standorte  # noqa: E402
 from dsd2csv import WETTER_VARIANTEN, aufprall_kmh, standort_slug  # noqa: E402
+from stufen import klasse_quote, klasse_v85  # noqa: E402
 from uhr_belege import gesamturteil  # noqa: E402
 
 REPO = "https://github.com/Khazuar/neuss-dialogdisplays"
@@ -96,22 +97,8 @@ def quote_pfad(p):
     return urllib.parse.quote(p, safe="/")
 
 
-def klasse_quote(x):
-    """Färbung einer Einhaltungsquote: ab 85 % grün (entspricht V85 höchstens am Tempolimit), unter 50 % rot; docs/stufen.md."""
-    return "" if not isinstance(x, (int, float)) else (" bad" if x < 50 else " mid" if x < 85 else " ok")
-
-
 V85_TEXT = ("V85 gefärbt nach dem Abstand zum Tempolimit (eigene Stufen): höchstens am Limit grün, bis +3 km/h gelb, +4 bis +6 orange, +7 bis +9 rot, "
             "ab +10 km/h dunkelrot. Einhaltung: ab 85 % grün, unter 50 % rot")
-V85_STUFEN = ((10, " v85-dunkelrot"), (7, " v85-rot"), (4, " v85-orange"), (1, " v85-gelb"))  # ab so viel km/h über dem Limit; docs/stufen.md
-
-
-def klasse_v85(v85, limit):
-    """Färbung eines V85-Werts nach dem Abstand zum Tempolimit (eigene Stufen ohne Zuschlag, docs/stufen.md); site/filter.js und
-    site/index.html wenden dieselben Schwellen an."""
-    if not isinstance(v85, (int, float)) or not limit:
-        return ""
-    return next((k for ab, k in V85_STUFEN if v85 - limit >= ab), " v85-gruen")
 
 
 def abstand_text(v85, limit):
