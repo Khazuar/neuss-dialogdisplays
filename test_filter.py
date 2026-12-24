@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import datetime as dt  # noqa: E402
 import dsd2csv  # noqa: E402
 import gruppen  # noqa: E402
+import seiten_bauen  # noqa: E402
 import test_gruppen as tg  # noqa: E402
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -119,16 +120,16 @@ class FilterJs(unittest.TestCase):
         self.assertAlmostEqual(kz["qualifiziert"], e["qualifizierte_einhaltungsquote_prozent"], places=1)
         self.assertEqual(round(kz["n"]), self.fahrzeuge)
 
-    def test_v85_wird_nach_den_stufen_der_verwaltung_gefaerbt(self):
-        skript = ("const f=require(process.argv[1]); const o={}; for (const v of [34,35,38,39,40,41]) { o[v]=f.klasseV85(v, 30); }"
+    def test_v85_wird_nach_dem_abstand_zum_limit_gefaerbt(self):
+        skript = ("const f=require(process.argv[1]); const o={}; for (const v of [25,30,31,33,34,36,37,39,40,55]) { o[v]=f.klasseV85(v, 30); }"
                   " o.ohne=f.klasseV85(50, 0); console.log(JSON.stringify(o));")
         out = subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js")], stdout=subprocess.PIPE, check=True, timeout=60)
-        self.assertEqual(json.loads(out.stdout.decode("utf-8")), {"34": "", "35": " v85-gelb", "38": " v85-gelb", "39": " v85-orange", "40": " v85-orange",
-                                                                  "41": " v85-rot", "ohne": ""})
+        self.assertEqual(json.loads(out.stdout.decode("utf-8")), {"25": " v85-gruen", "30": " v85-gruen", "31": " v85-gelb", "33": " v85-gelb", "34": " v85-orange",
+                                                                  "36": " v85-orange", "37": " v85-rot", "39": " v85-rot", "40": " v85-dunkelrot",
+                                                                  "55": " v85-dunkelrot", "ohne": ""})
         (alle,) = laufe(self.daten, [{"zeit": "alle", "tage": "alle", "gruppe": "alle"}])
         kz = alle["kz"]
-        erwartet = {"": kz["v85"] - 30 < 5, " v85-gelb": 5 <= kz["v85"] - 30 < 9, " v85-orange": 9 <= kz["v85"] - 30 < 11, " v85-rot": kz["v85"] - 30 >= 11}
-        klasse = [k for k, ok in erwartet.items() if ok][0]
+        klasse = seiten_bauen.klasse_v85(kz["v85"], 30)  # dieselben Grenzen wie in Python
         self.assertIn('<td class="num%s">%d</td>' % (klasse, kz["v85"]), alle["html"])
 
     def test_zeit_und_tage(self):

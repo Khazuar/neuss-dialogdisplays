@@ -96,20 +96,29 @@ def quote_pfad(p):
 
 
 def klasse_quote(x):
-    return "" if not isinstance(x, (int, float)) else (" bad" if x < 50 else " mid" if x < 75 else "")
+    """Färbung einer Einhaltungsquote: ab 85 % grün (entspricht V85 höchstens am Tempolimit), unter 50 % rot; docs/stufen.md."""
+    return "" if not isinstance(x, (int, float)) else (" bad" if x < 50 else " mid" if x < 85 else " ok")
 
 
-V85_TEXT = ("V85 gefärbt nach den Stufen der Verwaltung (V85 über dem Tempolimit): bis +4 km/h unauffällig (ungefärbt), +5 bis +8 unkritisch (gelb), "
-            "+9 bis +10 noch akzeptabel (orange), ab +11 km/h rot (darüber stuft die Verwaltung als überdurchschnittlich hoch bis überhöht ein)")
+V85_TEXT = ("V85 gefärbt nach dem Abstand zum Tempolimit (eigene Stufen): höchstens am Limit grün, bis +3 km/h gelb, +4 bis +6 orange, +7 bis +9 rot, "
+            "ab +10 km/h dunkelrot. Einhaltung: ab 85 % grün, unter 50 % rot")
+V85_STUFEN = ((10, " v85-dunkelrot"), (7, " v85-rot"), (4, " v85-orange"), (1, " v85-gelb"))  # ab so viel km/h über dem Limit; docs/stufen.md
 
 
 def klasse_v85(v85, limit):
-    """Färbung eines V85-Werts nach der Überschreitung des Tempolimits (Stufen der Verwaltung, siehe V85_TEXT); site/filter.js und
+    """Färbung eines V85-Werts nach dem Abstand zum Tempolimit (eigene Stufen ohne Zuschlag, docs/stufen.md); site/filter.js und
     site/index.html wenden dieselben Schwellen an."""
     if not isinstance(v85, (int, float)) or not limit:
         return ""
+    return next((k for ab, k in V85_STUFEN if v85 - limit >= ab), " v85-gruen")
+
+
+def abstand_text(v85, limit):
+    """Abstand der V85 zum Tempolimit in Worten; leer ohne Tempolimit."""
+    if not isinstance(v85, (int, float)) or not limit:
+        return ""
     d = v85 - limit
-    return " v85-rot" if d >= 11 else " v85-orange" if d >= 9 else " v85-gelb" if d >= 5 else ""
+    return "genau am Limit" if d == 0 else f"{ganz(abs(d))}&nbsp;km/h {'über' if d > 0 else 'unter'} dem Limit"
 
 
 def badge(text, art):
@@ -226,7 +235,7 @@ def verwaltung_karte(eintrag, mit_abgleich=True):
     badges = []
     if eintrag.get("einstufung_verwaltung") in EINSTUFUNG:
         text, art = EINSTUFUNG[eintrag["einstufung_verwaltung"]]
-        badges.append("Einstufung: " + badge(text, art))
+        badges.append("Einstufung der Verwaltung: " + badge(text, art))
     if eintrag.get("massnahmen_verwaltung"):
         badges.append("Maßnahmen: " + e(eintrag["massnahmen_verwaltung"]))
     if badges:
@@ -238,7 +247,8 @@ def verwaltung_karte(eintrag, mit_abgleich=True):
     if eintrag.get("tempolimit_kmh"):
         fakten.append(("Tempolimit laut Mitteilung", f'{eintrag["tempolimit_kmh"]}&nbsp;km/h'))
     if eintrag.get("v85_kmh") is not None:
-        fakten.append(("V85", f'{eintrag["v85_kmh"]}&nbsp;km/h'))
+        abstand = abstand_text(eintrag["v85_kmh"], eintrag.get("tempolimit_kmh"))  # neben der Einstufung der Verwaltung, ohne Zuschlag
+        fakten.append(("V85", f'{eintrag["v85_kmh"]}&nbsp;km/h' + (f", {abstand}" if abstand else "")))
     if eintrag.get("mittel_kmh") is not None:
         fakten.append(("Mittleres Tempo", f'{eintrag["mittel_kmh"]}&nbsp;km/h'))
     if eintrag.get("fahrzeuge_je_tag"):

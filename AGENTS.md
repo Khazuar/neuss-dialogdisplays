@@ -48,6 +48,9 @@ Die Seite soll sichtbar machen, was in den Daten steckt: Analysen, Vergleiche, Z
 
 - **Belegt:** Eine Aussage nennt Zahl der Messungen, Zeitraum und Rechenweg und reicht nur so weit wie die Daten. „Alle“, „überall“ und
   „immer“ nur, wenn es ohne Ausnahme stimmt; „stadtweit“ heißt: an den Messstellen, nicht in ganz Neuss.
+- **Eigener Maßstab:** Die V85 wird direkt mit dem Tempolimit verglichen, ohne Zuschlag ([docs/stufen.md](docs/stufen.md)). Beim einzelnen Fahrzeug
+  zählt die qualifizierte Überschreitung (Limit plus Messtoleranz) als mögliches Problem. Einstufungen der Verwaltung („noch akzeptabel“) nur dort,
+  wo ihre Mitteilung wiedergegeben wird, und als ihre gekennzeichnet.
 - **Vorsichtige Deutung ist erlaubt,** wenn sie als solche erkennbar ist („könnte“, „passt zu“) und einen Grund nennt, zum Beispiel:
   Langsame Messwerte könnten im unteren Bereich von Menschen zu Fuß stammen, im mittleren von Fahrrädern und abbiegenden Fahrzeugen.
   Schwer haltbare Deutungen gehören nicht auf die Seite; ist eine Ursache nicht belegt, steht das dabei.

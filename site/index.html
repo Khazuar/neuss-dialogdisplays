@@ -65,9 +65,10 @@
   </div>
 
   <p class="legende muted">
-    V85 über dem Tempolimit (Stufen der Verwaltung): <span class="v85-gelb">ab +5&nbsp;km/h</span> unkritisch,
-    <span class="v85-orange">ab +9</span> noch akzeptabel, <span class="v85-rot">ab +11</span> kritisch; bis +4 unauffällig.
-    Einhaltung <span class="mid">unter 75&nbsp;%</span> gelb, <span class="bad">unter 50&nbsp;%</span> rot.
+    V85 gegenüber dem Tempolimit: <span class="v85-gruen">höchstens am Limit</span> <span class="v85-gelb">bis +3&nbsp;km/h</span>
+    <span class="v85-orange">+4 bis +6</span> <span class="v85-rot">+7 bis +9</span> <span class="v85-dunkelrot">ab +10</span>
+    (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stufen.md">eigene Stufen, ohne Zuschlag</a>).
+    Einhaltung <span class="ok">ab 85&nbsp;%</span> <span class="mid">darunter</span> <span class="bad">unter 50&nbsp;%</span>.
     <span class="warn" aria-hidden="true">⚠</span> nur teilweise nutzbare Zeitstempel (Tooltip).
     „Zu schnell pro Stunde“: Fahrzeuge über Limit plus Toleranz je Stunde, aus vollständig aufgezeichneten Stunden (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/raten.md">warum absolut statt als Anteil</a>).
     <span class="grau">Grau am Ende</span>: unbrauchbare Daten (keine Fahrzeuge oder unplausible Geschwindigkeiten).
@@ -341,16 +342,13 @@ function cell(tr, col, row) {
   if (col.num) td.className = "num";
   if (col.wrap) td.className = "wrap";
   if ((col.key === "quote" || col.key === "qual") && row[col.key] !== null && !row.kaputt) {
-    if (row[col.key] < 50) td.className += " bad";
-    else if (row[col.key] < 75) td.className += " mid";
+    td.className += row[col.key] < 50 ? " bad" : row[col.key] < 85 ? " mid" : " ok";
   }
   if (col.key === "v85d") {
     td.className += " stark";
-    const d = row.v85d;  // Stufen der Verwaltung: ab +5 km/h gelb, ab +9 orange, ab +11 rot
+    const d = row.v85d;  // eigene Stufen ohne Zuschlag, docs/stufen.md
     if (d !== null && !row.kaputt) {
-      if (d >= 11) td.className += " v85-rot";
-      else if (d >= 9) td.className += " v85-orange";
-      else if (d >= 5) td.className += " v85-gelb";
+      td.className += d >= 10 ? " v85-dunkelrot" : d >= 7 ? " v85-rot" : d >= 4 ? " v85-orange" : d >= 1 ? " v85-gelb" : " v85-gruen";
     }
   }
   if (col.key === "standort") {

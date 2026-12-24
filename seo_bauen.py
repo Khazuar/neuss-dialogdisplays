@@ -73,7 +73,7 @@ def statische_tabelle(ziel):
             f'{len(zeilen)} Auslesungen mit Fahrzeugen. Die Werte sind bereinigt wie in den CSV-Dateien unter /daten/: Ortszeit, nur Fahrzeuge '
             'mit nutzbarer Uhrzeit, Rauschboden und Regenanteil abgezogen (<a href="DATEN.md">Datenwörterbuch</a>). V85 in km/h, Einhaltung '
             'in Prozent der Fahrzeuge bis zum Tempolimit. Die interaktive Tabelle zeigt zusätzlich die eigenen und städtischen Auswertungen, teilt an erkannten Brüchen, zeigt Tageszeiten und '
-            'färbt nach den Stufen der Verwaltung; Auslesungen mit unplausiblen Geschwindigkeiten sind hier nicht ausgesondert.</p>'
+            'färbt nach dem Abstand zum Tempolimit; Auslesungen mit unplausiblen Geschwindigkeiten sind hier nicht ausgesondert.</p>'
             '<div class="statisch-wrap" style="overflow-x:auto"><table><thead><tr><th>Messstelle</th><th>Tempolimit km/h</th><th>Zeitraum</th>'
             '<th>Fahrzeuge</th><th>V85 km/h</th><th>Einhaltung %</th><th>Hinweis</th></tr></thead><tbody>' +
             "".join(z[2] for z in zeilen) + '</tbody></table></div></section>')

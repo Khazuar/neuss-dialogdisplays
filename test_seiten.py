@@ -216,22 +216,38 @@ class Verhaltensgruppen(unittest.TestCase):
 
 
 class V85Farben(unittest.TestCase):
-    def test_stufen_der_verwaltung(self):
-        # Tempolimit 30: bis +4 unauffällig, +5..+8 unkritisch (gelb), +9..+10 noch akzeptabel (orange), ab +11 rot
-        erwartet = {20: "", 30: "", 34: "", 35: " v85-gelb", 38: " v85-gelb", 39: " v85-orange", 40: " v85-orange", 41: " v85-rot", 60: " v85-rot"}
+    def test_abstand_zum_limit(self):
+        # Tempolimit 30, ohne Zuschlag (docs/stufen.md): höchstens am Limit grün, bis +3 gelb, bis +6 orange, bis +9 rot, ab +10 dunkelrot
+        erwartet = {20: " v85-gruen", 30: " v85-gruen", 31: " v85-gelb", 33: " v85-gelb", 34: " v85-orange", 36: " v85-orange", 37: " v85-rot",
+                    39: " v85-rot", 40: " v85-dunkelrot", 60: " v85-dunkelrot"}
         for v, k in erwartet.items():
             self.assertEqual(s.klasse_v85(v, 30), k, v)
         self.assertEqual(s.klasse_v85(None, 30), "")
         self.assertEqual(s.klasse_v85(50, None), "")  # ohne Tempolimit keine Färbung
+
+    def test_einhaltung_hat_dieselbe_grenze(self):
+        # V85 höchstens am Limit heißt: mindestens 85 % halten es ein
+        self.assertEqual([s.klasse_quote(x) for x in (100, 85, 84.99, 50, 49.9, None)], [" ok", " ok", " mid", " mid", " bad", ""])
+
+    def test_abstand_in_worten(self):
+        self.assertEqual(s.abstand_text(34, 30), "4&nbsp;km/h über dem Limit")
+        self.assertEqual(s.abstand_text(28, 30), "2&nbsp;km/h unter dem Limit")
+        self.assertEqual(s.abstand_text(30, 30), "genau am Limit")
+        self.assertEqual(s.abstand_text(34, None), "")
+
+    def test_einstufung_der_verwaltung_ist_als_ihre_gekennzeichnet(self):
+        h = s.verwaltung_karte({"bezeichnung": "X", "einstufung_verwaltung": "unkritisch", "v85_kmh": 34, "tempolimit_kmh": 30}, mit_abgleich=False)
+        self.assertIn("Einstufung der Verwaltung: ", h)
+        self.assertIn("34&nbsp;km/h, 4&nbsp;km/h über dem Limit", h)
 
     def test_kennwerttabelle_faerbt_den_v85(self):
         z = zeile()
         z["geschwindigkeit_kmh"] = dict(z["geschwindigkeit_kmh"], v85=41)
         z["teilzeitraeume"]["vormittag"]["geschwindigkeit_kmh"] = dict(z["teilzeitraeume"]["vormittag"]["geschwindigkeit_kmh"], v85=36)
         t = s.kennzahlen_tabelle(z)
-        self.assertIn('<td class="num v85-rot">41</td>', t)
-        self.assertIn('<td class="num v85-gelb">36</td>', t)
-        self.assertIn("ab +11 km/h rot", t)  # Legende
+        self.assertIn('<td class="num v85-dunkelrot">41</td>', t)
+        self.assertIn('<td class="num v85-orange">36</td>', t)
+        self.assertIn("ab +10 km/h dunkelrot", t)  # Legende
 
     def test_abschnitte_einzeln_stehen_mit_auswahl_im_noscript(self):
         a = {"nr": 1, "von": "2024-07-24", "bis": "2024-09-03", "tage": 30, "anzahl_fahrzeuge": 0}
@@ -418,7 +434,7 @@ class Seite(unittest.TestCase):
         self.assertIn("Schulweg (Mo–Fr, 7–8 Uhr)", h)
         self.assertIn("keine Fahrzeuge", h)  # Nachts ohne Daten
         self.assertIn('class="num bad">40,00&nbsp;%', h)  # Quote unter 50 %
-        self.assertIn('class="num">88,50&nbsp;%', h)  # ab 75 % keine Farbe
+        self.assertIn('class="num ok">88,50&nbsp;%', h)  # ab 85 % grün
         self.assertIn("1.000", h)
 
     def test_abgleich_und_zuordnung(self):

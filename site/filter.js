@@ -205,13 +205,13 @@
     return { svg: s.join(""), breite: breite };
   }
 
-  function klasseQuote(x) { return x === null ? "" : (x < 50 ? " bad" : x < 75 ? " mid" : ""); }
+  function klasseQuote(x) { return x === null ? "" : (x < 50 ? " bad" : x < 85 ? " mid" : " ok"); }
 
-  // V85 nach den Stufen der Verwaltung (V85 ueber dem Tempolimit): ab +5 gelb, ab +9 orange, ab +11 rot (seiten_bauen.py: klasse_v85)
+  // V85 nach dem Abstand zum Tempolimit, eigene Stufen ohne Zuschlag (docs/stufen.md; seiten_bauen.py: klasse_v85)
   function klasseV85(v85, limit) {
     if (typeof v85 !== "number" || !limit) { return ""; }
     var d = v85 - limit;
-    return d >= 11 ? " v85-rot" : d >= 9 ? " v85-orange" : d >= 5 ? " v85-gelb" : "";
+    return d >= 10 ? " v85-dunkelrot" : d >= 7 ? " v85-rot" : d >= 4 ? " v85-orange" : d >= 1 ? " v85-gelb" : " v85-gruen";
   }
 
   // optionen.gesamt: Daten des ganzen Zeitraums (alle Abschnitte, Zeiten, Tage, Wetter), Bezug der grauen Gesamtkurve (Standard: daten);
@@ -286,9 +286,9 @@
         'Jede Zeitscheibe zählt von einer Stunde nur ihren Anteil am Umlauf, hier zusammen ' + de(basis.stunden, 0) + ' Stunden: Raten je Stunde ' +
         'gelten je Stunde dieser Phase und sind zwischen den Scheiben vergleichbar. Vom Rauschboden verliert jede Scheibe ebenso ihren Anteil.</p>';
     }
-    if (limit && kz.v85 - limit >= 5) {
-      html += '<p class="muted">V85 gefärbt nach den Stufen der Verwaltung (V85 über dem Tempolimit): +5 bis +8 km/h gelb (unkritisch), +9 bis +10 orange ' +
-        '(noch akzeptabel), ab +11 rot; bis +4 gilt als unauffällig.</p>';
+    if (limit) {
+      html += '<p class="muted">V85 gefärbt nach dem Abstand zum Tempolimit (eigene Stufen): höchstens am Limit grün, bis +3 km/h gelb, +4 bis +6 orange, ' +
+        '+7 bis +9 rot, ab +10 dunkelrot.</p>';
     }
     if (vg) {
       html += '<p class="muted">Die Gruppe ist eine Schätzung: Ihre Form ist fest (2-km/h-Klassen, die V-Werte sind deshalb nur auf etwa 2 km/h genau), ' +

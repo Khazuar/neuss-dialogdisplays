@@ -76,6 +76,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `docs/auswertungen.md` – Auslesungen, städtische und eigene Auswertungen: Verfahren der Verwaltung, Bewegungen der Geräte, Brüche erklären (Umhängen, Ereignisse), Zuordnung zum tatsächlichen Standort
 - `docs/einschwingen.md` – Einschwingen nach Montage und Brüchen (spielt sich der Verkehr erst ein?) und Art der Änderung an jeder Grenze
 - `docs/verdeckt.md` – Villestraße: offene gegen verdeckte Messung (Display ohne Anzeige), Befund und Grenzen
+- `docs/stufen.md` – Einstufung der V85 gegen das Tempolimit: eigene Stufen ohne Zuschlag, Vergleich mit RASt 06 und Verwaltung
 - `docs/raten.md` – Raten statt Anteile: warum zu schnelle Fahrzeuge je Tag gezählt werden und was daraus folgt
 - `docs/gefaehrdung.md` – Modelle und Annahmen für Gefährdung (Nilsson, Restgeschwindigkeit), Lärm und Ereignisse pro Nacht
 - `docs/wetter.md` – Wetterdaten des DWD (Quelle, Lizenz, Stationswahl, Zeitangabe) und der Befund, dass Regen das Radar stört

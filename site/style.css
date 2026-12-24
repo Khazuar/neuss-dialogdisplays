@@ -38,6 +38,7 @@ th button::after { content: " ↕"; color: var(--muted); }
 th[aria-sort="ascending"] button::after { content: " ↑"; color: var(--fg); }
 th[aria-sort="descending"] button::after { content: " ↓"; color: var(--fg); }
 tbody tr:last-child td { border-bottom: 0; }
+td.ok { background: var(--ok-bg); }
 td.bad { background: var(--bad-bg); }
 td.mid { background: var(--mid-bg); }
 .warn { color: var(--warn); cursor: help; }
@@ -163,23 +164,30 @@ svg.hist .vg-4 { stroke: var(--vg-4); } svg.hist .vg-5 { stroke: var(--vg-5); }
 /* Labor-Modus (site/labor.js): Forschungsstand nur mit ?labor sichtbar */
 html:not(.labor) .labor { display: none !important; }
 html.labor .kein-labor { display: none; }
-/* V85 nach den Stufen der Verwaltung (seiten_bauen.py: klasse_v85) */
-:root { --v85-gelb: #fdf0a6; --v85-orange: #f7c27d; --v85-rot: #f1a3a3; }
+/* V85 nach dem Abstand zum Tempolimit (docs/stufen.md; seiten_bauen.py: klasse_v85) */
+:root { --v85-gruen: #cde9e2; --v85-gelb: #fdf0a6; --v85-orange: #f9c98f; --v85-rot: #ee9a92; --v85-dunkelrot: #7d1736; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --v85-gelb: #5a4a12; --v85-orange: #6f4515; --v85-rot: #7d2c30; }
+  :root:not([data-theme="light"]) { --v85-gruen: #17493f; --v85-gelb: #5a4a12; --v85-orange: #7a4512; --v85-rot: #8c3029; --v85-dunkelrot: #b5164a; }
 }
+td.v85-gruen { background: var(--v85-gruen); }
 td.v85-gelb { background: var(--v85-gelb); }
 td.v85-orange { background: var(--v85-orange); }
 td.v85-rot { background: var(--v85-rot); font-weight: 600; }
+td.v85-dunkelrot { background: var(--v85-dunkelrot); color: #ffffff; font-weight: 600; }
+table.uebersicht td.v85-dunkelrot small { color: inherit; }
+table.uebersicht td.v85-gruen small, table.uebersicht td.v85-gelb small, table.uebersicht td.v85-orange small, table.uebersicht td.v85-rot small { color: var(--fg); }
 
 /* Übersichtsseite: das Wichtige ohne seitliches Scrollen (site/index.html) */
 .intro { max-width: 110ch; }
 .controls .check { align-self: end; }
 .legende { font-size: 0.85rem; max-width: none; margin: 8px 0; }
 .legende span { padding: 1px 6px; border-radius: 3px; }
+.legende .v85-gruen { background: var(--v85-gruen); }
 .legende .v85-gelb { background: var(--v85-gelb); }
 .legende .v85-orange { background: var(--v85-orange); }
 .legende .v85-rot { background: var(--v85-rot); }
+.legende .v85-dunkelrot { background: var(--v85-dunkelrot); color: #ffffff; }
+.legende .ok { background: var(--ok-bg); }
 .legende .mid { background: var(--mid-bg); }
 .legende .bad { background: var(--bad-bg); }
 .legende .warn { padding: 0; }
@@ -192,7 +200,7 @@ table.uebersicht .stark small { font-weight: 400; }
 details.info, details#hinweise { margin: 16px 0; max-width: 90ch; }
 details summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 800px) { table.uebersicht { font-size: 0.8rem; } table.uebersicht th, table.uebersicht td { padding: 5px 6px; } }
-table.uebersicht tr.unbrauchbar td { background: none !important; color: var(--muted); font-weight: 400; opacity: 0.6; }
+table.uebersicht tr.unbrauchbar td { background: none !important; color: var(--muted) !important; font-weight: 400; opacity: 0.6; }
 table.uebersicht tr.unbrauchbar td.stark { font-size: inherit; }
 table.uebersicht td small.kaputt { color: var(--fg); font-weight: 600; opacity: 1; }
 .legende .grau { opacity: 0.6; text-decoration: underline dotted; }
