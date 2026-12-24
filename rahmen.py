@@ -27,7 +27,7 @@ HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der A
 
 SEITEN = ("index.html", "datenschutz.html")  # mit Marken; site/impressum.html wird derzeit nicht veröffentlicht (docs/betrieb.md)
 DATEIEN = ("style.css", "filter.js", "seite.js", "labor.js", "llms.txt")
-ORDNER = ("bild", "schrift")
+ORDNER = ("bild", "schrift", "karte")
 
 NAVIGATION = (("Übersicht", "index.html"), ("Daten", "index.html#hinweise"), ("Dokumentation", REPO + "#readme"))
 

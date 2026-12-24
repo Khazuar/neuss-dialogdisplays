@@ -103,6 +103,20 @@ class Rechnen(unittest.TestCase):
         self.assertEqual({x["art"]: x for x in s["rekorde"]}["einhaltung_tief"]["messungen"], ["e-3"])
 
 
+class Verdeckt(unittest.TestCase):
+    def test_gleiche_kalendertage_und_kontrolle(self):
+        def m(mid, richtung, verdeckt):
+            return dict(messung(mid, "villestrasse", limit=50), richtung=richtung, verdeckt=verdeckt)
+        liste = [m("o", "Grevenbroich", False), m("v", "Speck", True), m("n", "Grevenbroich", False)]
+        gut, schnell = {50: 6000}, {50: 3000, 54: 3000}
+        je_tag = {("o", "2023-04-03"): gut, ("o", "2023-08-20"): schnell, ("o", "2023-12-04"): gut, ("v", "2024-04-02"): schnell, ("v", "2024-04-05"): schnell,
+                  ("n", "2024-12-03"): schnell, ("n", "2024-12-05"): {50: 4000, 53: 2000}}
+        v = sz.verdeckt_vergleich(liste, je_tag)["Grevenbroich"]
+        self.assertEqual((v["offen"]["tage"], v["offen"]["zu_schnell_prozent"], v["verdeckt"]["zu_schnell_prozent"], v["verdeckt"]["v85"]), (1, 0.0, 50.0, 54))
+        self.assertEqual((v["kontrolle"]["davor"]["zu_schnell_prozent"], v["kontrolle"]["danach"]["zu_schnell_prozent"]), (0.0, 25.0))  # 53 km/h ist Toleranz
+        self.assertEqual([x["monat"] for x in v["monate"]], ["2023-04", "2023-08", "2023-12", "2024-04", "2024-12"])
+
+
 class Dateien(unittest.TestCase):
     def schreibe(self, ordner, kennzahl_n):
         def tabelle(name, zeilen):
@@ -123,7 +137,7 @@ class Dateien(unittest.TestCase):
     def test_lesen_ohne_regen_wie_in_den_kennzahlen(self):
         with tempfile.TemporaryDirectory() as t:
             self.schreibe(t, "25")
-            liste, summen, schnell = sz.lade(t)
+            liste, summen, schnell, _ = sz.lade(t)
         self.assertEqual(summen["e-1"][7], [25, 15])  # ohne Wetterwerte zählt die ganze Stunde
         self.assertEqual(summen["e-1"][8], [0, 0])
         self.assertEqual(schnell["e-1"], 10)

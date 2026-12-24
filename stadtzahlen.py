@@ -26,6 +26,9 @@ V95_ABSTAND = 60  # ab so viel km/h über dem Limit gelten die Geschwindigkeiten
 MIN_FAHRZEUGE_STUNDE = 20  # so viele Fahrzeuge braucht eine Messung in einer Tagesstunde, damit sie dort mitzählt
 GRENZE_ABSTAND = 1  # zeichnet ein Gerät erst ab Limit - 1 km/h oder mehr auf, fehlen die langsamen Fahrzeuge: keine Aussage zur Einhaltung
 SCHNELL = (30, 50)  # Tempolimit und Geschwindigkeit der Aussage „jedes n-te Fahrzeug bei Tempo 30 schneller als 50“
+VERDECKT_SEITE = "villestrasse"  # einzige Messstelle, an der ein Display auch verdeckt (ohne Anzeige) gemessen hat, docs/verdeckt.md
+VERDECKT_RICHTUNG = {"Norf": "Norf", "Grevenbroich": "Grevenbroich", "Speck": "Grevenbroich"}  # „FR Speck“ ist dieselbe Fahrtrichtung
+MIN_FAHRZEUGE_MONAT = 5000  # angebrochene Monate am Rand einer Messung fehlen im Verlauf
 ZEITRAEUME = ("alle", "nacht", "vormittag", "nachmittag", "abend", "schulweg")
 
 
@@ -90,14 +93,15 @@ def messungen(auswertungen, kennzahlen, auslesungen):
     return out
 
 
-def stunden_summen(zeilen, limits):
+def stunden_summen(zeilen, limits, tage_von=()):
     """Aus der Stundendatei: {id: [[Fahrzeuge, davon bis zum Limit] je Tagesstunde]}, {id: Fahrzeuge schneller als SCHNELL[1]} und
-    {id: kleinste aufgezeichnete Geschwindigkeit}.
+    {id: kleinste aufgezeichnete Geschwindigkeit}. Für die Auswertungen in tage_von dazu {(id, Datum): {km/h: Fahrzeuge}} der Schultage.
 
     zeilen: Iterator über Listen, die erste mit den Spaltennamen. Gezählt wird wie in kennzahlen.csv: ohne Regen, wo es Wetterwerte gibt."""
     kopf = next(zeilen)
     i_id, i_std, i_kmh, i_n, i_ohne = (kopf.index(s) for s in ("eigen_id", "stunde", "kmh", "anzahl", "anzahl_ohne_regen"))
-    summen, schnell, kleinste = {}, collections.Counter(), {}
+    i_tag, i_wt, i_ferien, i_feiertag, i_voll = (kopf.index(s) for s in ("datum", "wochentag", "ferien", "feiertag", "voll")) if tage_von else [None] * 5
+    summen, schnell, kleinste, je_tag = {}, collections.Counter(), {}, {}
     for z in zeilen:
         mid = z[i_id]
         limit = limits.get(mid)
@@ -116,7 +120,54 @@ def stunden_summen(zeilen, limits):
             paar[1] += n
         if v > SCHNELL[1]:
             schnell[mid] += n
-    return summen, schnell, kleinste
+        if mid in tage_von and z[i_voll] == "1" and z[i_ferien] == z[i_feiertag] == "0" and int(z[i_wt]) <= 5:
+            h = je_tag.setdefault((mid, z[i_tag]), collections.Counter())
+            h[v] += n
+    return summen, schnell, kleinste, je_tag
+
+
+def _gruppe(tage_, limit):
+    """Kennzahlen mehrerer Tage zusammen: Fahrzeuge, V85, Anteil über Limit plus Toleranz (hier: unter 100 km/h immer 3 km/h)."""
+    h = collections.Counter()
+    for t in tage_:
+        h.update(t)
+    n, kum, v85 = sum(h.values()), 0, None
+    for v in sorted(h):
+        kum += h[v]
+        if kum >= 0.85 * n:
+            v85 = v
+            break
+    return {"tage": len(tage_), "fahrzeuge": n, "v85": v85, "zu_schnell_prozent": round(100 * sum(c for v, c in h.items() if v > limit + 3) / n, 1) if n else None}
+
+
+def verdeckt_vergleich(liste, je_tag):
+    """Villestraße: Verlauf je Monat und gleiche Kalendertage mit und ohne Anzeige, je Fahrtrichtung, nur Schultage (docs/verdeckt.md)."""
+    out = {}
+    for richtung in sorted(set(VERDECKT_RICHTUNG.values()), reverse=True):
+        ms = {m["id"]: m for m in liste if m["seite"] == VERDECKT_SEITE and VERDECKT_RICHTUNG.get(m["richtung"]) == richtung}
+        tage_ = {d: (h, ms[i]["verdeckt"]) for (i, d), h in je_tag.items() if i in ms}
+        zu = sorted(d for d, (_, v) in tage_.items() if v)
+        if not zu:
+            continue
+        limit = next(iter(ms.values()))["limit"]
+        monate = collections.defaultdict(list)
+        for d, (h, v) in tage_.items():
+            monate[d[:7], v].append(h)
+        verlauf = [dict(_gruppe(t, limit), monat=mo, verdeckt=v) for (mo, v), t in sorted(monate.items())]
+
+        def fenster(von, bis, verdeckt):
+            return [h for d, (h, v) in sorted(tage_.items()) if von <= d <= bis and v == verdeckt]
+
+        def vorjahr(d):
+            return f"{int(d[:4]) - 1}{d[4:]}"
+        e = {"limit": limit, "verdeckt_von": zu[0], "verdeckt_bis": zu[-1], "monate": [m for m in verlauf if m["fahrzeuge"] >= MIN_FAHRZEUGE_MONAT],
+             "offen": _gruppe(fenster(vorjahr(zu[0]), vorjahr(zu[-1]), False), limit), "verdeckt": _gruppe(fenster(zu[0], zu[-1], True), limit)}
+        danach = sorted(d for d, (_, v) in tage_.items() if not v and zu[-1] < d < f"{int(zu[-1][:4]) + 1}{zu[-1][4:]}")
+        if danach and sum(sum(tage_[d][0].values()) for d in danach) >= MIN_FAHRZEUGE_MONAT:  # Kontrolle: Winter davor gegen Winter danach, beide offen
+            e["kontrolle"] = {"von": danach[0], "bis": danach[-1], "davor": _gruppe(fenster(vorjahr(danach[0]), vorjahr(danach[-1]), False), limit),
+                              "danach": _gruppe(fenster(danach[0], danach[-1], False), limit)}
+        out[richtung] = e
+    return out
 
 
 def grenze_eintragen(liste, kleinste):
@@ -165,7 +216,7 @@ def rekorde(gut):
     return out
 
 
-def rechnen(liste, summen, schnell):
+def rechnen(liste, summen, schnell, je_tag=None):
     gut = [m for m in liste if not m["ausschluss"]]
     if not gut:  # etwa ein Probelauf mit einer Datei: startseite_bauen.py baut dann eine Seite ohne Zahlen
         return {"messungen_gesamt": len(liste), "messungen_gezaehlt": 0, "standorte_gesamt": len({m["seite"] for m in liste}), "messungen": liste}
@@ -200,6 +251,7 @@ def rechnen(liste, summen, schnell):
         "rekorde": rekorde(gut),
         "neueste": [m["id"] for m in sorted(gut, key=lambda m: (m["bis"], m["id"]), reverse=True)],
         "karte": {s: m["id"] for s, m in sorted(jung.items())},
+        "verdeckt": verdeckt_vergleich(liste, je_tag or {}),
         "messungen": liste}
 
 
@@ -207,12 +259,13 @@ def lade(ordner):
     liste = messungen(lies(os.path.join(ordner, "auswertungen-eigen.csv")), lies(os.path.join(ordner, "kennzahlen.csv")),
                       lies(os.path.join(ordner, "auslesungen.csv")))
     with gzip.open(os.path.join(ordner, "auswertungen-eigen-stunden.csv.gz"), "rt", encoding="utf-8", newline="") as fh:
-        summen, schnell, kleinste = stunden_summen(csv.reader(fh), {m["id"]: m["limit"] for m in liste})
+        summen, schnell, kleinste, je_tag = stunden_summen(csv.reader(fh), {m["id"]: m["limit"] for m in liste},
+                                                           {m["id"] for m in liste if m["seite"] == VERDECKT_SEITE})
     for m in liste:  # Gegenprobe: Stundendatei und Kennzahlen zählen dieselben Fahrzeuge
         if m["id"] in summen and sum(p[0] for p in summen[m["id"]]) != m["zeiten"]["alle"]["fahrzeuge"]:
             raise ValueError(f'{m["id"]}: Stundendatei und kennzahlen.csv zählen verschieden viele Fahrzeuge')
     grenze_eintragen(liste, kleinste)
-    return liste, summen, schnell
+    return liste, summen, schnell, je_tag
 
 
 def main():

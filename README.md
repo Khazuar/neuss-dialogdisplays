@@ -59,6 +59,8 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   Gang der Geräteuhr je Datei (`ampeltakt.json` der Seite, gerechnet von `ampelphasen.py`; Reiter „Verkehrstaktung“)
 - `tools/verhalten/takt.py` – zeitliche Muster auf die Sekunde je Abschnitt: Ampeltakt und wie langsame Werte zum schnellen Verkehr liegen
   (`docs/kreuzungen.md`, Abschnitt „Zeitliche Muster“)
+- `tools/kartengrund.py` – Kartengrund von Neuss als SVG aus OpenStreetMap (`site/karte/`, ODbL), damit die Seite keine Kacheln von
+  fremden Servern lädt
 - `tools/ort_hausnummer.py` – bildet Ortsangaben ohne Hausnummer („Höhe Kita“, „Ortseinfahrt“) über OpenStreetMap auf die Hausnummern der
   Straße ab; ergibt einen Standorthinweis ohne Koordinaten aus OpenStreetMap (`docs/standorte.md`)
 - `tools/` – holt die Mitteilungen der Verwaltung aus dem Ratsinformationssystem und zerlegt sie
@@ -206,7 +208,7 @@ In diesem Repository gelten sechs Lizenzen:
 | Software: `dsd2csv.py`, `ampelphasen.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, `rahmen.py`, Tests, `tools/`, `site/` (außer `site/schrift/`), `.github/` | [MIT](LICENSE) |
 | Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json`, `belege/zaehlstellen.json` und `belege/osm.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
 | Wetterdaten: `belege/wetter.json` (Daten des Deutschen Wetterdienstes, ausgewählt, auf Ortszeit-Tage umgerechnet und zusammengefasst) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), **Quelle: Deutscher Wetterdienst** |
-| Angaben aus OpenStreetMap: `belege/osm.json` (Verkehrsführung und Kreuzungen an den Messstellen, mit Versionen der OSM-Elemente) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **© OpenStreetMap-Mitwirkende** |
+| Angaben aus OpenStreetMap: `belege/osm.json` (Verkehrsführung und Kreuzungen an den Messstellen, mit Versionen der OSM-Elemente), `belege/osm-umfeld.json` (Kreuzungen im Umfeld) und der Kartengrund in `site/karte/` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **© OpenStreetMap-Mitwirkende** |
 | Radzählungen: `belege/zaehlstellen.json` (Zählstelle RS5 der Stadt Neuss und Zählstation Meerbusch des Rhein-Kreises Neuss, ausgewählt und auf Ortszeit-Stunden umgerechnet) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), **Quelle: Stadt Neuss, Rhein-Kreis Neuss** |
 | Schrift der Webseite: `site/schrift/` (Barlow, unverändert als Webschrift) | [SIL Open Font License 1.1](site/schrift/OFL.txt), © The Barlow Project Authors |
 
