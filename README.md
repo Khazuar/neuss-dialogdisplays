@@ -198,15 +198,16 @@ prüfen.
 
 ## Lizenz
 
-In diesem Repository gelten fünf Lizenzen:
+In diesem Repository gelten sechs Lizenzen:
 
 | Was | Lizenz |
 |-----|--------|
-| Software: `dsd2csv.py`, `ampelphasen.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, Tests, `tools/`, `site/`, `.github/` | [MIT](LICENSE) |
+| Software: `dsd2csv.py`, `ampelphasen.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, Tests, `tools/`, `site/` (außer `site/schrift/`), `.github/` | [MIT](LICENSE) |
 | Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json`, `belege/zaehlstellen.json` und `belege/osm.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
 | Wetterdaten: `belege/wetter.json` (Daten des Deutschen Wetterdienstes, ausgewählt, auf Ortszeit-Tage umgerechnet und zusammengefasst) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), **Quelle: Deutscher Wetterdienst** |
 | Angaben aus OpenStreetMap: `belege/osm.json` (Verkehrsführung und Kreuzungen an den Messstellen, mit Versionen der OSM-Elemente) | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **© OpenStreetMap-Mitwirkende** |
 | Radzählungen: `belege/zaehlstellen.json` (Zählstelle RS5 der Stadt Neuss und Zählstation Meerbusch des Rhein-Kreises Neuss, ausgewählt und auf Ortszeit-Stunden umgerechnet) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), **Quelle: Stadt Neuss, Rhein-Kreis Neuss** |
+| Schrift der Webseite: `site/schrift/` (Barlow, unverändert als Webschrift) | [SIL Open Font License 1.1](site/schrift/OFL.txt), © The Barlow Project Authors |
 
 Die Wetterdaten sind **nicht** CC0: Der Deutsche Wetterdienst gibt seine frei zugänglichen Wetter- und Klimadaten unter CC BY 4.0 mit
 Quellenvermerk frei (<https://www.dwd.de/DE/service/rechtliche_hinweise/rechtliche_hinweise_node.html>). Wer `belege/wetter.json` oder
