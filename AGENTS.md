@@ -41,6 +41,15 @@ Die Koordinaten der Standorte sind meist Schätzungen aus dem Straßennamen ([do
 danach `python3 -I metadaten.py .` und die erzeugten Dateien (`*/metadaten.yaml`, `belege/metadaten.json`, `belege/standorte.json`)
 mit committen.
 
-## 4. Keine Deutung
+## 4. Nüchtern auswerten, nicht Partei ergreifen
 
-Repository und Seite beschreiben die Daten, sie bewerten keine Standorte. Deutungen gehören nicht in Commits, Doku oder Seiten.
+Die Seite soll sichtbar machen, was in den Daten steckt: Analysen, Vergleiche, Zeitachsen, Erklärungen und Schlussfolgerungen aus den Daten
+(etwa die Einhaltung über alle Messstellen oder der Unterschied zwischen Tag und Nacht) sind erwünscht. Dabei gilt:
+
+- **Belegt:** Eine Aussage nennt Zahl der Messungen, Zeitraum und Rechenweg und reicht nur so weit wie die Daten. „Alle“, „überall“ und
+  „immer“ nur, wenn es ohne Ausnahme stimmt; „stadtweit“ heißt: an den Messstellen, nicht in ganz Neuss.
+- **Vorsichtige Deutung ist erlaubt,** wenn sie als solche erkennbar ist („könnte“, „passt zu“) und einen Grund nennt, zum Beispiel:
+  Langsame Messwerte könnten im unteren Bereich von Menschen zu Fuß stammen, im mittleren von Fahrrädern und abbiegenden Fahrzeugen.
+  Schwer haltbare Deutungen gehören nicht auf die Seite; ist eine Ursache nicht belegt, steht das dabei.
+- **Keine Seite für oder gegen das Auto,** keine Appelle und keine wertenden Namen für Straßen oder Fahrende. Die Gefährdung ist eine
+  Auswertung unter mehreren, nicht der Schwerpunkt.
