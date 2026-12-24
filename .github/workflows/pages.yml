@@ -49,8 +49,8 @@ jobs:
         run: python -I stadtgruppen.py --auswertung _site/auswertung.json
       - name: Detailseiten der Standorte bauen
         run: python -I seiten_bauen.py --auswertung _site/auswertung.json --ziel _site
-      - name: Seiten hinzufuegen
-        run: cp site/index.html site/datenschutz.html site/style.css site/filter.js site/seite.js site/labor.js site/llms.txt DATEN.md _site/
+      - name: Feste Seiten mit gemeinsamem Kopf und Fuss, Stylesheet, Skripte, Schrift, Bilder
+        run: python -I rahmen.py --ziel _site
       - name: robots.txt, Sitemap und feste Tabelle fuer Abrufer ohne JavaScript
         run: python -I seo_bauen.py --ziel _site
       - uses: actions/upload-pages-artifact@v3

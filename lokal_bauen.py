@@ -10,7 +10,8 @@ Dieselben Schritte wie .github/workflows/pages.yml (ohne Tests):
   2. daten_bauen.py   bereinigte Daten als CSV (daten/, siehe DATEN.md)
   3. stadtgruppen.py   Verhaltensgruppen auf Standort- und Stadtebene (verhaltensgruppen.json)
   4. seiten_bauen.py   Detailseiten der Standorte und Uebersicht der Verhaltensgruppen
-  5. site/*       Uebersichtsseite, Datenschutz, Stylesheet, Skripte, llms.txt (dazu DATEN.md); das Impressum wird derzeit nicht gebaut
+  5. rahmen.py    feste Seiten aus site/ mit gemeinsamem Kopf und Fuss, Stylesheet, Skripte, Schrift, Bilder (dazu DATEN.md); das Impressum
+                  wird derzeit nicht gebaut
 
 Aufruf:
   python3 -I lokal_bauen.py                  baut nach _vorschau/ und nennt die Adresse der Startseite
@@ -24,13 +25,13 @@ import argparse
 import functools
 import http.server
 import os
-import shutil
 import subprocess
 import sys
 import webbrowser
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-SEITEN = ("index.html", "datenschutz.html", "style.css", "filter.js", "seite.js", "labor.js", "llms.txt")
+sys.path.insert(0, HIER)  # mit -I steht der Ordner des Skripts nicht im Suchpfad
+import rahmen  # noqa: E402
 
 
 def befehle(eingabe, ziel, cache, jobs):
@@ -57,9 +58,7 @@ def bauen(eingabe, ziel, cache, jobs, ausgabe=sys.stderr):
     for befehl in befehle(eingabe, ziel, cache, jobs):
         print("$ " + " ".join(os.path.basename(b) if os.path.isabs(b) else b for b in befehl), file=ausgabe)
         subprocess.run(befehl, check=True)
-    for name in SEITEN:
-        shutil.copyfile(os.path.join(HIER, "site", name), os.path.join(ziel, name))
-    shutil.copyfile(os.path.join(HIER, "DATEN.md"), os.path.join(ziel, "DATEN.md"))  # Datenwoerterbuch neben den Daten
+    rahmen.statisch(ziel)
     subprocess.run([sys.executable, "-I", os.path.join(HIER, "seo_bauen.py"), "--ziel", ziel], check=True)
     return os.path.join(ziel, "index.html")
 

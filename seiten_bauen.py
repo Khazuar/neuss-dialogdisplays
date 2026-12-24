@@ -29,6 +29,7 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
 import einschwingen  # noqa: E402
 import gruppen  # noqa: E402
+import rahmen  # noqa: E402
 import standorte  # noqa: E402
 from dsd2csv import WETTER_VARIANTEN, aufprall_kmh, standort_slug  # noqa: E402
 from uhr_belege import gesamturteil  # noqa: E402
@@ -283,9 +284,7 @@ def verwaltung_karte(eintrag, mit_abgleich=True):
     return "".join(z)
 
 
-HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der Auswertung (Skripte, Annahmen, Zuordnung der "
-           "Angaben) können nicht ausgeschlossen werden; alle Angaben ohne Gewähr. Gefährdung, Lärm und Ereignisse sind "
-           "Schätzungen und kein Gutachten.")
+HINWEIS = rahmen.HINWEIS
 
 
 def gefaehrdung_tabelle(row):
@@ -1273,7 +1272,7 @@ def kreuzungen_html(st, osm=None):
             zellen = ["<br>".join(e(_strom(t.split(": ", 1)[0]) + " (" + t.split(": ", 1)[1] + ")") for t in st_.get(r) or []) or "–"
                       for r in ("kommend", "gehend")]
             zeilen.append(f'<tr><th>{e(FALL_TEXT.get(fall, fall))}</th><td>{zellen[0]}</td><td>{zellen[1]}</td></tr>')
-        z.append(f'<div class="table-wrap"><table><caption>{e(x["text"])}. '
+        z.append(f'<div class="tablewrap"><table><caption>{e(x["text"])}. '
                  f'Arme: {arme}. <span class="muted">(OpenStreetMap, Stand {e(iso_de(x.get("stand")))}, {OSM_LIZENZ})</span></caption>'
                  '<thead><tr><th>Fall</th><th>kommend</th><th>gehend</th></tr></thead><tbody>' + "".join(zeilen) + "</tbody></table></div>")
     return "".join(z)
@@ -1372,8 +1371,8 @@ def umfeld_html(rel, umfeld=None, vorfahrt=None):
     if mit_ortskenntnis:
         fuss += (f'<p class="muted">„Ortskenntnis“: Vorfahrtregelung, die OpenStreetMap nicht nennt, aus Ortskenntnis angegeben, Stand am Tag der '
                  f'Angabe (<a href="{REPO}/blob/main/belege/vorfahrt.json">belege/vorfahrt.json</a>).</p>')
-    return (kopf + '<table><thead><tr><th>Kreuzung</th><th>Entfernung</th><th>Ampel</th><th>Wartepflicht</th></tr></thead><tbody>' +
-            "".join(zeilen) + "</tbody></table>" + fuss)
+    return (kopf + '<div class="tablewrap"><table><thead><tr><th>Kreuzung</th><th>Entfernung</th><th>Ampel</th><th>Wartepflicht</th></tr></thead><tbody>' +
+            "".join(zeilen) + "</tbody></table></div>" + fuss)
 
 
 LAGE_METHODE_TEXT = {"punkt": "Koordinaten des Masts", "adresse": "Hausnummer", "zwischen_nr": "zwischen zwei Hausnummern", "kreuzung": "Kreuzung",
@@ -1456,8 +1455,8 @@ def standort_abschnitt(st, verz, rel=None, daten_ab=None):
             quelle = e(quelle)
         zeilen.append(f'<tr><td>{e(b["text"] or "")}</td><td>{e(b["stufe"])}</td><td>{quelle}</td><td>±{ganz(b["radius_m"])} m</td>'
                       f'<td>{"gewählt" if b["verwendet"] else "widerspricht" if b["widerspricht"] else "bestätigt"}</td></tr>')
-    t.append('<details><summary>Hinweise, aus denen die Lage folgt</summary><table><thead><tr><th>Hinweis</th><th>Stufe</th><th>Quelle</th>'
-             "<th>Radius</th><th>Verwendung</th></tr></thead><tbody>" + "".join(zeilen) + "</tbody></table>"
+    t.append('<details><summary>Hinweise, aus denen die Lage folgt</summary><div class="tablewrap"><table><thead><tr><th>Hinweis</th><th>Stufe</th><th>Quelle</th>'
+             "<th>Radius</th><th>Verwendung</th></tr></thead><tbody>" + "".join(zeilen) + "</tbody></table></div>"
              f'<p class="muted">Die Radien sind Annahmen, nicht gemessen; Verfahren und Grenzen in <a href="{REPO}/blob/main/docs/standorte.md">docs/standorte.md</a>.</p></details>')
     if rel:
         t.append(fotos_html(rel, daten_ab))
@@ -1714,21 +1713,9 @@ def verhaltensgruppen_seite(vg):
     """Übersicht der Stadtgruppen (verhaltensgruppen.html): Deutung, Belege, gesichertes Verhalten, Fundstellen."""
     u = vg.get("uebersicht") or {}
     merkmale = vg.get("merkmale", {})
-    z = [f"""<!doctype html>
-<!-- SPDX-License-Identifier: MIT -->
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verhaltensgruppen – Neuss Dialogdisplays</title>
-<meta name="description" content="Verhaltensgruppen im Verkehr an den Dialogdisplays in Neuss: Gruppen der Stadt, ihre Deutung und ihr Verhalten.">
-<meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css">
-<script src="labor.js"></script>
-</head>
-<body>
-<main class="detail">
-<nav class="muted" aria-label="Navigation"><a href="index.html">← Übersicht aller Standorte</a></nav>
+    z = [rahmen.anfang(
+        "Verhaltensgruppen", "verhaltensgruppen.html", noindex=True, mehr_head='<script src="labor.js"></script>',
+        beschreibung="Verhaltensgruppen im Verkehr an den Dialogdisplays in Neuss: Gruppen der Stadt, ihre Deutung und ihr Verhalten.") + f"""<nav class="muted" aria-label="Navigation"><a href="index.html">← Übersicht aller Standorte</a></nav>
 <p class="kein-labor">Diese Seite ist Forschungsstand und gehört nicht zur Auswertung. <a href="index.html">Zurück zur Übersicht</a>.</p>
 <div class="labor">
 <h1>Verhaltensgruppen der Stadt</h1>
@@ -1779,17 +1766,7 @@ eine Stufe (Hypothese, gestützt, tragfähig); ab „tragfähig“ ersetzt sie d
         if s["standorte"]:
             z.append("<p>Standorte: " + ", ".join(f'<a href="standorte/{e(x["seite"])}.html">{e(x["name"])}</a>' for x in s["standorte"]) + ".</p>")
         z.append("</section>")
-    z.append(f"""</div>
-<footer class="muted">
-<p>Rohdaten und Skripte: <a href="{REPO}">GitHub</a> · <a href="{REPO}/blob/main/docs/verhalten.md">Verhaltensgruppen</a></p>
-<p>{e(HINWEIS)}</p>
-<p>Lizenz: Daten und Dokumentation <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0 1.0</a>, Skripte MIT. Wetterdaten: Quelle: Deutscher Wetterdienst (CC BY 4.0).</p>
-<p><a href="index.html">Übersicht</a><a href="datenschutz.html">Datenschutz</a></p>
-</footer>
-</main>
-</body>
-</html>
-""")
+    z.append("</div>\n" + rahmen.ende(verweise=(("Verhaltensgruppen", f"{REPO}/blob/main/docs/verhalten.md"),)))
     return "".join(z)
 
 
@@ -2157,18 +2134,9 @@ def brueche_seite(ein, index):
                       f'<td>{e(ZUORDNUNG_TEXT.get(zu["art"], zu["art"]))}</td><td>{e(STUFE_TEXT.get(zu["stufe"], zu["stufe"]))}</td>'
                       f'<td>{e(zu["text"]) or "–"}</td><td>{e(beleg)}</td><td>{e(ev)}</td><td class="num">{len(b["gleicher_tag"])}</td></tr>')
     z = ein.get("zaehlung", {})
-    return f"""<!doctype html>
-<!-- SPDX-License-Identifier: MIT -->
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brüche in den Auslesungen – Neuss Dialogdisplays</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main class="detail">
-<nav class="muted" aria-label="Navigation"><a href="index.html">← Übersicht aller Standorte</a></nav>
+    return rahmen.anfang(
+        "Brüche in den Auslesungen", "brueche.html",
+        beschreibung="Tage, an denen sich die Messdaten eines Dialogdisplays in Neuss dauerhaft ändern, mit Zuordnung und Belegen.") + f"""<nav class="muted" aria-label="Navigation"><a href="index.html">← Übersicht aller Standorte</a></nav>
 <h1>Brüche in den Auslesungen und ihre Erklärung</h1>
 <p class="notice" role="note"><strong>Hinweis:</strong> {e(HINWEIS)}</p>
 <p>Ein Bruch ist der Tag, an dem sich die Daten einer Auslesung dauerhaft ändern. Jeder Bruch wird, soweit möglich, erklärt: durch eine Angabe der
@@ -2179,11 +2147,7 @@ Ereignis (erster Schultag nach den Ferien, länger dauernde Ereignisse). Unerkl�
 <p>{len(liste)} Brüche: {e(", ".join(f"{ZUORDNUNG_TEXT.get(k.split('/')[0], k)} ({STUFE_TEXT.get(k.split('/')[1], k.split('/')[1])}) {v}" for k, v in sorted(z.items())))}.</p>
 <div class="tablewrap"><table><thead><tr><th>Auslesung</th><th>Bruch</th><th>Zuordnung</th><th>Stufe</th><th>Erklärung</th><th>Belege (Bewegung)</th>
 <th>Ereignisse in der Nähe</th><th class="num">gleicher Tag</th></tr></thead><tbody>{"".join(zeilen)}</tbody></table></div>
-<footer class="muted"><p><a href="index.html">Übersicht</a><a href="datenschutz.html">Datenschutz</a></p></footer>
-</main>
-</body>
-</html>
-"""
+""" + rahmen.ende()
 
 
 def einsaetze_uebersicht(ein, auswertung, uebersicht, slug_von):
@@ -2891,21 +2855,11 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     stadt.sort(key=lambda x: (x["stadt"]["von_zeit"] or "", x["id"]))
     alle = eigene + stadt + auslesungen
     slug = slug or standort_slug(name)
-    teile = [f"""<!doctype html>
-<!-- SPDX-License-Identifier: MIT -->
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(name)} – Neuss Dialogdisplays</title>
-<meta name="description" content="Geschwindigkeitsmessungen der Dialogdisplays: {e(name)} – Standort, Angaben der Verwaltung, Auslesungen und Auswertungen.">
-<link rel="stylesheet" href="../style.css">
-<link rel="help" type="text/plain" href="../llms.txt" title="Hinweise für Sprachmodelle: Daten je eigener Auswertung unter /daten/, nicht je Auslesung">
-<script src="../labor.js"></script>
-</head>
-<body>
-<main class="detail">
-<nav class="muted" aria-label="Navigation"><a href="../index.html">← Übersicht aller Standorte</a></nav>
+    teile = [rahmen.anfang(
+        name, f"standorte/{slug}.html", tiefe="../",
+        beschreibung=f"Geschwindigkeitsmessungen der Dialogdisplays: {name} – Standort, Angaben der Verwaltung, Auslesungen und Auswertungen.",
+        mehr_head='<link rel="help" type="text/plain" href="../llms.txt" title="Hinweise für Sprachmodelle: Daten je eigener Auswertung unter /daten/, '
+                  'nicht je Auslesung">\n<script src="../labor.js"></script>') + f"""<nav class="muted" aria-label="Navigation"><a href="../index.html">← Übersicht aller Standorte</a></nav>
 <h1>{e(name)}</h1>
 <p class="notice" role="note"><strong>Hinweis:</strong> {e(HINWEIS)}</p>
 """]
@@ -2958,18 +2912,8 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
         m, "gefaehrdung", lambda x, sid: je_abschnitt(x["row"], gefaehrdung_teil, sid, "gefaehrdung")), alle))
     teile.append(reiter_html("laerm", "Lärm", lambda m: zwei_seiten(m, "laerm", lambda x, sid: je_abschnitt(x["row"], laerm_tabelle, sid, "laerm")), alle))
     mit_filter = any((m["zellen"] or {}).get("z") for m in alle)
-    teile.append(f"""<footer class="muted">
-<p>Rohdaten und Skripte: <a href="{REPO}">GitHub</a> · <a href="{REPO}/blob/main/docs/metadaten.md">Herkunft der Metadaten</a></p>
-<p>{e(HINWEIS)}</p>
-<p>Lizenz: Daten und Dokumentation <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0 1.0</a>, Skripte MIT. Wetterdaten: Quelle: Deutscher Wetterdienst (CC BY 4.0).</p>
-<p><a href="../index.html">Übersicht</a><a href="../datenschutz.html">Datenschutz</a></p>
-</footer>
-</main>
-<script src="../seite.js" defer></script>
-{'<script src="../filter.js" defer></script>' if mit_filter else ''}
-</body>
-</html>
-""")
+    teile.append(rahmen.ende("../", (("Herkunft der Metadaten", f"{REPO}/blob/main/docs/metadaten.md"),),
+                              '<script src="../seite.js" defer></script>' + ('\n<script src="../filter.js" defer></script>' if mit_filter else "")))
     return "".join(teile)
 
 

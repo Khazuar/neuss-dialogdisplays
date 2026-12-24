@@ -29,11 +29,12 @@
 {"@type":"DataDownload","encodingFormat":"text/csv","name":"Übersichtstabelle","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/summary.csv"},
 {"@type":"DataDownload","encodingFormat":"application/gzip","name":"Daten je Tag, Stunde und km/h","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/daten/stunden.csv.gz"}]}
 </script>
-<link rel="stylesheet" href="style.css">
+<!--RAHMEN:HEAD-->
 <script src="labor.js"></script>
 </head>
 <body>
-<main>
+<!--RAHMEN:KOPF-->
+<main id="inhalt">
   <h1>Neuss Dialogdisplays – Messdaten</h1>
   <p class="intro">
     Geschwindigkeitsmessungen von Dialogdisplays im Stadtgebiet Neuss, per Informationsfreiheitsanfrage erhalten und aus den
@@ -68,7 +69,7 @@
     V85 gegenüber dem Tempolimit: <span class="v85-gruen">höchstens am Limit</span> <span class="v85-gelb">bis +3&nbsp;km/h</span>
     <span class="v85-orange">+4 bis +6</span> <span class="v85-rot">+7 bis +9</span> <span class="v85-dunkelrot">ab +10</span>
     (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stufen.md">eigene Stufen, ohne Zuschlag</a>).
-    Einhaltung <span class="ok">ab 85&nbsp;%</span> <span class="mid">darunter</span> <span class="bad">unter 50&nbsp;%</span>.
+    Einhaltung <span class="ok">ab 85&nbsp;%</span> <span class="mid">50 bis 85&nbsp;%</span> <span class="bad">unter 50&nbsp;%</span>.
     <span class="warn" aria-hidden="true">⚠</span> nur teilweise nutzbare Zeitstempel (Tooltip).
     „Zu schnell pro Stunde“: Fahrzeuge über Limit plus Toleranz je Stunde, aus vollständig aufgezeichneten Stunden (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/raten.md">warum absolut statt als Anteil</a>).
     <span class="grau">Grau am Ende</span>: unbrauchbare Daten (keine Fahrzeuge oder unplausible Geschwindigkeiten).
@@ -126,20 +127,8 @@
     <ul class="links" id="vg-liste"></ul>
     <p><a href="verhaltensgruppen.html">Alle Stadtgruppen mit Deutung, Belegen und Verhalten</a></p>
   </section>
-  <footer class="muted">
-    <p>
-      Lizenz: Daten und Dokumentation <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0 1.0</a>,
-      Skripte und diese Seite <a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/LICENSE">MIT</a>.
-    </p>
-    <p>
-      Wetterdaten (Niederschlag, Temperatur, Wind): Quelle: <a href="https://www.dwd.de/">Deutscher Wetterdienst</a>,
-      <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Datenbasis: Deutscher Wetterdienst, Stundenwerte auf
-      Ortszeit-Tage umgerechnet, Stationen ausgewählt, Einzelwerte zusammengefasst
-      (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/wetter.md">Wetterdaten</a>).
-    </p>
-    <p><a href="datenschutz.html">Datenschutz</a></p>
-  </footer>
 </main>
+<!--RAHMEN:FUSS-->
 
 <script>
 // <parseCSV>
@@ -564,6 +553,17 @@ async function verhaltensgruppen() {
   } catch (e) { /* ohne Verhaltensgruppen bleibt der Abschnitt verborgen */ }
 }
 verhaltensgruppen();
+
+// „Daten“ in der Navigation und der Verweis im Text führen zu #hinweise: den zugeklappten Teil dabei öffnen
+function oeffneHinweise() {
+  const d = document.getElementById("hinweise");
+  if (location.hash !== "#hinweise") return;
+  d.open = true;
+  d.scrollIntoView();
+}
+window.addEventListener("hashchange", oeffneHinweise);
+document.addEventListener("click", (ev) => { if (ev.target.closest('a[href$="#hinweise"]')) setTimeout(oeffneHinweise); });
+oeffneHinweise();
 </script>
 </body>
 </html>
