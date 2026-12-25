@@ -56,6 +56,7 @@ class Rahmen(unittest.TestCase):
         self.assertIn(f'<link rel="canonical" href="{rahmen.BASIS}standorte/a.html">', h)
         self.assertIn('<a href="../brueche.html">Mehr</a>', h)
         self.assertNotIn("noindex", h)
+        self.assertEqual(h.count('content="Private Auswertung: x &lt; y"'), 2)  # description und og:description: kein Angebot der Stadt
         for tag in ("html", "head", "body", "main", "header", "footer", "nav"):
             self.assertEqual(len(re.findall(rf"<{tag}[\s>]", h)), 1, tag)
             self.assertEqual(h.count(f"</{tag}>"), 1, tag)

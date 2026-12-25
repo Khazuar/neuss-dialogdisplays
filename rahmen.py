@@ -23,13 +23,14 @@ BASIS = "https://neuss.verkehrsmessungen.de/"
 REPO = "https://github.com/Khazuar/neuss-dialogdisplays"
 NAME = "Verkehrsmessungen in Neuss"
 PRIVAT = "Private Auswertung, kein Angebot der Stadt Neuss."
+VORWEG = "Private Auswertung: "  # am Anfang jeder Beschreibung für Suchmaschinen und geteilte Links
 HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der Auswertung (Skripte, Annahmen, Zuordnung der "
            "Angaben) können nicht ausgeschlossen werden; alle Angaben ohne Gewähr. Gefährdung, Lärm und Ereignisse sind "
            "Schätzungen und kein Gutachten.")
 
 SEITEN = ("tabelle.html", "datenschutz.html", "impressum.html")  # mit Marken, die übrigen baut startseite_bauen.py; die Anschrift setzt site/impressum_bauen.py ein
 DATEIEN = ("style.css", "filter.js", "seite.js", "start.js", "karte.js", "labor.js", "llms.txt")
-ORDNER = ("bild", "schrift", "karte")
+ORDNER = ("bild", "schrift", "karte", "foto")
 
 NAVIGATION = (("Karte und Liste", "karte.html"), ("Befunde", "befunde/index.html"), ("Daten", "daten.html"))
 
@@ -90,8 +91,10 @@ def krumen(*stufen):
 
 def anfang(titel, pfad, beschreibung=None, tiefe="", mehr_head="", noindex=False, aktiv=None, klasse="detail"):
     """Beginn einer erzeugten Seite bis einschließlich <main>. pfad: Adresse unter BASIS; mehr_head: weitere Zeilen im <head>; aktiv: Ziel des
-    Navigationspunkts dieser Seite; klasse: CSS-Klasse von <main>."""
+    Navigationspunkts dieser Seite; klasse: CSS-Klasse von <main>. Vor der Beschreibung steht, dass die Auswertung privat ist: Name und Adresse der Seite
+    könnten in Suchergebnissen amtlich wirken."""
     ganz = f"{titel} – {NAME}"
+    beschreibung = beschreibung and VORWEG + beschreibung
     zeilen = ["<!doctype html>", "<!-- SPDX-License-Identifier: MIT -->", '<html lang="de">', "<head>", '<meta charset="utf-8">',
               '<meta name="viewport" content="width=device-width, initial-scale=1">', f"<title>{e(ganz)}</title>"]
     if beschreibung:

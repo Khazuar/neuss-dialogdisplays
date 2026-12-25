@@ -128,6 +128,8 @@ details summary { cursor: pointer; color: var(--link); }
 }
 figure.histfig { margin: 8px 0 12px; max-width: 760px; }
 figure.histfig figcaption { margin-top: 4px; }
+.foto { display: block; width: fit-content; margin: 8px 0 12px; }
+.foto img { display: block; width: auto; height: auto; max-width: min(100%, 420px); max-height: 480px; border-radius: 6px; }
 svg.hist { width: 100%; height: auto; display: block; }
 svg.hist .hist-text { fill: var(--muted); font-size: 12px; font-family: inherit; }
 svg.hist .hist-gitter { stroke: var(--h-gitter); stroke-width: 1; }

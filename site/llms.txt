@@ -1,6 +1,6 @@
 # Verkehrsmessungen in Neuss – Messdaten der Dialogdisplays
 
-> Geschwindigkeitsmessungen von Dialogdisplays im Stadtgebiet Neuss (Informationsfreiheitsanfrage), eigene Auswertung aus den Rohdaten, nicht
+> Geschwindigkeitsmessungen von Dialogdisplays der Stadt Neuss, private und von der Stadt unabhängige Auswertung aus den Rohdaten, nicht
 > amtlich, ohne Gewähr. Daten und Dokumentation CC0, Wetterdaten CC BY 4.0 (Deutscher Wetterdienst). Bereinigt: Ortszeit mit Sommerzeit,
 > geprüfte Uhr, Rauschboden und Regenanteil abgezogen, an erkannten Brüchen in Abschnitte geteilt.
 

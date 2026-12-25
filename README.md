@@ -1,8 +1,12 @@
 # Dialogdisplay-Messdaten (IFG-Anfrage)
 
-Rohdaten (`.dsd`) von Geschwindigkeits-Dialogdisplays, die per Informationsfreiheitsanfrage (IFG)
-bei der Stadt Neuss angefragt wurden, dazu ein Skript, das sie in lesbare Formate umwandelt und je
-Messstelle auswertet.
+Rohdaten (`.dsd`) der Geschwindigkeits-Dialogdisplays der Stadt Neuss, dazu Skripte, die sie in lesbare Formate umwandeln
+und je Messstelle auswerten. Einen Teil der Daten hat die Stadt nach dem Informationsfreiheitsgesetz (IFG) herausgegeben,
+einen Teil stellt die zuständige Stelle direkt bereit. Auswertung, Technik und Veröffentlichung sind ein privates Projekt,
+unabhängig von der Stadt.
+
+**Nachrechnen statt glauben:** Niemand muss den Ergebnissen einfach vertrauen. Deshalb liegen neben den Auswertungen auch die
+Messdaten und die Skripte offen. So lässt sich jede Zahl nachrechnen, jede Schlussfolgerung prüfen und Eigenes auswerten.
 
 > **Hinweis:** Die Auswertungen (CSV, YAML und Kennzahlen wie V85 oder Einhaltungsquote) sind meine
 > eigenen Berechnungen aus den Rohdaten. Sie stammen weder von der Stadt Neuss noch vom Hersteller der
@@ -25,8 +29,8 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `<Nr>_<Straße>/*.dsd` – je Ordner eine oder mehrere Auslesungen; die Ordner ab `119_` hat der Betreiber dieses Repositories angelegt
   (die Lieferung vom Dezember 2026 kam ohne Ordner, Messstelle und Gerätenummer standen im Begleitschreiben)
 - `belege/fotos.json` – Fotos der Verwaltung von den Displays (Kontrolle der Geräte; Ort, Datum und Uhrzeit im Bild): Aufnahmezeit, Gerät
-  und Beschriftung, Beleg für Aufhängeort, Blickrichtung und den Zeitpunkt des Umhängens. Die Fotos selbst sind **nicht veröffentlicht**:
-  Sie liegen dem Betreiber vor, bis die Stadt Neuss einer Veröffentlichung zustimmt; bis dahin sind die Angaben daraus von Hand eingetragen.
+  und Beschriftung, Beleg für Aufhängeort, Blickrichtung und den Zeitpunkt des Umhängens. Die Angaben daraus sind von Hand eingetragen.
+  Verkleinerte Kopien liegen mit Zustimmung der Stadt Neuss in `site/foto/`, Kennzeichen und Personen sind unkenntlich gemacht; sie sind nicht CC0.
   Weitere Fotos (Herkunft `privat`, etwa `Stationär_Villestraße/FR Norf/foto-2026-12-13.jpg`) sind mit Erlaubnis des Urhebers im Repository,
   mit eigenen Angaben zu Urheber und Rechten; sie sind nicht CC0
 - `dsd2csv.py` – DSD → CSV und YAML-Auswertung
@@ -228,9 +232,8 @@ Die Radzählungen sind **nicht** CC0: Die Zählstelle am Radschnellweg RS5 verö
 (Namensnennung, Weitergabe unter gleichen Bedingungen), deshalb steht die ganze Datei `belege/zaehlstellen.json` unter dieser Lizenz; die
 Reihe aus Meerbusch (Rhein-Kreis Neuss) ist für sich CC0. Einzelheiten in `docs/zaehlstellen.md`.
 
-Fotos der Verwaltung von den Displays liegen nicht im Repository: Sie wurden dem Betreiber zusammen mit den Messdaten zur Verfügung
-gestellt und werden erst veröffentlicht, wenn die Stadt Neuss zustimmt. `belege/fotos.json` enthält nur Aufnahmezeit, Gerät und die
-Beschriftung im Bild. Fotos anderer Herkunft, die im Repository liegen, stehen **nicht** unter CC0: Die Rechte liegen beim Urheber, der der Veröffentlichung
+Die Fotos der Verwaltung von den Displays (`site/foto/`) stehen **nicht** unter CC0 oder MIT: Die Stadt Neuss hat sie zur Verfügung gestellt und der
+Veröffentlichung hier zugestimmt, alle Rechte bleiben vorbehalten. `belege/fotos.json` enthält Aufnahmezeit, Gerät und die Beschriftung im Bild. Fotos anderer Herkunft, die im Repository liegen, stehen **nicht** unter CC0: Die Rechte liegen beim Urheber, der der Veröffentlichung
 hier zugestimmt hat (`urheber` und `rechte` am Foto in `belege/fotos.json`).
 
 `belege/neuss-adressen.csv` enthält Hauskoordinaten der Stadt Neuss aus den Gebäudereferenzen von Geobasis NRW. Sie stehen unter der

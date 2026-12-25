@@ -16,8 +16,8 @@
 !belege/**
 !uhr-analyse.md
 !metadaten.yaml
-# Fotos der Verwaltung zur Messstelle (foto-*.jpg im Standortordner) bleiben lokal, bis die Stadt der Veroeffentlichung zustimmt;
-# sie fallen unter das '*' oben (belege/fotos.json, veroeffentlicht)
+# Originale der Fotos der Verwaltung (foto-*.jpg im Standortordner) bleiben lokal, sie zeigen lesbare Kennzeichen und fallen unter das '*' oben;
+# veroeffentlicht sind die Kopien in site/foto/ (Kennzeichen und Personen unkenntlich)
 # Fotos mit Erlaubnis zur Veroeffentlichung (belege/fotos.json, "veroeffentlicht": true am Foto) werden einzeln freigegeben:
 !Stationär_Villestraße/FR Norf/foto-2026-12-13.jpg
 !site/**

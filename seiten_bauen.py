@@ -1155,7 +1155,8 @@ OSM_LIZENZ = '©<a href="https://www.openstreetmap.org/copyright">OpenStreetMap-
 
 OSM_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "osm.json")
 FOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "fotos.json")
-FOTO_RECHTE = "Von der Stadt Neuss als Beleg für die Displayposition zur Verfügung gestellt, alle Rechte vorbehalten."
+FOTO_RECHTE = ("Von der Stadt Neuss zur Verfügung gestellt und mit ihrer Zustimmung veröffentlicht, alle Rechte vorbehalten (nicht CC0). "
+               "Verkleinert; Kennzeichen und Personen sind unkenntlich gemacht.")
 FOTO_NICHT_VEROEFFENTLICHT = ("Die Fotos liegen dem Betreiber dieses Repositories vor und sind nicht veröffentlicht; die Angaben daraus "
                               "(Lage, Blickrichtung, Zeitpunkt) sind von Hand eingetragen.")
 
@@ -1171,6 +1172,11 @@ def fotos_je_ordner(pfad=FOTOS):
     for f in d["fotos"]:
         out[f["ordner"]].append(f)
     return dict(out), bool(d.get("veroeffentlicht"))
+
+
+def foto_web(rel, f):
+    """Adresse der verkleinerten Kopie eines Fotos der Verwaltung (site/foto/), von der Straßenseite aus: Nummer des Ordners und Datum."""
+    return f'../foto/{rel.split("_")[0]}-{f["aufnahme"][:10]}.jpg'
 
 
 def fotos_html(rel, daten_ab=None, fotos=None, veroeffentlicht=None):
@@ -1190,8 +1196,12 @@ def fotos_html(rel, daten_ab=None, fotos=None, veroeffentlicht=None):
         for f in sorted((f for f in liste if (f.get("herkunft") == "privat") == privat), key=lambda f: f["aufnahme"]):
             frei = f.get("veroeffentlicht", False) if privat else veroeffentlicht
             link = f'Foto vom {e(iso_de(f["aufnahme"][:10]))}'
-            if frei:
+            bild = ""
+            if frei and privat:
                 link = f'<a href="{REPO}/blob/main/{quote_pfad(rel)}/{quote_pfad(f["datei"])}">{link}</a>'
+            elif frei:
+                bild = (f'<a class="foto" href="{foto_web(rel, f)}"><img src="{foto_web(rel, f)}" loading="lazy" '
+                        f'alt="Straße mit dem Display an seinem Mast, Aufnahme vom {e(iso_de(f["aufnahme"][:10]))}"></a>')
             if privat:
                 satz = link + (f' (Urheber: {e(f["urheber"])})' if f.get("urheber") else "")
                 satz += (f', etwa {e(f["aufnahme"][11:16])} Uhr' if len(f["aufnahme"]) > 10 else "") + f': {e(f.get("beschreibung") or "")}'
@@ -1205,7 +1215,7 @@ def fotos_html(rel, daten_ab=None, fotos=None, veroeffentlicht=None):
                 ab = iso_de(daten_ab[:10]) + (f', {daten_ab[11:16]} Uhr' if len(daten_ab) > 10 else "")
                 satz += (f' Die Aufzeichnung dieser Auswertung beginnt erst am {e(ab)}; laut Foto hing das Display schon vorher hier. '
                          "Für die Tage dazwischen liegen keine Messwerte vor.")
-            zeilen.append(f"<li>{satz}</li>")
+            zeilen.append(f"<li>{satz}{bild}</li>")
         if not zeilen:
             continue
         if privat:

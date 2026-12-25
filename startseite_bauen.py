@@ -321,7 +321,7 @@ def datensatz():
                ("text/csv", "Abschnitte", "daten/abschnitte.csv"), ("text/csv", "Kennzahlen je Tag", "daten/tage.csv"), ("text/csv", "Übersichtstabelle", "summary.csv"),
                ("application/gzip", "Daten je Tag, Stunde und km/h", "daten/stunden.csv.gz"))
     d = {"@context": "https://schema.org", "@type": "Dataset", "name": NAME + " – Messdaten",
-         "description": "Geschwindigkeitsmessungen von Dialogdisplays im Stadtgebiet Neuss, per Informationsfreiheitsanfrage erhalten und ausgewertet: V85, V95, "
+         "description": "Private Auswertung der Geschwindigkeitsmessungen von Dialogdisplays der Stadt Neuss: V85, V95, "
                         "Einhaltungsquote, Fahrzeuge je Stunde, bereinigt um Sommerzeit, Rauschboden und Regen. Eigene Berechnungen, nicht amtlich.",
          "url": BASIS, "inLanguage": "de", "isAccessibleForFree": True, "license": "https://creativecommons.org/publicdomain/zero/1.0/",
          "creator": {"@type": "Person", "name": "Fabian Grewing"},
@@ -338,8 +338,8 @@ else if (h === "#verhaltensgruppen" || h === "#statisch") { location.replace("ta
 
 
 def startseite(start):
-    beschreibung = ("Wie schnell wird in Neuss gefahren? Messungen der Dialogdisplays auf einer Karte: Tempo, Einhaltung des Limits nach Uhrzeit, neueste "
-                    "Messungen und Daten zum Herunterladen. Eigene Auswertung, nicht amtlich.")
+    beschreibung = ("Wie schnell wird in Neuss gefahren? Messungen der Dialogdisplays auf einer Karte, mit Tempo, Einhaltung des Limits nach Uhrzeit, neuesten "
+                    "Messungen und Daten zum Herunterladen.")
     je = {m["id"]: m for m in start["messungen"]}
     alle, sch = start["zeitraeume"]["alle"], start["schneller"]
     kopf = rahmen.anfang("Wie schnell fährt Neuss?", "", beschreibung, mehr_head=datensatz() + "\n" + ALT + '\n<script src="labor.js"></script>', klasse="start")
@@ -381,9 +381,10 @@ def startseite(start):
 </div></section>
 
 <section class="hell"><div class="innen dreispaltig">
-<div><h2>Woher die Zahlen kommen</h2><p>Aus den Rohdaten der Displays, die die Stadt Neuss nach dem Informationsfreiheitsgesetz herausgegeben hat. Ausgewertet hat sie Fabian Grewing.
-Nicht amtlich, ohne Gewähr.</p></div>
-<div><h2>Daten zum Weiterrechnen</h2><p>Alles liegt offen: <a href="daten.html">CSV-Dateien und Methode</a>, <a href="{REPO}">Rohdaten und Skripte auf GitHub</a>. Die Daten sind gemeinfrei (CC0).</p></div>
+<div><h2>Woher die Zahlen kommen</h2><p>Gemessen haben Displays der Stadt Neuss. Einen Teil der Daten hat die Stadt nach dem Informationsfreiheitsgesetz herausgegeben, einen Teil stellt die zuständige Stelle direkt bereit.</p>
+<p>Auswertung, Technik und Veröffentlichung sind ein privates Projekt von Fabian Grewing, unabhängig von der Stadt. Nicht amtlich, ohne Gewähr.</p></div>
+<div><h2>Nachrechnen statt glauben</h2><p>Niemand muss diesen Ergebnissen einfach vertrauen. Deshalb liegen auch die Messdaten und die Skripte offen: So lässt sich jede Zahl nachrechnen, jede Schlussfolgerung prüfen und Eigenes auswerten.</p>
+<p><a href="daten.html">CSV-Dateien und Methode</a>, <a href="{REPO}">Rohdaten und Skripte auf GitHub</a>. Die Daten sind gemeinfrei (CC0).</p></div>
 <div><h2>Für Fachleute</h2><p>Die <a href="tabelle.html">großen Tabellen</a> zeigen alle Kennzahlen, auch nach den Zeiträumen der Verwaltung und je ausgelesener Datei.</p></div>
 </div></section>
 {json_script(daten_js(start), "start-daten")}
@@ -676,7 +677,7 @@ die Rohdateien der Geräte und alle Skripte liegen auf <a href="{REPO}">GitHub</
 {"".join(teile)}
 <h2 id="methode">Von der Rohdatei zur Zahl</h2>
 <ol>
-<li><strong>Auslesen.</strong> Jedes Display speichert für jedes Fahrzeug Zeit und Tempo. Die Stadt Neuss hat diese Dateien nach dem Informationsfreiheitsgesetz herausgegeben. (<a href="{DOKU}dsd-format.md">Dateiformat</a>)</li>
+<li><strong>Auslesen.</strong> Jedes Display speichert für jedes Fahrzeug Zeit und Tempo. Die Dateien stammen von der Stadt Neuss: Einen Teil hat sie nach dem Informationsfreiheitsgesetz herausgegeben, einen Teil stellt die zuständige Stelle direkt bereit. (<a href="{DOKU}dsd-format.md">Dateiformat</a>)</li>
 <li><strong>Uhr prüfen.</strong> Die Geräteuhren kennen keine Sommerzeit und waren teils verstellt. Alle Zeiten sind in Ortszeit umgerechnet; wo die Uhr nicht stimmt, sind die Zeiten rekonstruiert, oder die Fahrzeuge zählen nicht mit. (<a href="{DOKU}uhr-bewertung.md">Prüfung der Uhr</a>)</li>
 <li><strong>Dem Ort zuordnen.</strong> Eine Datei enthält oft noch das Ende der vorigen Messstelle. Wann ein Display umgehängt wurde, steht in den Daten; danach sind die Messungen geteilt. (<a href="{DOKU}auswertungen.md">Zuordnung</a>)</li>
 <li><strong>Störungen abziehen.</strong> Sehr langsame Werte, die nicht vom Verkehr abhängen, sind herausgerechnet, wo das belegt ist. Zeiten mit Regen zählen nicht, weil Regen das Radar stört. (<a href="{DOKU}rauschen.md">Störungen</a>, <a href="{DOKU}wetter.md">Regen</a>)</li>

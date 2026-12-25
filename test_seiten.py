@@ -86,12 +86,20 @@ class FotosDerVerwaltung(unittest.TestCase):
         self.assertIn("etwa 10:20 (Richtwert)", h)
         self.assertIn("beginnt erst am 01.09.2026, 11:43 Uhr", h)
         self.assertIn("alle Rechte vorbehalten", h)
-        self.assertIn("121_Erprather%20Stra%C3%9Fe/foto-2026-08-12.jpg", h)
+        self.assertIn('<img src="../foto/121-2026-08-12.jpg"', h)  # die Kopie, nicht das Original
+        self.assertNotIn("foto-2026-08-12.jpg", h)
+
+    def test_kopien_zu_allen_fotos(self):
+        fotos, frei = s.fotos_je_ordner()
+        self.assertTrue(frei)
+        da = {os.path.basename(s.foto_web(rel, f)) for rel, liste in fotos.items() for f in liste if f.get("herkunft") != "privat"}
+        self.assertEqual(da, set(os.listdir(os.path.join(os.path.dirname(os.path.abspath(s.__file__)), "site", "foto"))))
 
     def test_nicht_veroeffentlicht_ohne_verweis(self):
         h = s.fotos_html("121_Erprather Straße", "2026-09-01T11:43:16", self.F, veroeffentlicht=False)
         self.assertIn("Foto vom 12.08.2026", h)
         self.assertNotIn("<a ", h)
+        self.assertNotIn("<img", h)
         self.assertIn("nicht veröffentlicht", h)
         self.assertNotIn("alle Rechte vorbehalten", h)
 
