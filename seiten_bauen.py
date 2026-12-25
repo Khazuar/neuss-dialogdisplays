@@ -314,8 +314,8 @@ def _schaetzung(row, mit_gefaehrdung, mit_laerm):
         anh = (row.get("gefaehrdung") or {}).get("anhaltestrecke_bei_limit_m")
         z.append('<h4>Gefährdung (Schätzung)</h4>'
                  '<p>Wer sich an der Straße aufhält, trägt das Risiko durch die Fahrzeuge, die <em>schneller als erlaubt</em> fahren, und es '
-                 'wächst mit ihrer Zahl, nicht mit ihrem Anteil am Verkehr: Zehn Raser unter hundert Fahrzeugen gefährden nicht mehr als zehn '
-                 'Raser unter tausend. Die Tabelle zählt deshalb je Stunde, und Fahrzeuge bis zum Tempolimit zählen nicht. Das Zusatzrisiko je '
+                 'wächst mit ihrer Zahl, nicht mit ihrem Anteil am Verkehr: Zehn zu schnelle Fahrzeuge unter hundert gefährden '
+                 'nicht mehr als zehn unter tausend. Die Tabelle zählt deshalb je Stunde, und Fahrzeuge bis zum Tempolimit zählen nicht. Das Zusatzrisiko je '
                  'Stunde summiert für jedes Fahrzeug über dem Limit, um wie viel die Unfallschwere die eines Fahrzeugs mit dem Tempolimit '
                  'übersteigt (sie wächst grob mit der 4. Potenz der Geschwindigkeit, Potenzmodell nach Nilsson); ein Fahrzeug mit dem '
                  'doppelten Tempolimit zählt 15. Die Aufprallspalten fragen: Ein Kind tritt genau dort auf die Fahrbahn, wo ein Auto mit dem '
@@ -2758,7 +2758,7 @@ def taktung_teil(m, takt=None, umfeld=None):
     def limit_text(ab):
         return f'ab {ganz(round(max(20, 0.6 * (ab.get("limit") or 0))))} km/h'
     mit = [(r, titel) for r, titel in SEITEN if any(any(any(x) for x in t["profil"][r]) for ab in abschnitte for t in ab["takte"])]
-    if len(mit) > 1:  # Auswahl der Richtung wie in den anderen Reitern (seite.js)
+    if len(mit) > 1:  # Auswahl der Richtung wie in den anderen Abschnitten (seite.js)
         sid = f'{m["id"]}-taktung-seite'
         z.append(f'<div class="controls" data-seitenwahl hidden><div><label for="{e(sid)}">Richtung</label><select id="{e(sid)}">'
                  + "".join(f'<option value="{v}">{e(t_)}</option>' for v, t_ in SEITEN) + '</select></div></div>')
@@ -2809,8 +2809,8 @@ def abschnitt_inhalt(art, m, kontext):
                          + vergleich_teil(s["row"], {"verwaltung": [s["stadt"]["verwaltung"]], "doppelte_daten": (s["meta_messung"] or {}).get("doppelte_daten", [])}))
         return "".join(z)
     if art == "gefaehrdung":
-        return zwei_seiten(m, art, lambda x, sid: '<h3>Gefährdung</h3><div>' + je_abschnitt(x["row"], gefaehrdung_teil, sid, "gefaehrdung")
-                           + '</div><h3 data-anker="laerm">Lärm</h3><div>' + je_abschnitt(x["row"], laerm_tabelle, sid, "laerm") + "</div>")
+        return zwei_seiten(m, art, lambda x, sid: '<div>' + je_abschnitt(x["row"], gefaehrdung_teil, sid, "gefaehrdung")
+                           + '</div><div data-anker="laerm">' + je_abschnitt(x["row"], laerm_tabelle, sid, "laerm") + "</div>")
     if art == "gruppen":
         if ohne_eigene:
             return None

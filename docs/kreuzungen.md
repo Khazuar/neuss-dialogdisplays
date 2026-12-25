@@ -165,7 +165,7 @@ Drei Ebenen bleiben getrennt:
 1. **Fakten:** die Kreuzung in `belege/osm.json` (Art `kreuzung`: Arme mit Winkel α, Einbahnregeln, Entfernung, Fall), dazu die
    Blickrichtung des Displays als Standortangabe ([standorte.md](standorte.md)).
 2. **Möglichkeiten:** Welche Ströme das Gerät in welcher Richtung sehen kann, folgt daraus nach den Regeln oben. Die Detailseite zeigt
-   das im Reiter „Allgemein“ unter „Kreuzungen im Feld“: je Fall eine Zeile mit den Strömen in Richtung kommend und gehend. Ist die
+   das unter „Datenqualität, Lage und Downloads“, „Kreuzungen im Feld“: je Fall eine Zeile mit den Strömen in Richtung kommend und gehend. Ist die
    Blickrichtung offen, stehen beide Fälle da.
 3. **Deutungen:** Erst die Zuordnung eines gemessenen Signals (Gruppe oder Tempobereich) zu bestimmten Strömen ist eine Deutung. Sie steht
    im Register (`belege/verhaltensgruppen-register.json`, [verhalten.md](verhalten.md)) mit Stufe und Belegen und nennt ihre Quelle als
@@ -202,7 +202,7 @@ Deutung mit Geometrie und Tempo der beteiligten Straßen.
 
 ## Kreuzungen in der Nähe
 
-Der Abschnitt „Lage“ im Reiter „Allgemein“ nennt die Kreuzungen und Einmündungen der Messstraße bis 150 m vom geschätzten Standort, mit
+Die „Lage“ im Abschnitt „Datenqualität, Lage und Downloads“ nennt die Kreuzungen und Einmündungen der Messstraße bis 150 m vom geschätzten Standort, mit
 Entfernung, Ampel und Wartepflicht (`tools/osm_umfeld.py`, `belege/osm-umfeld.json`, ODbL). Grundlage ist OpenStreetMap, keine Beobachtung
 vor Ort: Fehlt dort eine Ampel oder ein Schild, fehlt es auch hier. Der Stand steht je Standort dabei; für einen Teil der Standorte ist es der
 letzte Tag der Messzeit (Overpass-Abfrage mit Datum), sonst der Tag der Abfrage, weil Kreuzungen und Ampeln sich selten ändern.
@@ -224,7 +224,7 @@ Viele Ampeln in Neuss fahren feste Signalprogramme mit ganzzahligem Umlauf (oft 
 Gerechnet in Sekunden ab Mitternacht modulo Umlauf, kommt der Pulk jeden Tag zur selben Phase. `tools/verhalten/ampeltakt.py` sucht je
 Abschnitt einer eigenen Auswertung, Tagestyp und Stunde diesen Umlauf (Programmplan), bestimmt je Tag die Phase aus diesem und den
 benachbarten Tagen (die Geräteuhr hat einen Gang von einigen Sekunden je Tag, [uhr-bewertung.md](uhr-bewertung.md)) und zählt die Fahrzeuge
-je Richtung nach Lage im Umlauf und Tempo (Phasenbild, Reiter „Verkehrstaktung“). Ein Takt sagt nicht, woher er kommt: Er kann von einer
+je Richtung nach Lage im Umlauf und Tempo (Phasenbild, Abschnitt „Verkehrstaktung“). Ein Takt sagt nicht, woher er kommt: Er kann von einer
 Ampel in der Nähe stammen oder von einer weiter entfernten, deren Pulks bis zum Display zusammenbleiben. Der Takt wird bei jedem Bau der
 Seite für alle eigenen Auswertungen gesucht (`ampelphasen.py`, Ergebnis in `ampeltakt.json` der Seite); neu gerechnet wird ein Abschnitt,
 wenn sich seine Fahrzeuge, seine Dateien, sein Tempolimit oder `tools/verhalten/ampeltakt.py` geändert haben.
@@ -251,7 +251,7 @@ schnellen Verkehrs. Die Helligkeit folgt der Wurzel der Anzahl (umschaltbar), da
 
 **Ampelphase.** Hat eine Richtung eine geschätzte Grünphase, teilt `ampelphasen.py` ihre Fahrzeuge ein: Grünphase, dieselbe ohne die
 ersten 10 und die letzten 5 Sekunden (Anfahren aus dem Stand, Bremsen am Ende, Abbieger, die dann keinen Gegenverkehr mehr haben) und
-Rotphase (außerhalb der geschätzten Grünphase). Die Auswahl „Ampelphase“ im Reiter „Analyse“ zeigt Kennzahlen und Verteilung je Scheibe,
+Rotphase (außerhalb der geschätzten Grünphase). Die Auswahl „Ampelphase“ unter „Eigene Auswahl“ zeigt Kennzahlen und Verteilung je Scheibe,
 kombinierbar mit Tageszeit, Tagen, Wetter und Abschnitt. Es zählen nur vollständig aufgezeichnete Stunden der Programmzeiten, deren Tag eine
 Phase hat; „Alle Phasen“ zeigt dieselben Stunden ohne Teilung und ist die Vergleichsgröße, nicht „Alle Fahrzeuge“. Jede Scheibe zählt von
 einer Stunde nur ihren Anteil am Umlauf (eine Grünphase von 40 s bei 85 s Umlauf: 40/85 Stunde); Raten je Stunde gelten darum je Stunde

@@ -16,7 +16,7 @@ Vor einer Montage gibt es an diesem Ort keine Daten. Messbar ist darum nur, ob s
 ohne Display wäre. Die Wirkung des Displays selbst lässt sich so nicht messen, wohl aber, ob sie in den ersten Wochen nachlässt.
 
 Code: `einschwingen.py` (aufgerufen von `einsaetze.py`), Ergebnis je Abschnitt einer eigenen Auswertung in `einsaetze.json` und in
-[`einschwingen.csv`, `einschwingen-schritte.csv`](../DATEN.md), auf den Detailseiten im Reiter „Einschwingen“.
+[`einschwingen.csv`, `einschwingen-schritte.csv`](../DATEN.md), auf den Detailseiten unter „Wie sich der Verkehr nach dem Aufhängen eingespielt hat“.
 
 ## Einschwingen
 

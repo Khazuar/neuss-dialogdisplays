@@ -27,10 +27,11 @@ Die Hauptauswertung folgt den **eigenen Auswertungen** (`e-…`: wann ein Gerät
 | V85, Mittel, Einhaltung, Raten eines Standorts, auch nach Tageszeit (nur Zeiten ohne Regen am Standort, in 10-Minuten-Schritten) | `kennzahlen.csv` mit `bereich` = `eigen` und `id` = `eigen_id` |
 | eigene Zeitfenster, Verteilungen | `auswertungen-eigen-stunden.csv.gz` |
 | Zeitraum und Zahlen der Verwaltung | `auswertungen-stadt.csv`, `kennzahlen.csv` mit `bereich` = `stadt` |
+| Zahlen über alle Messstellen (Median, Stufen, Höchstwerte) und Regel, was mitzählt | `../start.json`, [docs/stadtzahlen.md](docs/stadtzahlen.md) |
 | Umhängen, Inbetriebnahme (minutengenau) | `bewegungen.csv` |
 | Gegenverkehr (sieht die Anzeige nicht) | dieselben Dateien unter `gehend/`; nie mit der Richtung kommend zusammenzählen |
 
-Die ID steht in der Adresse der Detailseite: `standorte/martinstrasse.html#e-116-martinstrasse-dsd16734-tempo30-8/allgemein`
+Die ID steht in der Adresse der Detailseite: `standorte/martinstrasse.html#e-116-martinstrasse-dsd16734-tempo30-8/daten`
 gehört zu `eigen_id` = `e-116-martinstrasse-dsd16734-tempo30-8`. Zeilen mit `bereich` = `auslesung` oder `abschnitt` und die
 Dateien `summary.csv` und `auslesungen.yaml` sind die Sicht je Datei; sie nur nehmen, wenn ausdrücklich danach gefragt ist.
 

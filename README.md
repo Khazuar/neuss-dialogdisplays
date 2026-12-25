@@ -56,7 +56,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `tools/osm_umfeld.py` – Kreuzungen und Einmündungen bis 150 m um jedes genau genug bekannte Display, Stand OpenStreetMap zur Messzeit
   (`belege/osm-umfeld.json`, ODbL; Abschnitt „Lage“ der Detailseite)
 - `tools/verhalten/ampeltakt.py` – Ampeltakt fester Signalprogramme je Abschnitt (Programmplan, Phase je Tag, Phasenbild, Zeitfenster) und
-  Gang der Geräteuhr je Datei (`ampeltakt.json` der Seite, gerechnet von `ampelphasen.py`; Reiter „Verkehrstaktung“)
+  Gang der Geräteuhr je Datei (`ampeltakt.json` der Seite, gerechnet von `ampelphasen.py`; Abschnitt „Verkehrstaktung“)
 - `tools/verhalten/takt.py` – zeitliche Muster auf die Sekunde je Abschnitt: Ampeltakt und wie langsame Werte zum schnellen Verkehr liegen
   (`docs/kreuzungen.md`, Abschnitt „Zeitliche Muster“)
 - `tools/kartengrund.py` – Kartengrund von Neuss als SVG aus OpenStreetMap (`site/karte/`, ODbL), damit die Seite keine Kacheln von
@@ -83,8 +83,10 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `docs/gefaehrdung.md` – Modelle und Annahmen für Gefährdung (Nilsson, Restgeschwindigkeit), Lärm und Ereignisse pro Nacht
 - `docs/wetter.md` – Wetterdaten des DWD (Quelle, Lizenz, Stationswahl, Zeitangabe) und der Befund, dass Regen das Radar stört
 - `docs/zaehlstellen.md` – Radzählstellen als Reihen mit belegtem Radverkehr (Quelle, Lizenz, Zeitangabe, Verwendung)
-- `seiten_bauen.py` – baut je Standort (gleiche Straße, sich überlappende Lage; alle Auslesungen, Auswertungen und Fahrtrichtungen zusammen) eine Detailseite für die GitHub Pages (`standorte/<name>.html`) mit den Reitern Allgemein, Verwaltung, Daten, Analyse, Einschwingen, Gruppen, Vergleich, Gefährdung und Lärm, dazu Weiterleitungen von den alten Seiten je Ordner, `uebersicht.json` für die Übersicht und die Übersicht der Verhaltensgruppen (`verhaltensgruppen.html`);
+- `seiten_bauen.py` – baut je Standort (gleiche Straße, sich überlappende Lage; alle Auslesungen, Auswertungen und Fahrtrichtungen zusammen) eine Detailseite für die GitHub Pages (`standorte/<name>.html`) und den Abschnitten unter „Genauer hinsehen“ (eigene Auswahl, Gegenverkehr, Einspielen, Verkehrstaktung, Angaben der Verwaltung, Gefährdung und Lärm, Datenqualität) als kleine Dateien unter `standorte/teile/`, die erst beim Aufklappen geladen werden, dazu Weiterleitungen von den alten Seiten je Ordner, `uebersicht.json` für die Übersicht und die Übersicht der Verhaltensgruppen (`verhaltensgruppen.html`);
   Geschwindigkeits-Histogrammen als Inline-SVG
+- `strassenseite.py` – oberer Teil der Detailseiten: Satz, Lage, drei Werte je Tageszeit, Verteilung und Tagesverlauf, Liste der Messungen in der Straße
+- `stadtzahlen.py` – Zahlen über alle Messstellen (`start.json`, [docs/stadtzahlen.md](docs/stadtzahlen.md)); `startseite_bauen.py` – baut daraus Startseite, Karte mit Liste, Befunde und Datenseite; `stufen.py` – Einstufung der V85 gegen das Tempolimit; `karten.py` – Karten aus dem eigenen Kartengrund
 - `DATEN.md` – Datenwörterbuch der bereinigten Daten (welche Datei für welche Frage, Spalten, Bereinigung, Berechnung von V85 und Einhaltung, Grenzen); `site/llms.txt` verweist darauf
 - `aggregat.py` – fasst die Fahrzeuge einer Datei je Tag, Stunde und km/h zusammen (Ortszeit, nutzbare Zeit, Rauschboden abgezogen, Abschnitte); `daten_bauen.py` schreibt daraus und aus der Auswertung die CSV-Dateien unter `daten/` (`auslesungen.csv`, `auswertungen-eigen.csv`, `auswertungen-stadt.csv`, `abschnitte.csv`, `kennzahlen.csv`, `tage.csv`, `luecken.csv`, `stunden/<standort>.csv.gz`, `stunden.csv.gz`)
 - `kalender.py` – Schulferien und Feiertage in NRW
@@ -99,9 +101,9 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `zwischenspeicher.py` – Zwischenspeicher für Ergebnisse je Datei (nur geänderte Dateien oder Skripte werden neu gerechnet)
 - `rahmen.py` – gemeinsamer Rahmen aller Seiten (Angaben im `<head>`, Kopfzeile mit Navigation, Fuß) und Kopieren der festen Dateien aus `site/`
 - `lokal_bauen.py` – baut die GitHub-Pages-Seite lokal nach `_vorschau/` und startet auf Wunsch einen lokalen Server, um sie vor dem Push im Browser anzusehen (`docs/betrieb.md`)
-- `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py`, `test_zaehlstellen.py`, `test_zeitumstellung.py`, `test_rahmen.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
+- `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py`, `test_zaehlstellen.py`, `test_zeitumstellung.py`, `test_rahmen.py`, `test_stadtzahlen.py`, `test_startseite.py`, `test_strassenseite.py`, `test_kartengrund.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
 - `docs/dsd-format.md` – Beschreibung des (undokumentierten) DSD-Formats und bekannte Datenprobleme
-- `site/` – GitHub Pages: Übersichtstabelle der YAML-Auswertungen, Datenschutz und Impressum-Vorlage (derzeit nicht veröffentlicht), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Reiter und Auswahl der Auswertung oder Auslesung; ohne JavaScript steht alles untereinander), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise eigene Auswertungen (`eigen-uebersicht.json`), städtische Auswertungen (`stadt-uebersicht.json`), Auslesungen oder Abschnitte (`abschnitte.json`)
+- `site/` – GitHub Pages: große Tabellen aller Auswertungen (`tabelle.html`), Datenschutz und Impressum-Vorlage (derzeit nicht veröffentlicht), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Wahl der Messung und Tageszeit, Nachladen der Abschnitte; ohne JavaScript stehen alle Messungen untereinander und die Abschnitte hinter Verweisen), `start.js` (Startseite, Karte und Liste), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise eigene Auswertungen (`eigen-uebersicht.json`), städtische Auswertungen (`stadt-uebersicht.json`), Auslesungen oder Abschnitte (`abschnitte.json`)
 - `docs/betrieb.md` – Einrichtung von GitHub Pages und Impressum
 - `LICENSE`, `LICENSE-DATEN` – Lizenzen für Software bzw. Daten und Dokumentation, siehe [Lizenz](#lizenz)
 - `.github/workflows/` – erzeugt die abgeleiteten Daten und veröffentlicht sie
@@ -111,7 +113,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 Die CSV- und YAML-Dateien liegen nicht im Repository, sondern werden von GitHub Actions aus den DSDs
 erzeugt:
 
-- **Webseite:** <https://khazuar.github.io/neuss-dialogdisplays/> – Übersichtstabelle mit allen Auswertungen
+- **Webseite:** <https://khazuar.github.io/neuss-dialogdisplays/> – Startseite, Karte, Befunde, je Straße eine Seite und Tabellen mit allen Auswertungen
   und Auslesungen, außerdem `summary.csv` und `auslesungen.yaml` mit allen
   Auslesungen. Die Seite wird bei jedem Push auf `main` neu gebaut. Die einzelnen CSV-Dateien (ein Fahrzeug
   pro Zeile, zusammen rund 270 MB) stehen dort bewusst nicht.

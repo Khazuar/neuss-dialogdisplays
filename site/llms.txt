@@ -20,7 +20,7 @@ Für alle Fragen zu einem Standort die **eigenen Auswertungen** nehmen:
 - Kennzahlen eines Standorts: [kennzahlen.csv](https://khazuar.github.io/neuss-dialogdisplays/daten/kennzahlen.csv), Zeilen mit `bereich` = `eigen`; `id` ist dort die `eigen_id`
 - Zeitraum und Herkunft der Daten: [auswertungen-eigen.csv](https://khazuar.github.io/neuss-dialogdisplays/daten/auswertungen-eigen.csv)
 - eigene Zeitfenster und Verteilungen: [auswertungen-eigen-stunden.csv.gz](https://khazuar.github.io/neuss-dialogdisplays/daten/auswertungen-eigen-stunden.csv.gz)
-- Die ID steht in der Adresse der Detailseite: `standorte/<seite>.html#<eigen_id>/allgemein`
+- Die ID steht in der Adresse der Detailseite: `standorte/<seite>.html#<eigen_id>`
 
 Die Sicht der Verwaltung: [auswertungen-stadt.csv](https://khazuar.github.io/neuss-dialogdisplays/daten/auswertungen-stadt.csv) und `bereich` = `stadt`.
 Zeilen mit `bereich` = `auslesung` oder `abschnitt`, `summary.csv` und `auslesungen.yaml` gelten je Datei und nur dafür.
@@ -50,6 +50,7 @@ Beide Richtungen nie zusammenzählen; Auswertungen, Abschnitte und Bewegungen ge
 
 - [summary.csv](https://khazuar.github.io/neuss-dialogdisplays/summary.csv): Kennzahlen aller Auslesungen (je Datei, nicht je Standort) in einer Tabelle
 - [auslesungen.yaml](https://khazuar.github.io/neuss-dialogdisplays/auslesungen.yaml): alle Blöcke je Auslesung (Rauschboden, Uhr, Gefährdung, Lärm, Abschnitte)
+- [start.json](https://khazuar.github.io/neuss-dialogdisplays/start.json): Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, mit Grund, wenn sie dort nicht mitzählt ([Regeln](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md))
 - [uebersicht.json](https://khazuar.github.io/neuss-dialogdisplays/uebersicht.json): Zuordnung der Auslesungen zu Standortseiten und Messstellen laut Verwaltung
 
 ## Dokumentation

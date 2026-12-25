@@ -7,7 +7,7 @@ V85, Durchschnitt und Einhaltungsquote (die Kennzahlen der Verwaltung) sind **An
 beantworten: „Wie fährt ein typischer Fahrer hier?“ Das ist die richtige Frage, um Verhalten zu vergleichen oder zu prüfen, ob
 ein Display wirkt. Sie beantwortet aber nicht, **wie viel zusätzliche Gefahr oder Belastung jemanden trifft, der sich an der
 Straße aufhält** (zu Fuß, mit dem Rad, im Auto, in der Wohnung). Dafür sind sie ungeeignet, weil sie schnelle Fahrzeuge durch
-langsame ausgleichen lassen: 10 Raser unter 100 Fahrzeugen sind 10 %, 10 Raser unter 1000 Fahrzeugen 1 %, und die zweite Straße
+langsame ausgleichen lassen: 10 zu schnelle unter 100 Fahrzeugen sind 10 %, 10 unter 1000 Fahrzeugen 1 %, und die zweite Straße
 sieht „besser“ aus, obwohl dort genauso viele zu schnell fahren.
 
 ## Der Gedanke
@@ -15,7 +15,7 @@ sieht „besser“ aus, obwohl dort genauso viele zu schnell fahren.
 Wer an der Straße ist, setzt sich dem Risiko und der Belastung (Lärm, Abgase) durch Fahrzeuge aus. Jedes Fahrzeug trägt dazu
 bei. Als hinzunehmend gilt aber, was mit genau dem erlaubten Tempo fährt; das Maß, um das der eigene Nachteil darüber hinaus
 wächst, entsteht allein durch Fahrzeuge, die **schneller als erlaubt** sind. Diese wirken **absolut** (je Zeit), nicht relativ
-zur Menge der übrigen Fahrzeuge. Wer eine Stunde an einer Straße steht, begegnet eben den Rasern dieser Stunde, nicht dem
+zur Menge der übrigen Fahrzeuge. Wer eine Stunde an einer Straße steht, begegnet eben den zu schnellen Fahrzeugen dieser Stunde, nicht dem
 Anteil.
 
 Das sind **Raten je Stunde**: Fahrzeuge über dem Limit und das Zusatzrisiko.

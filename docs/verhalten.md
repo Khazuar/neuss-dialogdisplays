@@ -285,7 +285,7 @@ Straße ohne Kraftfahrzeuge.
 
 **Deutung eines Tempobereichs** (`abschnittsdeutungen` mit `bereich_kmh`): Trennt das Modell ein Signal nicht als eigene Gruppe ab
 (weil es zusammen mit Phantomen und Verkehr in einer Gruppe steckt), gilt die Deutung für einen Tempobereich des Abschnitts statt für eine
-Gruppe. Der Reiter „Gruppen“ zeigt sie unter der Tabelle des Abschnitts.
+Gruppe. Der Abschnitt „Verhaltensgruppen“ zeigt sie unter der Tabelle des Abschnitts.
 
 **Fremdsignal, Stufen:**
 
@@ -413,7 +413,7 @@ schon bei leichtem Regen. Für Mühlenstraße und Einsteinstraße nennen die Bes
 
 Seit 05.12.2026 schätzt `verhalten.py` für jede Gruppe zusätzlich die Faktoren **ohne Dichte** (`effekte_absolut`, `se_absolut`):
 Profile fest aus dem Modell, Merkmal `dichte_log` auf 0, Mengen neu geschätzt (`absolut()` in `verhalten.py`). Diese Faktoren
-beschreiben die Menge der Gruppe selbst, nicht ihren Anteil am Verkehr derselben Seite. Der Reiter „Gruppen“ zeigt Regen 0,5–2 mm
+beschreiben die Menge der Gruppe selbst, nicht ihren Anteil am Verkehr derselben Seite. Der Abschnitt „Verhaltensgruppen“ zeigt Regen 0,5–2 mm
 und Ferien in der Spalte „Absolut“; die Stadtgruppen-Daten führen alle Faktoren je A-Gruppe (`effekte_absolut` mit Faktor und z).
 
 Stand 05.12.2026, 308 belastbare Gruppen in geprüften Abschnitten, Median (Quartile) der absoluten Faktoren:
@@ -480,21 +480,21 @@ Kategorie 2. Sie hängen aber auch am Wetter der Ferienzeit und trennen schwäch
 
 ### Auf den Seiten
 
-**Nur im Labor-Modus sichtbar.** Die Verhaltensgruppen sind Forschungsstand und für Besucher ausgeblendet: der Reiter „Gruppen“, die
-Gruppen in der Auswahl der Analyse, die Übersichtsseite und der Abschnitt auf der Startseite. Sichtbar werden sie, wenn man `?labor`
-an eine Adresse der Seite hängt (etwa `…/index.html?labor`); der Browser merkt sich das (`localStorage`), mit `?labor=0` ist es wieder aus.
+**Nur im Labor-Modus sichtbar.** Die Verhaltensgruppen sind Forschungsstand und für Besucher ausgeblendet: der Abschnitt „Verhaltensgruppen“, die
+Gruppen in der Auswahl der Analyse, die Übersichtsseite und der Abschnitt bei den großen Tabellen. Sichtbar werden sie, wenn man `?labor`
+an eine Adresse der Seite hängt (etwa `…/tabelle.html?labor`); der Browser merkt sich das (`localStorage`), mit `?labor=0` ist es wieder aus.
 Das ist ein Ausblenden, kein Schutz: Die Daten und Seiten sind öffentlich, und ohne JavaScript bleibt der Labor-Modus aus
 (`site/labor.js`). Die Übersichtsseite ist außerdem auf `noindex` gesetzt.
 
-- **Reiter „Analyse“:** Die Auswahl „Gruppe“ zeigt die Verhaltensgruppen des gewählten Abschnitts (bei mehreren Abschnitten erst nach
+- **Abschnitt „Eigene Auswahl“:** Die Auswahl „Gruppe“ zeigt die Verhaltensgruppen des gewählten Abschnitts (bei mehreren Abschnitten erst nach
   Wahl eines Abschnitts). Für eine Auswahl aus Tageszeit und Tagen ist eine Gruppe die Summe der erwarteten Fahrten des Modells in den
   gewählten Stunden mal ihr Profil; grau stehen alle aufgezeichneten Fahrten (das Modell enthält auch den Rauschboden). Stunden ohne
   Wetterdaten fehlen im Modell.
-- **Reiter „Gruppen“:** je Abschnitt die A-Gruppen mit Art oder Deutung, Profil, Anteil, Stabilität, den deutlichsten Unterschieden zur
+- **Abschnitt „Verhaltensgruppen“:** je Abschnitt die A-Gruppen mit Art oder Deutung, Profil, Anteil, Stabilität, den deutlichsten Unterschieden zur
   Hauptgruppe und den Beziehungen; darunter die Stadtgruppen, die der Abschnitt nicht selbst hat (lokal nachgewiesen, nicht nachweisbar
   oder nur erwartet), und einmal je Seite die MS-Gruppen des Standorts.
 - **Übersicht** `verhaltensgruppen.html`: alle Stadtgruppen mit Deutung, Stufe, Kriterien, Belegen, Verhalten mit Placebo und
-  Fundstellen; die Startseite nennt die gefundenen.
+  Fundstellen; `tabelle.html` nennt die gefundenen.
 
 ## Was daraus folgt
 

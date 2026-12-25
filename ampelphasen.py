@@ -2,7 +2,7 @@
 """Zeitscheiben nach dem Ampeltakt für die Auswahl „Ampelphase“ der Detailseite (docs/kreuzungen.md, Abschnitt „Verkehrstaktung“).
 
 Zuerst sucht dieser Schritt in jedem Abschnitt jeder eigenen Auswertung den Takt fester Ampelprogramme (tools/verhalten/ampeltakt.py) und
-schreibt ihn nach ampeltakt.json neben die auswertung.json (Reiter „Verkehrstaktung“, seiten_bauen.py). Mit --cache kommt das Ergebnis
+schreibt ihn nach ampeltakt.json neben die auswertung.json (Abschnitt „Verkehrstaktung“, seiten_bauen.py). Mit --cache kommt das Ergebnis
 eines Abschnitts aus dem Zwischenspeicher, solange seine Fahrzeuge, Dateien, sein Tempolimit und tools/verhalten/ampeltakt.py gleich sind.
 
 Für jede eigene Auswertung, deren Ordner laut belege/osm-umfeld.json eine Kreuzung mit Ampel (Signalanlage auf einem Arm der Messstraße)

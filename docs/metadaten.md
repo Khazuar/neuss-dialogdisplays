@@ -122,7 +122,7 @@ Zeitraum. Woher sie stammen, lässt sich aus den Daten nicht belegen; ein frühe
 Verwaltung hat sie offenbar bewusst nicht berücksichtigt. `metadaten.py` schreibt deshalb die Erfassungszeiträume aller über den
 Zeitraum zugeordneten Mitteilungen (`name_zeitraum`, 38 Dateien) nach `belege/korrekturen.json` (Teil `zeitraum`); dort dienen sie
 der Zuordnung der eigenen Auswertungen. Die **städtische Auswertung** rechnet genau den Zeitraum der Mitteilung, aus allen Auslesungen des
-Geräts; mit ihr vergleicht der Reiter „Vergleich“. Die Auslesung selbst wird ganz ausgewertet ([auswertungen.md](auswertungen.md)). Zeiträume, die nur
+Geräts; mit ihr vergleicht der Abschnitt „Was die Verwaltung mitgeteilt hat“. Die Auslesung selbst wird ganz ausgewertet ([auswertungen.md](auswertungen.md)). Zeiträume, die nur
 über die Werte zugeordnet sind (`name_werte_zeitraum_abweichend`) oder als Tippfehler gelten, verwendet das Verfahren nicht. Die
 Abgleichszahlen in `abgleich_dsd` gelten wie bisher nur für den genannten Zeitraum. Bei neun
 weiteren Auslesungen decken die Daten nur einen Teil des genannten Zeitraums ab (Beginn 18 bis 38 Tage später oder Ende 26 bis 71

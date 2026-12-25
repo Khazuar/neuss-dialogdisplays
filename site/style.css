@@ -93,6 +93,9 @@ select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 }
 .detail > * { max-width: 1000px; }  /* linker Rand wie Kopf und Fuß */
 .detail > nav:first-child { margin-bottom: 8px; }
+.detail > nav:first-child a { display: inline-flex; align-items: center; min-height: 44px; }
+.detail details:not(.tiefer):not(.frage) > summary { padding: 9px 0; }
+thead th button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; }
 .detail dd, .detail li, .detail h4, .detail p { overflow-wrap: anywhere; }
 .detail h2 { font-size: 1.5rem; margin: 32px 0 8px; }
 .detail h3 { font-size: 1.1rem; margin: 0 0 8px; }
@@ -206,6 +209,7 @@ table.uebersicht td.v85-gruen small, table.uebersicht td.v85-gelb small, table.u
 /* Übersichtsseite: das Wichtige ohne seitliches Scrollen (site/index.html) */
 .intro { max-width: 110ch; }
 .controls > div { min-width: 0; max-width: 100%; }
+.controls[hidden], .controls > [hidden] { display: none; }
 .controls .check { align-self: end; }
 .legende { font-size: 0.85rem; max-width: none; margin: 8px 0; }
 .legende span { padding: 1px 6px; border-radius: 3px; }
@@ -271,7 +275,7 @@ main.start .dreispaltig h2 { font-size: 1.25rem; margin-bottom: 8px; }
 .display input:focus-visible { outline-color: #ffb31a; }
 .display .achse { display: flex; justify-content: space-between; margin: 0 8px; font-size: 0.85rem; color: #b6c1c9; }
 details.frage { margin: 8px 0; font-size: 0.95rem; }
-details.frage summary { padding: 10px 0; font-weight: 400; }
+details.frage summary { padding: 11px 0; font-weight: 400; }
 details.frage p { margin: 0 0 8px; }
 .zahlenband { padding: 28px 0 !important; }
 .zahlenband .innen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 24px 40px; }

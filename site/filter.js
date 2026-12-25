@@ -282,7 +282,7 @@
         (daten.anzahlTage !== undefined && daten.anzahlTage !== null ? '; im ganzen Zeitraum ' + de(daten.anzahlTage, 0) + (daten.anzahlTage === 1 ? ' Tag' : ' Tage') + ' mit solchen Stunden' : '') + '.</p>';
     }
     if (daten.ampel) {  // Zeitscheibe nach dem Ampeltakt
-      html += '<p class="muted">Ampelphase: nur Stunden der Programmzeiten des Takts, deren Tag eine Phase hat (Reiter „Verkehrstaktung“). ' +
+      html += '<p class="muted">Ampelphase: nur Stunden der Programmzeiten des Takts, deren Tag eine Phase hat (Abschnitt „Verkehrstaktung“). ' +
         'Jede Zeitscheibe zählt von einer Stunde nur ihren Anteil am Umlauf, hier zusammen ' + de(basis.stunden, 0) + ' Stunden: Raten je Stunde ' +
         'gelten je Stunde dieser Phase und sind zwischen den Scheiben vergleichbar. Vom Rauschboden verliert jede Scheibe ebenso ihren Anteil.</p>';
     }

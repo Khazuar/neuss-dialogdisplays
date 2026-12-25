@@ -35,7 +35,7 @@ Eine Datei beschreibt darum nicht immer genau einen Standort:
 Die IDs folgen der Auslesung, auf der die Auswertung beruht: `a-116-martinstrasse-dsd16734-tempo30-8`, `s-116-…` und `e-116-…` gehören
 zusammen. Hat eine Auslesung mehrere städtische Auswertungen, heißen die weiteren `s-…-2`, `s-…-3`.
 
-Die **Hauptauswertung folgt den eigenen Auswertungen** (erste Ansicht der Übersicht, erste Wahl auf den Detailseiten). Die städtischen
+Die **Hauptauswertung folgt den eigenen Auswertungen** (oben auf den Detailseiten, auf Karte und Startseite, erste Ansicht der großen Tabellen). Die städtischen
 Auswertungen sind die Sicht der Verwaltung; mit ihnen vergleichen wir die Mitteilungen. Die Auslesungen sind die Rohsicht je Datei.
 
 Weitere Begriffe:
