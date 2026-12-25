@@ -26,6 +26,18 @@ werden. Die Anschrift steht im veröffentlichten Impressum, nur eben nicht im Gi
 Fehlt eine Pflichtvariable, bricht der Workflow mit einer Fehlermeldung ab. Die Seite wird dann nicht
 neu veröffentlicht, die letzte Version bleibt online.
 
+## Suchmaschinen
+
+`seo_bauen.py` schreibt `robots.txt` und `sitemap.xml`. Google und Bing lesen die Sitemap regelmäßig, wenn sie in der Google Search Console und
+in den Bing Webmaster Tools eingetragen ist.
+
+Zusätzlich meldet `indexnow.py` nach jedem Veröffentlichen die Seiten, deren Text sich geändert hat, an [IndexNow](https://www.indexnow.org/). Der Dienst
+gibt sie an Bing und andere teilnehmende Suchmaschinen weiter; Google nimmt nicht teil. Welche Seiten sich geändert haben, zeigt der Vergleich mit
+`seitenstand.json` auf der veröffentlichten Seite. Schlägt die Meldung fehl, bleibt die Veröffentlichung davon unberührt.
+
+Der Schlüssel steht als **Secret** `INDEXNOW_KEY` in den Repository-Einstellungen (8 bis 128 Zeichen aus Buchstaben, Ziffern und Bindestrich, zum Beispiel
+aus `openssl rand -hex 16`). Fehlt er, etwa in einem Fork, wird nichts gemeldet.
+
 ## Seite vor dem Push lokal ansehen
 
 Kopfzeile, Navigation, Fuß und die Angaben im `<head>` aller Seiten stehen einmal in `rahmen.py`: `seiten_bauen.py` ruft sie auf, in den festen

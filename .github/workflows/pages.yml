@@ -22,6 +22,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      seiten: ${{ steps.indexnow.outputs.seiten }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -62,6 +64,11 @@ jobs:
         run: python -I startseite_bauen.py --start _site/start.json --ziel _site
       - name: robots.txt, Sitemap und feste Tabelle fuer Abrufer ohne JavaScript
         run: python -I seo_bauen.py --ziel _site
+      - name: Geaenderte Seiten fuer IndexNow bestimmen (docs/betrieb.md)
+        id: indexnow
+        run: python -I indexnow.py --ziel _site
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -75,3 +82,10 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - name: Geaenderte Seiten an Suchmaschinen melden (IndexNow)
+        continue-on-error: true  # die Seite ist schon veroeffentlicht; Suchmaschinen finden Aenderungen auch ueber die Sitemap
+        run: python3 -I indexnow.py --melden "$SEITEN"
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          SEITEN: ${{ needs.build.outputs.seiten }}
