@@ -9,12 +9,9 @@ GitHub Pages einen kostenpflichtigen Plan.
 
 ## Impressum-Angaben als Repository-Variablen
 
-**Derzeit wird kein Impressum veröffentlicht:** Der Schritt in `pages.yml` und `lokal_bauen.py` ist entfernt, die Seiten verlinken es nicht
-mehr. Vorlage (`site/impressum.html`) und Skript (`site/impressum_bauen.py`) liegen weiter im Repository; zum Wiedereinschalten den Schritt
-„Impressum aus den Repository-Variablen erzeugen“ und die Fußzeilenlinks wieder einsetzen.
-
 Die Anschrift soll nicht in der Git-Historie stehen. Sie wird deshalb beim Bauen der Seite aus
-Repository-Variablen in `site/impressum.html` eingesetzt (`site/impressum_bauen.py`).
+Repository-Variablen in das Impressum eingesetzt (Vorlage `site/impressum.html`, Skript `site/impressum_bauen.py`). Das Impressum steht im Fuß
+jeder Seite, aber nicht in der Sitemap, und bittet Suchmaschinen, es nicht aufzunehmen (`noindex`), damit die Anschrift nicht in Suchergebnissen steht.
 
 Settings → Secrets and variables → Actions → **Variables** → New repository variable:
 
@@ -22,7 +19,6 @@ Settings → Secrets and variables → Actions → **Variables** → New reposit
 |----------|--------|---------|
 | `IMPRESSUM_STRASSE` | Straße und Hausnummer | ja |
 | `IMPRESSUM_ORT` | PLZ und Ort | ja |
-| `IMPRESSUM_TELEFON` | Telefonnummer | nein |
 
 Es sind bewusst **Variables** und keine Secrets: Secrets sind für Werte gedacht, die nie öffentlich
 werden. Die Anschrift steht im veröffentlichten Impressum, nur eben nicht im Git.
@@ -33,7 +29,7 @@ neu veröffentlicht, die letzte Version bleibt online.
 ## Seite vor dem Push lokal ansehen
 
 Kopfzeile, Navigation, Fuß und die Angaben im `<head>` aller Seiten stehen einmal in `rahmen.py`: `seiten_bauen.py` ruft sie auf, in den festen
-Seiten (`site/tabelle.html`, `site/datenschutz.html`) ersetzt `rahmen.py` die Marken `<!--RAHMEN:…-->`. Direkt aus `site/` geöffnet, haben diese
+Seiten (`site/tabelle.html`, `site/datenschutz.html`, `site/impressum.html`) ersetzt `rahmen.py` die Marken `<!--RAHMEN:…-->`. Direkt aus `site/` geöffnet, haben diese
 Seiten darum weder Gestaltung noch Kopf und Fuß.
 
 `lokal_bauen.py` führt dieselben Schritte aus wie `pages.yml` (ohne Tests) und schreibt die Seite nach `_vorschau/`:
@@ -46,8 +42,8 @@ python3 -I lokal_bauen.py --serve --oeffnen    # bauen, lokalen Server starten u
 Der Server lauscht nur auf `127.0.0.1`, also nur auf diesem Rechner. Ohne ihn, direkt aus dem Ordner geöffnet, laden die Abschnitte der
 Straßenseiten und die großen Tabellen (`tabelle.html`) nicht. Der erste Lauf dauert knapp fünf Minuten
 (8 Prozesse: `--jobs 8`), danach rechnet der Zwischenspeicher (`.zwischenspeicher/`) nur Geändertes neu. Das Impressum wird aus
-denselben Umgebungsvariablen gebaut wie im Workflow (`IMPRESSUM_STRASSE`, `IMPRESSUM_ORT`, `IMPRESSUM_TELEFON`); ohne sie bleiben die
-Felder leer. `_vorschau/` und `.zwischenspeicher/` gehören nicht ins Repository (die Whitelist in `.gitignore` lässt sie weg).
+denselben Umgebungsvariablen gebaut wie im Workflow (`IMPRESSUM_STRASSE`, `IMPRESSUM_ORT`); ohne sie steht dort
+ein Platzhalter. `_vorschau/` und `.zwischenspeicher/` gehören nicht ins Repository (die Whitelist in `.gitignore` lässt sie weg).
 
 ## Ablauf
 

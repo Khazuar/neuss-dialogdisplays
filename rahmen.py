@@ -27,7 +27,7 @@ HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der A
            "Angaben) können nicht ausgeschlossen werden; alle Angaben ohne Gewähr. Gefährdung, Lärm und Ereignisse sind "
            "Schätzungen und kein Gutachten.")
 
-SEITEN = ("tabelle.html", "datenschutz.html")  # mit Marken, die übrigen baut startseite_bauen.py; site/impressum.html wird derzeit nicht veröffentlicht (docs/betrieb.md)
+SEITEN = ("tabelle.html", "datenschutz.html", "impressum.html")  # mit Marken, die übrigen baut startseite_bauen.py; die Anschrift setzt site/impressum_bauen.py ein
 DATEIEN = ("style.css", "filter.js", "seite.js", "start.js", "karte.js", "labor.js", "llms.txt")
 ORDNER = ("bild", "schrift", "karte")
 
@@ -70,7 +70,7 @@ def kopf(tiefe="", aktiv=None):
 
 def fuss(tiefe="", verweise=()):
     """Fuß aller Seiten; verweise: weitere Links dieser Seite als (Text, Adresse)."""
-    links = (("Startseite", "index.html"), ("Alle Tabellen", "tabelle.html"), ("Rohdaten und Skripte auf GitHub", REPO)) + tuple(verweise) + (("Datenschutz", "datenschutz.html"),)
+    links = (("Startseite", "index.html"), ("Alle Tabellen", "tabelle.html"), ("Rohdaten und Skripte auf GitHub", REPO)) + tuple(verweise) + (("Impressum", "impressum.html"), ("Datenschutz", "datenschutz.html"))
     return f"""<footer class="fuss"><div class="innen">
 <p><strong>{e(PRIVAT)}</strong> {e(HINWEIS)}</p>
 <p>Lizenz: Daten und Dokumentation <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0 1.0</a>, Skripte und diese Seite

@@ -9,6 +9,8 @@ import unittest
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import rahmen  # noqa: E402
+sys.path.insert(0, os.path.join(HIER, "site"))
+import impressum_bauen  # noqa: E402
 
 
 class Rahmen(unittest.TestCase):
@@ -35,6 +37,18 @@ class Rahmen(unittest.TestCase):
             self.assertEqual(h.count("<main"), 1)
             self.assertEqual(h.count("<footer"), 1)
         self.assertIn("<!--STATISCH-->", self.lies("tabelle.html"))  # füllt erst seo_bauen.py
+
+    def test_impressum(self):
+        h = self.lies("impressum.html")
+        self.assertIn("noindex", h)
+        self.assertIn('href="../impressum.html"', rahmen.fuss("../"))
+        angaben = {"IMPRESSUM_STRASSE": "Musterweg 1 <a>", "IMPRESSUM_ORT": "12345 Musterstadt"}
+        voll = impressum_bauen.fuelle(h, angaben)
+        self.assertIn("Musterweg 1 &lt;a&gt;<br>\n    12345 Musterstadt", voll)
+        self.assertNotIn("{{", voll)
+        with self.assertRaises(ValueError):  # nie ohne Anschrift veröffentlichen
+            impressum_bauen.fuelle(h, {"IMPRESSUM_STRASSE": "Musterweg 1", "IMPRESSUM_ORT": " "})
+        self.assertIn("[PLZ und Ort]", impressum_bauen.fuelle(h, {}, muster=True))
 
     def test_erzeugte_seite(self):
         h = rahmen.anfang('A & "B"', "standorte/a.html", beschreibung="x < y", tiefe="../") + "<h1>A</h1>\n" + rahmen.ende("../", (("Mehr", "brueche.html"),))

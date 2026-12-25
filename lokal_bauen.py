@@ -11,8 +11,8 @@ Dieselben Schritte wie .github/workflows/pages.yml (ohne Tests):
   3. stadtgruppen.py   Verhaltensgruppen auf Standort- und Stadtebene (verhaltensgruppen.json)
   4. seiten_bauen.py   Detailseiten der Standorte und Uebersicht der Verhaltensgruppen
      stadtzahlen.py (davor)   Zahlen ueber alle Messstellen (start.json, docs/stadtzahlen.md)
-  5. rahmen.py    feste Seiten aus site/ mit gemeinsamem Kopf und Fuss, Stylesheet, Skripte, Schrift, Bilder (dazu DATEN.md); das Impressum
-                  wird derzeit nicht gebaut
+  5. rahmen.py    feste Seiten aus site/ mit gemeinsamem Kopf und Fuss, Stylesheet, Skripte, Schrift, Bilder (dazu DATEN.md)
+     site/impressum_bauen.py   Anschrift im Impressum (Umgebungsvariablen, sonst Platzhalter)
      startseite_bauen.py   Startseite, Karte und Liste, Befunde, Datenseite aus start.json
      seo_bauen.py   Sitemap, robots.txt, feste Tabelle in tabelle.html
 
@@ -63,6 +63,7 @@ def bauen(eingabe, ziel, cache, jobs, ausgabe=sys.stderr):
         print("$ " + " ".join(os.path.basename(b) if os.path.isabs(b) else b for b in befehl), file=ausgabe)
         subprocess.run(befehl, check=True)
     rahmen.statisch(ziel)
+    subprocess.run([sys.executable, "-I", os.path.join(HIER, "site", "impressum_bauen.py"), "--ziel", ziel, "--muster"], check=True)
     subprocess.run([sys.executable, "-I", os.path.join(HIER, "startseite_bauen.py"), "--start", os.path.join(ziel, "start.json"), "--ziel", ziel], check=True)
     subprocess.run([sys.executable, "-I", os.path.join(HIER, "seo_bauen.py"), "--ziel", ziel], check=True)
     return os.path.join(ziel, "index.html")

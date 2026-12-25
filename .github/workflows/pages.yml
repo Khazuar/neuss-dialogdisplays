@@ -53,6 +53,11 @@ jobs:
         run: python -I seiten_bauen.py --auswertung _site/auswertung.json --ziel _site
       - name: Feste Seiten mit gemeinsamem Kopf und Fuss, Stylesheet, Skripte, Schrift, Bilder
         run: python -I rahmen.py --ziel _site
+      - name: Anschrift im Impressum aus den Repository-Variablen (docs/betrieb.md)
+        run: python -I site/impressum_bauen.py --ziel _site
+        env:
+          IMPRESSUM_STRASSE: ${{ vars.IMPRESSUM_STRASSE }}
+          IMPRESSUM_ORT: ${{ vars.IMPRESSUM_ORT }}
       - name: Startseite, Karte und Liste, Befunde, Datenseite
         run: python -I startseite_bauen.py --start _site/start.json --ziel _site
       - name: robots.txt, Sitemap und feste Tabelle fuer Abrufer ohne JavaScript
