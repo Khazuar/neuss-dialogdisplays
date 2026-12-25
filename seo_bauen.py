@@ -10,6 +10,7 @@ Schreibt:
   404.html      Seite fuer Adressen, die es nicht gibt (GitHub Pages liefert sie dann aus)
 Ersetzt in tabelle.html die Marke <!--STATISCH--> durch eine feste Tabelle (eine Zeile je Auslesung, DSD-Datei) aus summary.csv. Die interaktive
 Tabelle blendet sie aus, sobald sie geladen ist; ohne JavaScript bleibt sie sichtbar.
+Kuerzt in allen Seiten Verweise auf index.html auf den Ordner ("../" statt "../index.html"), damit jede Seite nur eine Adresse hat.
 """
 import argparse
 import csv
@@ -92,6 +93,27 @@ def weiterleitung(pfad):
         return 'http-equiv="refresh"' in f.read(1000)
 
 
+INDEX = re.compile(r'((?:href|content|"item"): ?"|(?:href|content)=")((?:' + re.escape(BASIS) + r')?[^":?#]*?/|' + re.escape(BASIS) + r')?index\.html(?=["#?])')
+
+
+def kurze_adressen(text):
+    """Verweise auf index.html, auch in kanonischer Adresse und BreadcrumbList, als Ordner: "befunde/" statt "befunde/index.html"."""
+    return INDEX.sub(lambda m: m.group(1) + (m.group(2) or "./"), text)
+
+
+def kuerze_alle(ziel):
+    for ordner, _, namen in os.walk(ziel):
+        for name in namen:
+            if name.endswith(".html"):
+                pfad = os.path.join(ordner, name)
+                with open(pfad, encoding="utf-8", newline="") as f:
+                    alt = f.read()
+                neu = kurze_adressen(alt) if "index.html" in alt else alt
+                if neu != alt:
+                    with open(pfad, "w", encoding="utf-8", newline="") as f:
+                        f.write(neu)
+
+
 def nicht_gefunden():
     """404.html; steht unter jeder Adresse, darum mit Verweisen ab der Wurzel des Servers."""
     tiefe = urllib.parse.urlsplit(BASIS).path
@@ -105,7 +127,7 @@ def sitemap(ziel):
     urls = [""]
     for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html", "daten.html", "tabelle.html", "verhaltensgruppen.html"):
         if os.path.exists(os.path.join(ziel, name)):
-            urls.append(name)
+            urls.append(re.sub(r"(^|/)index\.html$", r"\1", name))
     sdir = os.path.join(ziel, "standorte")
     if os.path.isdir(sdir):
         urls += ["standorte/" + n for n in sorted(os.listdir(sdir)) if n.endswith(".html") and not weiterleitung(os.path.join(sdir, n))]
@@ -134,6 +156,7 @@ def main():
         f.write(sitemap(a.ziel))
     with open(os.path.join(a.ziel, "404.html"), "w", encoding="utf-8", newline="\n") as f:
         f.write(nicht_gefunden())
+    kuerze_alle(a.ziel)
 
 
 if __name__ == "__main__":

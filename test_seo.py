@@ -27,6 +27,16 @@ class Seo(unittest.TestCase):
         for ziel in re.findall(r' (?:href|src)="([^"]+)"', h):  # die Seite steht unter beliebig tiefen Adressen
             self.assertRegex(ziel, r"^(https://|/|#)")
 
+    def test_verweise_ohne_index_html(self):
+        k = seo_bauen.kurze_adressen
+        for alt, neu in (('<a href="index.html">', '<a href="./">'), ('<a href="../../index.html#x">', '<a href="../../#x">'), ('<a href="../befunde/index.html">', '<a href="../befunde/">'),
+                         ('<a href="/index.html">', '<a href="/">'), (f'<link href="{rahmen.BASIS}befunde/index.html">', f'<link href="{rahmen.BASIS}befunde/">'),
+                         ('<a href="https://example.org/index.html">', None), ('<p>index.html</p>', None)):
+            self.assertEqual(k(alt), neu or alt)
+        h = k(rahmen.krumen(("Befunde", "befunde/index.html"), ("A", "befunde/a.html")))
+        self.assertNotIn("index.html", h)
+        self.assertEqual(json.loads(re.search(r">(.*)</script>", h).group(1))["itemListElement"][1]["item"], rahmen.BASIS + "befunde/")
+
     def test_krumen(self):
         h = rahmen.krumen(("Karte und Liste", "karte.html"), ('A </script>"', "standorte/a.html"))
         self.assertEqual(h.count("</script>"), 1)
