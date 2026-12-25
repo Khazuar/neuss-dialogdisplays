@@ -288,10 +288,10 @@ def lagekarte(x, tiefe="../"):
                             strasse=x["strasse"])
 
 
-def ansicht(x, allein):
-    """Der Block einer Messung: Satz, Zeitraum, Karte, Werte und Diagramme."""
+def ansicht(x, anzahl=1):
+    """Der Block einer Messung: Satz, Zeitraum, Karte, Werte und Diagramme. anzahl: Messungen in dieser Straße."""
     k = x["zeiten"].get("alle")
-    titel = "" if allein else f'<h2 class="ansicht-titel" data-ohne-skript>{e(zeitraum_monate(x["von"], x["bis"]))}</h2>' if x["von"] else ""
+    titel = "" if anzahl == 1 else f'<h2 class="ansicht-titel" data-ohne-skript>{e(zeitraum_monate(x["von"], x["bis"]))}</h2>' if x["von"] else ""
     z = [f'<article class="ansicht" id="{e(x["id"])}" data-ansicht="{e(x["id"])}">{titel}<div class="ansicht-kopf"><div>']
     if not k or k["v85"] is None:
         return z[0] + '<p class="vorspann">Diese Messung enthält keine auswertbaren Fahrzeugdaten.</p></div>' + lagekarte(x) + "</div></article>"
@@ -299,6 +299,8 @@ def ansicht(x, allein):
     angaben = [zeitraum_lang(x["von"], x["bis"])] if x["von"] else []
     angaben += [f'{ganz(k["n"])} Fahrzeuge', f'Fahrtrichtung {e(x["richtung"])}' if x["richtung"] else "Fahrtrichtung zum Display"]
     z.append(f'<p class="muted">{" · ".join(angaben)}</p>')
+    if anzahl > 1:
+        z.append(f'<p><a href="#messungen">Alle {anzahl} Messungen in dieser Straße</a></p>')
     if x["verdeckt"]:
         z.append('<p class="notice" role="note">Bei dieser Messung war die Anzeige abgeschaltet oder verdeckt: Das Gerät hat gemessen, aber kein Tempo angezeigt.</p>')
     for b in x["bedenken"]:
@@ -318,7 +320,7 @@ def liste(xs, gewaehlt):
     """Alle Messungen der Straße mit den wichtigsten Werten; ab zwei."""
     if len(xs) < 2:
         return ""
-    z = ['<section class="messungen"><h2>Messungen in dieser Straße</h2><ul class="messreihe">']
+    z = ['<section class="messungen" id="messungen"><h2>Messungen in dieser Straße</h2><ul class="messreihe">']
     for i in sorted(range(len(xs)), key=lambda j: (xs[j]["bis"], xs[j]["id"]), reverse=True):
         x, k = xs[i], xs[i]["zeiten"].get("alle")
         quote = "" if not k or k["quote"] is None or x["einhaltung_unbekannt"] or not x["limit"] else f'{prozent(k["quote"])} % im Limit'
@@ -333,3 +335,32 @@ def liste(xs, gewaehlt):
     if len(collections.Counter((x["breite"], x["laenge"]) for x in xs if x["breite"])) > 1:
         z.append('<p class="muted">Die Messungen stammen von verschiedenen Stellen der Straße.</p>')
     return "".join(z) + "</section>"
+
+
+# ------------------------------------------------------------------ andere Straßen
+
+def nachbarn(slug, start, n=4):
+    """Die nächstgelegenen Messstellen aus start.json (stadtzahlen.py), die auf der Karte mitzählen: zuerst andere Stellen derselben Straße."""
+    je = {m["id"]: m for m in start["messungen"]}
+    hier = je.get(start["karte"].get(slug)) or next((m for m in start["messungen"] if m["seite"] == slug and m["breite"]), None)
+    if not hier or not hier["breite"]:
+        return []
+
+    def rang(m):
+        ost = (m["laenge"] - hier["laenge"]) * math.cos(math.radians(hier["breite"]))
+        return m["name"].split(" (")[0] != hier["name"].split(" (")[0], math.hypot(ost, m["breite"] - hier["breite"]), m["seite"]
+    return sorted((je[i] for s, i in start["karte"].items() if s != slug and je[i]["breite"]), key=rang)[:n]
+
+
+def nachbarn_html(slug, start):
+    """Weiter zu anderen Straßen: Tempolimit, V85 und Einhaltung ihrer jüngsten Messung; leer ohne Lage."""
+    ms = nachbarn(slug, start) if start and start.get("karte") else []  # ohne „karte“: Probelauf, in dem keine Messung mitzählt
+    if not ms:
+        return ""
+    z = ['<section class="nachbarn"><h2>Messungen in der Nähe</h2><ul class="messreihe">']
+    for m in ms:
+        k = m["zeiten"]["alle"]
+        quote = "" if m["einhaltung_unbekannt"] or k["einhaltung"] is None else f'{prozent(k["einhaltung"])} % im Limit'
+        z.append(f'<li><a href="{e(m["seite"])}.html"><strong>{e(m["name"])}</strong><span>{e(zeitraum_monate(m["von"], m["bis"]))}</span><span>{"Tempo " + str(m["limit"]) if m["limit"] else ""}</span>'
+                 f'<span class="stufentext"><span class="punkt {(stufe(k["v85"], m["limit"]) if m["limit"] else None) or "ohne"}"></span>V85 {k["v85"]} km/h</span><span>{quote}</span></a></li>')
+    return "".join(z) + '</ul><p><a href="../karte.html">Alle Straßen auf der Karte</a></p></section>'

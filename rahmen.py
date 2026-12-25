@@ -14,6 +14,7 @@ Aufruf (pages.yml; lokal_bauen.py ruft statisch() direkt auf):
 """
 import argparse
 import html
+import json
 import os
 import shutil
 
@@ -77,6 +78,13 @@ def fuss(tiefe="", verweise=()):
 Stationen ausgewählt, Einzelwerte zusammengefasst (<a href="{REPO}/blob/main/docs/wetter.md">Wetterdaten</a>).</p>
 <p class="verweise">{"".join(f'<a href="{e(_adresse(ziel, tiefe))}">{e(text)}</a>' for text, ziel in links)}</p>
 </div></footer>"""
+
+
+def krumen(*stufen):
+    """Weg zur Seite für Suchmaschinen (schema.org BreadcrumbList); stufen: (Name, Adresse unter BASIS), die Startseite kommt davor."""
+    liste = [{"@type": "ListItem", "position": i, "name": name, "item": BASIS + pfad} for i, (name, pfad) in enumerate((("Startseite", ""),) + stufen, 1)]
+    d = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": liste}
+    return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
 
 
 def anfang(titel, pfad, beschreibung=None, tiefe="", mehr_head="", noindex=False, aktiv=None, klasse="detail"):

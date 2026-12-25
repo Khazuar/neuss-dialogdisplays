@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: MIT
+"""Tests für seo_bauen.py: Sitemap ohne Weiterleitungen, 404-Seite, Angaben für Suchmaschinen."""
+import json
+import os
+import re
+import tempfile
+import unittest
+
+import rahmen
+import seiten_bauen
+import seo_bauen
+
+
+class Seo(unittest.TestCase):
+    def test_sitemap_nennt_nur_seiten_die_bleiben(self):
+        with tempfile.TemporaryDirectory() as ziel:
+            os.makedirs(os.path.join(ziel, "standorte"))
+            for name, text in (("a-strasse.html", rahmen.anfang("A", "standorte/a-strasse.html") + rahmen.ende()),
+                               ("01-a-strasse.html", seiten_bauen.weiterleitung("a-strasse.html#e-1", "A"))):
+                with open(os.path.join(ziel, "standorte", name), "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            self.assertEqual(re.findall("<loc>(.*?)</loc>", seo_bauen.sitemap(ziel)), [rahmen.BASIS, rahmen.BASIS + "standorte/a-strasse.html"])
+
+    def test_404_geht_unter_jeder_adresse(self):
+        h = seo_bauen.nicht_gefunden()
+        self.assertIn("noindex", h)
+        for ziel in re.findall(r' (?:href|src)="([^"]+)"', h):  # die Seite steht unter beliebig tiefen Adressen
+            self.assertRegex(ziel, r"^(https://|/|#)")
+
+    def test_krumen(self):
+        h = rahmen.krumen(("Karte und Liste", "karte.html"), ('A </script>"', "standorte/a.html"))
+        self.assertEqual(h.count("</script>"), 1)
+        d = json.loads(re.search(r">(.*)</script>", h).group(1))
+        self.assertEqual([(x["position"], x["item"]) for x in d["itemListElement"]],
+                         [(1, rahmen.BASIS), (2, rahmen.BASIS + "karte.html"), (3, rahmen.BASIS + "standorte/a.html")])
+
+
+if __name__ == "__main__":
+    unittest.main()

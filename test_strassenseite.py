@@ -45,7 +45,7 @@ class Kopf(unittest.TestCase):
     def test_einhaltung_unbekannt(self):
         x = st.messung(eintrag(limit=10, ab=9))
         self.assertTrue(x["einhaltung_unbekannt"])
-        h = st.ansicht(x, True)
+        h = st.ansicht(x)
         self.assertNotIn("Das Limit hielten", h)
         self.assertIn("erst ab 9 km/h", h)
         self.assertIn('<strong data-wert="quote">–</strong>', h)
@@ -83,7 +83,29 @@ class Kopf(unittest.TestCase):
     def test_ohne_fahrzeuge(self):
         m = eintrag()
         m["row"] = {"tempolimit_kmh": 30, "anzahl_fahrzeuge": 0}
-        self.assertIn("keine auswertbaren Fahrzeugdaten", st.ansicht(st.messung(m), True))
+        self.assertIn("keine auswertbaren Fahrzeugdaten", st.ansicht(st.messung(m)))
+
+
+class Nachbarn(unittest.TestCase):
+    @staticmethod
+    def start():
+        def m(seite, name, laenge, limit=30, **mehr):
+            return dict({"id": "e-" + seite, "seite": seite, "name": name, "limit": limit, "von": "2025-01-01T00:00:00", "bis": "2025-02-01T00:00:00", "breite": 51.18, "laenge": laenge,
+                         "einhaltung_unbekannt": False, "zeiten": {"alle": {"v85": 35, "einhaltung": 70.0}}}, **mehr)
+        ms = [m("a", "A-Weg", 6.70), m("b", "B & Co", 6.71), m("c", "C-Weg", 6.72, None), m("a-2", "A-Weg (2. Lage)", 6.90), m("d", "D-Weg", None, breite=None),
+              m("unsicher", "U-Weg", 6.701)]
+        return {"messungen": ms, "karte": {x["seite"]: x["id"] for x in ms if x["seite"] != "unsicher"}}
+
+    def test_dieselbe_strasse_zuerst_dann_nach_entfernung(self):
+        self.assertEqual([x["seite"] for x in st.nachbarn("a", self.start())], ["a-2", "b", "c"])  # ohne Lage und was nicht mitzählt, fehlt
+        self.assertEqual([x["seite"] for x in st.nachbarn("unsicher", self.start(), 2)], ["a", "b"])
+        self.assertEqual(st.nachbarn("d", self.start()), [])
+
+    def test_html(self):
+        h = st.nachbarn_html("a", self.start())
+        self.assertIn('<a href="b.html"><strong>B &amp; Co</strong>', h)
+        self.assertNotIn("None", h)
+        self.assertEqual([st.nachbarn_html(*x) for x in (("d", self.start()), ("a", None), ("a", {"messungen": []}))], [""] * 3)
 
 
 class Abschnitte(unittest.TestCase):

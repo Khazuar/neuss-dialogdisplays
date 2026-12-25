@@ -1393,7 +1393,7 @@ def lage_karte(st, verz, halb=450):
     if richtung is not None:
         zeichen.append("Pfeil: Fahrtrichtung des erfassten Verkehrs")
     if haeuser:
-        zeichen.append("kleine Punkte: Häuser, an der Straße der Messstelle dunkler und beim Vergrößern mit Hausnummer")
+        zeichen.append("kleine Punkte: Häuser, an der Straße der Messstelle kräftiger und beim Vergrößern mit Hausnummer")
     return bild + (f'<p class="muted">{e("; ".join(zeichen)[:1].upper() + "; ".join(zeichen)[1:])}.</p>' if zeichen else "")
 
 
@@ -2730,7 +2730,7 @@ def taktung_richtung(ab_liste, r, limit_text, mit_ampel=True):
             z.append(f'<figure class="histfig"><div class="check" hidden><label><input type="checkbox" data-wurzel checked> '
                      f'Helligkeit nach der Wurzel (kleine Werte sichtbarer; aus: proportional)</label></div>{phasenbild_svg(t, r, mit_fenster=mit_ampel)}'
                      f'<figcaption class="muted">Jedes Feld zählt, wie viele Fahrzeuge in 100 Umläufen der '
-                     f'Programmzeit in diesen 5 Sekunden des Umlaufs mit diesem Tempo am Display vorbeifahren; je dunkler, desto mehr '
+                     f'Programmzeit in diesen 5 Sekunden des Umlaufs mit diesem Tempo am Display vorbeifahren; je kräftiger das Blau, desto mehr '
                      f'(die genaue Zahl steht beim Zeigen auf ein Feld). Der Umlauf wiederholt sich: Nach {ganz(U)} s beginnt er wieder '
                      f'bei 0. {txt} Wann die Ampel schaltet, ist nicht bekannt; die Uhr des Geräts geht nur auf etwa 10 bis 30 s genau.</figcaption></figure>')
     return "".join(z)
@@ -2852,7 +2852,7 @@ def teilseite(name, slug, art, titel, m, inhalt):
                            + ('<script src="../../karte.js" defer></script>\n' if "data-lagekarte" in inhalt else "") + '<script src="../../seite.js" defer></script>'))
 
 
-def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, index=None, brueche=None, teile=None):
+def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, index=None, brueche=None, teile=None, start=None):
     """Seite eines Standorts mit allen Auslesungen und Auswertungen. messungen: die Auslesungen, [dict(id, rel, row, meta_messung,
     uhr_abschnitte, zellen, metadaten)], dazu optional "einsatz_eintrag" (eigene Auswertung, die nicht mit der Auslesung zusammenfaellt;
     einsaetze.py), "einsatz_info" und "stadt_eintraege" (staedtische Auswertungen, deren erste Auslesung diese ist).
@@ -2861,7 +2861,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     steht in eigenen Dateien: teile (dict) nimmt sie auf, {Dateiname in standorte/teile/: HTML}.
 
     slug: Name der Seite (standortgruppen); ihm sind die MS-Gruppen in verhaltensgruppen.json zugeordnet. index: {ID: Name, Datei, Seite} fuer
-    Verweise auf andere Seiten; brueche: Zuordnung der Brueche (einsaetze.json)."""
+    Verweise auf andere Seiten; brueche: Zuordnung der Brueche (einsaetze.json); start: start.json, fuer die Messungen in der Naehe."""
     teile = {} if teile is None else teile
     eigene, stadt, auslesungen, stadt_von = [], [], [], {}  # Auslesungen, die die Verwaltung selbst "defekt" nennt, nur als eigene Auswertung
     for m in messungen:
@@ -2884,13 +2884,13 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     kopf = haupt[vorn] if haupt else None
     kurz = re.sub("<[^>]+>", "", strassenseite.satz(kopf)) if kopf and (kopf["zeiten"].get("alle") or {}).get("v85") is not None else ""
     z = [rahmen.anfang(
-        name, f"standorte/{slug}.html", tiefe="../", aktiv="karte.html", klasse="detail strasse",
+        f"{name} in Neuss: Tempomessung", f"standorte/{slug}.html", tiefe="../", aktiv="karte.html", klasse="detail strasse",
         beschreibung=f"Geschwindigkeitsmessungen in Neuss, {name}. {kurz}".strip(),
         mehr_head='<link rel="help" type="text/plain" href="../llms.txt" title="Hinweise für Sprachmodelle: Daten je eigener Auswertung unter /daten/, '
-                  'nicht je Auslesung">\n<script src="../labor.js"></script>'),
+                  'nicht je Auslesung">\n<script src="../labor.js"></script>\n' + rahmen.krumen(("Karte und Liste", "karte.html"), (name, f"standorte/{slug}.html"))),
         f'<p class="pfad"><a href="../karte.html">Karte und Liste</a></p>\n<h1>{e(name)}</h1>\n']
     for i in sorted(range(len(haupt)), key=lambda j: j != vorn):  # die Vorauswahl zuerst: ohne JavaScript stehen alle untereinander
-        z.append(strassenseite.ansicht(haupt[i], len(haupt) == 1))
+        z.append(strassenseite.ansicht(haupt[i], len(haupt)))
     z.append(strassenseite.liste(haupt, vorn))
     z.append('<section class="genauer"><h2>Genauer hinsehen</h2>')
     for m in messungen:
@@ -2925,6 +2925,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
             z.append(f'<details class="tiefer{" labor" if art in LABOR_ABSCHNITTE else ""}" id="r-{art}" data-reiter="{art}"><summary>{e(titel)}</summary>'
                      f'<ul class="links teil-verweise">{"".join(verweise)}</ul><div class="teil-inhalt"></div></details>')
     z.append("</section>")
+    z.append(strassenseite.nachbarn_html(slug, start))
     mit_filter = any("data-filter" in t for t in teile.values())
     z.append(rahmen.ende("../", (("Herkunft der Metadaten", f"{REPO}/blob/main/docs/metadaten.md"),),
                          ('<script src="../filter.js" defer></script>\n' if mit_filter else "") + '<script src="../karte.js" defer></script>\n<script src="../seite.js" defer></script>'))
@@ -3052,6 +3053,10 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
     geschrieben = set()  # Dateien in standorte/teile/; was ein früherer Lauf dort ließ, wird am Ende gelöscht
     seiten, uebersicht, neue = {}, {}, set()
     gruppen_ = standortgruppen(auswertung, metadaten)
+    start = None  # Zahlen ueber alle Messstellen (stadtzahlen.py laeuft vorher), fuer die Messungen in der Naehe
+    if os.path.exists(os.path.join(ziel, "start.json")):
+        with open(os.path.join(ziel, "start.json"), encoding="utf-8") as fh:
+            start = json.load(fh)
     slug_von, index = {}, {}
     for slug, name, rels in gruppen_:
         neue.add(slug)
@@ -3102,7 +3107,7 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
                     m["zellen"] = mit_ampelscheiben(m["zellen"], ein_zellen.get(x["id"]) or {})
         teile = {}
         with open(os.path.join(ziel, "standorte", slug + ".html"), "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(standortseite(name, messungen, verz, gleich, vg, slug, index, brueche, teile))
+            fh.write(standortseite(name, messungen, verz, gleich, vg, slug, index, brueche, teile, start))
         for datei, inhalt in teile.items():
             geschrieben.add(datei)
             with open(os.path.join(ziel, "standorte", "teile", datei), "w", encoding="utf-8", newline="\n") as fh:

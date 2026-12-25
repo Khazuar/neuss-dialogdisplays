@@ -411,7 +411,7 @@ main.strasse h2 { font-size: 1.9rem; margin: 48px 0 12px; }
 .lagekarte.gross .ort.ohne { --ort: var(--link); }
 .lagekarte.gross { max-width: 900px; margin: 14px 0 8px; } .lagekarte.gross .stadtkarte { height: clamp(320px, 60vh, 560px); }
 .lagekarte .zoom { right: 8px; top: 8px; }
-.massstab { position: absolute; left: 10px; bottom: 8px; font-size: 0.75rem; line-height: 1.3; text-align: center; color: var(--fg); border: solid var(--fg); border-width: 0 2px 2px; pointer-events: none; }
+.massstab { position: absolute; left: 10px; bottom: 8px; font-size: 0.75rem; line-height: 1.3; text-align: center; color: var(--fg); border: solid var(--fg); border-width: 0 2px 2px; background: var(--karte-saum); pointer-events: none; }
 .massstab:empty { display: none; }
 .wertekarte, .tafelbild { background: var(--flaeche); border: 1px solid var(--line); border-radius: 10px; }
 .wertekarte { margin-top: 28px; }
@@ -436,7 +436,8 @@ svg.bild .blass { opacity: 0.25; }
 .messreihe strong { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .messreihe a:hover { background: var(--head); }
 .messreihe a[aria-current] { background: var(--flaeche); box-shadow: inset 4px 0 var(--fg); } .messreihe a[aria-current] strong { color: var(--fg); text-decoration: none; }
-@media (max-width: 800px) { .messreihe a { grid-template-columns: repeat(2, minmax(0, 1fr)); } .messreihe strong { grid-column: 1 / -1; } .messreihe span:empty { display: none; } }
+@media (max-width: 800px) { .messreihe a { grid-template-columns: repeat(2, minmax(0, 1fr)); } .messreihe strong { grid-column: 1 / -1; } .messreihe a > span:empty { display: none; } }
+.nachbarn { margin-top: 48px; }
 .genauer .messwahl { margin-bottom: 16px; }
 details.tiefer { border-top: 1px solid var(--line); }
 details.tiefer:last-of-type { border-bottom: 1px solid var(--line); }

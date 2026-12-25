@@ -6,20 +6,24 @@ Aufruf (nach dem Kopieren von site/* nach _site):
 
 Schreibt:
   robots.txt    alles erlaubt, mit Verweis auf die Sitemap
-  sitemap.xml   Startseite, Karte, Befunde, Datenseite, Standortseiten, Verhaltensgruppen, Datenwoerterbuch, llms.txt, CSV-Dateien
+  sitemap.xml   Startseite, Karte, Befunde, Datenseite, Standortseiten (ohne Weiterleitungen), Verhaltensgruppen, Datenwoerterbuch, llms.txt, CSV-Dateien
+  404.html      Seite fuer Adressen, die es nicht gibt (GitHub Pages liefert sie dann aus)
 Ersetzt in tabelle.html die Marke <!--STATISCH--> durch eine feste Tabelle (eine Zeile je Auslesung, DSD-Datei) aus summary.csv. Die interaktive
 Tabelle blendet sie aus, sobald sie geladen ist; ohne JavaScript bleibt sie sichtbar.
 """
 import argparse
 import csv
-import datetime
 import html
 import json
 import os
 import re
 import sys
+import urllib.parse
 
-BASIS = "https://khazuar.github.io/neuss-dialogdisplays/"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
+import rahmen  # noqa: E402
+from rahmen import BASIS  # noqa: E402
+
 MARKE = "<!--STATISCH-->"
 DATEIEN = ("DATEN.md", "llms.txt", "daten/auslesungen.csv", "daten/auswertungen-eigen.csv", "daten/auswertungen-stadt.csv", "daten/kennzahlen.csv", "daten/abschnitte.csv", "daten/tage.csv",
            "daten/luecken.csv", "summary.csv", "start.json")
@@ -82,17 +86,31 @@ def statische_tabelle(ziel):
             "".join(z[2] for z in zeilen) + '</tbody></table></div></section>')
 
 
+def weiterleitung(pfad):
+    """True fuer die alten Adressen je Ordner (seiten_bauen.weiterleitung): Suchmaschinen sollen nur die neuen aufnehmen."""
+    with open(pfad, encoding="utf-8") as f:
+        return 'http-equiv="refresh"' in f.read(1000)
+
+
+def nicht_gefunden():
+    """404.html; steht unter jeder Adresse, darum mit Verweisen ab der Wurzel des Servers."""
+    tiefe = urllib.parse.urlsplit(BASIS).path
+    return (rahmen.anfang("Seite nicht gefunden", "404.html", tiefe=tiefe, noindex=True)
+            + f'<h1>Diese Seite gibt es nicht</h1>\n<p>Vielleicht hat sich die Adresse geändert. Alle Straßen mit Messungen stehen auf der <a href="{tiefe}karte.html">Karte</a>, '
+              f'einen Überblick gibt die <a href="{tiefe}">Startseite</a>.</p>\n' + rahmen.ende(tiefe))
+
+
 def sitemap(ziel):
-    heute = datetime.date.today().isoformat()
+    """Ohne <lastmod>: Wann sich der Inhalt einer Seite zuletzt geaendert hat, weiss der Build nicht, und ein falsches Datum ist schlechter als keins."""
     urls = [""]
     for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html", "daten.html", "tabelle.html", "verhaltensgruppen.html"):
         if os.path.exists(os.path.join(ziel, name)):
             urls.append(name)
     sdir = os.path.join(ziel, "standorte")
     if os.path.isdir(sdir):
-        urls += ["standorte/" + n for n in sorted(os.listdir(sdir)) if n.endswith(".html")]
+        urls += ["standorte/" + n for n in sorted(os.listdir(sdir)) if n.endswith(".html") and not weiterleitung(os.path.join(sdir, n))]
     urls += [d for d in DATEIEN if os.path.exists(os.path.join(ziel, d))]
-    eintraege = "".join(f"<url><loc>{e(BASIS + u)}</loc><lastmod>{heute}</lastmod></url>\n" for u in urls)
+    eintraege = "".join(f"<url><loc>{e(BASIS + u)}</loc></url>\n" for u in urls)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + eintraege + "</urlset>\n")
 
 
@@ -114,6 +132,8 @@ def main():
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASIS}sitemap.xml\n")
     with open(os.path.join(a.ziel, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:
         f.write(sitemap(a.ziel))
+    with open(os.path.join(a.ziel, "404.html"), "w", encoding="utf-8", newline="\n") as f:
+        f.write(nicht_gefunden())
 
 
 if __name__ == "__main__":
