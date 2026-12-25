@@ -99,9 +99,14 @@ def stufe_von(m, z="alle"):
     return stufe(k["v85"], m["limit"]) if k and not m["ausschluss"] else None
 
 
+def richtung_text(r):
+    """Fahrtrichtung wie in den Dateien der Stadt, nur das Kürzel GV ausgeschrieben."""
+    return "Grevenbroich" if r == "GV" else r
+
+
 def titel(m):
     """Name der Messstelle, mit Fahrtrichtung, wo die Verwaltung eine nennt."""
-    return m["name"] + (f' (Richtung {m["richtung"]})' if m["richtung"] else "")
+    return m["name"] + (f' (Richtung {richtung_text(m["richtung"])})' if m["richtung"] else "")
 
 
 def punkte(start, tiefe=""):
@@ -128,7 +133,7 @@ def daten_js(start):
     ms = []
     for m in start["messungen"]:
         x, y = karten.punkt(m["breite"], m["laenge"]) if m["breite"] else (None, None)
-        ms.append({"i": m["id"], "s": m["seite"], "n": m["name"], "r": m["richtung"], "l": m["limit"], "v": tag_de(m["von"]), "b": tag_de(m["bis"]), "d": m["bis"][:10],
+        ms.append({"i": m["id"], "s": m["seite"], "n": m["name"], "r": richtung_text(m["richtung"]), "l": m["limit"], "v": tag_de(m["von"]), "b": tag_de(m["bis"]), "d": m["bis"][:10],
                    "x": x, "y": y, "u": m["unsicherheit_m"], "g": m["ausschluss"], "a": m["zeiten"]["alle"]["fahrzeuge"] if "alle" in m["zeiten"] else 0,
                    "q": int(m.get("einhaltung_unbekannt") or 0),
                    "z": {z: [k["v85"], k["einhaltung"], round(k["je_stunde"], 1) if k["je_stunde"] is not None else None] for z, k in m["zeiten"].items()}})
@@ -482,7 +487,7 @@ def rechenweg(text, dateien, tiefe="../"):
 
 def _auswahlsatz(start):
     r = start["regel"]
-    return (f'<p>Es zählen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen: mindestens {r["min_tage"]} Tage lang, Ort und Zeitraum gesichert, plausible Geschwindigkeiten '
+    return (f'<p>Es zählen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen: mindestens {r["min_tage"]} Tage lang und {r["min_stunden"]} Stunden aufgezeichnet, Ort und Zeitraum gesichert, plausible Geschwindigkeiten '
             f'(<a href="{DOKU}stadtzahlen.md">Regeln</a>). Die Displays hängen dort, wo Verwaltung und Bezirksausschüsse sie haben wollten; die Zahlen gelten für diese Straßen, '
             "nicht für ganz Neuss.</p>")
 

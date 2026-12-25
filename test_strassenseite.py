@@ -1,0 +1,129 @@
+# SPDX-License-Identifier: MIT
+"""Tests für strassenseite.py (oberer Teil der Straßenseiten), die Abschnittsdateien aus seiten_bauen.py und die Adressen in site/seite.js.
+Ablauf: python3 -m unittest test_strassenseite"""
+import copy
+import json
+import os
+import re
+import shutil
+import subprocess
+import unittest
+
+import seiten_bauen as s
+import strassenseite as st
+from test_seiten import zeile
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+NODE = shutil.which("node")
+
+
+def hist(ab, *anzahl):
+    return {"ab_kmh": ab, "anzahl": list(anzahl)}
+
+
+def eintrag(mid="a-1", limit=30, v85=36, quote=70.0, ab=5, status="identisch", von="2024-01-01T00:00:00", bis="2024-02-01T00:00:00", stunden=700.0, **mehr):
+    h = hist(ab, *([10] * 40))
+    block = {"anzahl_fahrzeuge": 400, "geschwindigkeit_kmh": {"mittel": 25, "v85": v85, "v95": v85 + 4, "v99": v85 + 8},
+             "einhaltung": {"einhaltungsquote_prozent": quote}, "raten": {"fahrzeuge_je_stunde": 400 / stunden, "ueber_limit_plus_toleranz_je_stunde": 1.25},
+             "histogramm": h}
+    nacht = copy.deepcopy(dict(block, anzahl_fahrzeuge=50, geschwindigkeit_kmh=dict(block["geschwindigkeit_kmh"], v85=v85 + 5)))
+    row = dict(copy.deepcopy(block), tempolimit_kmh=limit, bereinigt=copy.deepcopy(block), teilzeitraeume={"nacht": nacht}, standort="X", datei="x.dsd")
+    return dict({"id": mid, "rel": "X", "row": row, "meta_messung": None, "metadaten": {}, "zellen": None,
+                 "einsatz_daten": {"id": "e" + mid[1:], "von_zeit": von, "bis_zeit": bis, "fahrtrichtung": "GV", "status": status}}, **mehr)
+
+
+class Kopf(unittest.TestCase):
+    def test_satz_und_zeitraum(self):
+        x = st.messung(eintrag())
+        self.assertEqual(re.sub("<[^>]+>", "", st.satz(x)), "85 von 100 Fahrzeugen fuhren höchstens 36 km/h. Erlaubt sind 30. Das Limit hielten 70 von 100 ein.")
+        self.assertEqual(x["richtung"], "Grevenbroich")  # Kürzel der Dateien ausgeschrieben
+        self.assertEqual(st.zeitraum_lang("2026-08-12", "2026-11-19"), "12. August bis 19. November 2026")
+        self.assertEqual(st.zeitraum_lang("2025-12-02", "2026-03-01"), "2. Dezember 2025 bis 1. März 2026")
+        self.assertEqual(st.zeitraum_monate("2026-08-12", "2026-08-19"), "August 2026")
+        self.assertEqual([st.abstand_text(v, 30) for v in (28, 30, 33)], ["V85, 2 km/h unter dem Limit", "V85, genau am Limit", "V85, 3 km/h über dem Limit"])
+
+    def test_einhaltung_unbekannt(self):
+        x = st.messung(eintrag(limit=10, ab=9))
+        self.assertTrue(x["einhaltung_unbekannt"])
+        h = st.ansicht(x, True)
+        self.assertNotIn("Das Limit hielten", h)
+        self.assertIn("erst ab 9 km/h", h)
+        self.assertIn('<strong data-wert="quote">–</strong>', h)
+
+    def test_bedenken(self):
+        self.assertEqual(st.messung(eintrag())["bedenken"], [])
+        self.assertIn("unsicher", st.messung(eintrag(status="unsicher"))["bedenken"][0])
+        self.assertIn("Nur 3 Tage", st.messung(eintrag(bis="2024-01-04T00:00:00"))["bedenken"][0])
+        self.assertIn("nicht plausibel", st.messung(eintrag(v85=90))["bedenken"][0])
+        self.assertIn("nur etwa 50 Stunden", st.messung(eintrag(stunden=50.0))["bedenken"][0])
+
+    def test_vorauswahl_ist_die_juengste_ohne_bedenken(self):
+        xs = [st.messung(eintrag("a-1")), st.messung(eintrag("a-2", von="2024-03-01T00:00:00", bis="2024-04-01T00:00:00")),
+              st.messung(eintrag("a-3", von="2024-05-01T00:00:00", bis="2024-06-01T00:00:00", status="unsicher"))]
+        self.assertEqual(st.vorauswahl(xs), 1)
+        h = st.liste(xs, 1)
+        self.assertLess(h.index("#a-3"), h.index("#a-1"))  # neueste zuerst
+        self.assertEqual(re.search(r'data-messung-link="([^"]+)" aria-current', h).group(1), "a-2")
+        self.assertEqual(st.liste(xs[:1], 0), "")
+
+    def test_daten_je_tageszeit(self):
+        d = st.daten_js(st.messung(eintrag()))
+        self.assertEqual(sorted(d["zeiten"]), ["alle", "nacht"])  # nur Zeiten mit Fahrzeugen
+        self.assertEqual((d["zeiten"]["nacht"]["v85"], d["zeiten"]["nacht"]["stufe"]), (41, "dunkelrot"))
+        self.assertEqual(len(d["zeiten"]["alle"]["h"]), len(d["zeiten"]["nacht"]["h"]))
+        self.assertAlmostEqual(sum(d["zeiten"]["alle"]["h"]), 1000, delta=1)
+
+    def test_tagesverlauf_je_aufgezeichneter_stunde(self):
+        z = {"tage": {"0|7": 2.0, "1|7": 2.0, "0|8": 0.5}, "z": {"0|7": [20, 8, 40, 4], "1|7": [30, 8], "0|8": [20, 3]}}
+        v = st.tagesverlauf(z, 30)
+        self.assertEqual(v[7], (5.0, 4.0))
+        self.assertIsNone(v[8])  # weniger als eine Stunde aufgezeichnet
+        self.assertEqual(st.tagesverlauf(dict(z, trocken={"tage": {"0|7": 1.0}, "z": {"0|7": [20, 3]}}), 30)[7], (3.0, 3.0))
+
+    def test_ohne_fahrzeuge(self):
+        m = eintrag()
+        m["row"] = {"tempolimit_kmh": 30, "anzahl_fahrzeuge": 0}
+        self.assertIn("keine auswertbaren Fahrzeugdaten", st.ansicht(st.messung(m), True))
+
+
+class Abschnitte(unittest.TestCase):
+    def test_jeder_verweis_hat_seine_datei(self):
+        teile = {}
+        rel = "07_2024_ Einsteinstraße"
+        m = s.messung_eintrag(rel, zeile(), {"standorte": {rel: {"messungen": []}}}, {}, {})
+        h = s.standortseite("Einsteinstraße", [m], teile=teile)
+        self.assertEqual(sorted(re.findall(r'href="teile/([^"]+)"', h)), sorted(teile))
+        for datei, t in teile.items():
+            self.assertIn('name="robots" content="noindex"', t)
+            self.assertEqual(t.count('<div id="teil"'), 1)
+            for ziel in re.findall(r' (?:href|src)="([^"]+)"', t):  # alles liegt zwei Ebenen höher oder ist die Straßenseite
+                self.assertRegex(ziel, r"^(https?://|\.\./|#)", (datei, ziel))
+
+    def test_verweise_im_abschnitt(self):
+        self.assertEqual(s._tiefer('<a href="#e-1/daten"><a href="x.html#y"><img src="../k.svg"><a href="https://a.de/">', "strasse"),
+                         '<a href="../strasse.html#e-1/daten"><a href="../x.html#y"><img src="../../k.svg"><a href="https://a.de/">')
+        self.assertEqual(s._tiefer('<tr id="MS-1"><a href="#MS-1">', "strasse"), '<tr id="MS-1"><a href="#MS-1">')
+
+    def test_eigene_auswertung_gleich_auslesung_hat_beide_ids(self):
+        rel = "07_2024_ Einsteinstraße"
+        m = s.messung_eintrag(rel, zeile(), {"standorte": {rel: {"messungen": []}}}, {}, {})
+        m["einsatz_daten"] = {"id": "e-07-2024-einsteinstrasse-15", "von": "2024-07-24", "bis": "2024-12-04", "von_zeit": "2024-07-24T09:48:27",
+                              "bis_zeit": "2024-12-04T10:38:55", "status": "identisch", "limit": 30, "abschnitte": []}
+        self.assertIn('<option value="a-07-2024-einsteinstrasse-15" data-auch="e-07-2024-einsteinstrasse-15" selected>', s.standortseite("Einsteinstraße", [m]))
+
+
+@unittest.skipUnless(NODE, "node fehlt")
+class Adressen(unittest.TestCase):
+    def test_alte_und_neue_adressen(self):
+        js = """const a=require('./site/seite.js'); const ids={'e-1':'a-1','a-1':'a-1','s-1':'s-1'}, arten=['analyse','daten','gefaehrdung','verwaltung','einschwingen'];
+        console.log(JSON.stringify(process.argv.slice(1).map(h=>a.zerlege(h,x=>ids[x]||null,arten))));"""
+        faelle = [("#e-1", ("a-1", None, None, "kommend")), ("#a-1/analyse/gehend", ("a-1", "analyse", None, "gehend")), ("#m-1/messung", ("a-1", "daten", None, "kommend")),
+                  ("#s-1/vergleich", ("s-1", "verwaltung", None, "kommend")), ("#a-1/laerm", ("a-1", "gefaehrdung", "laerm", "kommend")),
+                  ("#a-1/allgemein", ("a-1", "daten", None, "kommend")), ("", (None, None, None, "kommend")), ("#%E0%A4%A", (None, None, None, "kommend"))]
+        aus = json.loads(subprocess.run([NODE, "-e", js] + [f for f, _ in faelle], cwd=HIER, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8"))
+        for (adresse, soll), ist in zip(faelle, aus):
+            self.assertEqual((ist["eintrag"], ist["abschnitt"], ist["anker"], ist["seite"]), soll, adresse)
+
+
+if __name__ == "__main__":
+    unittest.main()

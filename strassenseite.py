@@ -1,0 +1,335 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fabian Grewing
+"""Oberer Teil einer Straßenseite (seiten_bauen.py): Satz, Lage, drei Werte, zwei Diagramme und die Liste der Messungen.
+
+Je Messung (eigene Auswertung) ein Block; ohne JavaScript stehen alle untereinander, mit JavaScript zeigt site/seite.js den gewählten und
+wechselt die Tageszeit. Alle Zahlen kommen aus den Kennzahlen der Auswertung (einsaetze.py, dsd2csv.py), nur der Tagesverlauf aus den Zellen
+(<datei>.zellen.json): dort stehen auch die aufgezeichneten Stunden je Tagesstunde.
+"""
+import collections
+import math
+
+import karten
+from stadtzahlen import GRENZE_ABSTAND, MIN_STUNDEN, MIN_TAGE, V95_ABSTAND, aufgezeichnet, tage
+from startseite_bauen import MONATE, e, ganz, json_script, prozent, richtung_text
+from stufen import stufe
+
+ZEITEN = (("alle", "Ganzer Tag", "Alle Tage, rund um die Uhr", range(24)), ("nacht", "Nachts", "22 bis 6 Uhr", (22, 23, 0, 1, 2, 3, 4, 5)),
+          ("schulweg", "Schulweg", "Montag bis Freitag, 7 bis 8 Uhr", (7,)), ("abend", "Abends", "19 bis 22 Uhr", (19, 20, 21)))
+TOLERANZ = 3  # km/h Messtoleranz unter 100 km/h, wie in dsd2csv.py
+LANGSAM_AB = 15  # zeichnet das Gerät unter diesem Wert auf, erklärt die Seite die langsamen Messwerte
+MIN_FAHRZEUGE = 30  # weniger Fahrzeuge geben kein Bild
+B, H, UNTEN, OBEN = 480, 236, 210, 34  # Diagramm: Breite, Höhe, Grundlinie, oberster Balken
+
+
+def monat_lang(s):
+    return f"{MONATE[int(s[5:7]) - 1]} {s[:4]}"
+
+
+def tag_lang(s, mit_jahr=True):
+    return f"{int(s[8:10])}. {MONATE[int(s[5:7]) - 1]}" + (f" {s[:4]}" if mit_jahr else "")
+
+
+def zeitraum_lang(von, bis):
+    """12. August bis 19. November 2026; das Jahr steht zweimal da, wenn es wechselt."""
+    return f"{tag_lang(von, von[:4] != bis[:4])} bis {tag_lang(bis)}"
+
+
+def zeitraum_monate(von, bis):
+    if von[:7] == bis[:7]:
+        return monat_lang(von)
+    return (f"{MONATE[int(von[5:7]) - 1]} bis " if von[:4] == bis[:4] else f"{monat_lang(von)} bis ") + monat_lang(bis)
+
+
+def kennwerte(d):
+    """Kennzahlen eines Zeitraums aus einem Block von dsd2csv.py; None ohne Fahrzeuge."""
+    if not d or not d.get("anzahl_fahrzeuge"):
+        return None
+    g, h, r = d.get("geschwindigkeit_kmh") or {}, d.get("einhaltung") or {}, d.get("raten") or {}
+    return {"n": d["anzahl_fahrzeuge"], "v85": g.get("v85"), "v95": g.get("v95"), "quote": h.get("einhaltungsquote_prozent"),
+            "zu_schnell": r.get("ueber_limit_plus_toleranz_je_stunde"), "je_stunde": r.get("fahrzeuge_je_stunde"), "histogramm": d.get("histogramm")}
+
+
+def tagesverlauf(zellen, limit):
+    """[(Fahrzeuge je Stunde, davon bis zum Limit)] je Tagesstunde aus den Zellen, ohne Regen, wo es das gibt; None ohne Daten."""
+    d = (zellen or {}).get("trocken") or zellen
+    if not d or not d.get("z"):
+        return None
+    summe, stunden = [[0, 0] for _ in range(24)], [0.0] * 24
+    for k, dauer in d["tage"].items():
+        stunden[int(k.split("|")[1])] += dauer
+    for k, z in d["z"].items():
+        paar = summe[int(k.split("|")[1])]
+        for v, n in zip(z[::2], z[1::2]):
+            paar[0] += n
+            if limit and v <= limit:
+                paar[1] += n
+    if not sum(p[0] for p in summe):
+        return None
+    return [(p[0] / t, p[1] / t) if t >= 1 else None for p, t in zip(summe, stunden)]
+
+
+def messung(m):
+    """Was der Kopf der Seite von einem Eintrag (seiten_bauen.py) braucht."""
+    row = m["row"]
+    ein = m.get("einsatz") or m.get("einsatz_daten") or {}
+    ganze = row.get("bereinigt") if (row.get("bereinigt") or {}).get("anzahl_fahrzeuge") else row
+    zeiten = {"alle": kennwerte(dict(row, **ganze) if ganze is not row else row)}
+    for z in ("nacht", "schulweg", "abend"):
+        zeiten[z] = kennwerte((row.get("teilzeitraeume") or {}).get(z))
+    bz = (row.get("bereinigt") or {}).get("messzeitraum") or row.get("messzeitraum") or {}
+    von, bis = ((ein.get(a) or bz.get(b) or "")[:19].replace(" ", "T") for a, b in (("von_zeit", "start"), ("bis_zeit", "ende")))
+    st = (((m.get("metadaten") or {}).get("standorte") or {}).get(m["rel"]) or {}).get("standort") or {}
+    out = {"id": m["id"], "eigen_id": ein.get("id"), "limit": row.get("tempolimit_kmh"), "zeiten": {k: v for k, v in zeiten.items() if v}, "von": von, "bis": bis,
+           "tage": tage(von, bis) if von and bis else None, "richtung": richtung_text(ein.get("fahrtrichtung")) or None, "status": ein.get("status"),
+           "verdeckt": bool(((m.get("meta_messung") or {}).get("geraet") or {}).get("verdeckte_messung")), "breite": st.get("breite"),
+           "laenge": st.get("laenge"), "unsicherheit_m": st.get("unsicherheit_m"), "verlauf": tagesverlauf(m.get("zellen"), row.get("tempolimit_kmh")),
+           "eigene": bool(ein)}
+    alle = out["zeiten"].get("alle") or {}
+    h = alle.get("histogramm")
+    out["erfasst_ab"] = next((h["ab_kmh"] + i for i, n in enumerate(h["anzahl"]) if n), None) if h else None
+    out["einhaltung_unbekannt"] = bool(out["limit"] and out["erfasst_ab"] is not None and out["erfasst_ab"] >= out["limit"] - GRENZE_ABSTAND)
+    out["bedenken"] = bedenken(out)
+    return out
+
+
+def bedenken(x):
+    """Gründe, die Zahlen einer Messung vorsichtig zu lesen: dieselben Regeln wie in stadtzahlen.ausschluss."""
+    alle, z = x["zeiten"].get("alle") or {}, []
+    if x["status"] == "unsicher":
+        z.append("Ort oder Zeitraum dieser Messung sind unsicher: Das Gerät wurde umgehängt, und der Wechsel lässt sich in den Daten nicht sicher bestimmen.")
+    if alle.get("v95") and x["limit"] and alle["v95"] - x["limit"] >= V95_ABSTAND:
+        z.append("Die Geschwindigkeiten sind nicht plausibel, vermutlich hat das Gerät falsch gemessen.")
+    if x["tage"] is not None and x["tage"] < MIN_TAGE:
+        z.append(f'Nur {x["tage"]} {"Tag" if x["tage"] == 1 else "Tage"} gemessen: Einzelne Tage bestimmen das Ergebnis.' if x["tage"] else "Weniger als einen Tag gemessen.")
+    stunden = aufgezeichnet(alle.get("n") or 0, alle.get("je_stunde"))
+    if stunden is not None and stunden < MIN_STUNDEN and (x["tage"] or 0) >= MIN_TAGE:
+        z.append(f'Das Gerät hat in {x["tage"]} Tagen nur etwa {int(round(stunden))} Stunden vollständig aufgezeichnet. Die Zahlen sind deshalb nicht belastbar.')
+    return z
+
+
+def vorauswahl(liste):
+    """Index der Messung, mit der die Seite beginnt: die jüngste ohne Bedenken (wie auf der Karte), sonst die jüngste mit Fahrzeugen."""
+    return max(range(len(liste)), key=lambda i: (bool(liste[i]["zeiten"].get("alle")), not liste[i]["bedenken"], liste[i]["bis"], liste[i]["id"]))
+
+
+def abstand_text(v85, limit):
+    d = v85 - limit
+    return f"V85, {abs(d)} km/h {'über' if d > 0 else 'unter'} dem Limit" if d else "V85, genau am Limit"
+
+
+def rate(x):
+    return "–" if x is None else ganz(x) if x >= 9.5 else f"{x:.1f}".replace(".", ",")
+
+
+def satz(x):
+    k, limit = x["zeiten"]["alle"], x["limit"]
+    z = f'85 von 100 Fahrzeugen fuhren höchstens <strong>{k["v85"]} km/h</strong>.'
+    if limit:
+        z += f" Erlaubt sind {limit}."
+        if k["quote"] is not None and not x["einhaltung_unbekannt"]:
+            z += f' Das Limit hielten {prozent(k["quote"])} von 100 ein.'
+    return z
+
+
+# ------------------------------------------------------------------ Diagramme
+
+def hist_rahmen(x):
+    """Kleinster und größter Wert der Achse, auf Zehner; wie seiten_bauen.hist_svg ohne die seltenen Ausreißer."""
+    h = x["zeiten"]["alle"]["histogramm"]
+    n, kum, oben = sum(h["anzahl"]), 0, h["ab_kmh"] + len(h["anzahl"]) - 1
+    for i, c in enumerate(h["anzahl"]):
+        kum += c
+        if kum >= 0.999 * n:
+            oben = h["ab_kmh"] + i + 3
+            break
+    oben = max(oben, (x["limit"] or 0) + 15)
+    return 0, int(math.ceil(oben / 10.0)) * 10
+
+
+def hist_werte(h, von, bis):
+    """Anteil je km/h in Promille der Fahrzeuge (ganzzahlig genug für das Bild und die Anzeige)."""
+    n = sum(h["anzahl"])
+    da = {h["ab_kmh"] + i: c for i, c in enumerate(h["anzahl"])}
+    return [round(1000.0 * da.get(v, 0) / n, 1) for v in range(von, bis + 1)]
+
+
+def _x(v, von, bis):
+    return (v - von) * B / float(bis - von + 1)
+
+
+def _hoehen(werte):
+    m = max(werte) or 1
+    return [round((UNTEN - OBEN) * w / m, 1) for w in werte]
+
+
+def hist_bild(x):
+    """Verteilung: je km/h ein Balken, bis zum Limit blau, darüber orange. site/seite.js ändert Höhen und V85 bei anderer Tageszeit."""
+    k, limit = x["zeiten"]["alle"], x["limit"]
+    von, bis = hist_rahmen(x)
+    werte = hist_werte(k["histogramm"], von, bis)
+    w = B / float(bis - von + 1)
+    z = [f'<svg class="hist bild" viewBox="0 0 {B} {H}" role="img" aria-label="Balken je km/h. Häufigster Wert: '
+         f'{von + werte.index(max(werte))} km/h, V85: {k["v85"]} km/h." data-hist data-von="{von}" data-bis="{bis}">']
+    for v, h in zip(range(von, bis + 1), _hoehen(werte)):
+        z.append(f'<rect class="{"hist-ueber" if limit and v > limit else "hist-ok"}" x="{_x(v, von, bis) + 0.4:.1f}" y="{UNTEN - h:.1f}" width="{w - 0.8:.1f}" height="{h}"/>')
+    z.append(f'<line class="hist-grund" x1="0" y1="{UNTEN}" x2="{B}" y2="{UNTEN}"/>')
+    schritt = 10 if bis <= 80 else 20
+    for v in range(von + schritt, bis, schritt):
+        z.append(f'<text class="hist-text" x="{_x(v + 0.5, von, bis):.1f}" y="229" text-anchor="middle">{v}</text>')
+    z.append(f'<text class="hist-text" x="{B}" y="229" text-anchor="end">km/h</text>')
+    links = not limit or k["v85"] <= limit  # Beschriftung der V85 links der Linie, die des Limits rechts; sonst umgekehrt
+    if limit:
+        px = _x(limit + 1, von, bis)
+        z.append(f'<line class="hist-limit" x1="{px:.1f}" y1="12" x2="{px:.1f}" y2="{UNTEN}"/><text class="hist-text marke-limit" x="{px + (6 if links else -6):.1f}" y="22" '
+                 f'text-anchor="{"start" if links else "end"}" data-limit="{limit}">Limit {limit}</text>')
+    px = _x(k["v85"] + 0.5, von, bis)
+    z.append(f'<line class="hist-v85" x1="{px:.1f}" y1="12" x2="{px:.1f}" y2="{UNTEN}"/><text class="hist-text marke-v85" x="{px + (-6 if links else 6):.1f}" y="22" '
+             f'text-anchor="{"end" if links else "start"}">V85 {k["v85"]}</text></svg>')
+    return "".join(z)
+
+
+def _schritt(m):
+    for s in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000):
+        if m / s <= 4:
+            return s
+    return 2000
+
+
+def verlauf_bild(x):
+    """Fahrzeuge je Stunde über den Tag, unten im Limit, darauf die schnelleren; Stunden außerhalb der gewählten Tageszeit blendet seite.js ab."""
+    std, geteilt = x["verlauf"], bool(x["limit"]) and not x["einhaltung_unbekannt"]
+    m = max(p[0] for p in std if p)
+    s = _schritt(m)
+    oben, links = float(UNTEN - 16), 34
+    f, sp = oben / m, (B - links) / 24.0
+    z = [f'<svg class="hist bild" viewBox="0 0 {B} {H}" role="img" aria-label="Fahrzeuge je Stunde im Tagesverlauf, am meisten zwischen '
+         f'{max(range(24), key=lambda h: std[h][0] if std[h] else -1)} und {max(range(24), key=lambda h: std[h][0] if std[h] else -1) + 1} Uhr." data-verlauf>']
+    for i in range(1, int(m // s) + 1):
+        y = UNTEN - i * s * f
+        z.append(f'<line class="hist-gitter" x1="{links}" y1="{y:.1f}" x2="{B}" y2="{y:.1f}"/><text class="hist-text" x="{links - 6}" y="{y + 4:.1f}" text-anchor="end">{i * s}</text>')
+    for h, p in enumerate(std):
+        if not p:
+            continue
+        hg, hu = p[0] * f, (p[1] if geteilt else p[0]) * f
+        px = links + h * sp + 1.5
+        luecke = 1.5 if geteilt and hg - hu > 3 and hu > 0 else 0
+        z.append(f'<g data-std="{h}">' + (f'<rect class="hist-ueber" x="{px:.1f}" y="{UNTEN - hg:.1f}" width="{sp - 3:.1f}" height="{max(0, hg - hu - luecke):.1f}"/>' if geteilt else "")
+                 + f'<rect class="hist-ok" x="{px:.1f}" y="{UNTEN - hu:.1f}" width="{sp - 3:.1f}" height="{hu:.1f}"/></g>')
+    z.append(f'<line class="hist-grund" x1="{links}" y1="{UNTEN}" x2="{B}" y2="{UNTEN}"/>')
+    for h in (0, 6, 12, 18, 23):
+        z.append(f'<text class="hist-text" x="{links + (h + 0.5) * sp:.1f}" y="229" text-anchor="middle">{h}</text>')
+    return "".join(z) + "</svg>"
+
+
+def bilder(x):
+    """Beide Diagramme als Karten nebeneinander; leer bei zu wenigen Fahrzeugen."""
+    k, limit = x["zeiten"].get("alle"), x["limit"]
+    if not k or not k["histogramm"] or sum(k["histogramm"]["anzahl"]) < MIN_FAHRZEUGE:
+        return ""
+    farben = (f'<p class="farblegende"><span><i class="farbe ok"></i>im Limit</span><span><i class="farbe ueber"></i>schneller als {limit}</span></p>' if limit else "")
+    z = ['<div class="bilder"><section class="tafelbild"><h2>So schnell wurde gefahren</h2><p class="ablesen muted" aria-live="polite" data-text="Jeder Balken steht für 1 km/h.">'
+         f"Jeder Balken steht für 1 km/h.</p>{hist_bild(x)}{farben}{langsam(x)}</section>"]
+    if x["verlauf"]:
+        text = "Fahrzeuge je Stunde im Mittel aller Tage."
+        z.append(f'<section class="tafelbild"><h2>Verkehr im Tagesverlauf</h2><p class="ablesen muted" aria-live="polite" data-text="{text}">{text}</p>{verlauf_bild(x)}'
+                 + ('<p class="farblegende muted">Uhrzeit (Beginn der Stunde)</p>' if x["einhaltung_unbekannt"] or not limit else farben) + "</section>")
+    return "".join(z) + "</div>"
+
+
+def langsam(x):
+    if x["erfasst_ab"] is None or x["erfasst_ab"] > LANGSAM_AB or (x["limit"] or 0) < 20:
+        return ""
+    return ('<details class="frage"><summary>Was sind die langsamen Werte?</summary><p>Der Radar unterscheidet nicht, was an ihm vorbeikommt. Ganz unten könnten '
+            'Menschen zu Fuß, Tiere und Störungen durch Regen dabei sein, darüber Fahrräder und Fahrzeuge, die abbiegen, einparken oder bremsen. '
+            'Im einzelnen Messwert steht das nicht, es ist eine Deutung aus Tempo, Tageszeit und Wetter. Wo sich ein gleichmäßiges Rauschen belegen lässt, ist es '
+            'herausgerechnet (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/rauschen.md">Verfahren</a>).</p></details>')
+
+
+# ------------------------------------------------------------------ Block je Messung
+
+def daten_js(x):
+    """Je Tageszeit fertige Texte und das Histogramm für site/seite.js; dazu die Stundenwerte zum Ablesen."""
+    von, bis = hist_rahmen(x) if x["zeiten"]["alle"]["histogramm"] else (0, 0)
+    z = {}
+    for name, _, zeit, stunden in ZEITEN:
+        k = x["zeiten"].get(name)
+        if not k or k["v85"] is None:
+            continue
+        z[name] = {"zeit": zeit, "v85": k["v85"], "n": ganz(k["n"]), "abstand": abstand_text(k["v85"], x["limit"]) if x["limit"] else "V85", "stufe": stufe(k["v85"], x["limit"]),
+                   "quote": "–" if x["einhaltung_unbekannt"] or k["quote"] is None else prozent(k["quote"]) + " %", "rate": rate(k["zu_schnell"]), "std": list(stunden)}
+        if k["histogramm"] and sum(k["histogramm"]["anzahl"]) >= MIN_FAHRZEUGE:
+            z[name]["h"] = hist_werte(k["histogramm"], von, bis)
+    return {"zeiten": z, "geteilt": bool(x["limit"]) and not x["einhaltung_unbekannt"], "limit": x["limit"],
+            "verlauf": [[round(p[0], 1), round(100 * p[1] / p[0]) if p[0] else 0] if p else None for p in x["verlauf"]] if x["verlauf"] else None}
+
+
+def werte(x):
+    k, limit = x["zeiten"]["alle"], x["limit"]
+    quote = "–" if x["einhaltung_unbekannt"] or k["quote"] is None else prozent(k["quote"]) + " %"
+    z = [f'<div class="werte" aria-live="polite"><div><strong><span data-wert="v85">{k["v85"]}</span> km/h</strong><span class="stufentext"><span class="punkt '
+         f'{stufe(k["v85"], limit) or "ohne"}" data-stufe></span><span data-wert="abstand">{abstand_text(k["v85"], limit) if limit else "V85"}</span></span>'
+         '<details class="frage"><summary>Was ist die V85?</summary><p>85 von 100 Fahrzeugen fahren höchstens so schnell, 15 schneller. Mit diesem Wert vergleicht '
+         'man Tempomessungen üblicherweise; auch die Verwaltung nennt ihn.</p></details></div>']
+    if limit:
+        z.append(f'<div><strong data-wert="quote">{quote}</strong><span>halten Tempo {limit} ein</span>' + (
+            f'<p class="muted">Nicht bestimmbar: Das Gerät zeichnete erst ab {x["erfasst_ab"]} km/h auf, langsamere Fahrzeuge fehlen.</p>' if x["einhaltung_unbekannt"] else "") + "</div>")
+        z.append(f'<div><strong data-wert="rate">{rate(k["zu_schnell"])}</strong><span>Fahrzeuge pro Stunde fahren mehr als {limit + TOLERANZ} km/h</span>'
+                 f'<details class="frage"><summary>Warum {limit + TOLERANZ} und nicht {limit}?</summary><p>{TOLERANZ} km/h Messtoleranz sind abgezogen, wie bei einer amtlichen Messung '
+                 "unter 100 km/h. Gezählt sind nur vollständig aufgezeichnete Stunden.</p></details></div>")
+    return "".join(z) + "</div>"
+
+
+def lagekarte(x, tiefe="../"):
+    if not x["breite"]:
+        return ""
+    k = x["zeiten"].get("alle")
+    svg = karten.ausschnitt(x["breite"], x["laenge"], x["unsicherheit_m"], stufe(k["v85"], x["limit"]) if k and x["limit"] and not x["bedenken"] else None, tiefe)
+    return f'<div class="lagekarte">{svg}{karten.QUELLE}</div>' if svg else ""
+
+
+def ansicht(x, allein):
+    """Der Block einer Messung: Satz, Zeitraum, Karte, Werte und Diagramme."""
+    k = x["zeiten"].get("alle")
+    titel = "" if allein else f'<h2 class="ansicht-titel" data-ohne-skript>{e(zeitraum_monate(x["von"], x["bis"]))}</h2>' if x["von"] else ""
+    z = [f'<article class="ansicht" id="{e(x["id"])}" data-ansicht="{e(x["id"])}">{titel}<div class="ansicht-kopf"><div>']
+    if not k or k["v85"] is None:
+        return z[0] + '<p class="vorspann">Diese Messung enthält keine auswertbaren Fahrzeugdaten.</p></div>' + lagekarte(x) + "</div></article>"
+    z.append(f'<p class="vorspann">{satz(x)}</p>')
+    angaben = [zeitraum_lang(x["von"], x["bis"])] if x["von"] else []
+    angaben += [f'{ganz(k["n"])} Fahrzeuge', f'Fahrtrichtung {e(x["richtung"])}' if x["richtung"] else "Fahrtrichtung zum Display"]
+    z.append(f'<p class="muted">{" · ".join(angaben)}</p>')
+    if x["verdeckt"]:
+        z.append('<p class="notice" role="note">Bei dieser Messung war die Anzeige abgeschaltet oder verdeckt: Das Gerät hat gemessen, aber kein Tempo angezeigt.</p>')
+    for b in x["bedenken"]:
+        z.append(f'<p class="notice" role="note">{e(b)}</p>')
+    if not x["eigene"]:
+        z.append('<p class="notice" role="note">Die Zahlen gelten für die ganze Datei, wie die Stadt sie geliefert hat. Ob alle Daten von dieser Straße stammen, ist nicht geklärt.</p>')
+    z.append(f"</div>{lagekarte(x)}</div>")
+    da = [(n, t, zeit) for n, t, zeit, _ in ZEITEN if x["zeiten"].get(n) and x["zeiten"][n]["v85"] is not None]
+    knoepfe = "".join(f'<button type="button" data-zeit="{n}" aria-pressed="{"true" if n == "alle" else "false"}">{t}</button>' for n, t, _ in da)
+    z.append(f'<div class="wertekarte"><div class="zeitwahl" hidden><div class="knoepfe" role="group" aria-label="Tageszeit">{knoepfe}</div>'
+             f'<span class="muted" data-wert="zeit">{da[0][2]}</span></div>{werte(x)}</div>{bilder(x)}')
+    z.append(json_script(daten_js(x), "d-" + x["id"]).replace("<script ", '<script class="ansicht-daten" ', 1))
+    return "".join(z) + "</article>"
+
+
+def liste(xs, gewaehlt):
+    """Alle Messungen der Straße mit den wichtigsten Werten; ab zwei."""
+    if len(xs) < 2:
+        return ""
+    z = ['<section class="messungen"><h2>Messungen in dieser Straße</h2><ul class="messreihe">']
+    for i in sorted(range(len(xs)), key=lambda j: (xs[j]["bis"], xs[j]["id"]), reverse=True):
+        x, k = xs[i], xs[i]["zeiten"].get("alle")
+        quote = "" if not k or k["quote"] is None or x["einhaltung_unbekannt"] or not x["limit"] else f'{prozent(k["quote"])} % im Limit'
+        z.append(f'<li><a href="#{e(x["id"])}" data-messung-link="{e(x["id"])}"{" aria-current=true" if i == gewaehlt else ""}><strong>'
+                 f'{e(zeitraum_monate(x["von"], x["bis"])) if x["von"] else "ohne Zeitangabe"}</strong><span>{"Richtung " + e(x["richtung"]) if x["richtung"] else ""}'
+                 f'{" (ohne Anzeige)" if x["verdeckt"] else ""}</span><span>{"Tempo " + str(x["limit"]) if x["limit"] else ""}</span>'
+                 f'<span class="stufentext"><span class="punkt {stufe(k["v85"], x["limit"]) if k and x["limit"] and not x["bedenken"] else "ohne"}"></span>'
+                 f'{"V85 " + str(k["v85"]) + " km/h" if k and k["v85"] is not None else "keine Werte"}</span><span>{quote}</span></a></li>')
+    z.append("</ul>")
+    if len({x["limit"] for x in xs if x["limit"]}) > 1:
+        z.append('<p class="muted">Das Tempolimit war verschieden. Die Einhaltung lässt sich deshalb nicht direkt vergleichen.</p>')
+    if len(collections.Counter((x["breite"], x["laenge"]) for x in xs if x["breite"])) > 1:
+        z.append('<p class="muted">Die Messungen stammen von verschiedenen Stellen der Straße.</p>')
+    return "".join(z) + "</section>"

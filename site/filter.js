@@ -518,7 +518,6 @@
               histogrammSvg: histogrammSvg, ergebnisHtml: ergebnisHtml };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   if (wurzel.document) {
-    var abschnitte = wurzel.document.querySelectorAll("[data-filter]");
-    for (var n = 0; n < abschnitte.length; n++) { starten(abschnitte[n]); }
+    wurzel.Auswahl = { starten: starten };  // site/seite.js startet die Auswahl, sobald ein Abschnitt geladen ist
   }
 })(typeof window !== "undefined" ? window : this);

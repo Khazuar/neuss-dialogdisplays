@@ -66,7 +66,7 @@ def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72):
     if not (0 < x < k["breite"] and 0 < y < k["hoehe"]):
         return None
     r = einheiten(unsicherheit_m or 0)
-    w = max(100.0, 3.2 * r)
+    w = max(160.0, 3.2 * r)
     h = w * hoch
     x0, y0, g = x - w / 2, y - h / 2, k["kachel"]
     da = {tuple(q) for q in k["kacheln"]}
@@ -75,5 +75,5 @@ def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72):
                      for ze in range(int(math.floor(y0 / g)), int(math.floor((y0 + h) / g)) + 1) if (sp, ze) in da) if w <= 300 else ""
     kreis = f'<circle class="ort-kreis" cx="{x}" cy="{y}" r="{r}"/>' if (unsicherheit_m or 0) > 30 else ""
     return (f'<svg class="stadtkarte klein" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" role="img" aria-label="Lage der Messstelle, auf etwa '
-            f'{int(unsicherheit_m or 0)} m genau">{_grund(tiefe)}{bilder}{_namen(x0, y0, w, h, w / 1000)}{kreis}<g class="ort {stufe or "ohne"}'
-            f'{" ungenau" if (unsicherheit_m or 0) > UNGENAU_M else ""}"><circle cx="{x}" cy="{y}" r="{w * 0.024:.1f}"/></g></svg>')
+            f'{int(unsicherheit_m or 0)} m genau">{_grund(tiefe)}{bilder}{_namen(x0, y0, w, h, w / 560)}{kreis}<g class="ort {stufe or "ohne"}'
+            f'{" ungenau" if (unsicherheit_m or 0) > UNGENAU_M else ""}"><circle cx="{x}" cy="{y}" r="{w * 0.026:.1f}" style="stroke-width:{w * 0.009:.2f}"/></g></svg>')

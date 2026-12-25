@@ -51,6 +51,13 @@ def eintrag(**kw):
     return e
 
 
+def voll(messungen, **mehr):
+    """Straßenseite mit allen Abschnitten dahinter (sie stehen in eigenen Dateien, standorte/teile/)."""
+    teile = {}
+    haupt = s.standortseite("Einsteinstraße", messungen, teile=teile, **mehr)
+    return haupt + "".join(teile.values())
+
+
 def stadt_seite(row, meta, uhr, rel="07_2024_ Einsteinstraße"):
     """Standortseite mit einer staedtischen Auswertung je Angabe der Verwaltung (Zeitraum der Datei, Kennzahlen der Auslesung)."""
     metadaten = {"standorte": {rel: meta}}
@@ -65,7 +72,7 @@ def stadt_seite(row, meta, uhr, rel="07_2024_ Einsteinstraße"):
              "kennzahlen": {"bereinigt": row["bereinigt"], "teilzeitraeume": row["teilzeitraeume"]}}
         st.append(s.stadt_eintrag(x, m, {}))
     m["stadt_eintraege"] = st
-    return s.standortseite("Einsteinstraße", [m])
+    return voll([m])
 
 
 
@@ -169,7 +176,7 @@ class Verhaltensgruppen(unittest.TestCase):
         self.assertIn("Regen&lt;phantome&gt; (S-R1)", h)  # tragfähige Deutung statt Name, maskiert
         self.assertIn("Regen ab 2 mm ×40,00", h)
         self.assertIn('assoziiert mit <a href="#MS-07-2024-einsteinstrasse-R1">', h)
-        self.assertIn('korreliert mit <a href="../verhaltensgruppen.html#S-R1">S-R1</a> (62&nbsp;%)', h)
+        self.assertIn('korreliert mit <a href="../../verhaltensgruppen.html#S-R1">S-R1</a> (62&nbsp;%)', h)
         self.assertIn('<tr id="MS-07-2024-einsteinstrasse-R1">', h)  # MS-Gruppen einmal je Seite
         self.assertIn("A1·1, A2·1", h)
         self.assertIn("lokal nachgewiesen</strong>: Anteil 3,0&nbsp;%", h)
@@ -185,11 +192,8 @@ class Verhaltensgruppen(unittest.TestCase):
     def test_forschungsstand_ist_im_labor_modus_versteckt(self):
         h = s.seite("07_2024_ Einsteinstraße", [zeile()], {"messungen": [{"datei": "_15.dsd", "geraet": {}, "verwaltung": []}]}, {}, vg=vg_beispiel())
         self.assertIn('<script src="../labor.js"></script>', h)
-        self.assertIn('data-ziel="gruppen" class="labor"', h)  # der Reiter
-        self.assertIn('class="reiter-inhalt labor" id="r-gruppen"', h)  # und sein Inhalt
-        for rid in ("allgemein", "messung", "analyse", "vergleich"):
-            self.assertNotIn(f'data-ziel="{rid}" class="labor"', h)
-        self.assertNotIn('id="r-analyse" role="tabpanel" aria-labelledby="t-analyse" data-reiter="analyse"><h2>Analyse</h2><p class="muted labor', h)
+        self.assertIn('<details class="tiefer labor" id="r-gruppen"', h)
+        self.assertEqual(h.count('class="tiefer labor"'), 1)
         sv = s.verhaltensgruppen_seite(vg_beispiel())
         self.assertIn('<script src="labor.js"></script>', sv)
         self.assertIn('<div class="labor">', sv)
@@ -318,19 +322,20 @@ class Einsatz(unittest.TestCase):
         m = s.messung_eintrag(rel, zeile(), {"standorte": {rel: {"messungen": []}}}, {}, {})
         ein = self.einsatz(m)
         m["einsatz_info"], m["einsatz_eintrag"] = ein, s.einsatz_eintrag(ein, m, {})
-        h = s.standortseite("Einsteinstraße", [m], index=self.index(m, ein))
+        h = voll([m], index=self.index(m, ein))
         self.assertIn('<optgroup label="Eigene Auswertungen (unsere Zuordnung)">', h)
         self.assertIn('<optgroup label="Auslesungen (DSD-Dateien, wie geliefert)">', h)
         self.assertLess(h.index('value="e-07-2024-einsteinstrasse-15"'), h.index(f'value="{m["id"]}"'))  # eigene Auswertung zuerst
         self.assertIn("mit Daten aus anderen Auslesungen desselben Geräts (abgeleitet, nicht bestätigt)", h)
         self.assertIn("Die Auslesung enthält Daten eines anderen Standorts", h)  # Hinweis an der Auslesung
-        self.assertIn('href="daimlerstrasse.html#e-76-daimlerstrasse"', h)
+        self.assertIn('href="../daimlerstrasse.html#e-76-daimlerstrasse"', h)
         self.assertIn("Umhängen (Transportlücke) 13.12.2024 11:28–11:55, Änderung z = 23,4, Wechsel im Tagesverlauf um 11:50", h)
-        self.assertIn('href="rosmarinstrasse.html#a-79-rosmarinstrasse-16"', h)
+        self.assertIn('href="../rosmarinstrasse.html#a-79-rosmarinstrasse-16"', h)
         self.assertIn("92 % der Tage in der Datei", h)
         # Vergleich mit der Verwaltung nur an einer staedtischen Auswertung: ohne sie gibt es den Reiter nicht
-        self.assertIn('<option value="e-07-2024-einsteinstrasse-15" data-ohne="vergleich taktung">', h)
-        self.assertNotIn('id="r-vergleich"', h)
+        self.assertIn('<option value="e-07-2024-einsteinstrasse-15" selected>', h)
+        self.assertNotIn("Vergleich mit den Daten", h)
+        self.assertNotIn('id="r-taktung"', h)
 
     def test_einschwingen_je_abschnitt(self):
         """Reiter Einschwingen: am Einsatz Urteil, Art der Änderung und Diagramm; an der Messung nur der Verweis auf den Einsatz."""
@@ -345,13 +350,14 @@ class Einsatz(unittest.TestCase):
                                                 "mittel": stand, "v85": dict(stand, stand=36.0), "v95": dict(stand, stand=40.0)}
         ein["abschnitte"][0]["grenze_davor"]["aenderung"] = {"klasse": "standortwechsel"}
         m["einsatz_info"], m["einsatz_eintrag"] = ein, s.einsatz_eintrag(ein, m, {})
-        h = s.standortseite("Einsteinstraße", [m], index=self.index(m, ein))
+        h = voll([m], index=self.index(m, ein))
         self.assertIn('id="r-einschwingen"', h)
         self.assertIn("<strong>Einschwingen:</strong> Zu Beginn fuhren die Fahrzeuge im Mittel etwa 4,0&nbsp;km/h schneller als später.", h)
         self.assertIn("Standortwechsel (Montage: das Gerät kam von einem anderen Ort)", h)
         self.assertEqual(h.count('class="es-linie es-mittel"'), 1)
         self.assertIn("stabil nach ~9 Tagen", h)
-        self.assertIn("Das Einschwingen gibt es je eigener Auswertung", h)
+        self.assertIn('data-eintrag="e-07-2024-einsteinstrasse-15"', h.split('id="r-einschwingen"')[1].split("</details>")[0])
+        self.assertNotIn(f'data-eintrag="{m["id"]}"', h.split('id="r-einschwingen"')[1].split("</details>")[0])  # nur je eigener Auswertung
 
     def test_defekte_messung_nur_als_einsatz(self):
         """Eine Messung, die die Verwaltung selbst „defekt“ nennt, steht nur als Einsatz da, mit Hinweis."""
@@ -359,12 +365,12 @@ class Einsatz(unittest.TestCase):
         m = s.messung_eintrag(rel, zeile(), {"standorte": {rel: {"messungen": []}}}, {}, {})
         ein = self.einsatz(m, "identisch")
         m["einsatz_info"], m["einsatz_eintrag"], m["ausblenden"] = ein, s.einsatz_eintrag(ein, m, {}), "2023_07_X_defekt.pdf"
-        h = s.standortseite("Einsteinstraße", [m], index=self.index(m, ein))
+        h = voll([m], index=self.index(m, ein))
         self.assertIn("bezeichnet die Verwaltung selbst als fehlerhaft", h)
-        self.assertIn('data-messung="e-07-2024-einsteinstrasse-15"', h)
-        self.assertNotIn(f'data-messung="{m["id"]}"', h)
-        self.assertNotIn('id="r-vergleich"', h)  # nur ein Einsatz, der nicht die Messung ist: kein Reiter Vergleich
-        self.assertNotIn('data-ziel="vergleich"', h)
+        self.assertIn('data-ansicht="e-07-2024-einsteinstrasse-15"', h)
+        self.assertNotIn(f'data-eintrag="{m["id"]}"', h)
+        self.assertNotIn(f'data-ansicht="{m["id"]}"', h)
+        self.assertNotIn("Vergleich mit den Daten", h)
         a = s.abschnitte_uebersicht({"standorte": [zeile()]}, {"07_2024_ Einsteinstraße/_15.dsd": {"seite": "x", "defekt": "d.pdf"}})
         self.assertEqual(a, [])
 
@@ -372,15 +378,14 @@ class Einsatz(unittest.TestCase):
 class Seite(unittest.TestCase):
     def test_reiter_und_abschnittsauswahl(self):
         z = zeile()
-        daten = {"v": 1, "limit": 30, "tage": {"0|7": 1}, "z": {"0|7": "30:5"}, "r": {},
+        daten = {"v": 1, "limit": 30, "tage": {"0|7": 1}, "z": {"0|7": [30, 5]}, "r": {},
                  "abschnitte": [{"nr": 1, "von": "2024-07-24", "bis": "2024-09-03", "tage": {}, "z": {}, "r": {}},
                                 {"nr": 2, "von": "2024-09-04", "bis": "2024-12-04", "tage": {}, "z": {}, "r": {}}]}
         h = s.seite("07_2024_ Einsteinstraße", [z], {"messungen": [{"datei": "_15.dsd", "geraet": {}, "verwaltung": []}]}, {}, {"_15.dsd": daten})
         self.assertIn('data-feld="abschnitt"', h)
         self.assertIn("Abschnitt 2 (04.09.2024 bis 04.12.2024)", h)
         self.assertLess(h.index('data-feld="abschnitt"'), h.index('class="filter-ergebnis"'))
-        self.assertIn('role="tablist"', h)
-        self.assertNotIn("data-messwahl", h)  # nur eine Messung: keine Auswahl
+        self.assertIn('<div class="controls messwahl" hidden><div hidden>', h)  # nur eine Messung: keine sichtbare Auswahl
 
     def html(self, eintraege=None, rows=None, stadt=False):
         meta = {"messungen": [{"datei": "_15.dsd", "geraet": {"konfiguration": "ABC 123", "erfassung_ab_kmh": 9},
@@ -407,19 +412,17 @@ class Seite(unittest.TestCase):
         self.assertIn('<optgroup label="Städtische Auswertungen (Zeitraum der Verwaltung)">', h)
         self.assertIn("Zeitraum laut Mitteilung der Verwaltung", h)
         self.assertIn("Software der Verwaltung rechnet in Gerätezeit ohne Sommerzeit", h)
-        self.assertIn('<option value="s-07-2024-einsteinstrasse-15" data-ohne="taktung">', h)  # mit Vergleich
-        self.assertIn('<option value="a-07-2024-einsteinstrasse-15" data-ohne="vergleich taktung">', h)
-        vergleich = h[h.index('id="r-vergleich"'):]
-        vergleich = vergleich[:vergleich.index("</section>")]
-        self.assertIn('data-messung="s-07-2024-einsteinstrasse-15"', vergleich)
-        self.assertNotIn('data-messung="a-07-2024-einsteinstrasse-15"', vergleich)
+        self.assertIn('<option value="s-07-2024-einsteinstrasse-15">', h)
+        self.assertIn('<option value="a-07-2024-einsteinstrasse-15" selected>', h)
+        self.assertIn("<h3>Vergleich mit den Daten</h3>", h)  # an der städtischen Auswertung
+        self.assertIn("<h3>Vergleich mit den Daten: 24.07.2024 bis 04.12.2024</h3>", h)  # an ihrer Auslesung, mit dem Zeitraum der Verwaltung
         self.assertIn("<h3>Städtische Auswertungen</h3>", h)  # Tabelle im Reiter Allgemein
 
     def test_ohne_verwaltung_steht_ein_hinweis_da(self):
         h = self.html([])
         self.assertIn("keine Einschätzung veröffentlicht", h)
         self.assertIn("Ohne Mitteilung gibt es keine städtische Auswertung", h)
-        self.assertNotIn('id="r-vergleich"', h)  # ohne staedtische Auswertung kein Vergleich
+        self.assertNotIn("Vergleich mit den Daten", h)  # ohne staedtische Auswertung kein Vergleich
 
     def test_daten_werden_maskiert(self):
         h = self.html([eintrag(bezeichnung='<script>alert(1)</script>', stellungnahme_verwaltung=["a <b>b</b> & c."])])
@@ -439,7 +442,7 @@ class Seite(unittest.TestCase):
 
     def test_abgleich_und_zuordnung(self):
         h = self.html([eintrag()], stadt=True)
-        self.assertIn("Vergleich mit der Verwaltung", h)
+        self.assertIn("Vergleich mit den Daten", h)
         self.assertIn("430 (kommend) + 423 (gehend)", h)
         self.assertIn("Diese Auswertung", h)
         self.assertIn("nur über Straßenname und Sitzungsdatum", h)
@@ -532,11 +535,10 @@ class Seite(unittest.TestCase):
         self.assertIn("Nicht geprüft: weniger als 3000 Fahrzeuge", h)
         self.assertEqual(s.rauschen_abschnitt(zeile()), "")  # Altdaten ohne Block
 
-    def test_hinweis_zu_fehlern_steht_oben_und_unten(self):
+    def test_hinweis_zu_fehlern_steht_im_fuss_jeder_seite(self):
         h = self.html([])
-        self.assertEqual(h.count("Fehler in der Auswertung"), 2)  # Hinweis oben und im Fuss
+        self.assertEqual(h.count("Fehler in der Auswertung"), h.count("<!doctype html>"))
         self.assertIn("Schätzungen und kein Gutachten", h)
-        self.assertIn('class="notice"', h)
     def test_widersprueche_stehen_auf_der_seite(self):
         e = eintrag(tempolimit_widerspruch={"dsd_kmh": 10, "mitteilung_kmh": 30, "verwendet_kmh": 30, "grund": "g"})
         e["abgleich_dsd"]["ausserhalb_des_erfassungszeitraums"] = {
@@ -737,8 +739,10 @@ class RichtungGehend(unittest.TestCase):
         hinten = dict(zeile(n=500), geschwindigkeit_kmh={"mittel": 45.5, "maximal": 99, "v85": 57, "v95": 63, "v99": 70})
         mit = dict(vorne, fahrzeuge_gehend_in_datei=600, gehend={k: v for k, v in hinten.items() if k not in ("standort", "datei", "seite")})
         h = s.seite("07_2024_ Einsteinstraße", [mit], {"messungen": []}, {})
-        self.assertEqual(h.count("data-seitenwahl"), 5)  # Analyse, Einschwingen, Gefaehrdung, Laerm, Verhaltensgruppen
-        self.assertEqual(h.count('<div data-seite="gehend">'), 5)
+        self.assertEqual(h.count("data-seitenwahl"), 3)  # Eigene Auswahl, Gefährdung und Lärm, Verhaltensgruppen (Einschwingen nur mit eigener Auswertung)
+        self.assertEqual(h.count('<div data-seite="gehend">'), 3)
+        self.assertIn('id="r-gegenverkehr"', h)
+        self.assertNotIn('id="r-gegenverkehr"', ohne)
         self.assertIn(s.GEHEND_TEXT, h)
         self.assertIn("Richtung gehend (Gegenverkehr)", h)  # Reiter Daten nennt die Zahl
         teil = h.split('<div data-seite="gehend">')[1]
@@ -923,12 +927,6 @@ class RichtungGehend(unittest.TestCase):
         self.assertEqual(svg.count("<title>0 bis 5 s"), 1)
         self.assertIn('data-anteil="1.0000"', svg)
 
-    def test_lage_nur_fuer_den_gewaehlten_ordner(self):
-        ms = [{"id": "a-1", "rel": "A", "einsatz_eintrag": {"id": "e-1"}, "stadt_eintraege": [{"id": "s-1"}]},
-              {"id": "a-2", "rel": "B", "einsatz_daten": {"id": "e-2"}}]
-        self.assertEqual(s.eintrag_ids(ms, "A"), ["a-1", "e-1", "s-1"])
-        self.assertEqual(s.eintrag_ids(ms, "B"), ["a-2", "e-2"])
-
     def test_filterdaten_ohne_gehend(self):
         self.assertNotIn("gehend", s.filter_daten({"z": [1], "gehend": {"z": [2]}}))
 
@@ -954,7 +952,7 @@ class FilterSeite(unittest.TestCase):
         daten["verhalten"] = {"profile": [[0.5, 0.5] + [0.0] * 44, [0.0] * 15 + [1.0] + [0.0] * 30], "klassen": ["rauschen", "haupt"],
                               "raten": {"0|7": [1.0, 20.0]}}
         h = self.html(daten)
-        self.assertIn("Auswertung nach Zeit, Tagen, Abschnitt und Gruppe", h)
+        self.assertIn("Was wird gezählt, und was bedeutet „ohne Regen“?", h)
         self.assertIn("<noscript>", h)
         self.assertIn('<section class="filter" data-filter hidden>', h)  # ohne JavaScript bleibt der Abschnitt verborgen
         self.assertIn('<input type="checkbox" data-isoliert>', h)  # Auswahl isoliert darstellen (Standard aus)
@@ -1062,7 +1060,7 @@ class FilterSeite(unittest.TestCase):
 
     def test_ohne_zellen_kein_abschnitt_und_kein_skript(self):
         h = self.html(None)
-        self.assertNotIn("Auswertung nach Zeit, Tagen und Gruppe", h)
+        self.assertNotIn("Was wird gezählt", h)
         self.assertNotIn("filter.js", h)
         self.assertNotIn("<noscript>", h)
 
@@ -1081,7 +1079,12 @@ class FilterSeite(unittest.TestCase):
                 json.dump(daten, fh)
             seiten = s.bauen({"standorte": [zl]}, {"standorte": {}}, {"dateien": {}}, d, d)
             with open(os.path.join(d, "standorte", list(seiten)[0] + ".html"), encoding="utf-8") as fh:
+                h = fh.read()
+            self.assertNotIn("filter-daten", h)  # die Tabelle steht nicht in der Seite, sondern im Abschnitt
+            teil = re.search(r'href="(teile/[^"]+-analyse\.html)"', h).group(1)
+            with open(os.path.join(d, "standorte", teil), encoding="utf-8") as fh:
                 self.assertIn("filter-daten", fh.read())
+
 
 class Bauen(unittest.TestCase):
     def test_alle_seiten_werden_geschrieben(self):
@@ -1115,10 +1118,10 @@ class Bauen(unittest.TestCase):
                 h = fh.read()
         self.assertIn("data-messwahl", h)
         self.assertEqual(h.count('<option value="a-'), 2)
-        self.assertIn('data-messung="a-01-teststrasse-a"', h)
-        for rid, _ in s.REITER:  # den Vergleich mit der Verwaltung gibt es nur fuer eine staedtische Auswertung
-            if rid not in ("vergleich", "taktung"):
-                self.assertIn(f'id="r-{rid}"', h)
+        self.assertIn('data-ansicht="a-01-teststrasse-a"', h)
+        self.assertIn("Messungen in dieser Straße", h)
+        for art in ("analyse", "verwaltung", "gefaehrdung", "gruppen", "daten"):
+            self.assertIn(f'id="r-{art}"', h)
         self.assertIn('src="../seite.js"', h)
 
 

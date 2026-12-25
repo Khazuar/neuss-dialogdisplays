@@ -31,6 +31,7 @@ import einschwingen  # noqa: E402
 import gruppen  # noqa: E402
 import rahmen  # noqa: E402
 import standorte  # noqa: E402
+import strassenseite  # noqa: E402
 from dsd2csv import WETTER_VARIANTEN, aufprall_kmh, standort_slug  # noqa: E402
 from stufen import klasse_quote, klasse_v85  # noqa: E402
 from uhr_belege import gesamturteil  # noqa: E402
@@ -662,11 +663,11 @@ def filter_abschnitt(row, daten, sid, namen=None):
               (auswahl("gruppe", "Gruppe", gruppen_opt) if gruppen_opt else ""))
     return ('<noscript><p class="muted">Die Auswahl nach Tageszeit, Wochentag, Abschnitt und Gruppe benötigt JavaScript. Ohne JavaScript zeigt diese Seite '
             'die Auswertung für alle Fahrzeuge (Tabellen und Histogramm) und die Zeiträume in den Tabellen.</p></noscript>'
-            f'<section class="filter" data-filter hidden><h4>Auswertung nach Zeit, Tagen, Abschnitt und Gruppe</h4>'
+            f'<section class="filter" data-filter hidden>'
             '<p class="muted">Wählen Sie Tageszeit, Tage' + (', Abschnitt' if abschnitt_opt else '') + (' und Gruppe' if gruppen_opt else '') +
-            '; Kennzahlen und Verteilung gelten dann für diese Auswahl. '
-            'Es zählen vollständig aufgezeichnete Stunden mit nutzbarer Uhrzeit (Ortszeit); der Rauschboden ist herausgerechnet, wo belegt. '
-            + ('<span class="labor">Gruppen sind die Verhaltensgruppen des Abschnitts (Reiter „Gruppen“): Bei einer Gruppe bleiben alle aufgezeichneten '
+            '; Kennzahlen und Verteilung gelten dann für diese Auswahl.</p>'
+            '<details class="frage"><summary>Was wird gezählt, und was bedeutet „ohne Regen“?</summary><p class="muted">Es zählen vollständig aufgezeichnete Stunden mit nutzbarer Uhrzeit (Ortszeit); der Rauschboden ist herausgerechnet, wo belegt. '
+            + ('<span class="labor">Gruppen sind die Verhaltensgruppen des Abschnitts (Abschnitt „Verhaltensgruppen“): Bei einer Gruppe bleiben alle aufgezeichneten '
                'Fahrten grau sichtbar, farbig ist, was die Gruppe nach dem Modell davon erklärt.</span>' if mit_vg else '') +
             (' Ohne Regen heißt: Die 10 Minuten mit Regen am Standort fallen weg, dazu die 10 Minuten davor und danach; eine Stunde zählt dann nur '
              'mit ihrem Rest. Regen am Standort zeigen die drei nächsten Wetterstationen (10-Minuten-Werte, wo es keine gibt Stundenwerte mit der '
@@ -679,7 +680,7 @@ def filter_abschnitt(row, daten, sid, namen=None):
              ' Mit „nur trockene Stunden“ fallen Stunden mit Regen am Standort weg, dazu die Stunde davor und die danach: Bei Regen erzeugt '
              'das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass in Regenstunden Fahrzeuge fehlen '
              f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). Der Vergleich zeigt, wie stark das die Zahlen bewegt.' if mit_trocken else '') +
-            (' „Ampelphase“ teilt die Fahrzeuge nach ihrer Lage im Umlauf des Ampeltakts (Reiter „Verkehrstaktung“): Die Grünphase ist aus den '
+            (' „Ampelphase“ teilt die Fahrzeuge nach ihrer Lage im Umlauf des Ampeltakts (Abschnitt „Verkehrstaktung“): Die Grünphase ist aus den '
              'Daten geschätzt, als der Teil des Umlaufs, in dem der schnelle Verkehr mit hoher Rate am Display ankommt; die Signalzeiten selbst '
              'sind nicht bekannt. „Ohne die ersten 10 und letzten 5 s“ lässt Anfahren und Bremsen am Rand weg. Mit '
              'einer Ampelphase zählen nur Stunden der Programmzeiten, deren Tag eine Phase hat; zum Vergleich zu denselben Stunden dient „Alle Phasen“. '
@@ -688,7 +689,7 @@ def filter_abschnitt(row, daten, sid, namen=None):
              f'<a href="{REPO}/blob/main/docs/kreuzungen.md#verkehrstaktung">Verfahren</a>.' if mit_ampel else '') +
             ' Die graue Gesamtkurve zeigt alle Fahrzeuge des ganzen Zeitraums, farbig ist die Auswahl, in derselben Höhenskala (Autos / h, bezogen auf alle aufgezeichneten Stunden): '
             'So sieht man, wie viel kleiner oder größer die Auswahl ist.'
-            '</p><div class="controls">' + felder +
+            '</p></details><div class="controls">' + felder +
             '<div class="check"><label><input type="checkbox" data-isoliert> Auswahl isoliert darstellen (Höhe bezogen auf die Auswahl, ohne Gesamtkurve)</label></div></div>' +
             ('<p class="muted filter-abschnitt-info"></p>' if abschnitt_opt else '') +
             '<div class="filter-ergebnis" aria-live="polite"></div>'
@@ -853,7 +854,7 @@ def bruch_uebersicht(row, meta_messung, gleich, standort_name, mid):
         z.append(f'<p id="{e(mid)}-bruch-{ab["nr"]}"><strong>Bruch vor Abschnitt {ab["nr"]} am {iso_de(beginn["datum"])}</strong>, Wahrscheinlichkeit '
                  f'{wahrscheinlichkeit_text(beginn["wahrscheinlichkeit"])}:</p><ul>' + "".join(f"<li>{s}</li>" for s in sätze) + "</ul>")
     z.append(f'<p class="muted">Verfahren, Schwellen und Grenzen: <a href="{REPO}/blob/main/docs/abschnitte.md">Abschnitte</a>. Die Abschnitte lassen sich '
-             'im Reiter „Analyse“ einzeln auswerten.</p>')
+             'unter „Eigene Auswahl“ einzeln auswerten.</p>')
     return "".join(z)
 
 
@@ -888,7 +889,7 @@ def messung_fakten(row, meta_messung):
               ("Fahrzeuge in der Auswertung", ganz(row.get("anzahl_fahrzeuge")))]
     if row.get("fahrzeuge_gehend_in_datei"):
         fakten.append(("Richtung gehend (Gegenverkehr)", f'{ganz(row["fahrzeuge_gehend_in_datei"])} Fahrzeuge in der Datei, getrennt ausgewertet '
-                                                   '(Auswahl „Richtung“ in Analyse, Einschwingen, Gefährdung und Lärm)'))
+                                                   '(Abschnitt „Gegenverkehr“)'))
     ab, unter = row.get("auswertung_ab_kmh"), row.get("fahrzeuge_unter_auswertung_ab")
     if ab:
         fakten.append(("Ausgewertet ab", f'{ab}&nbsp;km/h ({ganz(unter)} langsamere Fahrzeuge in der Datei sind nicht berücksichtigt)'))
@@ -958,7 +959,7 @@ def messqualitaet(row, mit_filter):
                  f'Stunden mit Regen (oder kurz davor und danach, in 10-Minuten-Schritten) sind weggelassen, mit '
                  f'{ganz(b.get("fahrzeuge_in_regenstunden", 0))} Fahrzeugen. Bei Regen sperren die Störungen des Radars das Gerät, sodass Fahrzeuge '
                  f'fehlen (<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). '
-                 'Im Reiter Analyse lassen sich Regentage, trockene Tage und alle Stunden vergleichen.</p>')
+                 'Unter „Eigene Auswahl“ lassen sich Regentage, trockene Tage und alle Stunden vergleichen.</p>')
     return "".join(z)
 
 
@@ -1001,7 +1002,7 @@ def vergleich_teil(row, meta_messung):
         zu = v.get("zuordnung") or {}
         z.append(f'<p class="muted">Zuordnung zu dieser DSD-Datei {e(METHODE_TEXT.get(zu.get("methode"), zu.get("methode")))}.</p>')
     if (row.get("abschnitte") or {}).get("liste"):
-        z.append('<p class="muted">Diese Auswertung hat Abschnitte (Reiter „Daten“); der Vergleich gilt für den ganzen Zeitraum, wie die Verwaltung ihn berichtet.</p>')
+        z.append('<p class="muted">Diese Auswertung hat Abschnitte (siehe „Datenqualität, Lage und Downloads“); der Vergleich gilt für den ganzen Zeitraum, wie die Verwaltung ihn berichtet.</p>')
     z.append(f'<p class="muted">Herkunft und Zuordnung der Angaben: <a href="{REPO}/blob/main/docs/metadaten.md">Metadaten</a>.</p>')
     return "".join(z)
 
@@ -1276,7 +1277,7 @@ def stroeme_text(q, osm=None):
     else:
         liste = ", ".join(_strom(t) for t in s)
     return (f'Vermutete Ströme: {liste} an der {kreuzung_name(x)} ({ganz(x["kreuzung"].get("entfernung_m"))} m; '
-            'Tabelle „Kreuzungen im Feld“ im Reiter Allgemein).')
+            'Tabelle „Kreuzungen im Feld“ unter „Datenqualität, Lage und Downloads“).')
 
 
 UMFELD_BELEGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "belege", "osm-umfeld.json")
@@ -1702,8 +1703,8 @@ def verhaltensgruppen_seite(vg):
     merkmale = vg.get("merkmale", {})
     z = [rahmen.anfang(
         "Verhaltensgruppen", "verhaltensgruppen.html", noindex=True, mehr_head='<script src="labor.js"></script>',
-        beschreibung="Verhaltensgruppen im Verkehr an den Dialogdisplays in Neuss: Gruppen der Stadt, ihre Deutung und ihr Verhalten.") + f"""<nav class="muted" aria-label="Navigation"><a href="index.html">← Übersicht aller Standorte</a></nav>
-<p class="kein-labor">Diese Seite ist Forschungsstand und gehört nicht zur Auswertung. <a href="index.html">Zurück zur Übersicht</a>.</p>
+        beschreibung="Verhaltensgruppen im Verkehr an den Dialogdisplays in Neuss: Gruppen der Stadt, ihre Deutung und ihr Verhalten.") + f"""<nav class="muted" aria-label="Navigation"><a href="daten.html">← Daten</a></nav>
+<p class="kein-labor">Diese Seite ist Forschungsstand und gehört nicht zur Auswertung. <a href="index.html">Zur Startseite</a>.</p>
 <div class="labor">
 <h1>Verhaltensgruppen der Stadt</h1>
 <p class="notice" role="note"><strong>Hinweis:</strong> {e(HINWEIS)} Forschungsstand: Die Gruppen fließen in keine Kennzahl ein.</p>
@@ -1761,11 +1762,6 @@ def verhaltensgruppen_kurz(vg):
     """Kurzfassung der Stadtgruppen für die Übersichtsseite (index.html)."""
     return [{"id": s["id"], "anzeige": s["anzeige"], "stufe": s.get("stufe"), "standorte": len(s["standorte"]), "gefunden": s["gefunden"]}
             for s in (vg or {}).get("stadt", [])]
-
-
-REITER = [("allgemein", "Allgemein"), ("verwaltung", "Verwaltung"), ("daten", "Daten"), ("analyse", "Analyse"), ("einschwingen", "Einschwingen"),
-          ("gruppen", "Gruppen"), ("taktung", "Verkehrstaktung"), ("vergleich", "Vergleich"),
-          ("gefaehrdung", "Gefährdung"), ("laerm", "Lärm")]
 
 
 def messung_id(rel, datei):
@@ -1834,23 +1830,9 @@ def standortgruppen(auswertung, metadaten):
     return out
 
 
-def eintrag_ids(messungen, rel):
-    """IDs aller Einträge der Auswahl (Auslesung, eigene und städtische Auswertungen), die zu Auslesungen des Ordners rel gehören."""
-    out = []
-    for m in messungen:
-        if m["rel"] != rel:
-            continue
-        out.append(m["id"])
-        if m.get("einsatz_eintrag"):
-            out.append(m["einsatz_eintrag"]["id"])
-        if m.get("einsatz_daten"):
-            out.append(m["einsatz_daten"]["id"])
-        out += [s["id"] for s in m.get("stadt_eintraege") or ()]
-    return list(dict.fromkeys(out))
-
-
-def allgemein_teil(name, messungen, verz):
-    """Reiter Allgemein: nur Fakten über den Standort (Lage, Straße, Tempolimit, Auswertungen, Auslesungen, Quellen)."""
+def allgemein_teil(name, messungen, verz, ordner=None):
+    """Fakten über den Standort (Lage, Straße, Tempolimit, Auswertungen, Auslesungen, Quellen). ordner: nur dessen Lage zeigen, die Tabellen
+    nennen immer alle Messungen der Straße."""
     z = []
     rels = list(collections.OrderedDict((m["rel"], None) for m in messungen))
     limits = collections.OrderedDict()
@@ -1883,17 +1865,15 @@ def allgemein_teil(name, messungen, verz):
         if not st:
             continue
         k = (st["utm32_ost"], st["utm32_nord"], st["unsicherheit_m"])
-        if k not in bloecke:
-            bloecke[k] = {"rels": [], "st": st, "ids": []}
-        bloecke[k]["rels"].append(rel)
-        bloecke[k]["ids"] += eintrag_ids(messungen, rel)
+        bloecke.setdefault(k, {"rels": [], "st": st})["rels"].append(rel)
     for b in bloecke.values():
+        if ordner and ordner not in b["rels"]:
+            continue
         beginne = [m["einsatz_daten"].get("von_zeit") or m["einsatz_daten"]["von"] for m in messungen
                    if m["rel"] in b["rels"] and m.get("einsatz_daten")]
         inhalt = standort_abschnitt(b["st"], verz, b["rels"][0], min(beginne) if beginne else None)
         if len(rels) > 1:
-            inhalt = (f'<div class="ordner-teil" data-messungen="{e(" ".join(b["ids"]))}"><p class="muted">Ordner {e(", ".join(b["rels"]))}:</p>'
-                      + inhalt + "</div>")
+            inhalt = f'<p class="muted">Ordner {e(", ".join(b["rels"]))}:</p>' + inhalt
         z.append(inhalt)
     z.append(auswertungen_tabellen(messungen))
     zeilen = []
@@ -2001,7 +1981,8 @@ def einsatz_eintrag(e, host, zellen):
 
 def einsatz_label(m):
     e = m["einsatz"]
-    return f'{iso_de(e["von"])} bis {iso_de(e["bis"])} · eigene Auswertung: {EINSATZ_STATUS[e["status"]]}'
+    richtung = f' · FR {e["fahrtrichtung"]}' if e.get("fahrtrichtung") else ""
+    return f'{iso_de(e["von"])} bis {iso_de(e["bis"])}{richtung} · eigene Auswertung: {EINSATZ_STATUS[e["status"]]}'
 
 
 def _messung_link(mid, index, text=None):
@@ -2023,7 +2004,7 @@ def einsatz_teil(m, index):
          'sich der Verkehr deutlich ändert (Transportlücke), oder als Inbetriebnahme nach einer längeren Pause. Zwischen zwei solchen Bewegungen '
          'hing das Gerät an einem Ort; diese Zeiträume sind den Standorten zugeordnet (Ordner und Dateien, Mitteilungen der Verwaltung, '
          'Tempolimit, Ähnlichkeit). Die Zuordnung ist nicht von der Verwaltung bestätigt, wenn das nicht ausdrücklich dasteht. Den Zeitraum, '
-         'den die Verwaltung angibt, zeigt die Auswahl oben unter „Städtische Auswertungen“, die Dateien selbst unter „Auslesungen“.</p>']
+         'den die Verwaltung angibt, zeigt die Auswahl über den Abschnitten unter „Städtische Auswertungen“, die Dateien selbst unter „Auslesungen“.</p>']
     fakten = [("Zeitraum der eigenen Auswertung", f'{zeit_de(ein["von_zeit"])} bis {zeit_de(ein["bis_zeit"])}'),
               ("Beginn", e(grenze_text(ein["beginn"]))), ("Ende", e(grenze_text(ein["ende"]))),
               ("Zugrunde liegende Auslesung", _messung_link(ein["messung"], index)),
@@ -2038,7 +2019,7 @@ def einsatz_teil(m, index):
     rk = (ein.get("gehend") or {}).get("kennzahlen")
     if rk:
         fakten.append(("Richtung gehend (Gegenverkehr)", f'{ganz((rk.get("bereinigt") or {}).get("anzahl_fahrzeuge"))} Fahrzeuge, getrennt ausgewertet '
-                                                   '(Auswahl „Richtung“ in Analyse, Einschwingen, Gefährdung und Lärm)'))
+                                                   '(Abschnitt „Gegenverkehr“)'))
     z.append('<dl class="facts">' + "".join(f"<dt>{e(k)}</dt><dd>{v}</dd>" for k, v in fakten) + "</dl>")
     zeilen = []
     for a in ein["abschnitte"]:
@@ -2059,7 +2040,7 @@ def einsatz_teil(m, index):
                  "".join(f'<li>{zeit_de(x["von"])} bis {zeit_de(x["bis"])}: {dez(x["fahrzeuge"], 0)} Fahrzeuge</li>'
                          for x in ein["nicht_beruecksichtigt"]) + "</ul>")
     if host:
-        z.append(f'<p class="muted">Kennzahlen und Auswahl in den anderen Reitern gelten für die eigene Auswertung. Die Angaben der Verwaltung '
+        z.append(f'<p class="muted">Kennzahlen und Auswahl in den anderen Abschnitten gelten für die eigene Auswertung. Die Angaben der Verwaltung '
                  f'gehören zur Auslesung {_messung_link(ein["messung"], index, host.get("datei"))}; den Vergleich mit ihnen zeigt die städtische '
                  'Auswertung.</p>')
     return "".join(z)
@@ -2123,7 +2104,7 @@ def brueche_seite(ein, index):
     z = ein.get("zaehlung", {})
     return rahmen.anfang(
         "Brüche in den Auslesungen", "brueche.html",
-        beschreibung="Tage, an denen sich die Messdaten eines Dialogdisplays in Neuss dauerhaft ändern, mit Zuordnung und Belegen.") + f"""<nav class="muted" aria-label="Navigation"><a href="index.html">← Übersicht aller Standorte</a></nav>
+        beschreibung="Tage, an denen sich die Messdaten eines Dialogdisplays in Neuss dauerhaft ändern, mit Zuordnung und Belegen.") + f"""<nav class="muted" aria-label="Navigation"><a href="daten.html">← Daten</a></nav>
 <h1>Brüche in den Auslesungen und ihre Erklärung</h1>
 <p class="notice" role="note"><strong>Hinweis:</strong> {e(HINWEIS)}</p>
 <p>Ein Bruch ist der Tag, an dem sich die Daten einer Auslesung dauerhaft ändern. Jeder Bruch wird, soweit möglich, erklärt: durch eine Angabe der
@@ -2167,7 +2148,8 @@ def stadt_label_text(s):
         zeit = f'{iso_de(s["zeitraum"][0])} bis {iso_de(s["zeitraum"][1])}'
     else:
         zeit = f'{iso_de(s.get("von"))} bis {iso_de(s.get("bis"))}' if s.get("von") else "ohne Daten"
-    return f'{zeit} · städtische Auswertung: {STADT_QUELLE[s["quelle"]]}'
+    richtung = f' · FR {s["fahrtrichtung"]}' if s.get("fahrtrichtung") else ""
+    return f'{zeit}{richtung} · städtische Auswertung: {STADT_QUELLE[s["quelle"]]}'
 
 
 def eintrag_label(m, eigen=False):
@@ -2176,7 +2158,8 @@ def eintrag_label(m, eigen=False):
         return stadt_label_text(m["stadt"])
     if m.get("einsatz"):
         return einsatz_label(m)
-    return ("eigene Auswertung = Auslesung: " if eigen else "") + messung_label(m)
+    text = messung_label(m)
+    return text.replace(" · ", " · eigene Auswertung = Auslesung: ", 1) if eigen else text
 
 
 def stadt_eintrag(s, host, zellen):
@@ -2195,7 +2178,7 @@ def stadt_verwaltung(s):
     z = [f'<p><span class="badge {"ok" if s["quelle"] == "mitteilung" else "mid"}">{e(STADT_QUELLE[s["quelle"]])}</span></p>']
     if s.get("verwaltung"):
         z.append('<p class="muted">Auszug aus der Mitteilung der Verwaltung an die Bezirksausschüsse. Die Sätze stehen im Wortlaut da (Trennfehler '
-                 'des PDF-Textes repariert); maßgeblich ist das verlinkte Dokument. Den Vergleich mit den Daten zeigt der Reiter „Vergleich“.</p>')
+                 'des PDF-Textes repariert); maßgeblich ist das verlinkte Dokument. Nennt die Verwaltung Zahlen, steht der Vergleich mit den Daten darunter.</p>')
         z.append(verwaltung_karte(s["verwaltung"], mit_abgleich=False))
     p = s.get("pdf")
     if p:
@@ -2218,7 +2201,7 @@ def stadt_teil(m, index):
          'Politik, sonst ihre Auswertung in der Software des Herstellers). Die Verwaltung kennt den Zeitpunkt des Umhängens oft nur ungefähr; der '
          'Zeitraum kann darum Daten eines anderen Standorts enthalten oder Daten dieses Standorts auslassen. Die Kennzahlen hier sind aus allen '
          'Auslesungen des Geräts in diesem Zeitraum berechnet, wie die eigenen Auswertungen (Rauschboden und Regenphantome herausgerechnet). '
-         'Den Zeitraum nach unserer Zuordnung zeigt die Auswahl oben unter „Eigene Auswertungen“.</p>']
+         'Den Zeitraum nach unserer Zuordnung zeigt die Auswahl über den Abschnitten unter „Eigene Auswertungen“.</p>']
     fakten = []
     if s.get("zeitraum"):
         fakten.append(("Zeitraum der Verwaltung", f'{iso_de(s["zeitraum"][0])} bis {iso_de(s["zeitraum"][1])} (ganze Tage)'))
@@ -2488,8 +2471,8 @@ def verwaltung_teil(m):
                 "Messstelle seit Februar 2024; für frühere Auslesungen gibt es nur den Namen des Ordners. Ohne Mitteilung gibt es keine "
                 "städtische Auswertung.</p>")
     z = [vorspann + '<p class="muted">Auszüge aus den Mitteilungen der Verwaltung an die Bezirksausschüsse. Die Sätze stehen im Wortlaut da (Trennfehler des '
-         'PDF-Textes repariert); maßgeblich ist das verlinkte Dokument. Den Vergleich mit den Daten zeigt die städtische Auswertung '
-         '(Auswahl oben unter „Städtische Auswertungen“, Reiter „Vergleich“).</p>']
+         'PDF-Textes repariert); maßgeblich ist das verlinkte Dokument. Nennt die Verwaltung Zahlen, steht der Vergleich mit '
+         'den Daten darunter; er gilt für den Zeitraum der Verwaltung.</p>']
     for v in verw:
         z.append(verwaltung_karte(v, mit_abgleich=False))
     return "".join(z)
@@ -2514,20 +2497,13 @@ def messung_teil(m, gleich, index=None, brueche=None):
     return "".join(z)
 
 
-LABOR_REITER = {"gruppen"}  # Forschungsstand: nur im Labor-Modus sichtbar (site/labor.js)
+LABOR_ABSCHNITTE = {"gruppen"}  # Forschungsstand: nur im Labor-Modus sichtbar (site/labor.js)
 
 
-def ohne_reiter(m):
-    """Reiter, die es fuer diesen Eintrag nicht gibt: Den Vergleich mit der Verwaltung gibt es nur fuer eine staedtische Auswertung mit Zahlen
-    der Verwaltung (Mitteilung); eigene Auswertungen und Auslesungen haben keinen. Die Verkehrstaktung gibt es nur fuer eine eigene Auswertung,
-    in der tools/verhalten/ampeltakt.py einen Takt gefunden hat."""
-    s = m.get("stadt")
-    v = (s or {}).get("verwaltung") or {}
-    hat_zahlen = any(v.get(k) is not None for k in ("v85_kmh", "mittel_kmh")) or v.get("fahrzeuge_je_tag")
-    out = [] if s and hat_zahlen else ["vergleich"]
-    if not takt_abschnitte(eigen_id(m)):
-        out.append("taktung")
-    return out
+def hat_vergleich(m):
+    """Den Vergleich mit der Verwaltung gibt es nur für eine städtische Auswertung mit Zahlen der Verwaltung (Mitteilung)."""
+    v = (m.get("stadt") or {}).get("verwaltung") or {}
+    return bool(any(v.get(k) is not None for k in ("v85_kmh", "mittel_kmh")) or v.get("fahrzeuge_je_tag"))
 
 
 AMPELTAKT = None  # ampeltakt.json von ampelphasen.py (main: neben der auswertung.json)
@@ -2740,7 +2716,7 @@ def taktung_richtung(ab_liste, r, limit_text, mit_ampel=True):
                        f'eine niedrige Ankunftsrate“ die Ankünfte am besten erklärt; innen kommen '
                        f'{dez(f["kontrast"], 1) if f.get("kontrast") else "deutlich mehr"}-mal so viele schnelle Fahrzeuge je Sekunde an wie außen. '
                        f'Bei einer Ampel davor ist das ihre Grün- und Gelbzeit, versetzt um die Fahrzeit bis zum Display. Die Auswahl „Ampelphase“ '
-                       f'im Reiter Analyse zeigt die Grünphase, dieselbe ohne die ersten 10 und letzten 5 s und die Rotphase.{bez}')
+                       f'unter „Eigene Auswahl“ zeigt die Grünphase, dieselbe ohne die ersten 10 und letzten 5 s und die Rotphase.{bez}')
             elif art == "bezug":
                 tz = (t.get("takt_z") or {}).get(r)
                 txt = ((f'Diese Richtung zeigt den Takt nicht selbst (Taktmaß Z {dez(tz, 1)}; ohne Takt liegt es um 1, ab 2 gilt eine Richtung als '
@@ -2777,7 +2753,7 @@ def taktung_teil(m, takt=None, umfeld=None):
         z.append('<p class="muted">Laut OpenStreetMap ' + (
             "Ampel bis " + ganz(u["radius_m"]) + " m: " + ", ".join(f'{FORM_TEXT.get(k.get("form"), "Kreuzung")} {e(", ".join(k["quer"]))} '
                                                                f'({ganz(k["entfernung_m"])} m)' for k in amp)
-            if amp else f'keine Ampel an einer Kreuzung der Messstraße bis {ganz(u["radius_m"])} m') + " (Reiter Allgemein, Lage).</p>")
+            if amp else f'keine Ampel an einer Kreuzung der Messstraße bis {ganz(u["radius_m"])} m') + " (siehe „Datenqualität, Lage und Downloads“).</p>")
 
     def limit_text(ab):
         return f'ab {ganz(round(max(20, 0.6 * (ab.get("limit") or 0))))} km/h'
@@ -2802,106 +2778,155 @@ def taktung_teil(m, takt=None, umfeld=None):
     return "".join(z)
 
 
-def reiter_html(reiter_id, titel, teile, messungen):
-    """Ein Reiter. teile: Funktion (Eintrag) -> HTML oder fester Text (Standort). Gibt die Funktion None zurueck, fehlt der Reiter fuer diesen
-    Eintrag (seite.js blendet ihn aus, siehe ohne_reiter)."""
-    labor = " labor" if reiter_id in LABOR_REITER else ""
-    z = [f'<section class="reiter-inhalt{labor}" id="r-{reiter_id}" role="tabpanel" aria-labelledby="t-{reiter_id}" data-reiter="{reiter_id}"><h2>{e(titel)}</h2>']
-    if isinstance(teile, str):
-        z.append(teile)
-    else:
-        for m in messungen:
-            inhalt = teile(m)
-            if inhalt is None:
-                continue
-            titel = eintrag_label(m)
-            z.append(f'<div class="messung-teil" data-messung="{e(m["id"])}">' +
-                     (f'<h3 class="messung-titel">{e(titel)}</h3>' if len(messungen) > 1 else "") + inhalt + "</div>")
-    z.append("</section>")
-    return "".join(z)
+# ------------------------------------------------------------------ Zusammenbau der Straßenseite
+
+ABSCHNITTE = (("analyse", "Eigene Auswahl: Tage, Uhrzeiten, Wetter"), ("gegenverkehr", "Gegenverkehr"),
+              ("einschwingen", "Wie sich der Verkehr nach dem Aufhängen eingespielt hat"), ("taktung", "Verkehrstaktung"),
+              ("verwaltung", "Was die Verwaltung mitgeteilt hat"), ("gefaehrdung", "Gefährdung und Lärm"), ("gruppen", "Verhaltensgruppen"),
+              ("daten", "Datenqualität, Lage und Downloads"))
 
 
-def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, index=None, brueche=None):
+def abschnitt_inhalt(art, m, kontext):
+    """Inhalt eines Abschnitts unter „Genauer hinsehen“ für einen Eintrag; None, wo es ihn nicht gibt."""
+    k = kontext
+    ohne_eigene = m.get("einsatz_eintrag") or m.get("stadt")  # was es nur je eigener Auswertung gibt, fehlt hier
+    if art == "analyse":
+        return zwei_seiten(m, art, lambda x, sid: analyse_teil(x["row"], x["zellen"], sid, None if x.get("einsatz_eintrag") or x.get("gehend") or x.get("stadt")
+                                                              else vg_namen(k["vg"], x["rel"], x["row"]["datei"])))
+    if art == "gegenverkehr":
+        return gegenverkehr_teil(m)
+    if art == "einschwingen":
+        if ohne_eigene or not (m.get("einsatz") or m.get("einsatz_daten")):
+            return None
+        return einschwingen_einleitung() + zwei_seiten(m, art, lambda x, sid: einschwingen_teil(x))
+    if art == "taktung":
+        return taktung_teil(m)
+    if art == "verwaltung":
+        z = [verwaltung_teil(m)]
+        for s in [m] if m.get("stadt") else k["stadt_von"].get(m["id"], []):
+            if hat_vergleich(s):
+                z.append(f'<h3>Vergleich mit den Daten{"" if m.get("stadt") else ": " + e(stadt_label_text(s["stadt"]).split(" · ")[0])}</h3>'
+                         + vergleich_teil(s["row"], {"verwaltung": [s["stadt"]["verwaltung"]], "doppelte_daten": (s["meta_messung"] or {}).get("doppelte_daten", [])}))
+        return "".join(z)
+    if art == "gefaehrdung":
+        return zwei_seiten(m, art, lambda x, sid: '<h3>Gefährdung</h3><div>' + je_abschnitt(x["row"], gefaehrdung_teil, sid, "gefaehrdung")
+                           + '</div><h3 data-anker="laerm">Lärm</h3><div>' + je_abschnitt(x["row"], laerm_tabelle, sid, "laerm") + "</div>")
+    if art == "gruppen":
+        if ohne_eigene:
+            return None
+        return ((gruppen_einleitung() if k["vg"] else "") + zwei_seiten(m, art, lambda x, sid: gruppen_teil(x, k["vg"]))
+                + standort_gruppen(k["vg"], k["slug"], k["messungen"]))
+    return (messung_teil(m, k["gleich"], k["index"], k["brueche"]) + "<h3>Diese Straße</h3>"
+            + allgemein_teil(k["name"], k["messungen"], k["verz"], m["rel"]))
+
+
+def gegenverkehr_teil(m):
+    """Abschnitt Gegenverkehr: Kennzahlen und Verteilung der Richtung gehend; None, wenn das Gerät keinen aufgezeichnet hat."""
+    r = richtung_gehend(m)
+    if not r or not r["row"].get("anzahl_fahrzeuge"):
+        return None
+    return (f"<p>{e(GEHEND_TEXT)}</p>{_verkehr_hinweis(m)}{kennzahlen_tabelle(r['row'])}{histogramm_abschnitt(r['row'])}"
+            f'<p><a href="#{e(m["id"])}/analyse/gehend">Eigene Auswahl für den Gegenverkehr</a></p>')
+
+
+def teil_name(eintrag_id, art):
+    return f"{eintrag_id}-{art}.html"
+
+
+def _tiefer(inhalt, slug):
+    """Verweise eines Abschnitts von der Straßenseite (standorte/) auf seine eigene Datei (standorte/teile/) umrechnen."""
+    da = set(re.findall(r' id="([^"]+)"', inhalt))  # Ziele im Abschnitt selbst
+    inhalt = re.sub(r' href="#([^"]*)"', lambda x: x.group(0) if x.group(1) in da else f' href="{slug}.html#{x.group(1)}"', inhalt)
+    return re.sub(r' (href|src)="(?!https?:|mailto:|data:|#)', r' \1="../', inhalt)
+
+
+def teilseite(name, slug, art, titel, m, inhalt):
+    """Ein Abschnitt als eigene kleine Seite: site/seite.js lädt ihren Inhalt beim Aufklappen in die Straßenseite, ohne JavaScript ist sie über
+    einen Verweis erreichbar."""
+    datei = teil_name(m["id"], art)
+    return (rahmen.anfang(f"{name}: {titel}", f"standorte/teile/{datei}", tiefe="../../", noindex=True, aktiv="karte.html", mehr_head='<script src="../../labor.js"></script>')
+            + f'<p class="pfad"><a href="../{slug}.html#{e(m["id"])}">← {e(name)}</a></p>\n<h1>{e(name)}</h1>\n<h2>{e(titel)}</h2>\n<p class="muted">{e(eintrag_label(m))}</p>\n'
+            f'<div id="teil" data-abschnitt-art="{art}">{_tiefer(inhalt, slug)}</div>\n'
+            + rahmen.ende("../../", (), ('<script src="../../filter.js" defer></script>\n' if "data-filter" in inhalt else "") + '<script src="../../seite.js" defer></script>'))
+
+
+def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, index=None, brueche=None, teile=None):
     """Seite eines Standorts mit allen Auslesungen und Auswertungen. messungen: die Auslesungen, [dict(id, rel, row, meta_messung,
     uhr_abschnitte, zellen, metadaten)], dazu optional "einsatz_eintrag" (eigene Auswertung, die nicht mit der Auslesung zusammenfaellt;
     einsaetze.py), "einsatz_info" und "stadt_eintraege" (staedtische Auswertungen, deren erste Auslesung diese ist).
 
+    Oben steht je eigener Auswertung ein Block (strassenseite.py), darunter „Genauer hinsehen“ mit den Abschnitten für jeden Eintrag. Deren Inhalt
+    steht in eigenen Dateien: teile (dict) nimmt sie auf, {Dateiname in standorte/teile/: HTML}.
+
     slug: Name der Seite (standortgruppen); ihm sind die MS-Gruppen in verhaltensgruppen.json zugeordnet. index: {ID: Name, Datei, Seite} fuer
     Verweise auf andere Seiten; brueche: Zuordnung der Brueche (einsaetze.json)."""
-    gleich = gleich or {}
-    index = index or {}
-    eigene, stadt, auslesungen = [], [], []  # Auslesungen, die die Verwaltung selbst "defekt" nennt, nur als eigene Auswertung
+    teile = {} if teile is None else teile
+    eigene, stadt, auslesungen, stadt_von = [], [], [], {}  # Auslesungen, die die Verwaltung selbst "defekt" nennt, nur als eigene Auswertung
     for m in messungen:
         if m.get("einsatz_eintrag"):
             eigene.append(m["einsatz_eintrag"])
+            stadt_von[m["einsatz_eintrag"]["id"]] = m.get("stadt_eintraege") or []
         elif not m.get("ausblenden") and m.get("einsatz_daten"):
             eigene.append(m)  # eigene Auswertung = Auslesung: derselbe Eintrag
         stadt += m.get("stadt_eintraege") or []
+        stadt_von[m["id"]] = m.get("stadt_eintraege") or []
         if not m.get("ausblenden") and not (m.get("einsatz_daten") and not m.get("einsatz_eintrag")):
             auslesungen.append(m)
     stadt.sort(key=lambda x: (x["stadt"]["von_zeit"] or "", x["id"]))
     alle = eigene + stadt + auslesungen
     slug = slug or standort_slug(name)
-    teile = [rahmen.anfang(
-        name, f"standorte/{slug}.html", tiefe="../",
-        beschreibung=f"Geschwindigkeitsmessungen der Dialogdisplays: {name} – Standort, Angaben der Verwaltung, Auslesungen und Auswertungen.",
+    kontext = {"name": name, "slug": slug, "messungen": messungen, "verz": verz, "gleich": gleich or {}, "vg": vg, "index": index or {}, "brueche": brueche,
+               "stadt_von": stadt_von}
+    haupt = [strassenseite.messung(m) for m in eigene or auslesungen or stadt]
+    vorn = strassenseite.vorauswahl(haupt) if haupt else None
+    kopf = haupt[vorn] if haupt else None
+    kurz = re.sub("<[^>]+>", "", strassenseite.satz(kopf)) if kopf and (kopf["zeiten"].get("alle") or {}).get("v85") is not None else ""
+    z = [rahmen.anfang(
+        name, f"standorte/{slug}.html", tiefe="../", aktiv="karte.html", klasse="detail strasse",
+        beschreibung=f"Geschwindigkeitsmessungen in Neuss, {name}. {kurz}".strip(),
         mehr_head='<link rel="help" type="text/plain" href="../llms.txt" title="Hinweise für Sprachmodelle: Daten je eigener Auswertung unter /daten/, '
-                  'nicht je Auslesung">\n<script src="../labor.js"></script>') + f"""<nav class="muted" aria-label="Navigation"><a href="../index.html">← Übersicht aller Standorte</a></nav>
-<h1>{e(name)}</h1>
-<p class="notice" role="note"><strong>Hinweis:</strong> {e(HINWEIS)}</p>
-"""]
+                  'nicht je Auslesung">\n<script src="../labor.js"></script>'),
+        f'<p class="pfad"><a href="../karte.html">Karte und Liste</a></p>\n<h1>{e(name)}</h1>\n']
+    for i in sorted(range(len(haupt)), key=lambda j: j != vorn):  # die Vorauswahl zuerst: ohne JavaScript stehen alle untereinander
+        z.append(strassenseite.ansicht(haupt[i], len(haupt) == 1))
+    z.append(strassenseite.liste(haupt, vorn))
+    z.append('<section class="genauer"><h2>Genauer hinsehen</h2>')
     for m in messungen:
         if m.get("ausblenden"):
-            teile.append(f'<p class="notice" role="note">Die Auslesung {e(m["row"]["datei"])} bezeichnet die Verwaltung selbst als fehlerhaft '
-                         f'(„{e(m["ausblenden"])}“); sie steht hier nicht als Auslesung. '
-                         + ("Ihre Daten gehen nach unserer Zuordnung in die eigene Auswertung ein, die hier steht.</p>" if m.get("einsatz_eintrag") else
-                            "Ihre Daten gehören nach unserer Zuordnung zu keiner eigenen Auswertung an diesem Standort.</p>"))
-    if len(alle) > 1:  # erst die Art waehlen (eigene, staedtische Auswertung, Auslesung), dann den Eintrag
+            z.append(f'<p class="notice" role="note">Die Auslesung {e(m["row"]["datei"])} bezeichnet die Verwaltung selbst als fehlerhaft '
+                     f'(„{e(m["ausblenden"])}“); sie steht hier nicht als Auslesung. '
+                     + ("Ihre Daten gehen nach unserer Zuordnung in die eigene Auswertung ein, die hier steht.</p>" if m.get("einsatz_eintrag") else
+                        "Ihre Daten gehören nach unserer Zuordnung zu keiner eigenen Auswertung an diesem Standort.</p>"))
 
-        def option(m, text):
-            ohne = " ".join(ohne_reiter(m))
-            return f'<option value="{e(m["id"])}"' + (f' data-ohne="{ohne}"' if ohne else "") + f'>{e(text)}</option>'
+    # nicht aufgeführte Auslesungen: Verweise auf sie führen zu ihrer eigenen Auswertung
+    versteckt = {m["einsatz_eintrag"]["id"]: m["id"] for m in messungen if m.get("ausblenden") and m.get("einsatz_eintrag")}
+
+    def option(m, text):
+        eid = (m.get("einsatz_daten") or {}).get("id")  # eigene Auswertung = Auslesung: auch unter der ID der eigenen Auswertung erreichbar
+        auch = eid if eid and eid != m["id"] and not m.get("einsatz_eintrag") else versteckt.get(m["id"])
+        return (f'<option value="{e(m["id"])}"' + (f' data-auch="{e(auch)}"' if auch else "")
+                + (" selected" if kopf and m["id"] == kopf["id"] else "") + f'>{e(text)}</option>')
+    if alle:  # erst die Art waehlen (eigene, staedtische Auswertung, Auslesung), dann den Eintrag
         gruppen_ = [("Eigene Auswertungen (unsere Zuordnung)", [option(m, eintrag_label(m, eigen=True)) for m in eigene]),
                     ("Städtische Auswertungen (Zeitraum der Verwaltung)", [option(m, eintrag_label(m)) for m in stadt]),
                     ("Auslesungen (DSD-Dateien, wie geliefert)", [option(m, eintrag_label(m)) for m in auslesungen])]
-        optionen = "".join(f'<optgroup label="{e(t)}">' + "".join(o) + "</optgroup>" for t, o in gruppen_ if o)
-        teile.append('<div class="controls messwahl"><div><label for="messwahl">Auswertung oder Auslesung</label><select id="messwahl" data-messwahl>' +
-                     optionen + "</select></div></div>"
-                     f'<p class="muted" data-ohne-skript>An diesem Standort gibt es {len(alle)} Auswertungen und Auslesungen; ohne JavaScript stehen sie '
-                     'in jedem Reiter untereinander.</p>')
-    keiner = {rid for rid, _ in REITER if all(rid in ohne_reiter(m) for m in alle)}  # Reiter, die es fuer keinen Eintrag gibt
-    teile.append('<nav class="reiter" role="tablist" aria-label="Themen" hidden>' + "".join(
-        f'<button type="button" role="tab" id="t-{rid}" aria-controls="r-{rid}" data-ziel="{rid}"'
-        + (' class="labor"' if rid in LABOR_REITER else "") + f'>{e(t)}</button>' for rid, t in REITER if rid not in keiner) + "</nav>")
-    teile.append(reiter_html("allgemein", "Allgemein", allgemein_teil(name, messungen, verz), alle))
-    teile.append(reiter_html("verwaltung", "Verwaltung", verwaltung_teil, alle))
-    teile.append(reiter_html("daten", "Daten", lambda m: messung_teil(m, gleich, index, brueche), alle))
-    teile.append(reiter_html("analyse", "Analyse", lambda m: zwei_seiten(m, "analyse", lambda x, sid: analyse_teil(
-        x["row"], x["zellen"], sid, None if x.get("einsatz_eintrag") or x.get("gehend") or x.get("stadt")
-        else vg_namen(vg, x["rel"], x["row"]["datei"]))), alle))
-    teile.append(reiter_html("einschwingen", "Einschwingen", lambda m: zwei_seiten(m, "einschwingen", lambda x, sid: (
-        "<p>Für die Richtung gehend gibt es hier kein Einschwingen (zu wenige Daten oder keine eigene Auswertung).</p>"
-        if x.get("gehend") and not x.get("einsatz_eintrag") and not x.get("stadt") and not (x.get("einsatz") or x.get("einsatz_daten"))
-        else einschwingen_teil(x))), alle)
-                 .replace("<h2>Einschwingen</h2>", "<h2>Einschwingen</h2>" + einschwingen_einleitung(), 1))
-    teile.append(reiter_html("gruppen", "Verhaltensgruppen", lambda m: (
-        "<p>Verhaltensgruppen gibt es je eigener Auswertung (Auswahl oben unter „Eigene Auswertungen“).</p>"
-        if m.get("einsatz_eintrag") or m.get("stadt") else zwei_seiten(m, "gruppen", lambda x, sid: gruppen_teil(x, vg))), alle)
-                 .replace("<h2>Verhaltensgruppen</h2>", "<h2>Verhaltensgruppen</h2>" + (gruppen_einleitung() if vg else ""), 1)
-                 .replace("</section>", standort_gruppen(vg, slug, messungen) + "</section>"))
-    if "taktung" not in keiner:
-        teile.append(reiter_html("taktung", "Verkehrstaktung", taktung_teil, alle))
-    if "vergleich" not in keiner:
-        teile.append(reiter_html("vergleich", "Vergleich mit der Verwaltung", lambda m: (
-            None if "vergleich" in ohne_reiter(m) else vergleich_teil(m["row"], {"verwaltung": [m["stadt"]["verwaltung"]],
-                                                                                   "doppelte_daten": (m["meta_messung"] or {}).get("doppelte_daten", [])})), alle))
-    teile.append(reiter_html("gefaehrdung", "Gefährdung", lambda m: zwei_seiten(
-        m, "gefaehrdung", lambda x, sid: je_abschnitt(x["row"], gefaehrdung_teil, sid, "gefaehrdung")), alle))
-    teile.append(reiter_html("laerm", "Lärm", lambda m: zwei_seiten(m, "laerm", lambda x, sid: je_abschnitt(x["row"], laerm_tabelle, sid, "laerm")), alle))
-    mit_filter = any((m["zellen"] or {}).get("z") for m in alle)
-    teile.append(rahmen.ende("../", (("Herkunft der Metadaten", f"{REPO}/blob/main/docs/metadaten.md"),),
-                              '<script src="../seite.js" defer></script>' + ('\n<script src="../filter.js" defer></script>' if mit_filter else "")))
-    return "".join(teile)
+        z.append(f'<div class="controls messwahl" hidden><div{" hidden" if len(alle) == 1 else ""}><label for="messwahl">Diese Abschnitte zeigen</label><select id="messwahl" data-messwahl>'
+                 + "".join(f'<optgroup label="{e(t)}">' + "".join(o) + "</optgroup>" for t, o in gruppen_ if o) + "</select></div></div>")
+    for art, titel in ABSCHNITTE:
+        verweise = []
+        for m in alle:
+            inhalt = abschnitt_inhalt(art, m, kontext)
+            if inhalt:
+                teile[teil_name(m["id"], art)] = teilseite(name, slug, art, titel, m, inhalt)
+                verweise.append(f'<li><a href="teile/{e(teil_name(m["id"], art))}" data-eintrag="{e(m["id"])}">{e(eintrag_label(m))}</a></li>')
+        if verweise:
+            z.append(f'<details class="tiefer{" labor" if art in LABOR_ABSCHNITTE else ""}" id="r-{art}" data-reiter="{art}"><summary>{e(titel)}</summary>'
+                     f'<ul class="links teil-verweise">{"".join(verweise)}</ul><div class="teil-inhalt"></div></details>')
+    z.append("</section>")
+    mit_filter = any("data-filter" in t for t in teile.values())
+    z.append(rahmen.ende("../", (("Herkunft der Metadaten", f"{REPO}/blob/main/docs/metadaten.md"),),
+                         ('<script src="../filter.js" defer></script>\n' if mit_filter else "") + '<script src="../seite.js" defer></script>'))
+    return "".join(z)
 
 
 def messung_eintrag(rel, row, metadaten, uhr_dateien, zellen):
@@ -2916,12 +2941,14 @@ def _beginn(m):
     return (bz.get("start") or "9999", m["rel"], m["row"]["datei"])
 
 
-def seite(rel, rows, meta_standort, uhr_dateien, zellen=None, verz=None, gleich=None, vg=None):
-    """Seite für einen einzelnen Ordner (für Tests und Aufrufe ohne Standortgruppen)."""
+def seite(rel, rows, meta_standort, uhr_dateien, zellen=None, verz=None, gleich=None, vg=None, mit_teilen=True):
+    """Seite für einen einzelnen Ordner (für Tests und Aufrufe ohne Standortgruppen); mit_teilen: ihre Abschnitte dahinter."""
     metadaten = {"standorte": {rel: meta_standort or {}}}
     messungen = sorted((messung_eintrag(rel, r, metadaten, uhr_dateien, zellen) for r in rows), key=_beginn)
     st = (meta_standort or {}).get("standort") or {}
-    return standortseite(st.get("strasse") or bereinige(rel), messungen, verz, gleich, vg, standort_slug(rel))
+    teile = {}
+    haupt = standortseite(st.get("strasse") or bereinige(rel), messungen, verz, gleich, vg, standort_slug(rel), teile=teile)
+    return haupt + "".join(teile.values()) if mit_teilen else haupt
 
 
 def weiterleitung(ziel, titel):
@@ -3018,7 +3045,8 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
     je_ordner = collections.OrderedDict()
     for row in auswertung["standorte"]:
         je_ordner.setdefault(row["standort"], []).append(row)
-    os.makedirs(os.path.join(ziel, "standorte"), exist_ok=True)
+    os.makedirs(os.path.join(ziel, "standorte", "teile"), exist_ok=True)
+    geschrieben = set()  # Dateien in standorte/teile/; was ein früherer Lauf dort ließ, wird am Ende gelöscht
     seiten, uebersicht, neue = {}, {}, set()
     gruppen_ = standortgruppen(auswertung, metadaten)
     slug_von, index = {}, {}
@@ -3069,8 +3097,13 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
                 m["row"] = mit_einsatz_kennzahlen(m["row"], x)
                 if m["zellen"]:
                     m["zellen"] = mit_ampelscheiben(m["zellen"], ein_zellen.get(x["id"]) or {})
+        teile = {}
         with open(os.path.join(ziel, "standorte", slug + ".html"), "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(standortseite(name, messungen, verz, gleich, vg, slug, index, brueche))
+            fh.write(standortseite(name, messungen, verz, gleich, vg, slug, index, brueche, teile))
+        for datei, inhalt in teile.items():
+            geschrieben.add(datei)
+            with open(os.path.join(ziel, "standorte", "teile", datei), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(inhalt)
         seiten[slug] = rels
         for m in messungen:
             verw = [v.get("bezeichnung") for v in (m["meta_messung"] or {}).get("verwaltung", []) if v.get("bezeichnung")]
@@ -3085,6 +3118,9 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
                 erste = next(m for m in messungen if m["rel"] == rel)
                 with open(os.path.join(ziel, "standorte", alt + ".html"), "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(weiterleitung(f"{slug}.html#{erste['id']}", name))
+    for alt in os.listdir(os.path.join(ziel, "standorte", "teile")):
+        if alt.endswith(".html") and alt not in geschrieben:
+            os.remove(os.path.join(ziel, "standorte", "teile", alt))
     with open(os.path.join(ziel, "uebersicht.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(uebersicht, fh, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(ziel, "abschnitte.json"), "w", encoding="utf-8", newline="\n") as fh:
