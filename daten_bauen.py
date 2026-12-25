@@ -29,6 +29,7 @@ import sys
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)  # python -I nimmt das Skriptverzeichnis nicht auf
 import aggregat  # noqa: E402
+import einhaltung  # noqa: E402
 import gruppen  # noqa: E402
 import kalender  # noqa: E402
 import seiten_bauen  # noqa: E402
@@ -242,6 +243,8 @@ def _grenze(g):
 
 def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
     """Schreibt alle Dateien nach <ziel>. Gibt eine Kurzfassung {Datei: Zeilen} zurueck. einsaetze: einsaetze.json (einsaetze.py) oder None."""
+    einhaltung.streiche_auslesungen(auswertung)
+    einhaltung.streiche_auswertungen(einsaetze)
     einsatz_von = einsatz_je_stunde(einsaetze)
     os.makedirs(os.path.join(ziel, "stunden"), exist_ok=True)
     stunde_zeitraum = aggregat.zeitraum_je_stunde(gruppen.ZEITSCHEIBEN)
@@ -330,10 +333,15 @@ def messung_schreiben(mid, r, agg, schreiber, n, stunde_zeitraum, einsatz=None):
         for zr in ZEITRAEUME:
             w_k.writerow([mid, bereich, nr, zr] + kennzahlen(block if zr == "alle" else teil.get(zr)))
             n["kennzahlen"] += 1
+    je_nr = {a["nr"]: a for a in liste}
+
+    def ohne_quote(nr):
+        return "einhaltung_erst_ab_kmh" in je_nr.get(nr, r)
     if agg:
         for t in agg["tage"]:
             wt, fe, ft = tage_flags(t[1])
-            w_t.writerow([mid, t[0], t[1], wt, fe, ft] + t[2:])
+            # Spalten wie KENNZAHLEN ohne die Raten; ohne Aussage zur Einhaltung bleiben die beiden Quoten am Ende leer (einhaltung.py)
+            w_t.writerow([mid, t[0], t[1], wt, fe, ft] + (t[2:7] + ["", ""] if ohne_quote(t[0]) else t[2:]))
             n["tage"] += 1
         for lk in agg["luecken"]:
             w_l.writerow([mid] + lk)

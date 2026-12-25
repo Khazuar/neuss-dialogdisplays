@@ -26,7 +26,7 @@ HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der A
            "Schätzungen und kein Gutachten.")
 
 SEITEN = ("tabelle.html", "datenschutz.html")  # mit Marken, die übrigen baut startseite_bauen.py; site/impressum.html wird derzeit nicht veröffentlicht (docs/betrieb.md)
-DATEIEN = ("style.css", "filter.js", "seite.js", "start.js", "labor.js", "llms.txt")
+DATEIEN = ("style.css", "filter.js", "seite.js", "start.js", "karte.js", "labor.js", "llms.txt")
 ORDNER = ("bild", "schrift", "karte")
 
 NAVIGATION = (("Karte und Liste", "karte.html"), ("Befunde", "befunde/index.html"), ("Daten", "daten.html"))

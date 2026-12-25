@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Startseite, Karte mit Liste und Diagramme der Befunde: Uhrzeitregler, Straßensuche, Karte zum Verschieben und Vergrößern, Filter, Sortierung.
-// Die Seiten stehen fertig im HTML (startseite_bauen.py) und sind auch ohne dieses Skript lesbar. Es liest nur Daten der eigenen Seite, lädt
-// höchstens Kacheln des eigenen Kartengrunds (karte/) und speichert nichts.
+// Die Seiten stehen fertig im HTML (startseite_bauen.py) und sind auch ohne dieses Skript lesbar. Es liest nur Daten der eigenen Seite und
+// speichert nichts. Das Verschieben und Vergrößern der Karte steht in site/karte.js.
 (function (wurzel) {
   "use strict";
   var LED_B = 17, LED_H = 7;
@@ -173,67 +173,32 @@
   // ---------------------------------------------------------------- Karte
   var kasten = doc.querySelector("[data-karte]");
   if (!kasten) { return; }
-  var svg = kasten.querySelector(".stadtkarte"), orte = svg.querySelector(".orte"), kreis = svg.querySelector(".ort-kreis"), kacheln = svg.querySelector(".kacheln"), namen = Array.prototype.slice.call(svg.querySelectorAll(".namen text"));
+  var svg = kasten.querySelector(".stadtkarte"), orte = svg.querySelector(".orte"), kreis = svg.querySelector(".ort-kreis"), meter = +svg.getAttribute("data-meter");
   var tafel = kasten.querySelector("[data-tafel]"), SVGNS = "http://www.w3.org/2000/svg";
-  var anfang = svg.getAttribute("viewBox").split(" ").map(Number), sicht = anfang.slice(), zoom = 1, ZOOM_MAX = 10;
-  var zeit = "alle", nummern = M.map(function (_, i) { return i; }), gewaehlt = null, punkte = [], kachelDa = {};
-
-  function massstab() {  // Bildpunkte je Einheit
-    var r = svg.getBoundingClientRect();
-    return Math.min(r.width / sicht[2], r.height / sicht[3]) || 0.5;
-  }
-  function nachEinheiten(x, y) {
-    var r = svg.getBoundingClientRect(), m = massstab();
-    return { x: sicht[0] + sicht[2] / 2 + (x - r.left - r.width / 2) / m, y: sicht[1] + sicht[3] / 2 + (y - r.top - r.height / 2) / m };
-  }
+  var zeit = "alle", nummern = M.map(function (_, i) { return i; }), gewaehlt = null, punkte = [];
   function werte(m) { return m.z[zeit] || null; }
 
-  function groessen() {
-    var m = massstab();
+  function groessen(m) {  // die Punkte bleiben beim Vergrößern gleich groß
     punkte.forEach(function (p) {
       var c = p.a.querySelector("circle"), an = p.nr === gewaehlt;
       c.setAttribute("r", ((an ? 11 : 8) / m).toFixed(2));
       c.style.strokeWidth = ((p.a.classList.contains("ungenau") ? 4 : an ? 3 : 2) / m).toFixed(2);
     });
-    namen.forEach(function (t) { t.setAttribute("font-size", (Math.min(1.25, 0.72 + 0.03 * t.getAttribute("data-groesse") / 14 + 0.12 * zoom) * t.getAttribute("data-groesse") * 0.95 / m).toFixed(2)); });
   }
-
-  function ladeKacheln() {
-    if (zoom < 2) { return; }
-    var r = svg.getBoundingClientRect(), a = nachEinheiten(r.left, r.top), b = nachEinheiten(r.right, r.bottom), g = D.kachel;
-    D.kacheln.forEach(function (k) {
-      var name = "k-" + k[0] + "-" + k[1];
-      if (kachelDa[name] || (k[0] + 1) * g < a.x || k[0] * g > b.x || (k[1] + 1) * g < a.y || k[1] * g > b.y) { return; }
-      var bild = doc.createElementNS(SVGNS, "image");
-      bild.setAttribute("href", "karte/" + name + ".svg");
-      bild.setAttribute("x", k[0] * g);
-      bild.setAttribute("y", k[1] * g);
-      bild.setAttribute("width", g);
-      bild.setAttribute("height", g);
-      kacheln.appendChild(bild);
-      kachelDa[name] = true;
-    });
-  }
-
-  function setzeSicht(mx, my, z) {
-    zoom = Math.max(1, Math.min(ZOOM_MAX, z));
-    sicht[2] = anfang[2] / zoom;
-    sicht[3] = anfang[3] / zoom;
-    if (zoom === 1) { mx = anfang[0] + anfang[2] / 2; my = anfang[1] + anfang[3] / 2; }
-    sicht[0] = Math.max(anfang[0] - 200, Math.min(anfang[0] + anfang[2] + 200, mx)) - sicht[2] / 2;
-    sicht[1] = Math.max(anfang[1], Math.min(anfang[1] + anfang[3], my)) - sicht[3] / 2;
-    svg.setAttribute("viewBox", sicht.map(function (v) { return v.toFixed(2); }).join(" "));
-    svg.classList.toggle("nah", zoom > 1);
-    knoepfe[0].disabled = zoom >= ZOOM_MAX;
-    knoepfe[1].disabled = zoom <= 1;
-    ladeKacheln();
-    groessen();
-  }
-  function mitte() { return [sicht[0] + sicht[2] / 2, sicht[1] + sicht[3] / 2]; }
-  function zoomeBei(x, y, faktor) {  // der Ort unter dem Zeiger bleibt stehen
-    var p = nachEinheiten(x, y), c = mitte(), f = Math.max(1, Math.min(ZOOM_MAX, zoom * faktor)) / zoom;
-    setzeSicht(p.x + (c[0] - p.x) / f, p.y + (c[1] - p.y) / f, zoom * f);
-  }
+  var karte = wurzel.Karte.starten(svg, {
+    leiste: kasten.querySelector(".zoom"),
+    gezeichnet: groessen,
+    ziel: function () { var m = M[gewaehlt]; return m && m.x !== null ? [m.x, m.y] : null; },
+    zeiger: function (ev) {
+      var q = ev && karte.nachEinheiten(ev.clientX, ev.clientY), n = q && naechster(punkte, q.x, q.y, 14 / karte.massstab());
+      svg.classList.toggle("trifft", !!n);
+      if (n) { zeigeTipp(n.text, ev.clientX, ev.clientY); } else { tipp.hidden = true; }
+    },
+    klick: function (x, y, m) {  // knapp daneben getippt: den nächsten Punkt nehmen
+      var n = naechster(punkte, x, y, 22 / m);
+      if (n) { waehle(n.nr); }
+    }
+  });
 
   function zeichnePunkte() {
     var zahl = { ohne: 0 };
@@ -254,7 +219,7 @@
       a.addEventListener("click", function (ev) {
         if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { return; }
         ev.preventDefault();
-        if (!gezogen) { waehle(p.nr); }
+        if (!karte.gezogen()) { waehle(p.nr); }
       });
       a.addEventListener("focus", function () { if (a.matches(":focus-visible")) { waehle(p.nr, true); } });
       c.setAttribute("cx", m.x);
@@ -264,7 +229,7 @@
       p.a = a;
     });
     kasten.querySelectorAll("[data-anzahl]").forEach(function (x) { x.textContent = zahl[x.getAttribute("data-anzahl")] || 0; });
-    groessen();
+    groessen(karte.massstab() || 0.5);
   }
 
   function feldText(name, text) { tafel.querySelector('[data-feld="' + name + '"]').textContent = text; }
@@ -291,65 +256,11 @@
     if (p && !leise) { orte.appendChild(p.a); }  // nach oben; nicht beim Durchgehen mit der Tastatur, das änderte die Reihenfolge
     kreis.setAttribute("cx", m.x || 0);
     kreis.setAttribute("cy", m.y || 0);
-    kreis.setAttribute("r", m.x !== null && m.u > 30 ? m.u / D.meter : 0);
-    groessen();
+    kreis.setAttribute("r", m.x !== null && m.u > 30 ? m.u / meter : 0);
+    groessen(karte.massstab() || 0.5);
     fuelleTafel();
     markiereZeile();
   }
-
-  // Verschieben und Vergrößern: Maus zieht; auf dem Handy verschieben zwei Finger (und einer, wenn vergrößert ist), sonst rollt die Seite
-  var zeiger = {}, gezogen = false, startPunkt = null;
-  function finger() { return Object.keys(zeiger).map(function (k) { return zeiger[k]; }); }
-  svg.addEventListener("pointerdown", function (ev) {
-    if (ev.pointerType === "mouse" && ev.button !== 0) { return; }
-    zeiger[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
-    if (finger().length === 1) { gezogen = false; startPunkt = { x: ev.clientX, y: ev.clientY }; }
-  });
-  svg.addEventListener("pointermove", function (ev) {
-    var alt = zeiger[ev.pointerId];
-    if (!alt) {
-      if (ev.pointerType === "mouse") {
-        var q = nachEinheiten(ev.clientX, ev.clientY), n = naechster(punkte, q.x, q.y, 14 / massstab());
-        svg.classList.toggle("trifft", !!n);
-        if (n) { zeigeTipp(n.text, ev.clientX, ev.clientY); } else { tipp.hidden = true; }
-      }
-      return;
-    }
-    var f = finger();
-    if (f.length === 1 && Math.abs(ev.clientX - startPunkt.x) + Math.abs(ev.clientY - startPunkt.y) < 6 && !gezogen) { return; }
-    if (!gezogen) { gezogen = true; tipp.hidden = true; try { svg.setPointerCapture(ev.pointerId); } catch (fehler) { /* ohne Fang weiter */ } }
-    var vorher = f.length > 1 ? { x: (f[0].x + f[1].x) / 2, y: (f[0].y + f[1].y) / 2, d: Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y) } : { x: alt.x, y: alt.y };
-    alt.x = ev.clientX;
-    alt.y = ev.clientY;
-    var nachher = f.length > 1 ? { x: (f[0].x + f[1].x) / 2, y: (f[0].y + f[1].y) / 2, d: Math.hypot(f[0].x - f[1].x, f[0].y - f[1].y) } : { x: alt.x, y: alt.y };
-    var c = mitte(), ma = massstab();
-    setzeSicht(c[0] - (nachher.x - vorher.x) / ma, c[1] - (nachher.y - vorher.y) / ma, zoom);
-    if (f.length > 1 && vorher.d > 10) { zoomeBei(nachher.x, nachher.y, nachher.d / vorher.d); }
-  });
-  function los(ev) {
-    delete zeiger[ev.pointerId];
-    if (ev.type === "pointerup" && !gezogen && !(ev.target.closest && ev.target.closest("a"))) {  // knapp daneben getippt: den nächsten Punkt nehmen
-      var q = nachEinheiten(ev.clientX, ev.clientY), n = naechster(punkte, q.x, q.y, 22 / massstab());
-      if (n) { waehle(n.nr); }
-    }
-    wurzel.setTimeout(function () { if (!finger().length) { gezogen = false; } }, 0);
-  }
-  svg.addEventListener("pointerup", los);
-  svg.addEventListener("pointercancel", los);
-  svg.addEventListener("pointerleave", function () { tipp.hidden = true; });
-  svg.addEventListener("dragstart", function (ev) { ev.preventDefault(); });
-  svg.addEventListener("dblclick", function (ev) { ev.preventDefault(); zoomeBei(ev.clientX, ev.clientY, 2); });
-  svg.addEventListener("wheel", function (ev) {  // nur mit Strg (so melden sich auch Gesten auf dem Touchpad), sonst rollt die Seite
-    if (ev.ctrlKey) { ev.preventDefault(); zoomeBei(ev.clientX, ev.clientY, Math.pow(1.0025, -ev.deltaY)); }
-  }, { passive: false });
-  var leiste = kasten.querySelector(".zoom"), knoepfe = leiste.querySelectorAll("button");
-  leiste.hidden = false;
-  leiste.addEventListener("click", function (ev) {
-    var b = ev.target.closest("button"), c = mitte(), m = gewaehlt === null ? null : M[gewaehlt];
-    if (!b) { return; }
-    if (b.getAttribute("data-zoom") === "1") { setzeSicht(zoom === 1 && m && m.x ? m.x : c[0], zoom === 1 && m && m.y ? m.y : c[1], zoom * 1.8); } else { setzeSicht(c[0], c[1], zoom / 1.8); }
-  });
-  wurzel.addEventListener("resize", groessen);
 
   // ---------------------------------------------------------------- Tageszeit (Startseite: Knöpfe)
   var zeitKnoepfe = doc.querySelector("[data-zeiten]");
@@ -458,7 +369,5 @@
   // Start: die Messung, die schon in der Tafel steht
   var link = tafel.querySelector('[data-feld="link"]').getAttribute("href").split("#")[1];
   gewaehlt = M.map(function (m) { return m.i; }).indexOf(link);
-  setzeSicht(0, 0, 1);
   if (tabelle && filter) { anwenden(); } else { zeichnePunkte(); waehle(gewaehlt); }
-  wurzel.setTimeout(groessen, 300);
 })(typeof window !== "undefined" ? window : this);

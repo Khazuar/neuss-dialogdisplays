@@ -270,10 +270,15 @@
       '<td class="num">' + je + '</td>';
     html += '<td class="num">' + de(kz.mittel, 1) + '</td><td class="num' + klasseV85(kz.v85, limit) + '">' + kz.v85 + '</td><td class="num">' + kz.v95 +
       '</td><td class="num">' + kz.v99 + '</td>';
-    if (limit) {
+    if (limit && daten.erstAb) {
+      html += '<td class="num">–</td><td class="num">–</td>';
+    } else if (limit) {
       html += '<td class="num' + klasseQuote(kz.einhaltung) + '">' + de(kz.einhaltung, 2) + ' %</td><td class="num' + klasseQuote(kz.qualifiziert) + '">' + de(kz.qualifiziert, 2) + ' %</td>';
     }
     html += '</tr></tbody></table></div>';
+    if (limit && daten.erstAb) {
+      html += '<p class="muted">Einhaltung nicht bestimmbar: Das Gerät zeichnete erst ab ' + daten.erstAb + ' km/h auf, langsamere Fahrzeuge fehlen.</p>';
+    }
     if (daten.tageAlle) {  // nur trockene Stunden: wie viel von der Auswahl bleibt
       var alleStunden = waehle({ tage: daten.tageAlle, z: {} }, auswahl.zeit, auswahl.tage, false).stunden;
       var wName = WETTER_NAMEN[daten.wetter] || "Nur trockene Stunden";
@@ -365,6 +370,19 @@
     return a <= b ? { von: a, bis: b } : { von: b, bis: a };
   }
 
+  // Kleinste aufgezeichnete Geschwindigkeit, wenn das Geraet erst ab dem Tempolimit aufzeichnete, sonst null (Regel wie einhaltung.py):
+  // dann fehlen die langsameren Fahrzeuge, und die Einhaltung laesst sich nicht bestimmen. Unter 100 Fahrzeugen kein Urteil,
+  // ein kleiner Abschnitt folgt der ganzen Messung.
+  function erstAb(quelle, ganze, limit) {
+    var ab = null, n = 0, k, i, z;
+    for (k in quelle.z || {}) {
+      z = quelle.z[k];
+      for (i = 0; i < z.length; i += 2) { if (z[i + 1] > 0) { n += z[i + 1]; ab = ab === null ? z[i] : Math.min(ab, z[i]); } }
+    }
+    if (n < 100) { return quelle === ganze ? null : erstAb(ganze, ganze, limit); }
+    return limit && ab !== null && ab >= limit - 1 ? ab : null;
+  }
+
   // Daten fuer die Auswahl: ganzer Zeitraum oder ein Abschnitt (eigene Zellen und Gruppen, gleiches Tempolimit), auf Wunsch nur die trockenen
   // Stunden (eigene Zellen "trocken", dsd2csv.py). Die Verhaltensgruppen gelten fuer alle Stunden und entfallen dann.
   function datenFuer(daten, nr, wetter, ampel) {
@@ -376,6 +394,7 @@
     }
     for (k in quelle) { if (quelle.hasOwnProperty(k)) { d[k] = quelle[k]; } }
     d.limit = daten.limit;
+    d.erstAb = erstAb(quelle, daten, daten.limit);
     d.v = daten.v;
     var mitWetter = wetter && wetter !== "alle";
     if (mitWetter) {  // Variante "Wetter" (Zellen "trocken", "regentage", "trockentage"); fehlt sie, ist die Auswahl leer

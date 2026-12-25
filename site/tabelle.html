@@ -51,7 +51,8 @@
     V85 gegenüber dem Tempolimit: <span class="v85-gruen">höchstens am Limit</span> <span class="v85-gelb">bis +3&nbsp;km/h</span>
     <span class="v85-orange">+4 bis +6</span> <span class="v85-rot">+7 bis +9</span> <span class="v85-dunkelrot">ab +10</span>
     (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stufen.md">eigene Stufen, ohne Zuschlag</a>).
-    Einhaltung <span class="ok">ab 85&nbsp;%</span> <span class="mid">50 bis 85&nbsp;%</span> <span class="bad">unter 50&nbsp;%</span>.
+    Einhaltung <span class="ok">ab 85&nbsp;%</span> <span class="mid">50 bis 85&nbsp;%</span> <span class="bad">unter 50&nbsp;%</span>,
+    „–“: nicht bestimmbar, etwa weil das Gerät erst ab dem Tempolimit aufzeichnete.
     <span class="warn" aria-hidden="true">⚠</span> nur teilweise nutzbare Zeitstempel (Tooltip).
     „Zu schnell pro Stunde“: Fahrzeuge über Limit plus Toleranz je Stunde, aus vollständig aufgezeichneten Stunden (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/raten.md">warum absolut statt als Anteil</a>).
     <span class="grau">Grau am Ende</span>: unbrauchbare Daten (keine Fahrzeuge oder unplausible Geschwindigkeiten).
@@ -436,6 +437,7 @@ async function start() {
     for (const r of rows) {
       const z = zeile(r, idx), s = seiten[z.datei];
       if (s && s.defekt) continue;  // von der Verwaltung selbst als defekt bezeichnet: nur als eigene Auswertung (seiten_bauen.py)
+      if (s && s.ohne_einhaltung) for (const m of [z, ...Object.values(z.metriken)]) m.quote = m.qual = null;  // Gerät zeichnete erst ab dem Limit auf (einhaltung.py)
       if (s) { z.seite = s.seite; z.ort = s.standort; z.verdeckt = !!s.verdeckt; }
       const verw = s && s.verwaltung && s.verwaltung.length ? s.verwaltung : [""];
       for (const v of verw) data.push(Object.assign({}, z, { verwaltung: v }));

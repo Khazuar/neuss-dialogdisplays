@@ -172,8 +172,8 @@ standort:
 ```
 
 Dieselben Angaben stehen in `belege/metadaten.json`; `belege/standorte.json` enthält nur Lage und Unsicherheit (davon hängt die Wahl der
-Wetterstation ab). Die Detailseiten zeigen die Lage mit einer Skizze der Häuser der Umgebung, dem Unsicherheitskreis und den Hinweisen; sie
-laden keine Kartenkacheln und verweisen nur auf OpenStreetMap.
+Wetterstation ab). Die Detailseiten zeigen die Lage auf einer Karte zum Vergrößern (Straßen aus OpenStreetMap, Häuser der Umgebung, Unsicherheitskreis,
+Fahrtrichtung) und mit den Hinweisen. Der Kartengrund liegt auf der eigenen Seite (`site/karte/`, `tools/kartengrund.py`); von fremden Servern wird nichts geladen.
 
 ## Grenzen
 

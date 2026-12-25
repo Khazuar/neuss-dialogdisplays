@@ -20,7 +20,8 @@ und auf den Seiten der Straßen, mit dem Grund.
 
 **Einhaltung nur, wo das Gerät langsam genug misst.** Drei der 96 Messungen (Mühlenstraße zweimal, Lanzerather Buschweg, jeweils Tempo 10) haben erst ab
 9 bis 11 km/h aufgezeichnet. Wer dort das Limit einhielt, steht fast nie in den Daten, und die Einhaltung käme auf 0 bis 5 %. Beginnt die Aufzeichnung
-erst bei Limit − 1 km/h oder darüber, zählt die Messung deshalb bei der Einhaltung nicht mit (93 statt 96). Die V85 (24 km/h) ist dort eher zu hoch, die Stufe
+erst bei Limit − 1 km/h oder darüber, zählt die Messung deshalb bei der Einhaltung nicht mit (93 statt 96), und die Quoten bleiben auch in `kennzahlen.csv`, in der Tabelle und auf den
+Straßenseiten leer (`einhaltung.py`). Die V85 (24 km/h) ist dort eher zu hoch, die Stufe
 aber robust: Sie bliebe erst dann unter +10 km/h, wenn etwa doppelt so viele Fahrzeuge fehlten, wie aufgezeichnet sind.
 
 ## Wie zusammengefasst wird

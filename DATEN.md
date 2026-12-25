@@ -104,7 +104,8 @@ Stundenzeilen der Auslesung), `uhr_nutzbarkeit` (formale Prüfung: `nutzbar`, `t
 
 `id` (`auslesung_id`, `eigen_id` oder `stadt_id`, je nach Bereich), `bereich` (`auslesung` = ganze Datei, `abschnitt` = Abschnitt einer Auslesung,
 `eigen` = eigene Auswertung, `stadt` = städtische Auswertung), `abschnitt_nr` (nur bei `abschnitt`), `zeitraum`, `fahrzeuge`, `mittel_kmh`, `v85_kmh`,
-`v95_kmh`, `v99_kmh`, `einhaltung_prozent`, `qualifiziert_prozent` (Einhaltung nur mit Tempolimit), dazu die **Raten**
+`v95_kmh`, `v99_kmh`, `einhaltung_prozent`, `qualifiziert_prozent` (Einhaltung nur mit Tempolimit; leer auch, wenn das Gerät erst ab dem
+Tempolimit aufzeichnete, siehe [Definitionen](#kennzahlen-aus-den-stundenzeilen-berechnen)), dazu die **Raten**
 `fahrzeuge_je_stunde`, `ueber_limit_plus_toleranz_je_stunde` (Fahrzeuge über Limit plus Messtoleranz je Stunde) und `zusatzrisiko_je_stunde`
 (Summe von max(0, (v / Tempolimit)⁴ − 1) je Stunde, Potenzmodell nach Nilsson). Die Raten zählen absolut statt anteilig und nur aus
 vollständig aufgezeichneten Stunden; alle Raten gelten je Stunde der Auswahl und sind für Teilzeiträume vergleichbar (ganztägig mal 24 ergibt je Tag),
@@ -271,6 +272,11 @@ Auslesung, die **nicht vollständig** aufgezeichnet sind (Anfang und Ende, Lück
 Definitionen (wie in `dsd2csv.py`): **V85** (ebenso V95, V99) ist die kleinste Geschwindigkeit, bei der mindestens 85 % der Fahrzeuge
 höchstens so schnell fahren. **Einhaltungsquote** = Anteil der Fahrzeuge mit v ≤ Tempolimit. **Qualifizierte Einhaltungsquote** = Anteil mit
 v − Toleranz ≤ Tempolimit; die Toleranz beträgt 3 km/h unter 100 km/h und ab 100 km/h 3 % (aufgerundet).
+
+Beide Quoten bleiben in `kennzahlen.csv` und `tage.csv` **leer, wenn die kleinste aufgezeichnete Geschwindigkeit bei Tempolimit − 1 km/h oder darüber liegt**, ab 100 Fahrzeugen
+(bei Tempo 10 in der Mühlenstraße und am Lanzerather Buschweg): Die langsameren Fahrzeuge fehlen dann in den Daten, die Quote käme auf wenige Prozent und
+sagte nichts über die Straße. Wer selbst rechnet, sollte das ebenso prüfen. `summary.csv` und die YAML-Dateien je Auslesung zeigen die Quote der Datei
+unverändert.
 
 ```python
 import math

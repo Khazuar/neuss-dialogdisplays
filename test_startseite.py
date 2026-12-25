@@ -69,6 +69,20 @@ class Karte(unittest.TestCase):
         self.assertIn("../karte/k-", s)
         self.assertIsNone(karten.ausschnitt(50.0, 6.7, 10, "rot"))
 
+    def test_lagekarte(self):
+        s = karten.lagekarte(51.16225, 6.67031, 10, None, " gross", strasse="Martinstrasse", haeuser=[(551.0, 452.0, None), (551.5, 452.5, "12a")], richtung=223, weite=66.0, bild=860)
+        self.assertIn('data-strasse="Martinstraße"', s)  # Schreibweise der Karte
+        self.assertIn('class="eigene"', s)
+        self.assertIn(">12a</text>", s)
+        self.assertEqual(s.count('class="haeuser'), 2)
+        self.assertRegex(s, r'class="pfeil" transform="translate\([^)]*\) rotate\(223\)')
+        self.assertNotIn('class="ort-kreis"', s)  # auf 10 m genau: kein Kreis
+        self.assertIn('class="zoom" hidden', s)  # Knöpfe erst mit JavaScript
+        self.assertIn("openstreetmap.org/copyright", s)
+        self.assertNotIn("strassen.svg", s)  # die Kacheln zeigen alle Straßen
+        self.assertIn("strassen.svg", karten.lagekarte(51.18, 6.70, 2000, "rot"))  # weit weg: nur Hauptstraßen
+        self.assertEqual(karten.lagekarte(50.0, 6.7, 10, None), "")
+
 
 class Seiten(unittest.TestCase):
     @classmethod
@@ -170,6 +184,24 @@ class Skript(unittest.TestCase):
 
     def test_naechster_punkt(self):
         self.assertEqual(self.js("[a.naechster(d.p, 1, 1, 5), a.naechster(d.p, 50, 50, 5)]", p=[{"x": 0, "y": 0}, {"x": 4, "y": 4}]), [{"x": 0, "y": 0}, None])
+
+
+@unittest.skipUnless(shutil.which("node"), "node fehlt")
+class Kartenskript(unittest.TestCase):
+    def js(self, ausdruck):
+        code = f'const k = require({json.dumps(os.path.join(HIER, "site", "karte.js"))}); console.log(JSON.stringify({ausdruck}));'
+        return json.loads(subprocess.run(["node", "-e", code], check=True, stdout=subprocess.PIPE).stdout.decode("utf-8"))
+
+    def test_massstab(self):
+        self.assertEqual(self.js("[k.strecke(1, 110), k.strecke(0.4, 110), k.strecke(20, 110)]"), [[100, 100], [200, 80], [10, 200]])
+
+    def test_nur_namen_mit_platz_im_ausschnitt(self):
+        self.assertEqual(self.js("k.sichtbar([[0, 5, 5, 0, 2], [1, 5, 5, 0, 9], [2, 500, 5, 0, 2]], 4, {x: 0, y: 0}, {x: 10, y: 10})"), [0])
+
+    def test_eigener_name_weicht_dem_punkt_aus(self):
+        self.assertEqual(self.js("k.ausweichen([0, 0, 0, 0, 2], 40, {x: 0, y: 0}, null, 10)"), [5.6, 0])
+        self.assertAlmostEqual(self.js("k.ausweichen([0, 0, 0, 0, 2], 40, {x: 0, y: 0}, 90, 10)")[0], -5.6)  # Pfeil nach Osten: Name nach Westen
+        self.assertEqual(self.js("k.ausweichen([0, 20, 0, 0, 2], 40, {x: 0, y: 0}, null, 10)"), [20, 0])
 
 
 if __name__ == "__main__":

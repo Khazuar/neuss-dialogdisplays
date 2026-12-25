@@ -2,8 +2,8 @@
 # Copyright (c) 2026 Fabian Grewing
 """Karten der Seite: Messstellen auf dem eigenen Kartengrund (site/karte/, tools/kartengrund.py), ohne Abruf von fremden Servern.
 
-Die Punkte sind Links zu den Straßenseiten und funktionieren ohne JavaScript; site/start.js macht daraus eine Karte zum Auswählen,
-Verschieben und Vergrößern.
+Die Punkte der Stadtkarte sind Links zu den Straßenseiten; Stadtkarte und Lagekarten sind ohne JavaScript lesbar. site/karte.js macht sie zum
+Verschieben und Vergrößern, site/start.js wählt in der Stadtkarte Messstellen aus.
 """
 import functools
 import html
@@ -11,10 +11,17 @@ import json
 import math
 import os
 
+from uhr_belege import schluessel
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 UNGENAU_M = 100  # ab dieser Unsicherheit steht ein offener Punkt auf der Karte
 SICHT = (265, 30, 800, 990)  # Ausschnitt mit ganz Neuss (Einheiten des Kartengrunds)
 QUELLE = '<p class="karte-quelle">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a></p>'
+
+
+KNOEPFE = ('<div class="zoom" hidden><button type="button" data-zoom="1" aria-label="Karte vergrößern">+</button>'
+           '<button type="button" data-zoom="-1" aria-label="Karte verkleinern">−</button></div>')
+NAH = 300  # bis zu dieser Breite des Ausschnitts (Einheiten) zeigen Kacheln alle Straßen, darüber genügen die Hauptstraßen
 
 
 def e(x):
@@ -27,19 +34,42 @@ def angaben():
         return json.load(fh)
 
 
-def punkt(breite, laenge):
+def punkt(breite, laenge, stellen=1):
     """Grad -> Einheiten des Kartengrunds, auf 0,1 gerundet (rund 1,4 m)."""
     k = angaben()
-    return round((laenge - k["west"]) * k["je_grad_laenge"], 1), round((k["nord"] - breite) * k["je_grad_breite"], 1)
+    return round((laenge - k["west"]) * k["je_grad_laenge"], stellen), round((k["nord"] - breite) * k["je_grad_breite"], stellen)
 
 
 def einheiten(meter):
     return round(meter / angaben()["meter_je_einheit"], 1)
 
 
-def _grund(tiefe):
+@functools.lru_cache(maxsize=None)
+def _strassennamen():
+    with open(os.path.join(HIER, "site", "karte", "namen.json"), encoding="utf-8") as fh:
+        d = json.load(fh)
+    return [(d["n"][q[0]],) + tuple(q[1:]) for q in d["l"]]
+
+
+def _bild(tiefe, name, x=0, y=0, breite=None, hoehe=None, klasse=""):
     k = angaben()
-    return f'<image href="{tiefe}karte/grund.svg" width="{k["breite"]}" height="{k["hoehe"]}"/>'
+    return (f'<image{klasse} href="{tiefe}karte/{name}.svg"' + (f' x="{x}" y="{y}"' if x or y else "")
+            + f' width="{breite or k["breite"]}" height="{hoehe or k["hoehe"]}"/>')
+
+
+def _grund(tiefe, hauptstrassen=True):
+    return _bild(tiefe, "grund") + (_bild(tiefe, "strassen", klasse=' class="hauptstrassen"') if hauptstrassen else "")
+
+
+def _werte():
+    """Angaben für site/karte.js am SVG."""
+    k = angaben()
+    return (f'data-meter="{k["meter_je_einheit"]}" data-kachel="{k["kachel"]}" data-kacheln="{" ".join(f"{x}-{y}" for x, y in k["kacheln"])}" '
+            f'data-grenze="{" ".join(str(v) for v in SICHT)}"')
+
+
+def _schild(x, y, grad, massstab):
+    return f'transform="translate({x} {y}) rotate({grad}) scale({1 / massstab:.4f})"'
 
 
 def _namen(x0, y0, w, h, faktor=1.0):
@@ -50,8 +80,8 @@ def _namen(x0, y0, w, h, faktor=1.0):
 
 def stadtkarte(punkte, tiefe=""):
     """Karte aller Messstellen. punkte: [{"x", "y", "stufe" oder None, "ungenau", "adresse", "text", "nr"}], die wichtigsten zuletzt (oben)."""
-    s = [f'<svg class="stadtkarte" viewBox="{" ".join(str(v) for v in SICHT)}" role="group" aria-label="Karte der Messstellen in Neuss">',
-         _grund(tiefe), '<g class="kacheln"></g>', _namen(0, 0, angaben()["breite"], angaben()["hoehe"]), '<circle class="ort-kreis" r="0"/><g class="orte">']
+    s = [f'<svg class="stadtkarte" viewBox="{" ".join(str(v) for v in SICHT)}" {_werte()} role="group" aria-label="Karte der Messstellen in Neuss">',
+         _grund(tiefe), '<g class="kacheln"></g><g class="strassennamen" aria-hidden="true"></g>', _namen(0, 0, angaben()["breite"], angaben()["hoehe"]), '<circle class="ort-kreis" r="0"/><g class="orte">']
     for p in punkte:
         klasse = "ort " + (p["stufe"] or "ohne") + (" ungenau" if p["ungenau"] else "")
         s.append(f'<a href="{e(p["adresse"])}" data-nr="{p["nr"]}" class="{klasse}"><title>{e(p["text"])}</title>'
@@ -59,21 +89,40 @@ def stadtkarte(punkte, tiefe=""):
     return "".join(s) + "</g></svg>"
 
 
-def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72):
-    """Kleine Karte um eine Messstelle: Kartengrund, Nebenstraßen, Punkt und Kreis der Unsicherheit; None außerhalb des Kartengrunds."""
+def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72, weite=110.0, bild=400, strasse=None, haeuser=(), richtung=None):
+    """Karte um eine Messstelle: Straßen mit Namen, Punkt und Kreis der Unsicherheit; None außerhalb des Kartengrunds. hoch: Höhe je Breite;
+    weite: Breite des Ausschnitts in Einheiten (bei ungenauer Lage mehr); bild: ungefähre Breite in Bildpunkten, für die Schriftgrößen ohne
+    JavaScript; strasse: hervorgehobener Straßenname; haeuser: [(x, y, Hausnummer oder None)], mit Nummer an der eigenen Straße;
+    richtung: Fahrtrichtung in Grad (Kompass) als Pfeil."""
     k = angaben()
     x, y = punkt(breite, laenge)
     if not (0 < x < k["breite"] and 0 < y < k["hoehe"]):
         return None
+    strasse = next((n[0] for n in _strassennamen() if strasse and schluessel(n[0]) == schluessel(strasse)), None)  # Schreibweise der Karte
     r = einheiten(unsicherheit_m or 0)
-    w = max(160.0, 3.2 * r)
+    w = max(weite, 2.8 * r / min(hoch, 1))
     h = w * hoch
-    x0, y0, g = x - w / 2, y - h / 2, k["kachel"]
-    da = {tuple(q) for q in k["kacheln"]}
-    bilder = "".join(f'<image href="{tiefe}karte/k-{sp}-{ze}.svg" x="{sp * g}" y="{ze * g}" width="{g}" height="{g}"/>'
+    x0, y0, g, m = x - w / 2, y - h / 2, k["kachel"], bild / w
+    nah, da = w <= NAH, {tuple(q) for q in k["kacheln"]}
+    bilder = "".join(_bild(tiefe, f"k-{sp}-{ze}", sp * g, ze * g, g, g)
                      for sp in range(int(math.floor(x0 / g)), int(math.floor((x0 + w) / g)) + 1)
-                     for ze in range(int(math.floor(y0 / g)), int(math.floor((y0 + h) / g)) + 1) if (sp, ze) in da) if w <= 300 else ""
+                     for ze in range(int(math.floor(y0 / g)), int(math.floor((y0 + h) / g)) + 1) if (sp, ze) in da) if nah else ""
+    schilder = "".join(f'<text class="{"eigene" if n == strasse else "name"}" {_schild(u, v, grad, m)}>{e(n)}</text>'
+                       for n, u, v, grad, ab in _strassennamen() if ab <= m and x0 < u < x0 + w and y0 < v < y0 + h)
+    punkte = {eigen: "".join(f"M{u:g} {v:g}h0" for u, v, nr in haeuser if (nr is not None) == eigen) for eigen in (False, True)}
+    haus = "".join(f'<path class="haeuser{" eigene" if eigen else ""}" d="{d}"/>' for eigen, d in punkte.items() if d)
+    nummern = "".join(f'<text {_schild(f"{u:g}", f"{v:g}", 0, m)} style="display:none">{e(nr)}</text>' for u, v, nr in haeuser if nr is not None)
     kreis = f'<circle class="ort-kreis" cx="{x}" cy="{y}" r="{r}"/>' if (unsicherheit_m or 0) > 30 else ""
-    return (f'<svg class="stadtkarte klein" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" role="img" aria-label="Lage der Messstelle, auf etwa '
-            f'{int(unsicherheit_m or 0)} m genau">{_grund(tiefe)}{bilder}{_namen(x0, y0, w, h, w / 560)}{kreis}<g class="ort {stufe or "ohne"}'
-            f'{" ungenau" if (unsicherheit_m or 0) > UNGENAU_M else ""}"><circle cx="{x}" cy="{y}" r="{w * 0.026:.1f}" style="stroke-width:{w * 0.009:.2f}"/></g></svg>')
+    pfeil = f'<g class="pfeil" {_schild(x, y, round(richtung), m)}><path d="M0 -15V-42M-8 -33L0 -43L8 -33"/></g>' if richtung is not None else ""
+    ungenau = (unsicherheit_m or 0) > UNGENAU_M
+    eigene = f' data-strasse="{e(strasse)}"' if strasse else ""
+    return (f'<svg class="stadtkarte klein" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" {_werte()}{eigene} role="group" '
+            f'aria-label="Karte: Lage der Messstelle, auf etwa {int(unsicherheit_m or 0)} m genau">{_grund(tiefe, not nah)}<g class="kacheln">{bilder}</g>{haus}'
+            f'<g class="strassennamen" aria-hidden="true">{schilder}</g><g class="hausnummern" aria-hidden="true">{nummern}</g>{_namen(0, 0, k["breite"], k["hoehe"], w / 560)}{kreis}{pfeil}'
+            f'<g class="ort {stufe or "ohne"}{" ungenau" if ungenau else ""}"><circle cx="{x}" cy="{y}" r="{9 / m:.2f}" style="stroke-width:{(4.5 if ungenau else 3) / m:.2f}"/></g></svg>')
+
+
+def lagekarte(breite, laenge, unsicherheit_m, stufe, klasse="", **mehr):
+    """ausschnitt mit Knöpfen, Maßstab und Quelle; leer außerhalb des Kartengrunds."""
+    svg = ausschnitt(breite, laenge, unsicherheit_m, stufe, **mehr)
+    return f'<div class="lagekarte{klasse}" data-lagekarte>{svg}{KNOEPFE}<span class="massstab" aria-hidden="true"></span>{QUELLE}</div>' if svg else ""

@@ -8,7 +8,7 @@ Eingaben:
   auswertung.json          Kennzahlen je DSD-Datei (dsd2csv.py)
   belege/metadaten.json    Angaben der Verwaltung und Geraete-Konfiguration (metadaten.py)
   belege/uhr-bewertung.json  Urteil zur Geraeteuhr je Abschnitt (uhr_belege.py)
-  belege/neuss-adressen.csv  Hauskoordinaten fuer die Lageskizze (tools/adressen_laden.py), optional
+  belege/neuss-adressen.csv  Hauskoordinaten für die Häuser auf der Lagekarte (tools/adressen_laden.py), optional
 
 Die Seiten sind statisches HTML ohne Verbindungen zu anderen Servern. Nur die Auswahl nach Zeit, Tagen und Gruppe braucht
 ein kleines eigenes Skript (site/filter.js), das ausschliesslich die eingebettete Datentabelle liest. Alle Texte aus den
@@ -27,8 +27,10 @@ import sys
 import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
+import einhaltung  # noqa: E402
 import einschwingen  # noqa: E402
 import gruppen  # noqa: E402
+import karten  # noqa: E402
 import rahmen  # noqa: E402
 import standorte  # noqa: E402
 import strassenseite  # noqa: E402
@@ -116,6 +118,10 @@ def badge(text, art):
 
 # ------------------------------------------------------------------ Bausteine
 
+def quote_text(q):
+    return "–" if q is None else f"{dez(q, 2)}&nbsp;%"
+
+
 def kennzahlen_tabelle(row, abschnitt=False):
     """Tabelle der Kennzahlen: alle Fahrzeuge, bereinigt und die Teilzeiträume (bei einem Abschnitt nur Fahrzeuge mit nutzbarer Zeit)."""
     quellen = {"alle": row, "bereinigt": row.get("bereinigt") or {}, **(row.get("teilzeitraeume") or {})}
@@ -136,11 +142,13 @@ def kennzahlen_tabelle(row, abschnitt=False):
             f'<tr><th scope="row">{e(label)}</th><td class="num">{ganz(n)}</td><td class="num">{dez(g.get("mittel"))}</td>'
             f'<td class="num{klasse_v85(g.get("v85"), row.get("tempolimit_kmh"))}">{ganz(g.get("v85"))}</td>'
             f'<td class="num">{ganz(g.get("v95"))}</td><td class="num">{ganz(g.get("v99"))}</td>'
-            f'<td class="num{klasse_quote(qu)}">{dez(qu, 2)}&nbsp;%</td><td class="num{klasse_quote(qq)}">{dez(qq, 2)}&nbsp;%</td></tr>')
+            f'<td class="num{klasse_quote(qu)}">{quote_text(qu)}</td><td class="num{klasse_quote(qq)}">{quote_text(qq)}</td></tr>')
     return ('<div class="tablewrap"><table><caption class="muted">Kennzahlen nach Zeitraum, '
             f'Tageszeiten in Ortszeit. {V85_TEXT}.</caption><thead><tr><th>Zeitraum</th><th class="num">Fahrzeuge</th><th class="num">Ø km/h</th>'
             '<th class="num">V85</th><th class="num">V95</th><th class="num">V99</th><th class="num">Einhaltung</th>'
-            '<th class="num">Qualifiziert</th></tr></thead><tbody>' + "".join(zeilen) + "</tbody></table></div>")
+            '<th class="num">Qualifiziert</th></tr></thead><tbody>' + "".join(zeilen) + "</tbody></table></div>"
+            + (f'<p class="muted">Einhaltung nicht bestimmbar: Das Gerät zeichnete erst ab {row["einhaltung_erst_ab_kmh"]}&nbsp;km/h auf, langsamere '
+               "Fahrzeuge fehlen.</p>" if row.get("einhaltung_erst_ab_kmh") else ""))
 
 
 def uhr_abschnitt(row, abschnitte, rel):
@@ -1367,48 +1375,37 @@ LAGE_METHODE_TEXT = {"punkt": "Koordinaten des Masts", "adresse": "Hausnummer", 
                 "zwischen_strassen": "Abschnitt zwischen zwei Querstraßen", "strasse": "nur die Straße"}
 
 
-def karte_svg(st, verz, breite=420, hoehe=300):
-    """Lageskizze: Häuser der Umgebung (Hauskoordinaten), Kreis der Unsicherheit und Mittelpunkt. Ohne Kartenkacheln, ohne Abruf von außen."""
-    ox, oy, r = st["utm32_ost"], st["utm32_nord"], st["unsicherheit_m"]
-    halb = max(r * 1.35, 120.0)  # halbe Breite des Ausschnitts in Metern
-    m = breite / (2 * halb)
-    hoch = hoehe / m / 2
-    strasse = standorte.schluessel(st.get("strasse") or "")
-    punkte = []
-    for lst in verz.je_name.values():
-        for a in lst:
-            if abs(a.ost - ox) <= halb and abs(a.nord - oy) <= hoch:
-                punkte.append((a.ost, a.nord, standorte.schluessel(a.strasse) == strasse))
-
-    def px(x, y):
-        return (breite / 2 + (x - ox) * m, hoehe / 2 - (y - oy) * m)
-    s = [f'<svg class="hist karte" viewBox="0 0 {breite} {hoehe}" role="img" aria-label="Lageskizze: geschätzter Standort mit Unsicherheitskreis und Häusern der Umgebung">',
-         f'<rect class="karte-rahmen" x="0.5" y="0.5" width="{breite - 1}" height="{hoehe - 1}"/>']
-    for x, y, eigene in sorted(punkte, key=lambda p: p[2]):
-        cx, cy = px(x, y)
-        s.append(f'<circle class="karte-haus{" karte-eigene" if eigene else ""}" cx="{cx:.1f}" cy="{cy:.1f}" r="{2.6 if eigene else 1.8}"/>')
-    s.append(f'<circle class="karte-kreis" cx="{breite / 2}" cy="{hoehe / 2}" r="{r * m:.1f}"/>')
-    s.append(f'<path class="karte-mitte" d="M{breite / 2 - 6} {hoehe / 2}H{breite / 2 + 6}M{breite / 2} {hoehe / 2 - 6}V{hoehe / 2 + 6}"/>')
-    schritt = next(n for n in (10, 20, 50, 100, 200, 500, 1000, 2000) if n * m >= 40 or n == 2000)
-    x0, y0 = 10, hoehe - 14
-    s.append(f'<path class="karte-mitte" d="M{x0} {y0 - 4}V{y0}H{x0 + schritt * m:.1f}V{y0 - 4}"/>'
-             f'<text class="hist-text" x="{x0 + 3}" y="{y0 - 6}">{schritt} m</text>')
-    s.append(f'<text class="hist-text" x="{breite - 8}" y="14" text-anchor="end">N ↑</text></svg>')
-    return "".join(s)
+def lage_karte(st, verz, halb=450):
+    """Karte zum Vergrößern um die geschätzte Lage (karten.py) mit den Häusern im Umkreis von halb Metern, Nummern nur an der eigenen Straße,
+    und der Fahrtrichtung, wenn es genau eine gibt; "" außerhalb des Kartengrunds."""
+    haeuser, strasse = [], standorte.schluessel(st.get("strasse") or "")
+    for a in (a for lst in verz.je_name.values() for a in lst) if verz is not None else ():
+        if abs(a.ost - st["utm32_ost"]) <= halb and abs(a.nord - st["utm32_nord"]) <= halb:
+            haeuser.append(karten.punkt(*standorte.utm32_zu_wgs84(a.ost, a.nord), stellen=2) + (f"{a.nr}{a.zusatz}" if standorte.schluessel(a.strasse) == strasse else None,))
+    fr, richtung = st.get("fahrtrichtung"), (st.get("ausrichtung") or {}).get("verkehr_grad")
+    if richtung is None and isinstance(fr, dict):
+        richtung = fr["peilung_grad"]
+    bild = karten.lagekarte(st["breite"], st["laenge"], st["unsicherheit_m"], None, " gross", hoch=0.62, weite=66.0, bild=860, strasse=st.get("strasse"),
+                            haeuser=sorted(haeuser, key=lambda h: (h[0], h[1], h[2] or "")), richtung=richtung)
+    if not bild:
+        return ""
+    zeichen = [f'gestrichelter Kreis: Unsicherheit der Lage (±{ganz(st["unsicherheit_m"])} m)'] if st["unsicherheit_m"] > 30 else []
+    if richtung is not None:
+        zeichen.append("Pfeil: Fahrtrichtung des erfassten Verkehrs")
+    if haeuser:
+        zeichen.append("kleine Punkte: Häuser, an der Straße der Messstelle dunkler und beim Vergrößern mit Hausnummer")
+    return bild + (f'<p class="muted">{e("; ".join(zeichen)[:1].upper() + "; ".join(zeichen)[1:])}.</p>' if zeichen else "")
 
 
 def standort_abschnitt(st, verz, rel=None, daten_ab=None):
-    """Geschätzte Lage der Messstelle (metadaten.json, standorte.py) mit Skizze, Unsicherheit und Belegen."""
+    """Geschätzte Lage der Messstelle (metadaten.json, standorte.py) mit Karte, Unsicherheit und Belegen."""
     art = {"benannt": "ok", "manuell korrigiert": "ok", "berichtet": "mid", "vermutet": "mid", "widersprüchlich": "bad"}.get(st["sicherheit"], "mid")
     lat, lon = st["breite"], st["laenge"]
     osm = f"https://www.openstreetmap.org/?mlat={lat}&mlon={lon}#map=17/{lat}/{lon}"
     t = [f'<h3>Geschätzte Lage</h3><p>{dez(lat, 5)}° N, {dez(lon, 5)}° O, Unsicherheit ±{ganz(st["unsicherheit_m"])} m '
          f'{badge(st["sicherheit"], art)}<br><span class="muted">{e(LAGE_METHODE_TEXT.get(st["methode"], st["methode"]))}: {e(st["beschreibung"])}'
          f' · <a href="{e(osm)}">auf OpenStreetMap ansehen</a> (öffnet eine fremde Seite)</span></p>']
-    if verz is not None:
-        t.append(karte_svg(st, verz))
-        t.append('<p class="muted">Punkte: Hauskoordinaten der Stadt Neuss (dunkel: dieselbe Straße), gestrichelter Kreis: Unsicherheit. '
-                 "Die Karte zeigt keine Straßen, nur Häuser.</p>")
+    t.append(lage_karte(st, verz))
     if st.get("mehrdeutig"):
         t.append(f'<p class="muted">{e(st["mehrdeutig"])}.</p>')
     if st.get("widerspruch"):
@@ -1959,7 +1956,7 @@ def einsaetze_laden(pfad):
     if not pfad or not os.path.exists(pfad):
         return None, {}
     with open(pfad, encoding="utf-8") as fh:
-        ein = json.load(fh)
+        ein = einhaltung.streiche_auswertungen(json.load(fh))
     zellen = {}
     zp = os.path.join(os.path.dirname(pfad), "einsaetze-zellen.json")
     if os.path.exists(zp):
@@ -1972,6 +1969,8 @@ def einsatz_eintrag(e, host, zellen):
     """Eintrag wie messung_eintrag fuer eine eigene Auswertung, die nicht mit ihrer Auslesung zusammenfaellt (Zeile aus ihren Kennzahlen)."""
     k = e.get("kennzahlen") or {}
     block = {key: v for key, v in (k.get("bereinigt") or {}).items() if key != "beschreibung"}
+    if k.get("einhaltung_erst_ab_kmh"):
+        block["einhaltung_erst_ab_kmh"] = k["einhaltung_erst_ab_kmh"]
     row = dict(block, standort=host["rel"], datei=host["row"]["datei"], tempolimit_kmh=e["limit"], bereinigt=k.get("bereinigt") or {},
                teilzeitraeume=k.get("teilzeitraeume") or {}, rauschen=k.get("rauschen"), abschnitte=k.get("abschnitte") or {},
                nacht_ereignisse=k.get("nacht_ereignisse"), verhalten=k.get("verhalten"))
@@ -2166,6 +2165,8 @@ def stadt_eintrag(s, host, zellen):
     """Eintrag wie messung_eintrag fuer eine staedtische Auswertung (Zeile aus ihren Kennzahlen; einsaetze.py). host: ihre erste Auslesung."""
     k = s.get("kennzahlen") or {}
     block = {key: v for key, v in (k.get("bereinigt") or {}).items() if key != "beschreibung"}
+    if k.get("einhaltung_erst_ab_kmh"):
+        block["einhaltung_erst_ab_kmh"] = k["einhaltung_erst_ab_kmh"]
     row = dict(block, standort=host["rel"], datei=host["row"]["datei"], tempolimit_kmh=s["limit"], bereinigt=k.get("bereinigt") or {},
                teilzeitraeume=k.get("teilzeitraeume") or {}, rauschen=k.get("rauschen"), abschnitte=k.get("abschnitte") or {},
                nacht_ereignisse=k.get("nacht_ereignisse"))
@@ -2847,7 +2848,8 @@ def teilseite(name, slug, art, titel, m, inhalt):
     return (rahmen.anfang(f"{name}: {titel}", f"standorte/teile/{datei}", tiefe="../../", noindex=True, aktiv="karte.html", mehr_head='<script src="../../labor.js"></script>')
             + f'<p class="pfad"><a href="../{slug}.html#{e(m["id"])}">← {e(name)}</a></p>\n<h1>{e(name)}</h1>\n<h2>{e(titel)}</h2>\n<p class="muted">{e(eintrag_label(m))}</p>\n'
             f'<div id="teil" data-abschnitt-art="{art}">{_tiefer(inhalt, slug)}</div>\n'
-            + rahmen.ende("../../", (), ('<script src="../../filter.js" defer></script>\n' if "data-filter" in inhalt else "") + '<script src="../../seite.js" defer></script>'))
+            + rahmen.ende("../../", (), ('<script src="../../filter.js" defer></script>\n' if "data-filter" in inhalt else "")
+                           + ('<script src="../../karte.js" defer></script>\n' if "data-lagekarte" in inhalt else "") + '<script src="../../seite.js" defer></script>'))
 
 
 def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, index=None, brueche=None, teile=None):
@@ -2925,7 +2927,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     z.append("</section>")
     mit_filter = any("data-filter" in t for t in teile.values())
     z.append(rahmen.ende("../", (("Herkunft der Metadaten", f"{REPO}/blob/main/docs/metadaten.md"),),
-                         ('<script src="../filter.js" defer></script>\n' if mit_filter else "") + '<script src="../seite.js" defer></script>'))
+                         ('<script src="../filter.js" defer></script>\n' if mit_filter else "") + '<script src="../karte.js" defer></script>\n<script src="../seite.js" defer></script>'))
     return "".join(z)
 
 
@@ -3020,6 +3022,7 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
 
     einsaetze: Pfad zu einsaetze.json (einsaetze.py); dann gibt es eigene und staedtische Auswertungen auf den Seiten, eigen-uebersicht.json,
     stadt-uebersicht.json und brueche.html."""
+    einhaltung.streiche_auslesungen(auswertung)
     ein, ein_zellen = einsaetze_laden(einsaetze)
     stadt_von = collections.defaultdict(list)  # erste Auslesung -> staedtische Auswertungen
     for s in (ein or {}).get("staedtische", []):
@@ -3108,6 +3111,8 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
         for m in messungen:
             verw = [v.get("bezeichnung") for v in (m["meta_messung"] or {}).get("verwaltung", []) if v.get("bezeichnung")]
             uebersicht[f'{m["rel"]}/{m["row"]["datei"]}'] = {"seite": f"standorte/{slug}.html#{m['id']}", "standort": name, "verwaltung": verw}
+            if m["row"].get("einhaltung_erst_ab_kmh"):  # die Tabelle liest die Werte der Datei aus summary.csv
+                uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["ohne_einhaltung"] = True
             if m.get("ausblenden"):  # die Uebersicht fuehrt die Auslesung nicht auf
                 uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["defekt"] = m["ausblenden"]
             if ((m["meta_messung"] or {}).get("geraet") or {}).get("verdeckte_messung"):  # Display ohne Anzeige (DSD-Flag)
@@ -3146,7 +3151,7 @@ def main():
     ap.add_argument("--auswertung", required=True, help="auswertung.json von dsd2csv.py")
     ap.add_argument("--metadaten", default=os.path.join(hier, "belege", "metadaten.json"))
     ap.add_argument("--uhr", default=os.path.join(hier, "belege", "uhr-bewertung.json"))
-    ap.add_argument("--adressen", default=os.path.join(hier, "belege", "neuss-adressen.csv"), help="Hauskoordinaten fuer die Lageskizze")
+    ap.add_argument("--adressen", default=os.path.join(hier, "belege", "neuss-adressen.csv"), help="Hauskoordinaten für die Häuser auf der Lagekarte")
     ap.add_argument("--verhalten", help="Verhaltensgruppen (stadtgruppen.py; Standard: verhaltensgruppen.json neben der auswertung.json), optional")
     ap.add_argument("--ziel", required=True, help="Ausgabeordner (die Seiten landen in <ziel>/standorte/)")
     ap.add_argument("--zellen", help="Ordner mit den .zellen.json von dsd2csv.py (Standard: Ordner der auswertung.json)")

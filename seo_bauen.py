@@ -62,11 +62,14 @@ def statische_tabelle(ziel):
             name = s.get("standort") or r["standort"]
             ort = f'<a href="{e(s["seite"])}">{e(name)}</a>' if s.get("seite") else e(name)
             hinweis = "" if r.get("uhr.nutzbarkeit") == "nutzbar" else "Uhr nur teilweise oder nicht nutzbar, wenige Fahrzeuge"
+            quote = zahl(r[p + "einhaltung.einhaltungsquote_prozent"], 1)
+            if s.get("ohne_einhaltung"):  # einhaltung.py
+                quote, hinweis = "–", "; ".join(x for x in (hinweis, "Gerät zeichnete erst ab dem Tempolimit auf") if x)
             zeilen.append((name.lower(), r[p + "messzeitraum.start"],
                            f'<tr><td>{ort}</td><td>{e(r["tempolimit_kmh"] or "–")}</td>'
                            f'<td>{datum(r[p + "messzeitraum.start"])} bis {datum(r[p + "messzeitraum.ende"])}</td><td>{n}</td>'
                            f'<td>{zahl(r[p + "geschwindigkeit_kmh.v85"])}</td>'
-                           f'<td>{zahl(r[p + "einhaltung.einhaltungsquote_prozent"], 1)}</td><td>{e(hinweis)}</td></tr>'))
+                           f'<td>{quote}</td><td>{e(hinweis)}</td></tr>'))
     zeilen.sort(key=lambda z: (z[0], z[1]))
     return ('<section id="statisch"><h2>Auslesungen im Überblick</h2>'
             '<p class="muted">Feste Fassung der Übersicht ohne JavaScript: eine Zeile je Auslesung (DSD-Datei), '

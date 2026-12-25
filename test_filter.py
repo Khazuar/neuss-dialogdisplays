@@ -345,5 +345,25 @@ class LaborJs(unittest.TestCase):
         self.assertFalse(self.lauf("?labor=0", kaputt=True)["an"])
 
 
+@unittest.skipUnless(NODE, "Node fehlt")
+class ErstAbLimit(unittest.TestCase):
+    def html(self, daten, nr="alle"):
+        code = (f"const f = require({json.dumps(os.path.join(HIER, 'site', 'filter.js'))}); const d = f.datenFuer({json.dumps(daten)}, {json.dumps(nr)});"
+                "console.log(JSON.stringify([d.erstAb, f.ergebnisHtml(d, {zeit: 'alle', tage: 'alle', gruppe: 'alle'})]));")
+        return json.loads(subprocess.run([NODE, "-e", code], stdout=subprocess.PIPE, check=True, timeout=60).stdout.decode("utf-8"))
+
+    def test_keine_quote_wenn_das_geraet_erst_ab_dem_limit_aufzeichnet(self):
+        schluessel = "0|8"  # Montag, 8 Uhr
+        def daten(ab, limit=10, **mehr):
+            return dict({"limit": limit, "tage": {schluessel: 50}, "z": {schluessel: [ab, 80, 24, 400]}}, **mehr)
+        ab, h = self.html(daten(10))
+        self.assertEqual(ab, 10)
+        self.assertIn("erst ab 10 km/h", h)
+        self.assertIsNone(self.html(daten(3))[0])
+        self.assertIsNone(self.html(daten(10, 30))[0])
+        klein = {"nr": 2, "tage": {schluessel: 5}, "z": {schluessel: [15, 20]}}
+        self.assertIsNone(self.html(daten(3, abschnitte=[klein]), "2")[0])  # zu wenige für ein eigenes Urteil
+
+
 if __name__ == "__main__":
     unittest.main()

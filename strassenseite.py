@@ -10,7 +10,8 @@ import collections
 import math
 
 import karten
-from stadtzahlen import GRENZE_ABSTAND, MIN_STUNDEN, MIN_TAGE, V95_ABSTAND, aufgezeichnet, tage
+from einhaltung import erfasst_ab, unbekannt
+from stadtzahlen import MIN_STUNDEN, MIN_TAGE, V95_ABSTAND, aufgezeichnet, tage
 from startseite_bauen import MONATE, e, ganz, json_script, prozent, richtung_text
 from stufen import stufe
 
@@ -83,12 +84,11 @@ def messung(m):
     out = {"id": m["id"], "eigen_id": ein.get("id"), "limit": row.get("tempolimit_kmh"), "zeiten": {k: v for k, v in zeiten.items() if v}, "von": von, "bis": bis,
            "tage": tage(von, bis) if von and bis else None, "richtung": richtung_text(ein.get("fahrtrichtung")) or None, "status": ein.get("status"),
            "verdeckt": bool(((m.get("meta_messung") or {}).get("geraet") or {}).get("verdeckte_messung")), "breite": st.get("breite"),
-           "laenge": st.get("laenge"), "unsicherheit_m": st.get("unsicherheit_m"), "verlauf": tagesverlauf(m.get("zellen"), row.get("tempolimit_kmh")),
+           "laenge": st.get("laenge"), "unsicherheit_m": st.get("unsicherheit_m"), "strasse": st.get("strasse"), "verlauf": tagesverlauf(m.get("zellen"), row.get("tempolimit_kmh")),
            "eigene": bool(ein)}
     alle = out["zeiten"].get("alle") or {}
-    h = alle.get("histogramm")
-    out["erfasst_ab"] = next((h["ab_kmh"] + i for i, n in enumerate(h["anzahl"]) if n), None) if h else None
-    out["einhaltung_unbekannt"] = bool(out["limit"] and out["erfasst_ab"] is not None and out["erfasst_ab"] >= out["limit"] - GRENZE_ABSTAND)
+    out["erfasst_ab"] = erfasst_ab(alle.get("histogramm"))
+    out["einhaltung_unbekannt"] = unbekannt(out["erfasst_ab"], out["limit"])
     out["bedenken"] = bedenken(out)
     return out
 
@@ -284,8 +284,8 @@ def lagekarte(x, tiefe="../"):
     if not x["breite"]:
         return ""
     k = x["zeiten"].get("alle")
-    svg = karten.ausschnitt(x["breite"], x["laenge"], x["unsicherheit_m"], stufe(k["v85"], x["limit"]) if k and x["limit"] and not x["bedenken"] else None, tiefe)
-    return f'<div class="lagekarte">{svg}{karten.QUELLE}</div>' if svg else ""
+    return karten.lagekarte(x["breite"], x["laenge"], x["unsicherheit_m"], stufe(k["v85"], x["limit"]) if k and x["limit"] and not x["bedenken"] else None, tiefe=tiefe,
+                            strasse=x["strasse"])
 
 
 def ansicht(x, allein):

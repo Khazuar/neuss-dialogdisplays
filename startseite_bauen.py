@@ -137,8 +137,7 @@ def daten_js(start):
                    "x": x, "y": y, "u": m["unsicherheit_m"], "g": m["ausschluss"], "a": m["zeiten"]["alle"]["fahrzeuge"] if "alle" in m["zeiten"] else 0,
                    "q": int(m.get("einhaltung_unbekannt") or 0),
                    "z": {z: [k["v85"], k["einhaltung"], round(k["je_stunde"], 1) if k["je_stunde"] is not None else None] for z, k in m["zeiten"].items()}})
-    return {"m": ms, "std": [s["einhaltung_median"] for s in start["stunden"]], "led": LED, "meter": karten.angaben()["meter_je_einheit"], "kachel": karten.angaben()["kachel"],
-            "kacheln": karten.angaben()["kacheln"]}
+    return {"m": ms, "std": [s["einhaltung_median"] for s in start["stunden"]], "led": LED}
 
 
 def json_script(obj, kennung):
@@ -220,7 +219,7 @@ def karte(start, namen, tiefe=""):
     je = {m["id"]: m for m in start["messungen"]}
     return f"""<div class="kartenfeld" data-karte>
 <div class="kartenbild">{karten.stadtkarte(pk, tiefe)}
-<div class="zoom" hidden><button type="button" data-zoom="1" aria-label="Vergrößern">+</button><button type="button" data-zoom="-1" aria-label="Verkleinern">−</button></div>
+{karten.KNOEPFE}
 {karten.QUELLE}</div>
 <div class="kartenseite">{tafel(je[start["neueste"][0]], tiefe)}{legende(anzahl)}</div>
 </div>"""
@@ -388,7 +387,7 @@ Nicht amtlich, ohne Gewähr.</p></div>
 <div><h2>Für Fachleute</h2><p>Die <a href="tabelle.html">großen Tabellen</a> zeigen alle Kennzahlen, auch nach den Zeiträumen der Verwaltung und je ausgelesener Datei.</p></div>
 </div></section>
 {json_script(daten_js(start), "start-daten")}
-""" + rahmen.ende(skripte='<script src="start.js"></script>')
+""" + rahmen.ende(skripte='<script src="karte.js"></script>\n<script src="start.js"></script>')
 
 
 # ------------------------------------------------------------------ Karte und Liste
@@ -428,7 +427,7 @@ def kartenseite(start):
 Graue Zeilen zählen in den Zahlen der Startseite nicht mit; der Grund steht dabei (<a href="{DOKU}stadtzahlen.md">Regeln</a>).</p>
 <p>Mehr Spalten, die Zeiträume der Verwaltung und die einzelnen Dateien stehen in den <a href="tabelle.html">großen Tabellen</a>.</p>
 {json_script(daten_js(start), "start-daten")}
-""" + rahmen.ende(skripte='<script src="start.js"></script>')
+""" + rahmen.ende(skripte='<script src="karte.js"></script>\n<script src="start.js"></script>')
 
 
 # ------------------------------------------------------------------ Befunde

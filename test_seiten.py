@@ -635,15 +635,18 @@ class Seite(unittest.TestCase):
         self.assertIn("Geschätzte Lage", h)
         self.assertIn("±90 m", h)
         self.assertIn("manuell korrigiert", h)
-        self.assertIn('class="hist karte"', h)
-        self.assertIn("karte-kreis", h)
-        self.assertTrue(0 < h.count('class="karte-haus karte-eigene"') < 29)  # nur Häuser im Ausschnitt
+        self.assertIn("data-lagekarte", h)
+        self.assertIn("ort-kreis", h)
+        self.assertIn("rotate(197)", h)  # Pfeil der Fahrtrichtung
+        self.assertEqual(h.count('class="haeuser eigene"'), 1)
+        self.assertIn(">29</text>", h)  # Hausnummern der eigenen Straße
         self.assertIn("Kompassrichtung etwa 197°", h)
         self.assertIn("widerspricht", h)
         self.assertIn("Mitte &lt;der&gt; Straße", h)
         self.assertIn("openstreetmap.org/?mlat=51.2&amp;mlon=6.69", h)
         ohne = s.seite("07_2024_ Einsteinstraße", [zeile()], meta, {}, None, None)
-        self.assertNotIn("karte-kreis", ohne)
+        self.assertIn("data-lagekarte", ohne)  # die Karte braucht das Adressverzeichnis nicht, nur die Häuser fehlen
+        self.assertNotIn('class="haeuser', ohne)
         self.assertIn("Geschätzte Lage", ohne)
         for url in re.findall(r'(?:href|src)="(https?://[^"]+)"', h):
             self.assertRegex(url, r"^https://(khazuar\.github\.io/neuss-dialogdisplays/|www\.dwd\.de/|github\.com/Khazuar|ris-neuss\.itk-rheinland\.de|creativecommons\.org|www\.openstreetmap\.org)")

@@ -19,13 +19,13 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
+from einhaltung import GRENZE_ABSTAND, unbekannt  # noqa: E402
 from stufen import STUFEN, stufe  # noqa: E402
 
 MIN_TAGE = 7  # kürzere Messungen zählen nicht mit
 MIN_STUNDEN = 120  # so viele vollständig aufgezeichnete Stunden gehören dazu; ein Gerät kann in Monaten nur wenige Tage aufzeichnen
 V95_ABSTAND = 60  # ab so viel km/h über dem Limit gelten die Geschwindigkeiten als unplausibel (wie in site/tabelle.html)
 MIN_FAHRZEUGE_STUNDE = 20  # so viele Fahrzeuge braucht eine Messung in einer Tagesstunde, damit sie dort mitzählt
-GRENZE_ABSTAND = 1  # zeichnet ein Gerät erst ab Limit - 1 km/h oder mehr auf, fehlen die langsamen Fahrzeuge: keine Aussage zur Einhaltung
 SCHNELL = (30, 50)  # Tempolimit und Geschwindigkeit der Aussage „jedes n-te Fahrzeug bei Tempo 30 schneller als 50“
 VERDECKT_SEITE = "villestrasse"  # einzige Messstelle, an der ein Display auch verdeckt (ohne Anzeige) gemessen hat, docs/verdeckt.md
 VERDECKT_RICHTUNG = {"Norf": "Norf", "Grevenbroich": "Grevenbroich", "Speck": "Grevenbroich"}  # „FR Speck“ ist dieselbe Fahrtrichtung
@@ -183,7 +183,7 @@ def grenze_eintragen(liste, kleinste):
     """Trägt die kleinste aufgezeichnete Geschwindigkeit ein und streicht die Einhaltung, wo das Gerät erst am Tempolimit zu messen beginnt."""
     for m in liste:
         m["erfasst_ab"] = kleinste.get(m["id"])
-        m["einhaltung_unbekannt"] = bool(m["limit"] and m["erfasst_ab"] is not None and m["erfasst_ab"] >= m["limit"] - GRENZE_ABSTAND)
+        m["einhaltung_unbekannt"] = unbekannt(m["erfasst_ab"], m["limit"])
         if m["einhaltung_unbekannt"]:
             for k in m["zeiten"].values():
                 k["einhaltung"] = k["qualifiziert"] = None

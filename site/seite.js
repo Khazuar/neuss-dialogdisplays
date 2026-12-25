@@ -73,6 +73,7 @@
       zeige();
     });
     alle("[data-ohne-skript]", in_).forEach(function (x) { x.hidden = true; });
+    if (wurzel.Karte) { alle("[data-lagekarte]", in_).forEach(wurzel.Karte.lagekarte); }  // site/karte.js
     if (wurzel.Auswahl) { alle("[data-filter]", in_).forEach(wurzel.Auswahl.starten); }  // site/filter.js
   }
 
@@ -244,6 +245,7 @@
     });
   });
 
+  if (wurzel.Karte) { alle("[data-lagekarte]").forEach(wurzel.Karte.lagekarte); }  // die Karten oben; die in den Abschnitten startet einrichten
   messwahl.closest(".messwahl").hidden = false;
   alle(".teil-verweise").forEach(function (x) { x.hidden = true; });
   alle("[data-ohne-skript]").forEach(function (x) { x.hidden = true; });
