@@ -402,7 +402,7 @@ main.strasse > h1 { font-size: clamp(2.4rem, 5.4vw, 4rem); line-height: 1.02; ma
 main.strasse > h1:focus { outline: none; }
 main.strasse h2 { font-size: 1.9rem; margin: 48px 0 12px; }
 .ansicht { scroll-margin-top: 220px; } .ansicht + .ansicht { margin-top: 56px; }
-.ansicht[hidden], .zeitwahl[hidden] { display: none; }
+.ansicht[hidden], .leiste[hidden], .filterfeld[hidden], .farblegende[hidden], .leiste .knoepfe[hidden] { display: none; }
 .ansicht-kopf { display: flex; flex-wrap: wrap; gap: 24px 48px; }
 .ansicht-kopf > div:first-child { flex: 999 1 460px; min-width: 0; }
 .ansicht-kopf .vorspann { font-size: 1.3rem; line-height: 1.45; max-width: 34em; margin-bottom: 10px; }
@@ -414,8 +414,16 @@ main.strasse h2 { font-size: 1.9rem; margin: 48px 0 12px; }
 .massstab { position: absolute; left: 10px; bottom: 8px; font-size: 0.75rem; line-height: 1.3; text-align: center; color: var(--fg); border: solid var(--fg); border-width: 0 2px 2px; background: var(--karte-saum); pointer-events: none; }
 .massstab:empty { display: none; }
 .wertekarte, .tafelbild { background: var(--flaeche); border: 1px solid var(--line); border-radius: 10px; }
-.wertekarte { margin-top: 28px; }
-.zeitwahl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+.tafel { margin-top: 28px; }
+.leiste { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 0; background: var(--bg); }
+.leiste [data-mehrfilter]::after { content: " ▾"; } .leiste [data-mehrfilter][aria-expanded="true"]::after { content: " ▴"; }
+.filterfeld p.muted { margin: 12px 0 0; }
+.filterfeld { padding: 12px 24px 14px; margin-bottom: 4px; background: var(--flaeche); border: 1px solid var(--line); border-radius: 10px; } .filterfeld[aria-busy] { min-height: 90px; opacity: 0.6; }
+.stand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; margin: 0 0 8px; font-weight: 600; max-width: none; }
+.stand button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 400; text-decoration: underline; cursor: pointer; } .stand button[hidden] { display: none; }
+.tafel p:empty { display: none; }
+.weitere { padding: 0 24px 12px; } .wertekarte > details.weitere { margin: -8px 0 0; }
+.hist-vergleich { fill: none; stroke: var(--fg); stroke-width: 1.6; } .farbe.linie { height: 0; border-radius: 0; border-top: 2px solid var(--fg); vertical-align: middle; }
 .werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px 32px; padding: 24px; }
 .werte strong { display: block; font: 700 3rem/1.05 var(--schrift-titel); }
 .werte p { margin: 6px 0 0; } .werte details.frage { margin: 2px 0 0; }
@@ -451,4 +459,5 @@ details.tiefer > summary { padding: 14px 0; font-size: 1.12rem; color: var(--fg)
 .messwahl details.frage { margin: 8px 0 16px; }
 details.tiefer > summary:hover { text-decoration: underline; }
 .teil-inhalt { padding: 0 0 28px; } .teil-inhalt[aria-busy] { opacity: 0.6; }
-@media (max-width: 600px) { svg.bild .hist-text { font-size: 18px; } .zeitwahl, .werte, .tafelbild { padding: 16px; } main.strasse > h1 { margin-bottom: 10px; } }
+@media (max-width: 600px) { svg.bild .hist-text { font-size: 18px; } .werte, .tafelbild { padding: 16px; } .weitere { padding: 0 16px 8px; } .filterfeld { padding: 12px 16px; }
+  .leiste { gap: 6px 8px; padding: 8px 0; } .leiste .knoepfe { flex-wrap: nowrap; gap: 4px; } .leiste button { min-height: 44px; padding: 0 9px; font-size: 0.95rem; white-space: nowrap; } main.strasse > h1 { margin-bottom: 10px; } }

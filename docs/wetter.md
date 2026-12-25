@@ -179,7 +179,7 @@ gegen sicher trockene Stunden derselben Zelle (`tools/regen_phantome.py`):
 Die jetzige Regel behält 2 bis 8 % weniger Stunden; in den behaltenen fehlen keine Fahrzeuge mehr. Die Stunden, die nur die frühere Regel
 behielt, haben bis zu 11 % zu wenig Fahrzeuge (gestört, ohne dass die nächste Station Regen meldete).
 
-**Regentage und trockene Tage.** Für die Auswahl unter „Eigene Auswahl“ der eigenen Auswertungen ist ein Regentag ein Tag mit mindestens 2 mm an der
+**Regentage und trockene Tage.** Für die Auswahl unter „Mehr Filter“ der eigenen Auswertungen ist ein Regentag ein Tag mit mindestens 2 mm an der
 nächsten Station mit Tageswert, ein trockener Tag einer mit weniger als 0,1 mm (`dsd2csv.tagesregen`). Gezählt werden auch dort nur die Zeiten
 ohne Regen. Tempo und Einhaltung unterscheiden sich zwischen Regentagen und trockenen Tagen kaum (`tools/regentage_vergleich.py`, 95 eigene
 Auswertungen mit mindestens 8 Regentagen, angeglichen an Tagtyp und Stunde: V85 in 72 gleich, sonst ±1 km/h; Einhaltung bei 80 % der
@@ -223,7 +223,7 @@ Fahrzeuge im Median +12 %; V85 in 96 gleich, sonst ±1 km/h; Einhaltung im Media
 Fahrzeuge je Stunde im Median unverändert (80 % zwischen −2,1 und +1,8 %). In den Tageszeiten ebenso (V85 in 93 bis 96 gleich).
 
 **Wo es gilt.** Ohne Regen (in 10-Minuten-Fenstern) rechnen die Kennzahlen der eigenen Auswertungen (`kennzahlen.csv` mit `bereich` =
-`eigen`, die Seiten, auch wo eine eigene Auswertung mit ihrer Auslesung zusammenfällt) und ihre Auswahl „Wetter“ unter „Eigene Auswahl“. Die
+`eigen`, die Seiten, auch wo eine eigene Auswertung mit ihrer Auslesung zusammenfällt) und ihre Auswahl „Wetter“ unter „Mehr Filter“. Die
 städtischen Auswertungen und die Kennzahlen je Auslesung (`bereich` = `auslesung`, `abschnitt`) zählen alle Stunden; die Auswahl „Nur
 trockene Stunden“ der Auslesungen nimmt ganze Stunden nach der Regenklasse. Die Stundendateien enthalten alle Stunden mit ihrer
 `regenklasse`, die der Auswertungen dazu `minuten_ohne_regen` und `anzahl_ohne_regen` (DATEN.md). Die Regenklassen der Stunden gelten

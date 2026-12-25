@@ -486,7 +486,7 @@ an eine Adresse der Seite hängt (etwa `…/tabelle.html?labor`); der Browser me
 Das ist ein Ausblenden, kein Schutz: Die Daten und Seiten sind öffentlich, und ohne JavaScript bleibt der Labor-Modus aus
 (`site/labor.js`). Die Übersichtsseite ist außerdem auf `noindex` gesetzt.
 
-- **Abschnitt „Eigene Auswahl“:** Die Auswahl „Gruppe“ zeigt die Verhaltensgruppen des gewählten Abschnitts (bei mehreren Abschnitten erst nach
+- **Seite „Auswertung mit allen Filtern“:** Die Auswahl „Gruppe“ zeigt die Verhaltensgruppen des gewählten Abschnitts (bei mehreren Abschnitten erst nach
   Wahl eines Abschnitts). Für eine Auswahl aus Tageszeit und Tagen ist eine Gruppe die Summe der erwarteten Fahrten des Modells in den
   gewählten Stunden mal ihr Profil; grau stehen alle aufgezeichneten Fahrten (das Modell enthält auch den Rauschboden). Stunden ohne
   Wetterdaten fehlen im Modell.

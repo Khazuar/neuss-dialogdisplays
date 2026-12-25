@@ -539,10 +539,25 @@
     zeichnen();
   }
 
-  var api = { waehle: waehle, datenFuer: datenFuer, bereichAus: bereichAus, verhaltensgruppe: verhaltensgruppe, kennzahlen: kennzahlen, klasseV85: klasseV85, klassenbreite: klassenbreite,
+  // Stundenwerte des Tagesverlaufs für eine Auswahl von Tagen: je Stunde [Fahrzeuge je Stunde, Anteil bis zum Limit in %] oder null
+  function verlauf(daten, tage, limit) {
+    var ts = TAGE[tage] || [];
+    return ZEIT.alle.map(function (h) {
+      var stunden = 0, n = 0, ok = 0;
+      ts.forEach(function (t) {
+        var z = (daten.z || {})[t + "|" + h] || [];
+        stunden += (daten.tage && daten.tage[t + "|" + h]) || 0;
+        for (var j = 0; j < z.length; j += 2) { n += z[j + 1]; if (limit && z[j] <= limit) { ok += z[j + 1]; } }
+      });
+      return stunden >= 1 ? [n / stunden, n ? 100 * ok / n : 0] : null;
+    });
+  }
+
+  var api = { ZEIT: ZEIT, verlauf: verlauf, waehle: waehle, datenFuer: datenFuer, bereichAus: bereichAus, verhaltensgruppe: verhaltensgruppe, kennzahlen: kennzahlen, klasseV85: klasseV85, klassenbreite: klassenbreite,
               histogrammSvg: histogrammSvg, ergebnisHtml: ergebnisHtml };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   if (wurzel.document) {
-    wurzel.Auswahl = { starten: starten };  // site/seite.js startet die Auswahl, sobald ein Abschnitt geladen ist
+    api.starten = starten;
+    wurzel.Auswahl = api;  // site/seite.js startet die Auswahl, sobald ein Abschnitt geladen ist
   }
 })(typeof window !== "undefined" ? window : this);

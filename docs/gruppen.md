@@ -43,7 +43,15 @@ herausgerechnet.
 
 ## Auswahl auf den Detailseiten
 
-Der Abschnitt „Eigene Auswahl“ jeder Detailseite (`standorte/teile/<id>-analyse.html`) trägt die Zellen der Messung als Datentabelle (JSON in einem `script`-Element). Eine Zelle ist ein
+Oben auf jeder Straßenseite steht je Diagramm ein Bild. Die Leiste darüber wählt Tageszeit und Richtung (zum Display oder Gegenverkehr), „Mehr
+Filter“ dazu Tage, Wetter und Abschnitt; Kennzahlen, Verteilung und Tagesverlauf folgen der Auswahl. Tageszeiten und Richtungen stehen fertig in der
+Seite (`strassenseite.py`), für weitere Filter lädt `site/seite.js` die Zellen aus der eigenen Seite „Auswertung mit allen Filtern“ nach und rechnet mit
+`site/filter.js`. Dabei zählen nur vollständig aufgezeichnete Stunden, und der Schulweg lässt Feiertage weg; die Werte können deshalb leicht von den
+fertigen abweichen. Eine Linie im Bild zeigt zum Vergleich die ganze Messung, beim Gegenverkehr die Richtung zum Display mit derselben Auswahl. Unter 30
+Fahrzeugen zeigt die Seite keine Werte, unter 300 einen Hinweis. Die Adresse der Seite enthält die Auswahl (`#<id>/zeit-nacht/tage-samstag/gehend`).
+
+Die Seite „Auswertung mit allen Filtern“ (`standorte/teile/<id>-analyse.html`, verlinkt unter „Mehr Filter“) bietet zusätzlich Gruppen, Ampelphasen und
+Geschwindigkeitsbereiche; für sie gilt der Rest dieses Abschnitts. Sie trägt die Zellen der Messung als Datentabelle (JSON in einem `script`-Element). Eine Zelle ist ein
 Histogramm (Anzahl Fahrzeuge je km/h) für einen Tagschlüssel (0 bis 6 Montag bis Sonntag, 7 Feiertag) und eine Stunde. Das
 kleine Skript `site/filter.js` liest nur diese Tabelle der eigenen Seite und rechnet daraus Kennzahlen (Fahrzeuge, je Stunde,
 Mittel, V85/V95/V99, Einhaltung, qualifizierte Einhaltung) und das Histogramm. Es lädt nichts nach und speichert nichts. Ohne

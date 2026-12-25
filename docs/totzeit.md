@@ -125,12 +125,12 @@ durch die Sperre (Untergrenze, siehe Vorbehalt in Versuch 2), nicht 10 %. Regens
 
 ## Was daraus folgt
 
-**Umgesetzt (Oktober 2026):** Statt zu korrigieren, lassen sich Regenstunden weglassen. Die Auswahl „Wetter: nur trockene Stunden“ unter „Eigene Auswahl“
-der Detailseiten und die Spalte `regenklasse` der Stundendaten ([DATEN.md](../DATEN.md)) beschränken auf Stunden ohne Regen. Der
+**Umgesetzt (Oktober 2026):** Statt zu korrigieren, lassen sich Regenstunden weglassen. Die Auswahl „Wetter: nur trockene Stunden“ in der Auswertung mit allen Filtern
+(Straßenseiten, „Mehr Filter“) und die Spalte `regenklasse` der Stundendaten ([DATEN.md](../DATEN.md)) beschränken auf Stunden ohne Regen. Der
 Vergleich mit allen Stunden zeigt, wie stark Regen die Zahlen einer Messung bewegt.
 
 **Seit Dezember 2026** zählen die Kennzahlen der eigenen Auswertungen nur noch Stunden ohne Regen am Standort; was „Regen am Standort“ heißt
-(drei nächste Stationen, Störungen am Gerät), steht in [wetter.md](wetter.md#regen-am-standort). Unter „Eigene Auswahl“ der eigenen Auswertungen
+(drei nächste Stationen, Störungen am Gerät), steht in [wetter.md](wetter.md#regen-am-standort). Unter „Mehr Filter“ der eigenen Auswertungen
 heißt die Auswahl jetzt „Alle Tage (ohne Regenstunden)“, „Regentage“, „Trockene Tage“ und zum Vergleich „Alle Stunden, auch mit Regen“. Die Zahlen
 unten beziehen sich auf die frühere Regel (nächste Station, drei Stunden davor und eine danach).
 

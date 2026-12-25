@@ -251,7 +251,7 @@ schnellen Verkehrs. Die Helligkeit folgt der Wurzel der Anzahl (umschaltbar), da
 
 **Ampelphase.** Hat eine Richtung eine geschätzte Grünphase, teilt `ampelphasen.py` ihre Fahrzeuge ein: Grünphase, dieselbe ohne die
 ersten 10 und die letzten 5 Sekunden (Anfahren aus dem Stand, Bremsen am Ende, Abbieger, die dann keinen Gegenverkehr mehr haben) und
-Rotphase (außerhalb der geschätzten Grünphase). Die Auswahl „Ampelphase“ unter „Eigene Auswahl“ zeigt Kennzahlen und Verteilung je Scheibe,
+Rotphase (außerhalb der geschätzten Grünphase). Die Auswahl „Ampelphase“ in der Auswertung mit allen Filtern zeigt Kennzahlen und Verteilung je Scheibe,
 kombinierbar mit Tageszeit, Tagen, Wetter und Abschnitt. Es zählen nur vollständig aufgezeichnete Stunden der Programmzeiten, deren Tag eine
 Phase hat; „Alle Phasen“ zeigt dieselben Stunden ohne Teilung und ist die Vergleichsgröße, nicht „Alle Fahrzeuge“. Jede Scheibe zählt von
 einer Stunde nur ihren Anteil am Umlauf (eine Grünphase von 40 s bei 85 s Umlauf: 40/85 Stunde); Raten je Stunde gelten darum je Stunde

@@ -184,14 +184,50 @@ class Abschnitte(unittest.TestCase):
 @unittest.skipUnless(NODE, "node fehlt")
 class Adressen(unittest.TestCase):
     def test_alte_und_neue_adressen(self):
-        js = """const a=require('./site/seite.js'); const ids={'e-1':'a-1','a-1':'a-1','s-1':'s-1'}, arten=['analyse','daten','gefaehrdung','verwaltung','einschwingen'];
+        js = """const a=require('./site/seite.js'); const ids={'e-1':'a-1','a-1':'a-1','s-1':'s-1'}, arten=['daten','gefaehrdung','verwaltung','einschwingen'];
         console.log(JSON.stringify(process.argv.slice(1).map(h=>a.zerlege(h,x=>ids[x]||null,arten))));"""
-        faelle = [("#e-1", ("a-1", None, None, "kommend")), ("#a-1/analyse/gehend", ("a-1", "analyse", None, "gehend")), ("#m-1/messung", ("a-1", "daten", None, "kommend")),
+        faelle = [("#e-1", ("a-1", None, None, "kommend")), ("#a-1/analyse/gehend", ("a-1", None, None, "gehend")), ("#a-1/gegenverkehr", ("a-1", None, None, "gehend")), ("#m-1/messung", ("a-1", "daten", None, "kommend")),
                   ("#s-1/vergleich", ("s-1", "verwaltung", None, "kommend")), ("#a-1/laerm", ("a-1", "gefaehrdung", "laerm", "kommend")),
                   ("#a-1/allgemein", ("a-1", "daten", None, "kommend")), ("", (None, None, None, "kommend")), ("#%E0%A4%A", (None, None, None, "kommend"))]
         aus = json.loads(subprocess.run([NODE, "-e", js] + [f for f, _ in faelle], cwd=HIER, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8"))
         for (adresse, soll), ist in zip(faelle, aus):
             self.assertEqual((ist["eintrag"], ist["abschnitt"], ist["anker"], ist["seite"]), soll, adresse)
+            self.assertEqual(ist["mehr"], "analyse" in adresse)  # früherer Abschnitt „Eigene Auswahl“: öffnet die Filter oben
+
+    def test_filter_in_der_adresse(self):
+        js = "console.log(JSON.stringify(require('./site/seite.js').zerlege('#e-1/zeit-nacht/tage-samstag/abschnitt-2/daten/gehend',x=>x==='e-1'?x:null,['daten'])))"
+        ist = json.loads(subprocess.run([NODE, "-e", js], cwd=HIER, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8"))
+        self.assertEqual((ist["filter"], ist["abschnitt"], ist["seite"]), ({"zeit": "nacht", "tage": "samstag", "abschnitt": "2"}, "daten", "gehend"))
+
+
+@unittest.skipUnless(NODE, "node fehlt")
+class Auswahl(unittest.TestCase):
+    """Was site/seite.js für weitere Filter selbst rechnet, passt zu den fertigen Werten aus strassenseite.py."""
+    ZELLEN = {"v": 1, "limit": 30, "tage": {"0|7": 10, "5|7": 10, "0|23": 5}, "z": {"0|7": [20, 60, 30, 20, 40, 20], "5|7": [32, 400], "0|23": [28, 10]}, "r": {}}
+
+    def rechne(self, **f):
+        js = ("const s=require('./site/seite.js'),A=require('./site/filter.js'),[q,f]=process.argv.slice(1).map(x=>JSON.parse(x));"
+              "console.log(JSON.stringify(s.rechne(A,q,f,q.limit,50)))")
+        f = dict({"zeit": "alle", "tage": "alle", "wetter": "alle", "abschnitt": "alle"}, **f)
+        return json.loads(subprocess.run([NODE, "-e", js, json.dumps(self.ZELLEN), json.dumps(f)], cwd=HIER, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8"))
+
+    def test_schulweg_ohne_wahl_der_tage_nur_werktage(self):
+        x = self.rechne(zeit="schulweg")
+        z = x["z"]
+        self.assertEqual((z["n"], z["v85"], z["quote"], z["rate"], z["std"]), ("100", 40, "80 %", "2,0", [7]))  # 20 von 100 über 33 km/h in 10 Stunden
+        self.assertEqual((z["abstand"], z["stufe"], z["wenige"]), ("V85, 10 km/h über dem Limit", "dunkelrot", True))
+        self.assertEqual((len(z["h"]), z["h"][20], round(sum(z["h"]))), (51, 600, 1000))
+        self.assertEqual(self.rechne(zeit="schulweg", tage="samstag")["z"]["v85"], 32)
+
+    def test_tagesverlauf_wie_in_python(self):
+        v = self.rechne()["verlauf"]
+        for h, p in enumerate(st.tagesverlauf(self.ZELLEN, 30)):
+            self.assertEqual(None if p is None else [round(p[0], 6), round(100 * p[1] / p[0], 6)], None if v[h] is None else [round(a, 6) for a in v[h]])
+
+    def test_zu_wenige_fahrzeuge(self):
+        x = self.rechne(zeit="nacht")["z"]
+        self.assertEqual((x["n"], x["v85"], x["abstand"]), ("10", "–", "Zu wenige Fahrzeuge"))
+        self.assertNotIn("h", x)
 
 
 if __name__ == "__main__":

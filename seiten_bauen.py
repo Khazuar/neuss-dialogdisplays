@@ -697,7 +697,7 @@ def filter_abschnitt(row, daten, sid, namen=None):
             f'<section class="filter" data-filter hidden>'
             '<p class="muted">Wählen Sie Tageszeit, Tage' + (', Abschnitt' if abschnitt_opt else '') + (' und Gruppe' if gruppen_opt else '') +
             '; Kennzahlen und Verteilung gelten dann für diese Auswahl. Es zählen nur vollständig aufgezeichnete Stunden, deshalb sind es '
-            'etwas weniger Fahrzeuge als oben auf der Seite.</p>'
+            'etwas weniger Fahrzeuge als auf der Straßenseite.</p>'
             '<details class="frage"><summary>Was wird gezählt, und was bedeutet „ohne Regen“?</summary><p class="muted">Es zählen vollständig aufgezeichnete Stunden mit nutzbarer Uhrzeit (Ortszeit); der Rauschboden ist herausgerechnet, wo belegt. '
             + ('<span class="labor">Gruppen sind die Verhaltensgruppen des Abschnitts (Abschnitt „Verhaltensgruppen“): Bei einer Gruppe bleiben alle aufgezeichneten '
                'Fahrten grau sichtbar, farbig ist, was die Gruppe nach dem Modell davon erklärt.</span>' if mit_vg else '') +
@@ -886,7 +886,7 @@ def bruch_uebersicht(row, meta_messung, gleich, standort_name, mid):
         z.append(f'<p id="{e(mid)}-bruch-{ab["nr"]}"><strong>Bruch vor Abschnitt {ab["nr"]} am {iso_de(beginn["datum"])}</strong>, Wahrscheinlichkeit '
                  f'{wahrscheinlichkeit_text(beginn["wahrscheinlichkeit"])}:</p><ul>' + "".join(f"<li>{s}</li>" for s in sätze) + "</ul>")
     z.append(f'<p class="muted">Verfahren, Schwellen und Grenzen: <a href="{REPO}/blob/main/docs/abschnitte.md">Abschnitte</a>. Die Abschnitte lassen sich '
-             'unter „Eigene Auswahl“ einzeln auswerten.</p>')
+             'auf der Straßenseite unter „Mehr Filter“ einzeln auswerten.</p>')
     return "".join(z)
 
 
@@ -991,7 +991,7 @@ def messqualitaet(row, mit_filter):
                  f'Stunden mit Regen (oder kurz davor und danach, in 10-Minuten-Schritten) sind weggelassen, mit '
                  f'{ganz(b.get("fahrzeuge_in_regenstunden", 0))} Fahrzeugen. Bei Regen sperren die Störungen des Radars das Gerät, sodass Fahrzeuge '
                  f'fehlen (<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). '
-                 'Unter „Eigene Auswahl“ lassen sich Regentage, trockene Tage und alle Stunden vergleichen.</p>')
+                 'Auf der Straßenseite lassen sich unter „Mehr Filter“ Regentage, trockene Tage und alle Stunden vergleichen.</p>')
     return "".join(z)
 
 
@@ -2566,7 +2566,7 @@ def fahrzeugzahlen(m):
         zeilen.append(("mit brauchbarer Uhrzeit, ohne erkannte Störungen", n + regen, "damit rechnet, wo es ihn gibt, der Vergleich mit der Verwaltung (für deren Zeitraum)"))
     zeilen.append(("davon in Zeiten ohne Regen" if regen is not None else "mit brauchbarer Uhrzeit, ohne erkannte Störungen", n, "steht oben auf der Seite" if ist_eigene(m) else ""))
     if voll:
-        zeilen.append(("davon in vollständig aufgezeichneten Stunden", int(round(voll)), "daraus kommen die Werte je Stunde und die „Eigene Auswahl“"))
+        zeilen.append(("davon in vollständig aufgezeichneten Stunden", int(round(voll)), "daraus kommen die Werte je Stunde und die Werte unter „Mehr Filter“"))
     return ('<h4>Welche Fahrzeuge zählen mit?</h4><div class="tablewrap"><table><thead><tr><th>Fahrzeuge</th><th class="num">Anzahl</th><th>Verwendung</th></tr></thead><tbody>'
             + "".join(f'<tr><th scope="row">{e(t)}</th><td class="num">{ganz(int(round(x)))}</td><td>{e(w)}</td></tr>' for t, x, w in zeilen) + "</tbody></table></div>")
 
@@ -2809,7 +2809,7 @@ def taktung_richtung(ab_liste, r, limit_text, mit_ampel=True):
                        f'eine niedrige Ankunftsrate“ die Ankünfte am besten erklärt; innen kommen '
                        f'{dez(f["kontrast"], 1) if f.get("kontrast") else "deutlich mehr"}-mal so viele schnelle Fahrzeuge je Sekunde an wie außen. '
                        f'Bei einer Ampel davor ist das ihre Grün- und Gelbzeit, versetzt um die Fahrzeit bis zum Display. Die Auswahl „Ampelphase“ '
-                       f'unter „Eigene Auswahl“ zeigt die Grünphase, dieselbe ohne die ersten 10 und letzten 5 s und die Rotphase.{bez}')
+                       f'im Werkzeug für Fachleute (Straßenseite, „Mehr Filter“) zeigt die Grünphase, dieselbe ohne die ersten 10 und letzten 5 s und die Rotphase.{bez}')
             elif art == "bezug":
                 tz = (t.get("takt_z") or {}).get(r)
                 txt = ((f'Diese Richtung zeigt den Takt nicht selbst (Taktmaß Z {dez(tz, 1)}; ohne Takt liegt es um 1, ab 2 gilt eine Richtung als '
@@ -2882,7 +2882,8 @@ def taktung_teil(m, takt=None, umfeld=None):
 
 # ------------------------------------------------------------------ Zusammenbau der Straßenseite
 
-ABSCHNITTE = (("analyse", "Eigene Auswahl: Tage, Uhrzeiten, Wetter"), ("gegenverkehr", "Gegenverkehr"),
+OBEN = ("analyse", "gegenverkehr")  # stecken im Kopf der Straßenseite (Leiste über den Diagrammen); als eigene Seiten für Fachleute und ohne JavaScript
+ABSCHNITTE = (("analyse", "Auswertung mit allen Filtern"), ("gegenverkehr", "Gegenverkehr"),
               ("einschwingen", "Wie sich der Verkehr nach dem Aufhängen eingespielt hat"), ("taktung", "Verkehrstaktung"),
               ("verwaltung", "Was die Verwaltung mitgeteilt hat"), ("gefaehrdung", "Gefährdung und Lärm"), ("gruppen", "Verhaltensgruppen"),
               ("daten", "Datenqualität, Lage und Downloads"))
@@ -2928,7 +2929,17 @@ def gegenverkehr_teil(m):
     if not r or not r["row"].get("anzahl_fahrzeuge"):
         return None
     return (f"<p>{e(GEHEND_TEXT)}</p>{_verkehr_hinweis(m)}{kennzahlen_tabelle(r['row'])}{histogramm_abschnitt(r['row'])}"
-            f'<p><a href="#{e(m["id"])}/analyse/gehend">Eigene Auswahl für den Gegenverkehr</a></p>')
+            f'<p><a href="#{e(m["id"])}/analyse/gehend">Nach Tageszeit, Tagen und Wetter filtern</a></p>')
+
+
+def kopf_messung(m):
+    """Eintrag für den Kopf der Seite (strassenseite.py), mit der Richtung gehend, wo es sie gibt."""
+    x, r = strassenseite.messung(m), richtung_gehend(m)
+    if r:
+        g = strassenseite.messung(dict(m, row=r["row"], zellen=r["zellen"]))
+        if (g["zeiten"].get("alle") or {}).get("v85") is not None and (x["zeiten"].get("alle") or {}).get("v85") is not None:
+            x["gehend"], x["gehend_text"] = g, f"<p>{e(GEHEND_TEXT)}</p>{_verkehr_hinweis(m)}"
+    return x
 
 
 def teil_name(eintrag_id, art):
@@ -2980,7 +2991,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     slug = slug or standort_slug(name)
     kontext = {"name": name, "slug": slug, "messungen": messungen, "verz": verz, "gleich": gleich or {}, "vg": vg, "index": index or {}, "brueche": brueche,
                "stadt_von": stadt_von}
-    haupt = [strassenseite.messung(m) for m in eigene or auslesungen or stadt]
+    haupt = [kopf_messung(m) for m in eigene or auslesungen or stadt]
     for x in haupt:
         x["vergleich"] = strassenseite.vergleich(x, start)
     vorn = strassenseite.vorauswahl(haupt) if haupt else None
@@ -3023,7 +3034,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
                      f'Verwaltung nennt, und für jede ausgelesene Datei (<a href="{REPO}/blob/main/docs/auswertungen.md">Unterschied</a>).</p>'
                      '<div class="controls"><div><label for="fachwahl">Abschnitte zeigen für</label><select id="fachwahl" data-fachwahl><option value="">die Messung oben</option>'
                      + "".join(f'<optgroup label="{e(t)}">' + "".join(o) + "</optgroup>" for t, o in gruppen_ if o) + "</select></div></div></details>"
-                     '<p class="notice" role="note" data-fachhinweis hidden>Die Abschnitte zeigen jetzt die Auswahl für Fachleute, nicht die Messung oben auf der Seite.</p>')
+                     '<p class="notice" role="note" data-fachhinweis hidden>Die Abschnitte zeigen jetzt die Auswahl für Fachleute, nicht die Messung oben auf der Seite. <a data-fachwerkzeug>Kennzahlen und Verteilung dafür</a></p>')
         z.append("</div>")
     for art, titel in ABSCHNITTE:
         verweise = []
@@ -3032,7 +3043,9 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
             if inhalt:
                 teile[teil_name(m["id"], art)] = teilseite(name, slug, art, titel, m, inhalt)
                 verweise.append(f'<li><a href="teile/{e(teil_name(m["id"], art))}" data-eintrag="{e(m["id"])}">{e(eintrag_titel(m))}</a></li>')
-        if verweise:
+        if verweise and art in OBEN:
+            z.append(f'<details class="tiefer" data-ohne-skript data-oben="{art}"><summary>{e(titel)}</summary><ul class="links">{"".join(verweise)}</ul></details>')
+        elif verweise:
             z.append(f'<details class="tiefer{" labor" if art in LABOR_ABSCHNITTE else ""}" id="r-{art}" data-reiter="{art}"><summary>{e(titel)}</summary>'
                      f'<ul class="links teil-verweise">{"".join(verweise)}</ul><div class="teil-inhalt"></div></details>')
     z.append("</section>")

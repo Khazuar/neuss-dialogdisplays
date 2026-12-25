@@ -743,12 +743,18 @@ class RichtungGehend(unittest.TestCase):
         ohne = s.seite("07_2024_ Einsteinstraße", [vorne], {"messungen": []}, {})
         self.assertNotIn("data-seitenwahl", ohne)
         hinten = dict(zeile(n=500), geschwindigkeit_kmh={"mittel": 45.5, "maximal": 99, "v85": 57, "v95": 63, "v99": 70})
+        hinten["bereinigt"] = dict(hinten.get("bereinigt") or {}, geschwindigkeit_kmh=hinten["geschwindigkeit_kmh"])
         mit = dict(vorne, fahrzeuge_gehend_in_datei=600, gehend={k: v for k, v in hinten.items() if k not in ("standort", "datei", "seite")})
         h = s.seite("07_2024_ Einsteinstraße", [mit], {"messungen": []}, {})
-        self.assertEqual(h.count("data-seitenwahl"), 3)  # Eigene Auswahl, Gefährdung und Lärm, Verhaltensgruppen (Einschwingen nur mit eigener Auswertung)
+        self.assertEqual(h.count("data-seitenwahl"), 3)  # Auswertung mit allen Filtern, Gefährdung und Lärm, Verhaltensgruppen (Einschwingen nur mit eigener Auswertung)
         self.assertEqual(h.count('<div data-seite="gehend">'), 3)
-        self.assertIn('id="r-gegenverkehr"', h)
-        self.assertNotIn('id="r-gegenverkehr"', ohne)
+        self.assertIn('data-oben="gegenverkehr"', h)
+        self.assertIn('data-richtung="gehend"', h)  # Richtung in der Leiste oben
+        self.assertNotIn("gegenverkehr", ohne)
+        self.assertNotIn("data-richtung", ohne)
+        d = json.loads(re.search(r'class="ansicht-daten"[^>]*>(.*?)</script>', h).group(1))
+        self.assertEqual(d["gehend"]["zeiten"]["alle"]["v85"], 57)
+        self.assertNotEqual(d["zeiten"]["alle"]["v85"], 57)
         self.assertIn(s.GEHEND_TEXT, h)
         self.assertIn("Richtung gehend (Gegenverkehr)", h)  # Reiter Daten nennt die Zahl
         teil = h.split('<div data-seite="gehend">')[1]
@@ -771,7 +777,9 @@ class RichtungGehend(unittest.TestCase):
         self.assertIn("OpenStreetMap-Mitwirkende</a>, ODbL", teil)
         self.assertIn('<a href="https://x/d.pdf">Mitteilung der Verwaltung</a> (69/1/2026, 03.12.2026)', teil)
         self.assertIn("<q>wörtlich</q>", teil)
-        self.assertNotIn("Verkehrsführung an der Messstelle", h.split('<div data-seite="gehend">')[0])
+        kopf = h.split('<div data-seite="gehend">')[0]
+        self.assertEqual(kopf.count("Verkehrsführung an der Messstelle"), 1)  # im Hinweis zum Gegenverkehr, der nur bei dieser Richtung erscheint
+        self.assertLess(kopf.index("data-gegenverkehr hidden"), kopf.index("Verkehrsführung an der Messstelle"))
         self.assertEqual(s.verkehr_text({}), "")
 
     def test_verkehrsfuehrung_aus_osm_verweis(self):
@@ -1126,7 +1134,10 @@ class Bauen(unittest.TestCase):
         self.assertEqual(h.count('<option value="a-'), 2)
         self.assertIn('data-ansicht="a-01-teststrasse-a"', h)
         self.assertIn("Messungen in dieser Straße", h)
-        for art in ("analyse", "verwaltung", "gefaehrdung", "gruppen", "daten"):
+        self.assertIn('data-oben="analyse"', h)  # steckt in der Leiste oben, hier nur der Verweis ohne JavaScript
+        self.assertNotIn('data-reiter="analyse"', h)
+        self.assertEqual(h.count('class="leiste"'), 2)  # je Messung eine Bedienung
+        for art in ("verwaltung", "gefaehrdung", "gruppen", "daten"):
             self.assertIn(f'id="r-{art}"', h)
         self.assertIn('src="../seite.js"', h)
 
