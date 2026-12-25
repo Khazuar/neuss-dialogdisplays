@@ -17,7 +17,7 @@
   };
   var TAGE = { alle: [0, 1, 2, 3, 4, 5, 6, 7], werktag: [0, 1, 2, 3, 4], samstag: [5], sonn: [6, 7] };
   for (var i = 0; i < 8; i++) { TAGE[String(i)] = [i]; }
-  var HIST = { B: 600, H: 290, L: 44, R: 12, T: 38, U: 38, BREITE_MAX: 5, MIN_FAHRZEUGE: 50, WENIG_FAHRZEUGE: 1000, VMAX: 255 };
+  var HIST = { B: 600, H: 312, L: 50, R: 12, T: 46, U: 52, BREITE_MAX: 5, MIN_FAHRZEUGE: 50, WENIG_FAHRZEUGE: 1000, VMAX: 255 };
   var PROFIL_BREITE = 2;  // km/h je Klasse der Profile (verhalten.py), die letzte Klasse ist "ab 90"
 
   // Histogramm {v: Anzahl} der Auswahl (cleaned oder Rauschboden) und die Summe der aufgezeichneten Stunden dieser Zellen
@@ -112,7 +112,7 @@
     return 100;
   }
 
-  // Histogramm als SVG-Text (gleiche Klassen wie auf den uebrigen Seiten); Hoehe = Fahrzeuge je Stunde in der Klasse (Autos / h),
+  // Histogramm als SVG-Text (gleiche Klassen wie auf den uebrigen Seiten); Hoehe = Fahrzeuge je Stunde in der Klasse,
   // bezogen auf opt.stunden; ohne Stunden Anteil der Fahrzeuge je km/h in %.
   // hist: alle Fahrzeuge der Auswahl; opt.vorder: Teil davon (Gruppe oder Rest), farbig bis zur Hoehe seiner Werte, der Rest grau;
   // opt.linie: Kurve der Gruppe als Linie; opt.v85: Marke (Standard: V85 der Fahrzeuge).
@@ -159,20 +159,20 @@
       s.push('<line class="hist-gitter" x1="' + HIST.L + '" x2="' + (HIST.B - HIST.R) + '" y1="' + y(a).toFixed(1) + '" y2="' + y(a).toFixed(1) + '"/>' +
              '<text class="hist-text" x="' + (HIST.L - 5) + '" y="' + (y(a) + 4).toFixed(1) + '" text-anchor="end">' + (schritt < 1 ? de(a, 1) : Math.round(a)) + (stunden ? '' : ' %') + '</text>');
       if (i === k && stunden) {
-        s.push('<text class="hist-text" x="' + HIST.L + '" y="' + (HIST.T - 8) + '" text-anchor="start">Autos / h</text>');
+        s.push('<text class="hist-text" x="' + HIST.L + '" y="' + (HIST.T - 8) + '" text-anchor="start">je Stunde</text>');
       }
     }
     var tick = bis - von <= 130 ? 10 : 20;
     for (v = von; v <= bis; v += tick) {
       s.push('<line class="hist-gitter" x1="' + (x(v) + sc / 2).toFixed(1) + '" x2="' + (x(v) + sc / 2).toFixed(1) + '" y1="' + (HIST.T + ph) + '" y2="' + (HIST.T + ph + 4) + '"/>' +
-             '<text class="hist-text" x="' + (x(v) + sc / 2).toFixed(1) + '" y="' + (HIST.T + ph + 17) + '" text-anchor="middle">' + v + '</text>');
+             '<text class="hist-text" x="' + (x(v) + sc / 2).toFixed(1) + '" y="' + (HIST.T + ph + 19) + '" text-anchor="middle"' + ((v / tick) % 2 ? ' data-schmal-weg' : '') + '>' + v + '</text>');
     }
     s.push('<text class="hist-text" x="' + (HIST.L + pw / 2) + '" y="' + (HIST.H - 6) + '" text-anchor="middle">Geschwindigkeit in km/h</text>');
     for (i = 0; i < liste.length; i++) {
       if (!liste[i][1]) { continue; }
       var bisw = liste[i][0] + breite - 1, bereich = breite === 1 ? liste[i][0] : liste[i][0] + "–" + bisw;
       var breiteX = Math.max(0.5, breite * sc - 0.6).toFixed(1), farbe = limit && liste[i][0] > limit ? "hist-ueber" : "hist-ok";
-      var titel = bereich + ' km/h: ' + de(liste[i][1], 0) + ' Fahrzeuge (' + (stunden ? de(liste[i][2], 2) + ' Autos / h' : de(100 * liste[i][1] / n, 2) + ' %') + ')';
+      var titel = bereich + ' km/h: ' + de(liste[i][1], 0) + ' Fahrzeuge (' + (stunden ? de(liste[i][2], 2) + ' je Stunde' : de(100 * liste[i][1] / n, 2) + ' %') + ')';
       if (vorder) {  // alle Fahrzeuge grau, der Teil der Auswahl farbig bis zur Hoehe seiner Werte
         var teil = Math.min(vorder[liste[i][0]] || 0, liste[i][1]), at = hoehe(teil);
         s.push('<rect class="hist-grau" x="' + x(liste[i][0]).toFixed(1) + '" y="' + y(liste[i][2]).toFixed(1) + '" width="' + breiteX +
@@ -197,8 +197,8 @@
     if (limit && limit >= von && limit <= bis) { marken.push([x(limit + 1), "Limit " + limit, "hist-limit"]); }
     if (v85 !== null && v85 >= von && v85 <= bis) { marken.push([x(v85) + sc / 2, "V85 " + v85, "hist-v85"]); }
     for (i = 0; i < marken.length; i++) {
-      var ty = [12, 25][i], ende = marken[i][0] > HIST.B - 90;
-      s.push('<line class="' + marken[i][2] + '" x1="' + marken[i][0].toFixed(1) + '" x2="' + marken[i][0].toFixed(1) + '" y1="' + (ty - 9) + '" y2="' + (HIST.T + ph) + '"/>' +
+      var ty = [14, 33][i], ende = marken[i][0] > HIST.B - 90;
+      s.push('<line class="' + marken[i][2] + '" x1="' + marken[i][0].toFixed(1) + '" x2="' + marken[i][0].toFixed(1) + '" y1="' + (ty - 12) + '" y2="' + (HIST.T + ph) + '"/>' +
              '<text class="hist-text ' + marken[i][2] + '-text" x="' + (marken[i][0] + (ende ? -4 : 4)).toFixed(1) + '" y="' + ty + '" text-anchor="' + (ende ? "end" : "start") + '">' + marken[i][1] + '</text>');
     }
     s.push("</svg>");
@@ -329,24 +329,27 @@
       h = histogrammSvg(basis.hist, kzAlle, limit, { vorder: vorder, linie: linie, v85: (vorder || bereich) && kz ? kz.v85 : undefined, stunden: bezug, bereich: bereich });
     }
     var hoeheText = bezug > 0 ?
-      'Fahrzeuge je Stunde (Autos / h) in der Klasse, bezogen auf ' + (gesamt ? 'alle' : 'die') + ' ' + de(bezug, 0) + ' vollständig aufgezeichneten Stunden ' +
+      'Höhe der Säulen: Fahrzeuge je Stunde in der Klasse, bezogen auf ' + (gesamt ? 'alle' : 'die') + ' ' + de(bezug, 0) + ' vollständig aufgezeichneten Stunden ' +
         (gesamt ? 'des ganzen Zeitraums' : 'der Auswahl') :
       (gesamt ? 'Anteil an allen Fahrzeugen des ganzen Zeitraums je km/h' : 'Anteil der Fahrzeuge der Auswahl je km/h');
+    // sichtbar bleibt, was man zum Lesen braucht; Bezug und Klassenbreite stehen im Aufklapper
+    var kurz = 'Jede Säule zeigt, wie viele Fahrzeuge mit diesem Tempo fuhren' + (limit ? ', blau im Limit, orange darüber' : '') + '.';
+    if (gesamt && !vorder) { kurz += ' Farbig: die Auswahl, grau dahinter: alle Fahrzeuge des ganzen Zeitraums.'; }
     var unterschrift = hoeheText + ' (Klassenbreite ' + h.breite +
-      ' km/h' + (limit ? ", blau bis zum Tempolimit, orange darüber" : "") + '). "je Stunde" in der Tabelle: Fahrzeuge je vollständig aufgezeichneter Stunde der Auswahl.';
+      ' km/h). "je Stunde" in der Tabelle: Fahrzeuge je vollständig aufgezeichneter Stunde der Auswahl.';
     if (gesamt && !vorder) {
       unterschrift += ' Grau: alle Fahrzeuge des ganzen Zeitraums (alle Abschnitte, Tageszeiten, Tage und Wetter). Farbig: die Auswahl; ihre Höhe ist im Vergleich ' +
         'zu allen Fahrzeugen zu lesen. Mit „Auswahl isoliert darstellen“ bezieht sich die Höhe auf die Auswahl selbst.';
     }
     if (vorder) {
-      unterschrift += (gesamt ? ' Grau: alle aufgezeichneten Fahrten des ganzen Zeitraums' : ' Grau: alle aufgezeichneten Fahrten der Auswahl') +
+      kurz += (gesamt ? ' Grau: alle aufgezeichneten Fahrten des ganzen Zeitraums' : ' Grau: alle aufgezeichneten Fahrten der Auswahl') +
         ' (Fahrzeuge und Rauschboden). Farbig: ' +
         (rausch ? 'der Rauschboden, der herausgerechnet wurde' : 'der Teil, den die Verhaltensgruppe erklärt (höchstens so hoch wie die Säule), Linie: die Gruppe selbst') + '.';
     }
     if (bereich) {
-      unterschrift += ' Hinterlegt: der gewählte Geschwindigkeitsbereich (' + bereich.von + ' bis ' + bereich.bis + ' km/h); die Tabelle gilt nur für ihn.';
+      kurz += ' Hinterlegt: der gewählte Geschwindigkeitsbereich (' + bereich.von + ' bis ' + bereich.bis + ' km/h); die Tabelle gilt nur für ihn.';
     }
-    return '<figure class="histfig">' + h.svg + '<figcaption class="muted">' + unterschrift + '</figcaption></figure>';
+    return '<figure class="histfig">' + h.svg + '<figcaption class="muted">' + kurz + '</figcaption><details class="frage" data-bild-erklaert><summary>Bild genauer erklärt</summary><p>' + unterschrift + '</p></details></figure>';
   }
 
   // km/h unter einer Stelle des Histogramms (clientX) und die Grenzen seiner Klasse; null ausserhalb der Achse
@@ -525,7 +528,10 @@
       var auswahl = {};
       for (var i = 0; i < felder.length; i++) { auswahl[felder[i].getAttribute("data-feld")] = felder[i].value; }
       auswahl.bereich = bereich;
+      var erklaert = ziel.querySelector("[data-bild-erklaert]"), offen = !!(erklaert && erklaert.open);
       ziel.innerHTML = ergebnisHtml(d, auswahl, { gesamt: daten, isoliert: !!(isolWahl && isolWahl.checked) });
+      erklaert = ziel.querySelector("[data-bild-erklaert]");
+      if (erklaert) { erklaert.open = offen; }
     }
     for (var i = 0; i < felder.length; i++) { felder[i].addEventListener("change", zeichnen); }
     if (isolWahl) { isolWahl.addEventListener("change", zeichnen); }

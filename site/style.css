@@ -443,6 +443,12 @@ details.tiefer { border-top: 1px solid var(--line); }
 details.tiefer:last-of-type { border-bottom: 1px solid var(--line); }
 details.tiefer[hidden], .teil-verweise[hidden] { display: none; }
 details.tiefer > summary { padding: 14px 0; font-size: 1.12rem; color: var(--fg); }
+.detail thead th.num { white-space: normal; vertical-align: bottom; } .detail tbody th[scope="row"] { min-width: 7.5em; }
+@media (max-width: 600px) {
+  .teil-inhalt svg.hist .hist-text, #teil svg.hist .hist-text { font-size: 18px; } .teil-inhalt svg.klein .hist-text, #teil svg.klein .hist-text { font-size: 13px; }
+  [data-schmal-weg] { display: none; }
+}
+.messwahl details.frage { margin: 8px 0 16px; }
 details.tiefer > summary:hover { text-decoration: underline; }
 .teil-inhalt { padding: 0 0 28px; } .teil-inhalt[aria-busy] { opacity: 0.6; }
 @media (max-width: 600px) { svg.bild .hist-text { font-size: 18px; } .zeitwahl, .werte, .tafelbild { padding: 16px; } main.strasse > h1 { margin-bottom: 10px; } }

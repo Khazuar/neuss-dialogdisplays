@@ -298,17 +298,37 @@ def schaetzung_tabellen(row):
     return _schaetzung(row, True, True)
 
 
+def ergebnis_ueber(quellen, limit):
+    """Ein Satz: Fahrzeuge je Stunde über Limit plus Toleranz, am ganzen Tag und nachts."""
+    def rate(key):
+        return ((quellen.get(key) or {}).get("raten") or {}).get("ueber_limit_plus_toleranz_je_stunde")
+    tag, nacht = rate("bereinigt"), rate("nacht")
+    tag = rate("alle") if tag is None else tag
+    if tag is None or not limit:
+        return ""
+    return (f'<p>Im Mittel fuhren je Stunde <strong>{dez(tag, 1)}</strong> Fahrzeuge schneller als {limit + strassenseite.TOLERANZ}&nbsp;km/h (Limit plus '
+            f'{strassenseite.TOLERANZ}&nbsp;km/h Messtoleranz)' + (f', zwischen 22 und 6 Uhr {dez(nacht, 1)}' if nacht is not None else "") + '.</p>')
+
+
+def ergebnis_laerm(quellen):
+    laut = ((quellen.get("bereinigt") or {}).get("laerm") or (quellen.get("alle") or {}).get("laerm") or {}).get("mind_3_db_lauter_je_stunde")
+    return "" if laut is None else (f'<p>Geschätzt fuhren je Stunde <strong>{dez(laut, 1)}</strong> Fahrzeuge mindestens 3&nbsp;dB lauter vorbei als eines, das genau das '
+                                    'Tempolimit fährt.</p>')
+
+
 def _schaetzung(row, mit_gefaehrdung, mit_laerm):
     quellen = {"alle": row, "bereinigt": row.get("bereinigt") or {}, **(row.get("teilzeitraeume") or {})}
-    gz, lz = [], []
+    gz, lz, uz = [], [], []
     for key, label in ZEITRAEUME:
+        label = "Ganzer Tag" if key == "bereinigt" else label
         q = quellen.get(key) or {}
         g, l, r = q.get("gefaehrdung"), q.get("laerm"), q.get("raten")
         if not r:  # Raten brauchen vollstaendig aufgezeichnete Stunden (nicht fuer die Rohdaten ohne nutzbare Zeit)
             continue
         if g and mit_gefaehrdung:
-            gz.append(f'<tr><th scope="row">{e(label)}</th><td class="num">{dez(r["ueber_limit_je_stunde"], 1)}</td><td class="num">{dez(r["ueber_limit_plus_toleranz_je_stunde"], 1)}</td>'
-                      f'<td class="num">{dez(r["zusatzrisiko_je_stunde"], 2)}</td>'
+            uz.append(f'<tr><th scope="row">{e(label)}</th><td class="num">{dez(r["fahrzeuge_je_stunde"], 1)}</td><td class="num">{dez(r["ueber_limit_je_stunde"], 1)}</td>'
+                      f'<td class="num">{dez(r["ueber_limit_plus_toleranz_je_stunde"], 1)}</td></tr>')
+            gz.append(f'<tr><th scope="row">{e(label)}</th><td class="num">{dez(r["zusatzrisiko_je_stunde"], 2)}</td>'
                       f'<td class="num">{dez(g.get("aufprall_ueber_30_kmh_je_stunde"), 1)}</td>'
                       f'<td class="num">{dez(g.get("aufprall_ueber_50_kmh_je_stunde"), 1)}</td>'
                       f'<td class="num">{dez(g.get("aufprall_mittel_der_aufprallenden_kmh"))}</td>'
@@ -320,7 +340,12 @@ def _schaetzung(row, mit_gefaehrdung, mit_laerm):
     z = []
     if gz:
         anh = (row.get("gefaehrdung") or {}).get("anhaltestrecke_bei_limit_m")
-        z.append('<h4>Gefährdung (Schätzung)</h4>'
+        z.append('<h4>Zu schnelle Fahrzeuge je Stunde</h4>' + ergebnis_ueber(quellen, row.get("tempolimit_kmh"))
+                 + '<div class="tablewrap"><table><thead><tr><th>Zeitraum</th><th class="num">alle Fahrzeuge</th><th class="num">schneller als das Limit</th>'
+                 '<th class="num">schneller als Limit plus Toleranz</th></tr></thead><tbody>' + "".join(uz) + '</tbody></table></div>'
+                 '<p class="muted">Fahrzeuge je vollständig aufgezeichneter Stunde. Etwa 3&nbsp;% erfasst das Gerät nicht, bei Regen mehr; es sind also Untergrenzen '
+                 f'(<a href="{REPO}/blob/main/docs/raten.md">Raten statt Anteile</a>).</p>'
+                 '<details><summary>Gefährdung: Was höheres Tempo bei einem Unfall bedeutet (Modell)</summary>'
                  '<p>Wer sich an der Straße aufhält, trägt das Risiko durch die Fahrzeuge, die <em>schneller als erlaubt</em> fahren, und es '
                  'wächst mit ihrer Zahl, nicht mit ihrem Anteil am Verkehr: Zehn zu schnelle Fahrzeuge unter hundert gefährden '
                  'nicht mehr als zehn unter tausend. Die Tabelle zählt deshalb je Stunde, und Fahrzeuge bis zum Tempolimit zählen nicht. Das Zusatzrisiko je '
@@ -329,29 +354,26 @@ def _schaetzung(row, mit_gefaehrdung, mit_laerm):
                  'doppelten Tempolimit zählt 15. Die Aufprallspalten fragen: Ein Kind tritt genau dort auf die Fahrbahn, wo ein Auto mit dem '
                  f'Tempolimit gerade noch zum Stehen kommt{" (Anhaltestrecke " + dez(anh) + " m)" if anh else ""}; jedes Fahrzeug bremst mit '
                  'derselben Reaktionszeit und Verzögerung, ein schnelleres hat die Strecke schon fast verbraucht und trifft mit der '
-                 'angegebenen Geschwindigkeit auf. Die Werte gelten für vollständig aufgezeichnete Stunden; Fahrzeuge, die die Geräte nicht '
-                 'erfassen (etwa 3&nbsp;%, bei Regen mehr), fehlen, die Raten sind also Untergrenzen.</p>'
-                 '<div class="tablewrap"><table><caption class="muted">Überschreitungen, Zusatzrisiko und Aufprall nach Zeitraum</caption>'
-                 '<thead><tr><th>Zeitraum</th><th class="num">Fahrzeuge über Limit je Stunde</th>'
-                 '<th class="num">über Limit + Toleranz je Stunde</th><th class="num">Zusatzrisiko je Stunde</th>'
+                 'angegebenen Geschwindigkeit auf.</p>'
+                 '<div class="tablewrap"><table><caption class="muted">Zusatzrisiko und Aufprall nach Zeitraum (Schätzung)</caption>'
+                 '<thead><tr><th>Zeitraum</th><th class="num">Zusatzrisiko je Stunde</th>'
                  '<th class="num">Aufprall über 30 km/h, je Stunde</th><th class="num">Aufprall über 50 km/h, je Stunde</th>'
                  '<th class="num">Ø Aufprall (nur die auftreffen), km/h</th>'
                  '<th class="num">schnellste 5&nbsp;%: Aufprall, km/h</th><th class="num">schnellstes 1&nbsp;%: Aufprall, km/h</th></tr></thead>'
                  '<tbody>' + "".join(gz) + "</tbody></table></div>"
-                 '<p class="muted">Je Stunde der Auswahl, also für Nacht, Abend oder ganze Tage unmittelbar vergleichbar.</p>')
-        z.append(umrechnung(row.get("tempolimit_kmh")))
+                 + umrechnung(row.get("tempolimit_kmh")) + "</details>")
     if lz:
-        z.append('<h4>Lärm (grobe Schätzung)</h4>'
-                 '<p>Nur der Anteil, der von der Geschwindigkeit der Pkw abhängt, und nur im Vergleich zu einem Fahrzeug mit dem '
+        z.append('<h4>Lärm (grobe Schätzung)</h4>' + ergebnis_laerm(quellen) +
+                 '<div class="tablewrap"><table><caption class="muted">Lautere Vorbeifahrten gegenüber Tempolimit, nach Zeitraum</caption><thead><tr>'
+                 '<th>Zeitraum</th><th class="num">≥ 3 dB lauter, je Stunde</th><th class="num">≥ 6 dB lauter, je Stunde</th>'
+                 '<th class="num">Spitzenpegel (schnellstes %)</th></tr></thead><tbody>' + "".join(lz) +
+                 "</tbody></table></div>"
+                 '<details class="frage"><summary>Wie wird das geschätzt?</summary><p>Nur der Anteil, der von der Geschwindigkeit der Pkw abhängt, und nur im Vergleich zu einem Fahrzeug mit dem '
                  'Tempolimit; absolute Pegel werden nicht angegeben. Gezählt werden einzelne Vorbeifahrten, die mindestens 3 bzw. 6 dB '
                  'lauter sind als ein Fahrzeug mit dem Tempolimit, je Stunde: Sie wirken je Fahrzeug (Aufwachen, Erschrecken), nicht als '
                  'Mittelwert. Einen Mittelungspegel geben wir nicht an: Er hängt von der Masse der Fahrzeuge ab und verschwindet bei viel '
                  'Verkehr, auch wenn viele zu schnell sind. Der Spitzenpegel zeigt, wie viel lauter die schnellsten Fahrten (das schnellste '
-                 'Prozent) vorbeifahren.</p>'
-                 '<div class="tablewrap"><table><caption class="muted">Lautere Vorbeifahrten gegenüber Tempolimit, nach Zeitraum</caption><thead><tr>'
-                 '<th>Zeitraum</th><th class="num">≥ 3 dB lauter, je Stunde</th><th class="num">≥ 6 dB lauter, je Stunde</th>'
-                 '<th class="num">Spitzenpegel (schnellstes %)</th></tr></thead><tbody>' + "".join(lz) +
-                 "</tbody></table></div>")
+                 'Prozent) vorbeifahren.</p></details>')
     if z:
         z.append(f'<p class="muted">Modelle, Annahmen und Grenzen: <a href="{REPO}/blob/main/docs/gefaehrdung.md">Gefährdung, Lärm '
                  'und nächtliche Ereignisse</a> und <a href="{REPO}/blob/main/docs/raten.md">Raten statt Anteile</a>. Schätzungen, kein '
@@ -376,9 +398,10 @@ def umrechnung(limit):
 
 # ------------------------------------------------------------------ Histogramme
 
+SCHMAL_WEG = ' data-schmal-weg'  # Beschriftung, die am Handy entfällt (site/style.css): dort ist die Schrift im Verhältnis größer
 HIST_MIN_FAHRZEUGE = 50  # darunter kein Histogramm
 HIST_BREITE_MAX = 5  # breiteste Klasse in km/h
-HIST_B, HIST_H, HIST_L, HIST_R, HIST_T, HIST_U = 600, 290, 44, 12, 38, 38  # Zeichenflaeche des SVG (viewBox)
+HIST_B, HIST_H, HIST_L, HIST_R, HIST_T, HIST_U = 600, 312, 50, 12, 46, 52  # Zeichenflaeche des SVG (viewBox)
 
 
 def quantil(anzahl, ab, p):
@@ -466,7 +489,7 @@ def hist_svg(serien, limit, v85=None):
     tick = 10 if bis - von <= 130 else 20
     for v in range(von, bis + 1, tick):
         s.append(f'<line class="hist-gitter" x1="{x(v) + sc / 2:.1f}" x2="{x(v) + sc / 2:.1f}" y1="{HIST_T + ph}" y2="{HIST_T + ph + 4}"/>')
-        s.append(f'<text class="hist-text" x="{x(v) + sc / 2:.1f}" y="{HIST_T + ph + 17}" text-anchor="middle">{v}</text>')
+        s.append(f'<text class="hist-text" x="{x(v) + sc / 2:.1f}" y="{HIST_T + ph + 19}" text-anchor="middle"{SCHMAL_WEG if (v // tick) % 2 else ""}>{v}</text>')
     s.append(f'<text class="hist-text" x="{HIST_L + pw / 2}" y="{HIST_H - 6}" text-anchor="middle">Geschwindigkeit in km/h</text>')
     if len(reihen) == 1:
         name, klasse, kl, anteile, n = reihen[0]
@@ -486,10 +509,10 @@ def hist_svg(serien, limit, v85=None):
         marken.append((x(limit + 1), f"Limit {limit}", "hist-limit"))
     if v85 is not None and len(reihen) == 1 and von <= v85 <= bis:
         marken.append((x(v85) + sc / 2, f"V85 {v85}", "hist-v85"))
-    zeilen_y = [12, 25] if len(reihen) == 1 else [28]  # bei zwei Reihen steht die Legende in der ersten Zeile
+    zeilen_y = [14, 33] if len(reihen) == 1 else [28]  # bei zwei Reihen steht die Legende in der ersten Zeile
     for (px, text, klasse), ty in zip(marken, zeilen_y):
         ende = px > HIST_B - 90
-        s.append(f'<line class="{klasse}" x1="{px:.1f}" x2="{px:.1f}" y1="{ty - 9}" y2="{HIST_T + ph}"/>')
+        s.append(f'<line class="{klasse}" x1="{px:.1f}" x2="{px:.1f}" y1="{ty - 12}" y2="{HIST_T + ph}"/>')
         s.append(f'<text class="hist-text {klasse}-text" x="{px + (-4 if ende else 4):.1f}" y="{ty}" '
                  f'text-anchor="{"end" if ende else "start"}">{e(text)}</text>')
     if len(reihen) > 1:
@@ -524,7 +547,7 @@ def rausch_svg(sp, breite=420, hoehe=190):
     def y(w):
         return ot + (hoehe - ot - ou) * (1 - w / ymax)
 
-    s = [f'<svg class="hist" viewBox="0 0 {breite} {hoehe}" role="img" aria-label="Fahrten je Stunde nach Geschwindigkeit, davon Rauschboden">']
+    s = [f'<svg class="hist klein" viewBox="0 0 {breite} {hoehe}" role="img" aria-label="Fahrten je Stunde nach Geschwindigkeit, davon Rauschboden">']
     t = 0.0
     while t <= ymax:
         s.append(f'<line class="hist-gitter" x1="{ol}" x2="{breite - orr}" y1="{y(t):.1f}" y2="{y(t):.1f}"/>'
@@ -673,7 +696,8 @@ def filter_abschnitt(row, daten, sid, namen=None):
             'die Auswertung für alle Fahrzeuge (Tabellen und Histogramm) und die Zeiträume in den Tabellen.</p></noscript>'
             f'<section class="filter" data-filter hidden>'
             '<p class="muted">Wählen Sie Tageszeit, Tage' + (', Abschnitt' if abschnitt_opt else '') + (' und Gruppe' if gruppen_opt else '') +
-            '; Kennzahlen und Verteilung gelten dann für diese Auswahl.</p>'
+            '; Kennzahlen und Verteilung gelten dann für diese Auswahl. Es zählen nur vollständig aufgezeichnete Stunden, deshalb sind es '
+            'etwas weniger Fahrzeuge als oben auf der Seite.</p>'
             '<details class="frage"><summary>Was wird gezählt, und was bedeutet „ohne Regen“?</summary><p class="muted">Es zählen vollständig aufgezeichnete Stunden mit nutzbarer Uhrzeit (Ortszeit); der Rauschboden ist herausgerechnet, wo belegt. '
             + ('<span class="labor">Gruppen sind die Verhaltensgruppen des Abschnitts (Abschnitt „Verhaltensgruppen“): Bei einer Gruppe bleiben alle aufgezeichneten '
                'Fahrten grau sichtbar, farbig ist, was die Gruppe nach dem Modell davon erklärt.</span>' if mit_vg else '') +
@@ -695,7 +719,7 @@ def filter_abschnitt(row, daten, sid, namen=None):
              'Jede Zeitscheibe zählt von einer Stunde nur ihren Anteil am Umlauf; Raten je Stunde gelten darum je Stunde dieser Phase. '
              'Der Rauschboden ist je Stunde geschätzt; jede Zeitscheibe verliert davon ebenso ihren Anteil. '
              f'<a href="{REPO}/blob/main/docs/kreuzungen.md#verkehrstaktung">Verfahren</a>.' if mit_ampel else '') +
-            ' Die graue Gesamtkurve zeigt alle Fahrzeuge des ganzen Zeitraums, farbig ist die Auswahl, in derselben Höhenskala (Autos / h, bezogen auf alle aufgezeichneten Stunden): '
+            ' Die graue Gesamtkurve zeigt alle Fahrzeuge des ganzen Zeitraums, farbig ist die Auswahl, in derselben Höhenskala (Fahrzeuge je Stunde, bezogen auf alle aufgezeichneten Stunden): '
             'So sieht man, wie viel kleiner oder größer die Auswahl ist.'
             '</p></details><div class="controls">' + felder +
             '<div class="check"><label><input type="checkbox" data-isoliert> Auswahl isoliert darstellen (Höhe bezogen auf die Auswahl, ohne Gesamtkurve)</label></div></div>' +
@@ -1001,12 +1025,16 @@ def vergleich_teil(row, meta_messung):
             zz.append(zeile("Fahrzeuge je Tag", teile, ganz(ab.get("fahrzeuge_je_tag")), "–"))
         if not zz:
             continue
-        z.append(f'<h4>{e(v.get("bezeichnung"))}</h4><div class="tablewrap"><table><caption class="muted">Verwaltung; DSD roh: aus der DSD-Datei im Zeitraum '
+        a, b_ = v.get("v85_kmh"), gb.get("v85")
+        satz = ("" if a is None or b_ is None else f"<p>Beide kommen auf eine V85 von <strong>{ganz(a)}&nbsp;km/h</strong>.</p>" if a == b_ else
+                f"<p>Die Verwaltung nennt eine V85 von <strong>{ganz(a)}&nbsp;km/h</strong>, diese Auswertung kommt auf <strong>{ganz(b_)}&nbsp;km/h</strong>.</p>")
+        spalten = ('<details class="frage"><summary>Was bedeuten die Spalten?</summary><p>DSD roh: aus der DSD-Datei im Zeitraum '
                  'der Mitteilung (ohne Zeitraum: ganze Datei), alle Geschwindigkeiten, ohne Abzug des Rauschbodens (so rechnet offenbar die Verwaltung); '
                  'diese Auswertung: die städtische Auswertung, aus allen Auslesungen des Geräts im selben Zeitraum (Ortszeit), nur Fahrzeuge mit '
-                 'nutzbarer Zeit, Rauschboden und Regenphantome herausgerechnet, wo belegt</caption><thead><tr><th>Kennzahl</th>'
+                 'nutzbarer Zeit, Rauschboden und Regenphantome herausgerechnet, wo belegt.</p></details>')
+        z.append(f'<h4>{e(v.get("bezeichnung"))}</h4>{satz}<div class="tablewrap"><table><thead><tr><th>Kennzahl</th>'
                  '<th class="num">Verwaltung</th><th class="num">DSD roh</th><th class="num">Diese Auswertung</th></tr></thead><tbody>' + "".join(zz) +
-                 "</tbody></table></div>")
+                 "</tbody></table></div>" + spalten)
         zu = v.get("zuordnung") or {}
         z.append(f'<p class="muted">Zuordnung zu dieser DSD-Datei {e(METHODE_TEXT.get(zu.get("methode"), zu.get("methode")))}.</p>')
     if (row.get("abschnitte") or {}).get("liste"):
@@ -1816,15 +1844,33 @@ def standortgruppen(auswertung, metadaten):
             name = bereinige(rels[0])
         erg.append([name, rels])
     erg.sort(key=lambda x: (standorte.schluessel(x[0]), x[1]))
+    gleiche = collections.defaultdict(list)  # gleiche Straße, aber getrennte Lagen
+    for name, rels in erg:
+        gleiche[standort_slug(name)].append(st[rels[0]])
     out = []
     for name, rels in erg:
         slug = standort_slug(name)
-        vergeben[slug] += 1
         n = vergeben[slug]
-        if n > 1:  # gleiche Straße, aber getrennte Lagen
-            slug, name = f"{slug}-{n}", f"{name} ({n}. Lage)"
-        out.append((slug, name, rels))
+        vergeben[slug] += 1
+        if len(gleiche[slug]) > 1:
+            namen = [stellen_name(s, [x for x in gleiche[slug] if x is not s]) or f"{i}. Stelle" for i, s in enumerate(gleiche[slug], 1)]
+            name = f"{name} ({namen[n] if namen.count(namen[n]) == 1 else str(n + 1) + '. Stelle'})"
+        out.append((f"{slug}-{n + 1}" if n else slug, name, rels))
     return out
+
+
+def stellen_name(s, andere):
+    """Kurze Ortsangabe, die eine Messstelle von den anderen derselben Straße unterscheidet: aus der Beschreibung der Lage, sonst die Himmelsrichtung."""
+    b = (s or {}).get("beschreibung") or ""
+    for muster, text in ((r"an der Kreuzung mit (.+)", "nahe {}"), (r"Hausnummer (.+) im Verzeichnis", "Höhe Nr. {}"), (r"(zwischen .+)", "{}")):
+        m = re.fullmatch(muster, b)
+        if m:
+            return text.format(m.group(1))
+    andere = [x for x in andere if x]
+    if not s or not andere:
+        return None
+    ost, nord = (s[k] - sum(x[k] for x in andere) / len(andere) for k in ("utm32_ost", "utm32_nord"))
+    return (("östliche" if ost > 0 else "westliche") if abs(ost) >= abs(nord) else "nördliche" if nord > 0 else "südliche") + " Stelle"
 
 
 def allgemein_teil(name, messungen, verz, ordner=None):
@@ -2161,6 +2207,20 @@ def eintrag_label(m, eigen=False):
     return text.replace(" · ", " · eigene Auswertung = Auslesung: ", 1) if eigen else text
 
 
+def ist_eigene(m):
+    """Eintrag einer eigenen Auswertung: aus mehreren Auslesungen (einsatz) oder gleich einer Auslesung."""
+    return bool(m.get("einsatz") or (m.get("einsatz_daten") and not m.get("einsatz_eintrag")))
+
+
+def eintrag_titel(m):
+    """Titel eines Eintrags für Besucher: bei eigenen Auswertungen nur Zeitraum und Richtung, sonst wie eintrag_label."""
+    if not ist_eigene(m):
+        return eintrag_label(m)
+    ein = m.get("einsatz") or m["einsatz_daten"]
+    zeit = f'{iso_de(ein["von"])} bis {iso_de(ein["bis"])}'
+    return zeit + (f' · Richtung {strassenseite.richtung_text(ein["fahrtrichtung"])}' if ein.get("fahrtrichtung") else "")
+
+
 def stadt_eintrag(s, host, zellen):
     """Eintrag wie messung_eintrag fuer eine staedtische Auswertung (Zeile aus ihren Kennzahlen; einsaetze.py). host: ihre erste Auslesung."""
     k = s.get("kennzahlen") or {}
@@ -2293,7 +2353,7 @@ def stadt_uebersicht(ein, auswertung, uebersicht, slug_von):
 
 
 ES_REIHEN = (("mittel", "Mittel", "es-mittel"), ("v85", "V85", "es-v85"), ("v95", "V95", "es-v95"))
-ES_B, ES_H, ES_L, ES_R, ES_T, ES_U = 760, 310, 46, 58, 24, 40
+ES_B, ES_H, ES_L, ES_R, ES_T, ES_U = 600, 312, 46, 66, 30, 52
 
 
 def einschwingen_svg(es, limit):
@@ -2322,12 +2382,12 @@ def einschwingen_svg(es, limit):
         s.append(f'<line class="hist-gitter" x1="{ES_L}" x2="{ES_L + pw}" y1="{y(v):.1f}" y2="{y(v):.1f}"/>'
                  f'<text class="hist-text" x="{ES_L - 5}" y="{y(v) + 4:.1f}" text-anchor="end">{dez(v, 0)}</text>')
         v += schritt
-    tick = 7 if xmax > 21 else 2 if xmax > 6 else 1
+    tick = next((t for t in (1, 2, 7, 14, 28, 56, 91, 182) if xmax / t <= 8), 364)
     for tg in range(0, int(xmax) + 1, tick):
         s.append(f'<line class="hist-gitter" x1="{x(tg):.1f}" x2="{x(tg):.1f}" y1="{ES_T + ph}" y2="{ES_T + ph + 4}"/>'
-                 f'<text class="hist-text" x="{x(tg):.1f}" y="{ES_T + ph + 17}" text-anchor="middle">{tg}</text>')
+                 f'<text class="hist-text" x="{x(tg):.1f}" y="{ES_T + ph + 19}" text-anchor="middle">{tg}</text>')
     s.append(f'<text class="hist-text" x="{ES_L + pw / 2:.1f}" y="{ES_H - 6}" text-anchor="middle">Tage nach dem Beginn</text>'
-             f'<text class="hist-text" x="4" y="12">km/h</text>')
+             f'<text class="hist-text" x="4" y="14">km/h</text>')
     bezug = einschwingen.BEZUG_AB
     if es.get("mittel") and bezug < xmax:
         s.append(f'<rect class="es-bezug" x="{x(bezug):.1f}" y="{ES_T}" width="{x(xmax) - x(bezug):.1f}" height="{ph}"/>'
@@ -2353,7 +2413,7 @@ def einschwingen_svg(es, limit):
         letzte.append([y(sch[-1][g]), name])
     letzte.sort()
     for i in range(1, len(letzte)):  # Beschriftungen am rechten Rand nicht uebereinander
-        letzte[i][0] = max(letzte[i][0], letzte[i - 1][0] + 13)
+        letzte[i][0] = max(letzte[i][0], letzte[i - 1][0] + 18)
     for ly, name in letzte:
         s.append(f'<text class="hist-text es-name" x="{ES_L + pw + 6}" y="{ly + 4:.1f}">{name}</text>')
     s.append("</svg>")
@@ -2385,32 +2445,38 @@ def aenderung_text(a):
     return f'{text}: verglichen mit {a["tage_vor"]} Werktagen davor und {a["tage_nach"]} danach ' + ", ".join(teile)
 
 
+SPRUNG_AB_KMH = 10  # Unterschied zwischen Beginn und stabilem Stand, ab dem der Text eine andere Aufstellung nahelegt
+
+
 def einschwingen_urteil(es):
     if es.get("urteil") == "zu_kurz":
-        return (f'Der Abschnitt ist zu kurz für einen späteren Stand (dafür braucht es mindestens {einschwingen.MIN_BEZUG} Schritte ab Tag '
-                f'{einschwingen.BEZUG_AB}).')
+        return ('Ob sich das Tempo nach dem Beginn noch verändert hat, lässt sich hier nicht sagen: Dafür ist der Zeitraum zu kurz (nötig sind mindestens '
+                f'{einschwingen.MIN_BEZUG} Schritte ab Tag {einschwingen.BEZUG_AB}).')
     m = es["mittel"]
     if es["urteil"] == "einschwingen":
         g = "mittel" if es["mittel"].get("belegt") else "v85"
         x = es[g]
-        name = "im Mittel" if g == "mittel" else "beim V85"
-        richtung = "schneller" if x["a"] > 0 else "langsamer"
-        return (f'<strong>Einschwingen:</strong> Zu Beginn fuhren die Fahrzeuge {name} etwa {dez(abs(x["a"]), 1)}&nbsp;km/h {richtung} als später. '
-                f'Der Unterschied baute sich mit einer Zeitkonstante von {dez(x["tau"], 1)} Tagen ab; der stabile Stand war nach etwa '
-                f'{dez(es["stabil_tage"], 0)} Tagen erreicht.')
-    return (f'<strong>Kein Einschwingen messbar:</strong> Die Schritte weichen nicht stärker vom späteren Stand ab als üblich '
+        d = f'{dez(abs(x["a"]), 1)}&nbsp;km/h'
+        if abs(x["a"]) >= SPRUNG_AB_KMH:  # so viel ändert Gewöhnung nicht: keinen abklingenden Verlauf behaupten
+            return (f'<strong>Am Anfang sind die Werte ganz anders als später</strong> ({"im Mittel" if g == "mittel" else "beim V85"} etwa {d} {"höher" if x["a"] > 0 else "niedriger"}). '
+                    'Ein so großer Unterschied passt eher dazu, dass das Gerät anfangs woanders oder anders ausgerichtet war, als dazu, dass sich das Fahrverhalten '
+                    'geändert hat; belegt ist die Ursache nicht.')
+        satz = (f'Zu Beginn fuhren die Fahrzeuge im Mittel etwa {d} {"schneller" if x["a"] > 0 else "langsamer"} als später.' if g == "mittel" else
+                f'Zu Beginn lag die V85 etwa {d} {"höher" if x["a"] > 0 else "niedriger"} als später.')
+        return (f'<strong>Das Tempo hat sich nach dem Beginn noch verändert.</strong> {satz} Der stabile Stand war nach etwa {dez(es["stabil_tage"], 0)} Tagen erreicht.')
+    return (f'<strong>Keine Veränderung nach dem Beginn messbar.</strong> Die Schritte weichen nicht stärker vom späteren Stand ab als üblich '
             f'(erster Schritt im Mittel {_vz(m["abweichung_erster"])}&nbsp;km/h, Schwankung der Schritte ±{dez(m["schwankung"], 1)}&nbsp;km/h).')
 
 
 def einschwingen_einleitung():
-    return ('<p>Nach jeder Montage und nach jeder Änderung vor Ort (ein Bruch) kann der Verkehr eine Weile brauchen, bis er sich eingespielt hat. '
+    return ('<details class="frage"><summary>Wie wird das ausgewertet?</summary><p>Nach jeder Montage und nach jeder Änderung vor Ort (ein Bruch) kann der Verkehr eine Weile brauchen, bis er sich eingespielt hat. '
             'Für jeden Abschnitt eines Einsatzes zeigen wir, wie sich das mittlere Tempo, der V85 und der V95 nach seinem Beginn entwickeln, bis ein '
             f'stabiler Stand erreicht ist. Die Schritte sind einen bis sieben Tage lang, so dass jeder rund {ganz(einschwingen.N_SCHRITT)} Fahrzeuge hat. '
             'Unterschiede zwischen Werktagen und Wochenenden sind herausgerechnet. Als stabiler Stand gilt der Verkehr ab Tag '
             f'{einschwingen.BEZUG_AB}; das Band zeigt, wie stark die Schritte dort schwanken. Ein Einschwingen nennen wir belegt, wenn ein '
             'abklingender Verlauf die Schritte deutlich besser beschreibt als ein gleichbleibender Stand. Vor der Montage gibt es keine Daten: '
             'Messbar ist nur, ob sich der Verkehr nach dem Beginn noch ändert, nicht wie er ohne Display wäre.</p>'
-            f'<p class="muted">Verfahren: <a href="{REPO}/blob/main/docs/einschwingen.md">Einschwingen und Art der Änderung</a>.</p>')
+            f'<p class="muted">Verfahren: <a href="{REPO}/blob/main/docs/einschwingen.md">Einschwingen und Art der Änderung</a>.</p></details>')
 
 
 def einschwingen_teil(m):
@@ -2438,13 +2504,17 @@ def einschwingen_teil(m):
         if es:
             fakten.append(("Schritte", f'{es["schritt_tage"]} {"Tag" if es["schritt_tage"] == 1 else "Tage"} '
                                        f'(im Mittel {ganz(es["fahrzeuge_je_tag"])} Fahrzeuge je Tag)'))
-        z.append('<dl class="facts">' + "".join(f"<dt>{e(k)}</dt><dd>{v}</dd>" for k, v in fakten) + "</dl>")
+        if es and es.get("urteil") == "einschwingen":
+            fakten.append(("Zeitkonstante der Veränderung", f'{dez(es["mittel" if es["mittel"].get("belegt") else "v85"]["tau"], 1)} Tage'))
+        fakten = '<dl class="facts">' + "".join(f"<dt>{e(k)}</dt><dd>{v}</dd>" for k, v in fakten) + "</dl>"
         if not es:
-            z.append("<p>Zu wenige vollständig aufgezeichnete Stunden für eine Auswertung.</p>")
+            z.append("<p>Zu wenige vollständig aufgezeichnete Stunden für eine Auswertung.</p>" + fakten)
             continue
         z.append(f"<p>{einschwingen_urteil(es)}</p>")
-        z.append(f'<figure class="histfig">{einschwingen_svg(es, ein["limit"])}<figcaption class="muted">Je Schritt ein Punkt (Mitte des Schritts). '
-                 f'Gestrichelt: stabiler Stand ab Tag {einschwingen.BEZUG_AB}, Band: übliche Schwankung der Schritte dort.</figcaption></figure>')
+        stand = ("" if es.get("urteil") == "zu_kurz" else
+                 f' Gestrichelte Linien durch das Band: stabiler Stand ab Tag {einschwingen.BEZUG_AB}; Band: übliche Schwankung der Schritte dort.')
+        z.append(f'<figure class="histfig">{einschwingen_svg(es, ein["limit"])}<figcaption class="muted">Je Schritt ein Punkt (Mitte des Schritts).{stand}'
+                 '</figcaption></figure>')
         zeilen = "".join(f'<tr><td class="num">{dez(s["von_tag"], 0)}–{dez(s["bis_tag"], 0)}</td><td>{zeit_de(s["von"])} bis {zeit_de(s["bis"])}</td>'
                          f'<td class="num">{ganz(s["fahrzeuge"])}</td><td class="num">{dez(s["mittel"], 1)}</td><td class="num">{dez(s["v85"], 1)}</td>'
                          f'<td class="num">{dez(s["v95"], 1)}</td><td class="num">{dez(100 * s["abdeckung"], 0)}&nbsp;%</td></tr>' for s in es["schritte"])
@@ -2453,7 +2523,7 @@ def einschwingen_teil(m):
             stand = (f'<tfoot><tr><td>ab {einschwingen.BEZUG_AB}</td><td>stabiler Stand (± Schwankung)</td><td></td>'
                      + "".join(f'<td class="num">{dez(es[g_]["stand"], 1)} ± {dez(es[g_]["schwankung"], 1)}</td>' for g_, _, _ in ES_REIHEN)
                      + "<td></td></tr></tfoot>")
-        z.append('<details><summary>Schritte als Tabelle</summary><div class="tablewrap"><table><thead><tr><th class="num">Tag</th><th>Zeitraum</th>'
+        z.append('<details><summary>Beginn und einzelne Schritte</summary>' + fakten + '<div class="tablewrap"><table><thead><tr><th class="num">Tag</th><th>Zeitraum</th>'
                  '<th class="num">Fahrzeuge</th><th class="num">Mittel</th><th class="num">V85</th><th class="num">V95</th>'
                  '<th class="num">Stunden aufgezeichnet</th></tr></thead><tbody>' + zeilen + "</tbody>" + stand + "</table></div>"
                  '<p class="muted">km/h; Unterschiede zwischen Werktag, Samstag und Sonntag herausgerechnet (Verschiebung: '
@@ -2471,12 +2541,34 @@ def verwaltung_teil(m):
         return ("<p>Zu dieser Auslesung hat die Verwaltung (soweit auffindbar) keine Einschätzung veröffentlicht. Sie berichtet Ergebnisse je "
                 "Messstelle seit Februar 2024; für frühere Auslesungen gibt es nur den Namen des Ordners. Ohne Mitteilung gibt es keine "
                 "städtische Auswertung.</p>")
-    z = [vorspann + '<p class="muted">Auszüge aus den Mitteilungen der Verwaltung an die Bezirksausschüsse. Die Sätze stehen im Wortlaut da (Trennfehler des '
+    quelle = ('<p class="muted">Auszüge aus den Mitteilungen der Verwaltung an die Bezirksausschüsse. Die Sätze stehen im Wortlaut da (Trennfehler des '
          'PDF-Textes repariert); maßgeblich ist das verlinkte Dokument. Nennt die Verwaltung Zahlen, steht der Vergleich mit '
-         'den Daten darunter; er gilt für den Zeitraum der Verwaltung.</p>']
+         'den Daten darunter; er gilt für den Zeitraum der Verwaltung.</p>')
+    z = [vorspann]
     for v in verw:
         z.append(verwaltung_karte(v, mit_abgleich=False))
-    return "".join(z)
+    return "".join(z) + quelle
+
+
+def fahrzeugzahlen(m):
+    """Warum an verschiedenen Stellen verschiedene Fahrzeugzahlen stehen: von der Datei bis zu den Stunden, aus denen die Raten kommen."""
+    row, b = m["row"], m["row"].get("bereinigt") or {}
+    n = b.get("anzahl_fahrzeuge")
+    if not n:
+        return ""
+    regen = b.get("fahrzeuge_in_regenstunden") if b.get("regenstunden_weggelassen") is not None else None
+    zellen = (m.get("zellen") or {}).get("trocken") if regen is not None else m.get("zellen")
+    voll = sum(sum(z[1::2]) for z in ((zellen or {}).get("z") or {}).values())
+    zeilen = []
+    if row.get("fahrzeuge_in_datei"):
+        zeilen.append(("in der Datei des Geräts", row["fahrzeuge_in_datei"], ""))
+    if regen is not None:
+        zeilen.append(("mit brauchbarer Uhrzeit, ohne erkannte Störungen", n + regen, "damit rechnet, wo es ihn gibt, der Vergleich mit der Verwaltung (für deren Zeitraum)"))
+    zeilen.append(("davon in Zeiten ohne Regen" if regen is not None else "mit brauchbarer Uhrzeit, ohne erkannte Störungen", n, "steht oben auf der Seite" if ist_eigene(m) else ""))
+    if voll:
+        zeilen.append(("davon in vollständig aufgezeichneten Stunden", int(round(voll)), "daraus kommen die Werte je Stunde und die „Eigene Auswahl“"))
+    return ('<h4>Welche Fahrzeuge zählen mit?</h4><div class="tablewrap"><table><thead><tr><th>Fahrzeuge</th><th class="num">Anzahl</th><th>Verwendung</th></tr></thead><tbody>'
+            + "".join(f'<tr><th scope="row">{e(t)}</th><td class="num">{ganz(int(round(x)))}</td><td>{e(w)}</td></tr>' for t, x, w in zeilen) + "</tbody></table></div>")
 
 
 def messung_teil(m, gleich, index=None, brueche=None):
@@ -2625,7 +2717,7 @@ def phasen_nullpunkt(t, richtung):
     return 0, "schwerpunkt"
 
 
-def phasenbild_svg(t, richtung, breite=560, hoehe=220, mit_fenster=True):
+def phasenbild_svg(t, richtung, breite=560, hoehe=256, mit_fenster=True):
     """Phasenbild eines Takts: Sekunde im Umlauf (waagerecht, 0 = Beginn des Zeitfensters des schnellen Verkehrs, phasen_nullpunkt) und Tempo
     (senkrecht); Deckkraft nach der Wurzel der Fahrzeuge je Programmstunde, damit eine Spitze die übrigen Felder nicht verdeckt; gestrichelt das
     Ende des Zeitfensters."""
@@ -2634,7 +2726,7 @@ def phasenbild_svg(t, richtung, breite=560, hoehe=220, mit_fenster=True):
     je_h = tage / stunden * float(t["umlauf_s"]) / 36 if stunden else 0  # Fahrzeuge je 100 Umläufe (eine Stunde hat 3600/Umlauf Umläufe)
     nb = len(baender)
     mx = max((max(z) for z in pr), default=0) * je_h or 1
-    l, r, o, u = 44, 10, 10, 34
+    l, r, o, u = 44, 10, 28, 52
     null, _ = phasen_nullpunkt(t, richtung)
     if (t.get("profil_null_s") or {}).get(richtung) is not None:  # Klassen schon ab dem Nullpunkt gebildet (ampeltakt.py)
         null = 0
@@ -2660,10 +2752,10 @@ def phasenbild_svg(t, richtung, breite=560, hoehe=220, mit_fenster=True):
         if j % 2 == 0:
             s.append(f'<text class="hist-text" x="{l - 4}" y="{o + (nb - j) * h + 4:.1f}" text-anchor="end">{b_}</text>')
     for sek in range(0, int(U) + 1, 10):
-        s.append(f'<text class="hist-text" x="{X(sek):.1f}" y="{hoehe - u + 16}" text-anchor="middle">{sek}</text>')
+        s.append(f'<text class="hist-text" x="{X(sek):.1f}" y="{hoehe - u + 19}" text-anchor="middle"{SCHMAL_WEG if sek % 20 else ""}>{sek}</text>')
     s.append(f'<text class="hist-text" x="{l + (breite - l - r) / 2:.0f}" y="{hoehe - 4}" text-anchor="middle">Sekunden im Umlauf von '
              f'{ganz(t["umlauf_s"])} s</text>')
-    s.append(f'<text class="hist-text" x="4" y="{o + 8}">km/h</text>')
+    s.append(f'<text class="hist-text" x="4" y="16">km/h</text>')
     f = (t.get("fenster") or {}).get(richtung)
     if f and mit_fenster:
         s.append(f'<path class="hist-limit" d="M{X(f["laenge_s"]):.1f} {o}V{hoehe - u}"/>')
@@ -2679,14 +2771,14 @@ def taktung_richtung(ab_liste, r, limit_text, mit_ampel=True):
         if len(ab_liste) > 1:
             z.append(f'<h3>Abschnitt {ab["abschnitt"]}: {e(iso_de(ab["von"]))} bis {e(iso_de(ab["bis"]))}</h3>')
         for t in ab["takte"]:
-            z.append(f'<h4>Umlauf {ganz(t["umlauf_s"])} s</h4><p>{e(stunden_text(t["stunden"]))}; Phase an {len(t["tage"])} Tagen bestimmt '
-                     f'(aus der Richtung {e(t["bezug"])}).</p>')
+            z.append(f'<h4>Umlauf {ganz(t["umlauf_s"])} s</h4><p>{e(stunden_text(t["stunden"]))}</p>')
             if not any(any(x) for x in t["profil"][r]):
                 z.append("<p>Keine Fahrzeuge in dieser Richtung.</p>")
                 continue
             tz = (t.get("takt_z") or {}).get(r)
+            einzelheiten = f'Phase an {len(t["tage"])} Tagen bestimmt (aus der Richtung {e(t["bezug"])}). '
             if tz is not None:
-                z.append(f'<p class="muted">Taktmaß Z dieser Richtung: {dez(tz, 1)} (Median über die Tage; ohne Takt um 1, ab 2 getaktet).</p>')
+                einzelheiten += (f'Taktmaß Z dieser Richtung: {dez(tz, 1)} (Median über die Tage; ohne Takt um 1, ab 2 getaktet). ')
             f = t["fenster"].get(r)
             U = t["umlauf_s"]
             null, art = phasen_nullpunkt(t, r)
@@ -2728,11 +2820,12 @@ def taktung_richtung(ab_liste, r, limit_text, mit_ampel=True):
                 txt = ('Für den schnellen Verkehr ergibt sich keine abgegrenzte Grünphase. 0 ist der Schwerpunkt der Ankunftszeiten des schnellen '
                        f'Verkehrs der Richtung {e(t["bezug"])}.')
             z.append(f'<figure class="histfig"><div class="check" hidden><label><input type="checkbox" data-wurzel checked> '
-                     f'Helligkeit nach der Wurzel (kleine Werte sichtbarer; aus: proportional)</label></div>{phasenbild_svg(t, r, mit_fenster=mit_ampel)}'
-                     f'<figcaption class="muted">Jedes Feld zählt, wie viele Fahrzeuge in 100 Umläufen der '
-                     f'Programmzeit in diesen 5 Sekunden des Umlaufs mit diesem Tempo am Display vorbeifahren; je kräftiger das Blau, desto mehr '
+                     f'Kleine Werte sichtbarer machen</label></div>{phasenbild_svg(t, r, mit_fenster=mit_ampel)}'
+                     f'<figcaption class="muted">Je kräftiger das Blau, desto mehr Fahrzeuge kommen in diesen 5 Sekunden des Umlaufs mit diesem Tempo vorbei.</figcaption>'
+                     f'<details class="frage"><summary>Bild genauer erklärt</summary><p>{einzelheiten}Jedes Feld zählt, wie viele Fahrzeuge in 100 Umläufen der '
+                     f'Programmzeit in diesen 5 Sekunden des Umlaufs mit diesem Tempo am Display vorbeifahren '
                      f'(die genaue Zahl steht beim Zeigen auf ein Feld). Der Umlauf wiederholt sich: Nach {ganz(U)} s beginnt er wieder '
-                     f'bei 0. {txt} Wann die Ampel schaltet, ist nicht bekannt; die Uhr des Geräts geht nur auf etwa 10 bis 30 s genau.</figcaption></figure>')
+                     f'bei 0. {txt} Wann die Ampel schaltet, ist nicht bekannt; die Uhr des Geräts geht nur auf etwa 10 bis 30 s genau. Die Deckkraft folgt der Wurzel der Anzahl, solange „Kleine Werte sichtbarer machen“ gewählt ist.</p></details></figure>')
     return "".join(z)
 
 
@@ -2742,7 +2835,15 @@ def taktung_teil(m, takt=None, umfeld=None):
     abschnitte = takt_abschnitte(eigen_id(m), takt)
     if not abschnitte:
         return None
-    z = ['<p>Viele Ampeln fahren feste Signalprogramme: Der Umlauf ist eine ganze Zahl von Sekunden, und er liegt jeden Tag zur selben '
+    zeiten = collections.OrderedDict()  # Umlauf -> Programmstunden
+    for ab in abschnitte:
+        for t in ab["takte"]:
+            zeiten.setdefault(t["umlauf_s"], stunden_text(t["stunden"]))
+    einzeln = len(abschnitte) == 1
+    z = ["<p>Zu manchen Zeiten kommt der Verkehr hier in einem festen Takt an: " + ", ".join(
+        f"alle <strong>{ganz(u_)} Sekunden</strong>" + (f" ({e(h)})" if einzeln else "") for u_, h in zeiten.items())
+        + ". Das passt zu Ampeln mit festem Programm; welche Ampel es ist, zeigen die Daten nicht.</p>"]
+    verfahren = ['<p>Viele Ampeln fahren feste Signalprogramme: Der Umlauf ist eine ganze Zahl von Sekunden, und er liegt jeden Tag zur selben '
          'Uhrzeit. Dann kommt der Verkehr gebündelt, im selben Takt. Diese Auswertung zeigt einen solchen Takt. Woher er kommt, sagt das nicht: '
          'Er kann von einer Ampel nahe am Display stammen oder von einer weiter entfernten, deren Pulks bis hierher reichen.</p>']
     u = (umfeld if umfeld is not None else umfeld_eintraege()).get(m.get("rel"))
@@ -2771,12 +2872,12 @@ def taktung_teil(m, takt=None, umfeld=None):
         z.append(taktung_richtung(abschnitte, "kommend", limit_text, mit_ampel))
     gang = [g for ab in abschnitte for g in ab.get("gang") or ()]
     if gang:
-        z.append('<p class="muted">Gang der Geräteuhr aus diesem Takt: ' + "; ".join(
+        verfahren.append('<p>Gang der Geräteuhr aus diesem Takt: ' + "; ".join(
             f'{e(iso_de(g["von"]))} bis {e(iso_de(g["bis"]))}: {dez(g["gang_s_je_tag"], 2)} s je Tag' for g in gang) + '.</p>')
-    z.append(f'<p class="muted">Verfahren: <a href="{REPO}/blob/main/docs/kreuzungen.md#verkehrstaktung">docs/kreuzungen.md</a> (Abschnitt '
+    verfahren.append(f'<p>Verfahren: <a href="{REPO}/blob/main/docs/kreuzungen.md#verkehrstaktung">docs/kreuzungen.md</a> (Abschnitt '
              f'„Verkehrstaktung“), <a href="{REPO}/blob/main/tools/verhalten/ampeltakt.py">tools/verhalten/ampeltakt.py</a>. Gezählt sind nur die '
              'Stunden des jeweiligen Programms, an Tagen mit bestimmter Phase; der Rauschboden ist im Phasenbild nicht abgezogen.</p>')
-    return "".join(z)
+    return "".join(z) + '<details class="frage"><summary>Wie wird ein Takt erkannt?</summary>' + "".join(verfahren) + "</details>"
 
 
 # ------------------------------------------------------------------ Zusammenbau der Straßenseite
@@ -2799,7 +2900,7 @@ def abschnitt_inhalt(art, m, kontext):
     if art == "einschwingen":
         if ohne_eigene or not (m.get("einsatz") or m.get("einsatz_daten")):
             return None
-        return einschwingen_einleitung() + zwei_seiten(m, art, lambda x, sid: einschwingen_teil(x))
+        return zwei_seiten(m, art, lambda x, sid: einschwingen_teil(x)) + einschwingen_einleitung()
     if art == "taktung":
         return taktung_teil(m)
     if art == "verwaltung":
@@ -2817,7 +2918,7 @@ def abschnitt_inhalt(art, m, kontext):
             return None
         return ((gruppen_einleitung() if k["vg"] else "") + zwei_seiten(m, art, lambda x, sid: gruppen_teil(x, k["vg"]))
                 + standort_gruppen(k["vg"], k["slug"], k["messungen"]))
-    return (messung_teil(m, k["gleich"], k["index"], k["brueche"]) + "<h3>Diese Straße</h3>"
+    return (fahrzeugzahlen(m) + messung_teil(m, k["gleich"], k["index"], k["brueche"]) + "<h3>Diese Straße</h3>"
             + allgemein_teil(k["name"], k["messungen"], k["verz"], m["rel"]))
 
 
@@ -2846,7 +2947,7 @@ def teilseite(name, slug, art, titel, m, inhalt):
     einen Verweis erreichbar."""
     datei = teil_name(m["id"], art)
     return (rahmen.anfang(f"{name}: {titel}", f"standorte/teile/{datei}", tiefe="../../", noindex=True, aktiv="karte.html", mehr_head='<script src="../../labor.js"></script>')
-            + f'<p class="pfad"><a href="../{slug}.html#{e(m["id"])}">← {e(name)}</a></p>\n<h1>{e(name)}</h1>\n<h2>{e(titel)}</h2>\n<p class="muted">{e(eintrag_label(m))}</p>\n'
+            + f'<p class="pfad"><a href="../{slug}.html#{e(m["id"])}">← {e(name)}</a></p>\n<h1>{e(name)}</h1>\n<h2>{e(titel)}</h2>\n<p class="muted">{e(eintrag_titel(m))}</p>\n'
             f'<div id="teil" data-abschnitt-art="{art}">{_tiefer(inhalt, slug)}</div>\n'
             + rahmen.ende("../../", (), ('<script src="../../filter.js" defer></script>\n' if "data-filter" in inhalt else "")
                            + ('<script src="../../karte.js" defer></script>\n' if "data-lagekarte" in inhalt else "") + '<script src="../../seite.js" defer></script>'))
@@ -2880,6 +2981,8 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     kontext = {"name": name, "slug": slug, "messungen": messungen, "verz": verz, "gleich": gleich or {}, "vg": vg, "index": index or {}, "brueche": brueche,
                "stadt_von": stadt_von}
     haupt = [strassenseite.messung(m) for m in eigene or auslesungen or stadt]
+    for x in haupt:
+        x["vergleich"] = strassenseite.vergleich(x, start)
     vorn = strassenseite.vorauswahl(haupt) if haupt else None
     kopf = haupt[vorn] if haupt else None
     kurz = re.sub("<[^>]+>", "", strassenseite.satz(kopf)) if kopf and (kopf["zeiten"].get("alle") or {}).get("v85") is not None else ""
@@ -2908,19 +3011,27 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
         auch = eid if eid and eid != m["id"] and not m.get("einsatz_eintrag") else versteckt.get(m["id"])
         return (f'<option value="{e(m["id"])}"' + (f' data-auch="{e(auch)}"' if auch else "")
                 + (" selected" if kopf and m["id"] == kopf["id"] else "") + f'>{e(text)}</option>')
-    if alle:  # erst die Art waehlen (eigene, staedtische Auswertung, Auslesung), dann den Eintrag
-        gruppen_ = [("Eigene Auswertungen (unsere Zuordnung)", [option(m, eintrag_label(m, eigen=True)) for m in eigene]),
-                    ("Städtische Auswertungen (Zeitraum der Verwaltung)", [option(m, eintrag_label(m)) for m in stadt]),
-                    ("Auslesungen (DSD-Dateien, wie geliefert)", [option(m, eintrag_label(m)) for m in auslesungen])]
-        z.append(f'<div class="controls messwahl" hidden><div{" hidden" if len(alle) == 1 else ""}><label for="messwahl">Diese Abschnitte zeigen</label><select id="messwahl" data-messwahl>'
-                 + "".join(f'<optgroup label="{e(t)}">' + "".join(o) + "</optgroup>" for t, o in gruppen_ if o) + "</select></div></div>")
+    if alle:  # vorn die Messungen, die auch oben stehen; Zeiträume der Verwaltung und einzelne Dateien in einer zweiten Auswahl für Fachleute
+        erste = eigene or auslesungen or stadt
+        gruppen_ = [("Zeiträume der Verwaltung", [option(m, eintrag_label(m)) for m in stadt if stadt is not erste]),
+                    ("Ausgelesene Dateien", [option(m, eintrag_label(m)) for m in auslesungen if auslesungen is not erste])]
+        z.append(f'<div class="messwahl" hidden><div class="controls"{" hidden" if len(erste) == 1 else ""}><div><label for="messwahl">Messung</label><select id="messwahl" data-messwahl>'
+                 + "".join(option(m, eintrag_titel(m)) for m in erste) + "</select></div></div>")
+        if any(o for _, o in gruppen_):
+            z.append('<details class="frage"><summary>Für Fachleute: Zeiträume der Verwaltung und einzelne Dateien</summary>'
+                     '<p>Die Messungen auf dieser Seite folgen unserer Zuordnung: wann das Gerät tatsächlich hier hing. Die Abschnitte gibt es auch für den Zeitraum, den die '
+                     f'Verwaltung nennt, und für jede ausgelesene Datei (<a href="{REPO}/blob/main/docs/auswertungen.md">Unterschied</a>).</p>'
+                     '<div class="controls"><div><label for="fachwahl">Abschnitte zeigen für</label><select id="fachwahl" data-fachwahl><option value="">die Messung oben</option>'
+                     + "".join(f'<optgroup label="{e(t)}">' + "".join(o) + "</optgroup>" for t, o in gruppen_ if o) + "</select></div></div></details>"
+                     '<p class="notice" role="note" data-fachhinweis hidden>Die Abschnitte zeigen jetzt die Auswahl für Fachleute, nicht die Messung oben auf der Seite.</p>')
+        z.append("</div>")
     for art, titel in ABSCHNITTE:
         verweise = []
         for m in alle:
             inhalt = abschnitt_inhalt(art, m, kontext)
             if inhalt:
                 teile[teil_name(m["id"], art)] = teilseite(name, slug, art, titel, m, inhalt)
-                verweise.append(f'<li><a href="teile/{e(teil_name(m["id"], art))}" data-eintrag="{e(m["id"])}">{e(eintrag_label(m))}</a></li>')
+                verweise.append(f'<li><a href="teile/{e(teil_name(m["id"], art))}" data-eintrag="{e(m["id"])}">{e(eintrag_titel(m))}</a></li>')
         if verweise:
             z.append(f'<details class="tiefer{" labor" if art in LABOR_ABSCHNITTE else ""}" id="r-{art}" data-reiter="{art}"><summary>{e(titel)}</summary>'
                      f'<ul class="links teil-verweise">{"".join(verweise)}</ul><div class="teil-inhalt"></div></details>')

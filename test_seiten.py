@@ -323,8 +323,9 @@ class Einsatz(unittest.TestCase):
         ein = self.einsatz(m)
         m["einsatz_info"], m["einsatz_eintrag"] = ein, s.einsatz_eintrag(ein, m, {})
         h = voll([m], index=self.index(m, ein))
-        self.assertIn('<optgroup label="Eigene Auswertungen (unsere Zuordnung)">', h)
-        self.assertIn('<optgroup label="Auslesungen (DSD-Dateien, wie geliefert)">', h)
+        self.assertIn('<optgroup label="Ausgelesene Dateien">', h)
+        self.assertLess(h.index("data-messwahl"), h.index("Für Fachleute"))  # Dateien und Zeiträume der Verwaltung erst im Aufklapper
+        self.assertLess(h.index("Für Fachleute"), h.index("data-fachwahl"))
         self.assertLess(h.index('value="e-07-2024-einsteinstrasse-15"'), h.index(f'value="{m["id"]}"'))  # eigene Auswertung zuerst
         self.assertIn("mit Daten aus anderen Auslesungen desselben Geräts (abgeleitet, nicht bestätigt)", h)
         self.assertIn("Die Auslesung enthält Daten eines anderen Standorts", h)  # Hinweis an der Auslesung
@@ -352,7 +353,7 @@ class Einsatz(unittest.TestCase):
         m["einsatz_info"], m["einsatz_eintrag"] = ein, s.einsatz_eintrag(ein, m, {})
         h = voll([m], index=self.index(m, ein))
         self.assertIn('id="r-einschwingen"', h)
-        self.assertIn("<strong>Einschwingen:</strong> Zu Beginn fuhren die Fahrzeuge im Mittel etwa 4,0&nbsp;km/h schneller als später.", h)
+        self.assertIn("<strong>Das Tempo hat sich nach dem Beginn noch verändert.</strong> Zu Beginn fuhren die Fahrzeuge im Mittel etwa 4,0&nbsp;km/h schneller als später.", h)
         self.assertIn("Standortwechsel (Montage: das Gerät kam von einem anderen Ort)", h)
         self.assertEqual(h.count('class="es-linie es-mittel"'), 1)
         self.assertIn("stabil nach ~9 Tagen", h)
@@ -385,7 +386,7 @@ class Seite(unittest.TestCase):
         self.assertIn('data-feld="abschnitt"', h)
         self.assertIn("Abschnitt 2 (04.09.2024 bis 04.12.2024)", h)
         self.assertLess(h.index('data-feld="abschnitt"'), h.index('class="filter-ergebnis"'))
-        self.assertIn('<div class="controls messwahl" hidden><div hidden>', h)  # nur eine Messung: keine sichtbare Auswahl
+        self.assertIn('<div class="messwahl" hidden>', h)  # nur eine Messung: keine sichtbare Auswahl
 
     def html(self, eintraege=None, rows=None, stadt=False):
         meta = {"messungen": [{"datei": "_15.dsd", "geraet": {"konfiguration": "ABC 123", "erfassung_ab_kmh": 9},
@@ -409,7 +410,7 @@ class Seite(unittest.TestCase):
     def test_staedtische_auswertung(self):
         """Eintrag der staedtischen Auswertung: eigene Gruppe in der Auswahl, Herkunft des Zeitraums, Vergleich nur dort."""
         h = self.html([eintrag(zeitraum=["2024-07-24", "2024-12-04"])], stadt=True)
-        self.assertIn('<optgroup label="Städtische Auswertungen (Zeitraum der Verwaltung)">', h)
+        self.assertIn('<optgroup label="Zeiträume der Verwaltung">', h)
         self.assertIn("Zeitraum laut Mitteilung der Verwaltung", h)
         self.assertIn("Software der Verwaltung rechnet in Gerätezeit ohne Sommerzeit", h)
         self.assertIn('<option value="s-07-2024-einsteinstrasse-15">', h)
@@ -453,7 +454,9 @@ class Seite(unittest.TestCase):
         self.assertIn("Anhaltestrecke 27,7 m", h)
         self.assertIn('<td class="num">33,6</td>', h)  # Ø Aufprall der Fahrzeuge, die auftreffen
         self.assertIn('<td class="num">69,2</td>', h)  # Aufprall am schnellsten Prozent
-        self.assertIn('<td class="num">4,8</td><td class="num">2,5</td><td class="num">1,07</td><td class="num">9,0</td><td class="num">2,2</td>', h)  # je Stunde
+        self.assertIn('<td class="num">4,8</td><td class="num">2,5</td></tr>', h)  # über Limit und über Limit plus Toleranz je Stunde
+        self.assertIn('<td class="num">1,07</td><td class="num">9,0</td><td class="num">2,2</td>', h)  # Modell: je Stunde
+        self.assertLess(h.index("Zu schnelle Fahrzeuge je Stunde"), h.index("Was höheres Tempo bei einem Unfall bedeutet"))
         self.assertNotIn("Risikoindex", h)  # Anteile und Mittelwerte ueber alle Fahrzeuge gibt es nicht mehr
         self.assertNotIn("Mittelungspegel</th>", h)
         self.assertIn('<td class="num">0,8</td><td class="num">0,1</td>', h)  # lautere Vorbeifahrten je Stunde

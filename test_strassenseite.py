@@ -92,7 +92,7 @@ class Nachbarn(unittest.TestCase):
         def m(seite, name, laenge, limit=30, **mehr):
             return dict({"id": "e-" + seite, "seite": seite, "name": name, "limit": limit, "von": "2025-01-01T00:00:00", "bis": "2025-02-01T00:00:00", "breite": 51.18, "laenge": laenge,
                          "einhaltung_unbekannt": False, "zeiten": {"alle": {"v85": 35, "einhaltung": 70.0}}}, **mehr)
-        ms = [m("a", "A-Weg", 6.70), m("b", "B & Co", 6.71), m("c", "C-Weg", 6.72, None), m("a-2", "A-Weg (2. Lage)", 6.90), m("d", "D-Weg", None, breite=None),
+        ms = [m("a", "A-Weg", 6.70), m("b", "B & Co", 6.71), m("c", "C-Weg", 6.72, None), m("a-2", "A-Weg (östliche Stelle)", 6.90), m("d", "D-Weg", None, breite=None),
               m("unsicher", "U-Weg", 6.701)]
         return {"messungen": ms, "karte": {x["seite"]: x["id"] for x in ms if x["seite"] != "unsicher"}}
 
@@ -106,6 +106,53 @@ class Nachbarn(unittest.TestCase):
         self.assertIn('<a href="b.html"><strong>B &amp; Co</strong>', h)
         self.assertNotIn("None", h)
         self.assertEqual([st.nachbarn_html(*x) for x in (("d", self.start()), ("a", None), ("a", {"messungen": []}))], [""] * 3)
+
+
+class Einordnung(unittest.TestCase):
+    def test_median_aller_messungen_neben_der_quote(self):
+        start = {"zeitraeume": {"alle": {"einhaltung_median": 74.68}, "nacht": {"einhaltung_median": 60.7}}}
+        x = {"limit": 30, "bedenken": [], "einhaltung_unbekannt": False, "zeiten": {"alle": {}, "nacht": {}, "abend": {}}}
+        x["vergleich"] = st.vergleich(x, start)
+        self.assertEqual(st.vergleich_text(x, "alle"), "Median aller Messungen: 75 %")
+        self.assertEqual(st.vergleich_text(x, "nacht"), "Median aller Messungen zu dieser Zeit: 61 %")
+        self.assertEqual(st.vergleich_text(x, "abend"), "")
+        for anders in ({"limit": None}, {"bedenken": ["x"]}, {"einhaltung_unbekannt": True}):
+            self.assertEqual(st.vergleich(dict(x, **anders), start), {})
+        self.assertEqual(st.vergleich(x, None), {})
+
+
+class Stellen(unittest.TestCase):
+    def test_name_aus_der_lage_sonst_himmelsrichtung(self):
+        def lage(text, ost=0, nord=0):
+            return {"beschreibung": text, "utm32_ost": ost, "utm32_nord": nord}
+        self.assertEqual(s.stellen_name(lage("an der Kreuzung mit Kuhweg"), []), "nahe Kuhweg")
+        self.assertEqual(s.stellen_name(lage("Hausnummer 109 im Verzeichnis"), []), "Höhe Nr. 109")
+        self.assertEqual(s.stellen_name(lage("Mitte der Straße", 200, 50), [lage("", 0, 0), None]), "östliche Stelle")
+        self.assertEqual(s.stellen_name(lage("Mitte der Straße", 10, -50), [lage("", 0, 0)]), "südliche Stelle")
+        self.assertIsNone(s.stellen_name(None, [lage("")]))
+
+
+class Einschwingen(unittest.TestCase):
+    def test_grosser_sprung_ist_kein_einspielen(self):
+        def es(a, **mehr):
+            return {"urteil": "einschwingen", "stabil_tage": 21, "mittel": dict({"a": a, "tau": 7.0, "belegt": True}, **mehr), "v85": {"a": a, "tau": 7.0, "belegt": True}}
+        self.assertIn("im Mittel etwa 4,0&nbsp;km/h schneller als später. Der stabile Stand war nach etwa 21 Tagen erreicht.", s.einschwingen_urteil(es(4)))
+        self.assertIn("lag die V85 etwa 4,0&nbsp;km/h niedriger", s.einschwingen_urteil(es(-4, belegt=False)))
+        t = s.einschwingen_urteil(es(-24.7))
+        self.assertIn("belegt ist die Ursache nicht", t)
+        self.assertNotIn("stabile Stand", t)
+
+
+class Fahrzeugzahlen(unittest.TestCase):
+    def test_von_der_datei_bis_zu_den_vollen_stunden(self):
+        m = {"id": "e-1", "einsatz": True, "row": {"fahrzeuge_in_datei": 49180, "bereinigt": {"anzahl_fahrzeuge": 45412, "fahrzeuge_in_regenstunden": 3728, "regenstunden_weggelassen": 43}},
+             "zellen": {"trocken": {"z": {"0|7": [30, 45000, 31, 290]}}, "z": {"0|7": [30, 9]}}}
+        h = s.fahrzeugzahlen(m)
+        self.assertEqual(re.findall(r'class="num">([\d.]+)<', h), ["49.180", "49.140", "45.412", "45.290"])
+        self.assertIn("steht oben auf der Seite", h)
+        m["row"]["bereinigt"] = {"anzahl_fahrzeuge": 49140}  # ohne Regenabzug: alle Stunden
+        self.assertEqual(re.findall(r'class="num">([\d.]+)<', s.fahrzeugzahlen(m)), ["49.180", "49.140", "9"])
+        self.assertEqual(s.fahrzeugzahlen({"row": {}}), "")
 
 
 class Abschnitte(unittest.TestCase):

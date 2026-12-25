@@ -113,6 +113,18 @@ def vorauswahl(liste):
     return max(range(len(liste)), key=lambda i: (bool(liste[i]["zeiten"].get("alle")), not liste[i]["bedenken"], liste[i]["bis"], liste[i]["id"]))
 
 
+def vergleich(x, start):
+    """Einordnung der Einhaltung je Tageszeit: {Tageszeit: Median aller Messungen, die mitzählen (start.json)}; leer, wo der Vergleich nicht trägt."""
+    if not start or not start.get("zeitraeume") or not x["limit"] or x["bedenken"] or x["einhaltung_unbekannt"]:
+        return {}
+    return {z: start["zeitraeume"][z] for z in x["zeiten"] if (start["zeitraeume"].get(z) or {}).get("einhaltung_median") is not None}
+
+
+def vergleich_text(x, zeit):
+    v = (x.get("vergleich") or {}).get(zeit)
+    return f'Median aller Messungen{"" if zeit == "alle" else " zu dieser Zeit"}: {prozent(v["einhaltung_median"])} %' if v else ""
+
+
 def abstand_text(v85, limit):
     d = v85 - limit
     return f"V85, {abs(d)} km/h {'über' if d > 0 else 'unter'} dem Limit" if d else "V85, genau am Limit"
@@ -257,7 +269,7 @@ def daten_js(x):
         if not k or k["v85"] is None:
             continue
         z[name] = {"zeit": zeit, "v85": k["v85"], "n": ganz(k["n"]), "abstand": abstand_text(k["v85"], x["limit"]) if x["limit"] else "V85", "stufe": stufe(k["v85"], x["limit"]),
-                   "quote": "–" if x["einhaltung_unbekannt"] or k["quote"] is None else prozent(k["quote"]) + " %", "rate": rate(k["zu_schnell"]), "std": list(stunden)}
+                   "quote": "–" if x["einhaltung_unbekannt"] or k["quote"] is None else prozent(k["quote"]) + " %", "rate": rate(k["zu_schnell"]), "std": list(stunden), "vergleich": vergleich_text(x, name)}
         if k["histogramm"] and sum(k["histogramm"]["anzahl"]) >= MIN_FAHRZEUGE:
             z[name]["h"] = hist_werte(k["histogramm"], von, bis)
     return {"zeiten": z, "geteilt": bool(x["limit"]) and not x["einhaltung_unbekannt"], "limit": x["limit"],
@@ -273,7 +285,11 @@ def werte(x):
          'man Tempomessungen üblicherweise; auch die Verwaltung nennt ihn.</p></details></div>']
     if limit:
         z.append(f'<div><strong data-wert="quote">{quote}</strong><span>halten Tempo {limit} ein</span>' + (
-            f'<p class="muted">Nicht bestimmbar: Das Gerät zeichnete erst ab {x["erfasst_ab"]} km/h auf, langsamere Fahrzeuge fehlen.</p>' if x["einhaltung_unbekannt"] else "") + "</div>")
+            f'<p class="muted">Nicht bestimmbar: Das Gerät zeichnete erst ab {x["erfasst_ab"]} km/h auf, langsamere Fahrzeuge fehlen.</p>' if x["einhaltung_unbekannt"] else "") + (
+            f'<p class="muted" data-wert="vergleich">{vergleich_text(x, "alle")}</p><details class="frage"><summary>Womit wird verglichen?</summary><p>Bei der Hälfte der '
+            f'{x["vergleich"]["alle"]["einhaltung_messungen"]} Messungen, die mitzählen, halten mehr Fahrzeuge das Limit ein, bei der anderen Hälfte weniger. Displays hängen nur an '
+            'ausgewählten Straßen, der Wert gilt also nicht für ganz Neuss (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md">Regeln</a>).</p></details>'
+            if vergleich_text(x, "alle") and k["quote"] is not None else "") + "</div>")
         z.append(f'<div><strong data-wert="rate">{rate(k["zu_schnell"])}</strong><span>Fahrzeuge pro Stunde fahren mehr als {limit + TOLERANZ} km/h</span>'
                  f'<details class="frage"><summary>Warum {limit + TOLERANZ} und nicht {limit}?</summary><p>{TOLERANZ} km/h Messtoleranz sind abgezogen, wie bei einer amtlichen Messung '
                  "unter 100 km/h. Gezählt sind nur vollständig aufgezeichnete Stunden.</p></details></div>")

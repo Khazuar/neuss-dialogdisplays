@@ -38,7 +38,7 @@
   function komma(x, stellen) { return x.toFixed(stellen).replace(".", ","); }
 
   var seite = "kommend";  // "kommend" (auf das Display zu, sieht die Anzeige) oder "gehend" (vom Display weg); gilt für alle Abschnitte
-  var teilseite = d.getElementById("teil"), messwahl = d.querySelector("select[data-messwahl]");
+  var teilseite = d.getElementById("teil"), messwahl = d.querySelector("select[data-messwahl]"), fachwahl = d.querySelector("select[data-fachwahl]");
 
   // ---------------------------------------------------------------- Bedienung innerhalb eines Abschnitts
   function zeigeSeite(in_) {
@@ -91,7 +91,7 @@
   var arten = abschnitte.map(function (x) { return x.getAttribute("data-reiter"); }), speicher = {};
 
   function kennt(id) {
-    var o = Array.prototype.filter.call(messwahl.options, function (x) { return x.value === id || x.getAttribute("data-auch") === id; })[0];
+    var o = alle("option", messwahl.closest(".messwahl")).filter(function (x) { return x.value && (x.value === id || x.getAttribute("data-auch") === id); })[0];
     return o ? o.value : null;
   }
 
@@ -152,7 +152,13 @@
 
   function waehle(id) {
     eintrag = id;
-    messwahl.value = id;
+    var vorn = alle("option", messwahl).some(function (x) { return x.value === id; });
+    if (vorn) { messwahl.value = id; }
+    if (fachwahl) {  // Zeiträume der Verwaltung und einzelne Dateien; der Teil oben bleibt bei der Messung
+      fachwahl.value = vorn ? "" : id;
+      if (!vorn) { fachwahl.closest("details").open = true; }
+      d.querySelector("[data-fachhinweis]").hidden = vorn;
+    }
     if (ansichten.some(function (a) { return a.getAttribute("data-ansicht") === id; })) { ansicht = id; }
     zeigeAnsicht();
     zeigeZeit();
@@ -250,6 +256,7 @@
   alle(".teil-verweise").forEach(function (x) { x.hidden = true; });
   alle("[data-ohne-skript]").forEach(function (x) { x.hidden = true; });
   messwahl.addEventListener("change", function () { waehle(messwahl.value); adresse(); });
+  if (fachwahl) { fachwahl.addEventListener("change", function () { waehle(fachwahl.value || messwahl.value); adresse(); }); }
   abschnitte.forEach(function (det) {
     var art = det.getAttribute("data-reiter");
     det.addEventListener("toggle", function () {

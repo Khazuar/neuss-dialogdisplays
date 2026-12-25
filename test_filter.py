@@ -272,9 +272,10 @@ class FilterJs(unittest.TestCase):
                 json.dump(self.daten, fh)
             out = json.loads(subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js"), p], stdout=subprocess.PIPE, check=True,
                                             timeout=60).stdout.decode("utf-8"))
+        self.assertIn("grau dahinter: alle Fahrzeuge", out["std"])
         self.assertIn("hist-grau", out["std"])  # die Gesamtkurve bleibt sichtbar
-        self.assertIn("Autos / h) in der Klasse, bezogen auf alle 672 vollständig aufgezeichneten Stunden des ganzen Zeitraums", out["std"])
-        self.assertIn(">Autos / h</text>", out["std"])  # Achsenbeschriftung statt %
+        self.assertIn("Fahrzeuge je Stunde in der Klasse, bezogen auf alle 672 vollständig aufgezeichneten Stunden des ganzen Zeitraums", out["std"])
+        self.assertIn(">je Stunde</text>", out["std"])  # Achsenbeschriftung statt %
         self.assertNotIn("hist-grau", out["iso"])  # isoliert wie bisher: nur die Auswahl
         self.assertIn("bezogen auf die", out["iso"])
         self.assertIn("vollständig aufgezeichneten Stunden der Auswahl", out["iso"])
