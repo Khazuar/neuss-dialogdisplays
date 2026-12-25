@@ -10,7 +10,7 @@ import stadtzahlen as sz
 import stufen
 
 
-def zeit(einhaltung=80.0, v85=31, fahrzeuge=1000, v95=36, rate=10.0, zu_schnell=1.0):
+def zeit(einhaltung=80.0, v85=31, fahrzeuge=1000, v95=36, rate=5.0, zu_schnell=1.0):
     return {"fahrzeuge": fahrzeuge, "mittel": 25.0, "v85": v85, "v95": v95, "einhaltung": einhaltung, "qualifiziert": 90.0, "je_stunde": rate,
             "zu_schnell_je_stunde": zu_schnell}
 
@@ -40,6 +40,8 @@ class Auswahl(unittest.TestCase):
         self.assertIsNone(messung(alle=zeit(v95=89))["ausschluss"])
         self.assertIn("plausibel", messung(alle=zeit(v95=90))["ausschluss"])
         self.assertIn("Tempolimit", messung(limit=None)["ausschluss"])
+        self.assertIsNone(messung(alle=zeit(fahrzeuge=1200, rate=10.0))["ausschluss"])  # 120 aufgezeichnete Stunden
+        self.assertEqual(messung(alle=zeit(fahrzeuge=600, rate=10.0))["ausschluss"], "nur 60 Stunden aufgezeichnet")
 
     def test_einhaltung_nur_wenn_das_geraet_unter_dem_limit_misst(self):
         liste = [messung("e-9", limit=10), messung("e-8", limit=10), messung("e-3", limit=30)]
@@ -51,9 +53,9 @@ class Auswahl(unittest.TestCase):
 
 class Rechnen(unittest.TestCase):
     def liste(self):
-        return [messung("e-1", "a", alle=zeit(60.0, 40, 100, rate=5.0), nacht=zeit(50.0, 42, zu_schnell=0.5), vormittag=zeit(70.0, 38, zu_schnell=2.0)),
-                messung("e-2", "b", alle=zeit(90.0, 28, 9000, rate=80.0), nacht=zeit(95.0, 27, zu_schnell=3.0), vormittag=zeit(90.0, 28, zu_schnell=1.0)),
-                messung("e-3", "a", bis="2024-03-01T00:00:00", alle=zeit(80.0, 32, 900, rate=8.0), nacht=zeit(70.0, 34), vormittag=zeit(82.0, 31)),
+        return [messung("e-1", "a", alle=zeit(60.0, 40, 100, rate=0.5), nacht=zeit(50.0, 42, zu_schnell=0.5), vormittag=zeit(70.0, 38, zu_schnell=2.0)),
+                messung("e-2", "b", alle=zeit(90.0, 28, 9000, rate=60.0), nacht=zeit(95.0, 27, zu_schnell=3.0), vormittag=zeit(90.0, 28, zu_schnell=1.0)),
+                messung("e-3", "a", bis="2024-03-01T00:00:00", alle=zeit(80.0, 32, 900, rate=6.0), nacht=zeit(70.0, 34), vormittag=zeit(82.0, 31)),
                 messung("e-4", "c", status="unsicher", alle=zeit(1.0, 60))]
 
     def test_median_zaehlt_jede_messung_gleich(self):

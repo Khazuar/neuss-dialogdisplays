@@ -16,7 +16,7 @@ import startseite_bauen as sb
 HIER = os.path.dirname(os.path.abspath(__file__))
 
 
-def k(v85, q, n=1000, rate=10.0):
+def k(v85, q, n=1000, rate=5.0):
     return {"fahrzeuge": n, "mittel": 25.0, "v85": v85, "v95": v85 + 5, "einhaltung": q, "qualifiziert": q, "je_stunde": rate, "zu_schnell_je_stunde": 1.0}
 
 

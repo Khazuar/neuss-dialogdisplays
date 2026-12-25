@@ -13,14 +13,14 @@ Messung, wenn eines davon zutrifft; geprüft wird in dieser Reihenfolge:
 1. Sie hat keine Fahrzeuge oder kein Tempolimit.
 2. Ihr Ort oder Zeitraum ist unsicher (`status` = `unsicher`).
 3. Ihre Geschwindigkeiten sind nicht plausibel (V95 mindestens 60 km/h über dem Limit).
-4. Sie ist kürzer als 7 Tage.
+4. Sie ist kürzer als 7 Tage, oder das Gerät hat weniger als 120 Stunden vollständig aufgezeichnet.
 
-Beim Datenstand vom Dezember 2026 zählen 97 von 108 Messungen an 79 von 84 Standorten. Die übrigen bleiben in der [Tabelle](https://khazuar.github.io/neuss-dialogdisplays/tabelle.html)
+Beim Datenstand vom Dezember 2026 zählen 96 von 108 Messungen an 79 von 84 Standorten. Die übrigen bleiben in der [Tabelle](https://khazuar.github.io/neuss-dialogdisplays/tabelle.html)
 und auf den Seiten der Straßen, mit dem Grund.
 
-**Einhaltung nur, wo das Gerät langsam genug misst.** Drei der 97 Messungen (Mühlenstraße zweimal, Lanzerather Buschweg, jeweils Tempo 10) haben erst ab
+**Einhaltung nur, wo das Gerät langsam genug misst.** Drei der 96 Messungen (Mühlenstraße zweimal, Lanzerather Buschweg, jeweils Tempo 10) haben erst ab
 9 bis 11 km/h aufgezeichnet. Wer dort das Limit einhielt, steht fast nie in den Daten, und die Einhaltung käme auf 0 bis 5 %. Beginnt die Aufzeichnung
-erst bei Limit − 1 km/h oder darüber, zählt die Messung deshalb bei der Einhaltung nicht mit (94 statt 97). Die V85 (24 km/h) ist dort eher zu hoch, die Stufe
+erst bei Limit − 1 km/h oder darüber, zählt die Messung deshalb bei der Einhaltung nicht mit (93 statt 96). Die V85 (24 km/h) ist dort eher zu hoch, die Stufe
 aber robust: Sie bliebe erst dann unter +10 km/h, wenn etwa doppelt so viele Fahrzeuge fehlten, wie aufgezeichnet sind.
 
 ## Wie zusammengefasst wird
@@ -30,9 +30,9 @@ viel. Zählt man stattdessen alle Fahrzeuge zusammen, kommt ein Viertel allein v
 
 | Einhaltung | Median der Messungen | alle Fahrzeuge zusammen |
 |---|---|---|
-| ganzer Tag | 74,5 % | 62,3 % |
-| 22–6 Uhr | 59,7 % | 51,2 % |
-| 6–12 Uhr | 77,9 % | 64,8 % |
+| ganzer Tag | 74,7 % | 62,3 % |
+| 22–6 Uhr | 60,7 % | 51,2 % |
+| 6–12 Uhr | 78,0 % | 64,8 % |
 
 **Je Tagesstunde** gilt dasselbe, aber nur für Messungen mit mindestens 20 Fahrzeugen in dieser Stunde (nachts um 3 sind es darum weniger). Gezählt werden wie in
 `kennzahlen.csv` nur Fahrzeuge in Zeiten ohne Regen; das Skript prüft, dass Stundendatei und Kennzahlen dieselbe Zahl ergeben.

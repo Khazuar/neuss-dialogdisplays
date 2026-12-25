@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimm
 from stufen import STUFEN, stufe  # noqa: E402
 
 MIN_TAGE = 7  # kürzere Messungen zählen nicht mit
+MIN_STUNDEN = 120  # so viele vollständig aufgezeichnete Stunden gehören dazu; ein Gerät kann in Monaten nur wenige Tage aufzeichnen
 V95_ABSTAND = 60  # ab so viel km/h über dem Limit gelten die Geschwindigkeiten als unplausibel (wie in site/tabelle.html)
 MIN_FAHRZEUGE_STUNDE = 20  # so viele Fahrzeuge braucht eine Messung in einer Tagesstunde, damit sie dort mitzählt
 GRENZE_ABSTAND = 1  # zeichnet ein Gerät erst ab Limit - 1 km/h oder mehr auf, fehlen die langsamen Fahrzeuge: keine Aussage zur Einhaltung
@@ -55,6 +56,11 @@ def lies(pfad):
         return list(csv.DictReader(fh))
 
 
+def aufgezeichnet(fahrzeuge, je_stunde):
+    """Vollständig aufgezeichnete Stunden aus Zahl und Rate der Fahrzeuge (kennzahlen.csv); None ohne Rate."""
+    return fahrzeuge / je_stunde if je_stunde else None
+
+
 def ausschluss(m):
     """Warum eine Messung in den Stadtzahlen nicht mitzählt; None, wenn sie zählt."""
     alle = m["zeiten"].get("alle")
@@ -66,6 +72,9 @@ def ausschluss(m):
         return "Geschwindigkeiten nicht plausibel"
     if m["tage"] < MIN_TAGE:
         return f"kürzer als {MIN_TAGE} Tage"
+    stunden = aufgezeichnet(alle["fahrzeuge"], alle["je_stunde"])
+    if stunden is not None and stunden < MIN_STUNDEN:
+        return f"nur {int(round(stunden))} Stunden aufgezeichnet"
     return None
 
 
@@ -237,7 +246,7 @@ def rechnen(liste, summen, schnell, je_tag=None):
         je_seite[m["seite"]] += m["zeiten"]["alle"]["fahrzeuge"]
     groesste = je_seite.most_common(1)[0]
     return {
-        "regel": {"min_tage": MIN_TAGE, "v95_abstand_kmh": V95_ABSTAND, "ohne_status": "unsicher", "min_fahrzeuge_je_stunde": MIN_FAHRZEUGE_STUNDE, "grenze_abstand_kmh": GRENZE_ABSTAND},
+        "regel": {"min_tage": MIN_TAGE, "min_stunden": MIN_STUNDEN, "v95_abstand_kmh": V95_ABSTAND, "ohne_status": "unsicher", "min_fahrzeuge_je_stunde": MIN_FAHRZEUGE_STUNDE, "grenze_abstand_kmh": GRENZE_ABSTAND},
         "einhaltung_unbekannt": [m["id"] for m in gut if m["einhaltung_unbekannt"]],
         "messungen_gesamt": len(liste), "messungen_gezaehlt": len(gut), "standorte_gesamt": len({m["seite"] for m in liste}),
         "standorte_gezaehlt": len(jung), "fahrzeuge": fz, "von": min(m["von"] for m in gut)[:10], "bis": max(m["bis"] for m in gut)[:10],
