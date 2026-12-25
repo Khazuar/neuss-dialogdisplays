@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: MIT
+"""Tests für startseite_bauen.py, karten.py und site/start.js. Ablauf: python3 -m unittest test_startseite"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+import karten
+import rahmen
+import stadtzahlen as sz
+import startseite_bauen as sb
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+
+
+def k(v85, q, n=1000, rate=10.0):
+    return {"fahrzeuge": n, "mittel": 25.0, "v85": v85, "v95": v85 + 5, "einhaltung": q, "qualifiziert": q, "je_stunde": rate, "zu_schnell_je_stunde": 1.0}
+
+
+def beispiel():
+    """Drei Straßen: eine zweimal gemessen, eine unsichere, die Villestraße mit und ohne Anzeige; Name mit Zeichen, die maskiert werden müssen."""
+    def m(mid, seite, name, limit, von, bis, v85, q, **mehr):
+        zeiten = {"alle": k(v85, q), "nacht": k(v85 + 4, q - 9.7), "vormittag": k(v85 - 1, q)}
+        x = {"id": mid, "seite": seite, "name": name, "limit": limit, "richtung": None, "von": von + "T08:00:00", "bis": bis + "T08:00:00", "status": "identisch",
+             "verdeckt": False, "breite": 51.18, "laenge": 6.70, "unsicherheit_m": 40, "lage": "benannt", "erfasst_ab": 3, "einhaltung_unbekannt": False, "zeiten": zeiten}
+        x.update(mehr)
+        x["tage"] = sz.tage(x["von"], x["bis"])
+        x["ausschluss"] = sz.ausschluss(x)
+        return x
+    liste = [m("e-1", "a-strasse", "A <Straße> & Co", 30, "2023-01-01", "2023-03-01", 41, 40.0), m("e-2", "a-strasse", "A <Straße> & Co", 50, "2024-01-01", "2024-03-01", 45, 99.7),
+             m("e-3", "b-strasse", "B-Straße", 30, "2024-01-01", "2024-03-01", 60, 10.0, status="unsicher", unsicherheit_m=400, laenge=6.72),
+             m("e-4", "villestrasse", "Villestraße", 50, "2023-03-01", "2024-03-01", 56, 50.0, richtung="Norf", laenge=6.74),
+             m("e-5", "villestrasse", "Villestraße", 50, "2024-04-01", "2024-07-01", 58, 40.0, richtung="Norf", verdeckt=True, laenge=6.74)]
+    summen = {x["id"]: [[100, 55 + h] for h in range(24)] for x in liste}
+    je_tag = {("e-4", "2023-04-03"): {50: 5000, 55: 1000}, ("e-4", "2023-05-03"): {50: 5000, 55: 1000}, ("e-5", "2024-04-02"): {50: 4000, 55: 2000}, ("e-5", "2024-05-06"): {50: 4000, 55: 2000}}
+    return json.loads(json.dumps(sz.rechnen(liste, summen, {"e-1": 10}, je_tag)))
+
+
+class Formate(unittest.TestCase):
+    def test_prozent_und_vorzeichen(self):
+        self.assertEqual([sb.prozent(x) for x in (99.7, 100.0, 0.3, 0.0, 73.5, None)], ["99,7", "100", "0,3", "0", "74", "–"])
+        self.assertEqual([sb.vorzeichen(x) for x in (3, 0, -3)], ["+3", "0", "−3"])
+        self.assertEqual((sb.millionen(8975147), sb.millionen(950000)), ("9,0&nbsp;Mio.", "950.000"))
+
+    def test_led_hat_alle_punkte(self):
+        an, aus = sb.led_pfade("75%")
+        self.assertEqual(an.count("M") + aus.count("M"), sb.LED_BREITE * sb.LED_HOEHE)
+        self.assertEqual(an.count("M"), sum(sb.LED[c].count("1") for c in "75%"))
+        self.assertTrue(all(len(v) == 35 for v in sb.LED.values()))
+
+
+class Karte(unittest.TestCase):
+    def test_punkt_in_neuss_liegt_im_bild(self):
+        x, y = karten.punkt(51.1985, 6.6915)  # Innenstadt
+        self.assertTrue(600 < x < 720 and 300 < y < 400, (x, y))
+
+    def test_je_strasse_die_juengste_die_zaehlt(self):
+        p = {q["adresse"].split("#")[1]: q for q in sb.punkte(beispiel())}
+        self.assertEqual(set(p), {"e-2", "e-3", "e-5"})
+        self.assertEqual((p["e-2"]["stufe"], p["e-3"]["stufe"], p["e-3"]["ungenau"]), ("gruen", None, True))
+
+    def test_ausschnitt_nennt_die_genauigkeit(self):
+        s = karten.ausschnitt(51.18, 6.70, 250, "rot")
+        self.assertIn("auf etwa 250 m genau", s)
+        self.assertIn('class="ort rot ungenau"', s)
+        self.assertIn("../karte/k-", s)
+        self.assertIsNone(karten.ausschnitt(50.0, 6.7, 10, "rot"))
+
+
+class Seiten(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ordner = tempfile.TemporaryDirectory()
+        cls.ziel = cls.ordner.name
+        rahmen.statisch(cls.ziel)
+        cls.start = beispiel()
+        cls.seiten = {}
+        for name in sb.bauen(cls.start, cls.ziel):
+            with open(os.path.join(cls.ziel, *name.split("/")), encoding="utf-8") as fh:
+                cls.seiten[name] = fh.read()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.ordner.cleanup()
+
+    def test_alle_seiten(self):
+        self.assertEqual(set(self.seiten), {"index.html", "karte.html", "daten.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html"})
+        for name, h in self.seiten.items():
+            for tag in ("html", "main", "h1", "header", "footer"):
+                self.assertEqual((len(re.findall(rf"<{tag}[\s>]", h)), h.count(f"</{tag}>")), (1, 1), f"{name}: {tag}")
+            ids = re.findall(r'\sid="([^"]+)"', h)
+            self.assertEqual(len(ids), len(set(ids)), name)
+            self.assertNotIn("None", re.sub(r"<script.*?</script>", "", h, flags=re.S), name)
+
+    def test_namen_sind_maskiert(self):
+        for name, h in self.seiten.items():
+            self.assertNotIn("A <Straße>", re.sub(r'<script type="application/json".*?</script>', "", h, flags=re.S), name)
+        self.assertIn("A &lt;Straße&gt; &amp; Co", self.seiten["index.html"])
+
+    def test_ohne_javascript_vollstaendig(self):
+        h = self.seiten["index.html"]
+        self.assertIn("der Fahrzeuge halten <strong>zwischen 12 und 13 Uhr</strong> das Tempolimit ein", h)
+        self.assertEqual(h.count('<a href="standorte/a-strasse.html#e-2" data-nr='), 1)  # Punkte sind Links
+        self.assertIn('<form class="suche" action="karte.html"', h)
+        self.assertEqual(self.seiten["karte.html"].count("<tr data-nr="), 5)  # die Liste nennt jede Messung
+        self.assertIn("Ort oder Zeitraum unsicher", self.seiten["karte.html"])
+
+    def test_villestrasse_sagt_sofort_dass_die_ursache_offen_ist(self):
+        for name in ("index.html", "befunde/index.html", "befunde/villestrasse.html"):
+            self.assertIn("nicht belegt", self.seiten[name], name)
+        self.assertIn("<strong>17&nbsp;%</strong>", self.seiten["index.html"])  # 1000 von 6000 über 53 km/h
+        self.assertIn("33,3&nbsp;%", self.seiten["befunde/villestrasse.html"])
+
+    def test_gefaehrdung_nicht_auf_der_startseite(self):
+        self.assertNotRegex(self.seiten["index.html"].split("<footer")[0], r"(?i)gefähr|risiko|raser")
+
+    def test_eigene_verweise_gibt_es(self):
+        eigene = {"brueche.html", "verhaltensgruppen.html"}  # seiten_bauen.py
+        for name, h in self.seiten.items():
+            for adresse in re.findall(r'(?:src|href)="([^"#:?]+\.(?:css|js|svg|png|html|txt|md))["#?]', h):
+                pfad = os.path.normpath(os.path.join(os.path.dirname(name), adresse)).replace("\\", "/")
+                if not pfad.startswith("standorte/") and pfad not in eigene:
+                    self.assertTrue(os.path.exists(os.path.join(self.ziel, pfad)), f"{name}: {adresse}")
+
+    def test_nichts_von_fremden_servern(self):
+        for name, h in self.seiten.items():
+            self.assertEqual(re.findall(r'<(?:script|img|image|iframe|source)[^>]+(?:src|href)="(?:https?:)?//[^"]*"', h), [], name)
+
+    def test_alte_adressen(self):
+        self.assertIn('location.replace("daten.html#hinweise")', self.seiten["index.html"])
+        self.assertIn('id="hinweise"', self.seiten["daten.html"])
+
+    def test_probelauf_ohne_passende_messung(self):
+        with tempfile.TemporaryDirectory() as t:
+            self.assertEqual(sb.bauen({"messungen_gezaehlt": 0, "messungen": []}, t), ["index.html"])
+
+
+@unittest.skipUnless(shutil.which("node"), "Node fehlt")
+class Skript(unittest.TestCase):
+    def js(self, ausdruck, **daten):
+        code = f'const a = require({json.dumps(os.path.join(HIER, "site", "start.js"))}); const d = {json.dumps(daten)}; console.log(JSON.stringify({ausdruck}));'
+        return json.loads(subprocess.run(["node", "-e", code], check=True, stdout=subprocess.PIPE).stdout.decode("utf-8"))
+
+    def test_gleiche_anzeige_und_stufen_wie_im_html(self):
+        an, aus = sb.led_pfade("8%")
+        self.assertEqual(self.js("a.ledPfade('8%', d.led)", led=sb.LED), {"an": an, "aus": aus})
+        self.assertEqual(self.js("[-3,0,1,3,4,6,7,9,10,20].map(x => a.stufe(30 + x, 30))"), [sb.stufe(30 + x, 30) for x in (-3, 0, 1, 3, 4, 6, 7, 9, 10, 20)])
+        self.assertEqual(self.js("[99.7,0.3,73.5].map(a.prozent)"), ["99,7\u00a0%", "0,3\u00a0%", "74\u00a0%"])
+
+    def test_suche(self):
+        ms = [{"s": "bonner-strasse", "n": "Bonner Straße", "l": 40}, {"s": "bonner-strasse", "n": "Bonner Straße", "l": 30}, {"s": "muehlenstrasse", "n": "Mühlenstraße", "l": 10},
+              {"s": "st", "n": "St.Antoniusstraße", "l": 30}, {"s": "alte", "n": "Alte Bonner Allee", "l": 30}]
+        def namen(q):
+            return [x["n"] for x in self.js("a.suche(d.ms, d.q, 6)", ms=ms, q=q)]
+        self.assertEqual(namen("bonner str."), ["Bonner Straße"])
+        self.assertEqual(namen("BONNER"), ["Bonner Straße", "Alte Bonner Allee"])
+        self.assertEqual(namen("muehlen"), ["Mühlenstraße"])
+        self.assertEqual(namen("Mühlenstr"), ["Mühlenstraße"])
+        self.assertEqual(namen("antonius"), ["St.Antoniusstraße"])
+        self.assertEqual(namen("b"), [])
+        self.assertEqual(self.js("a.suche(d.ms, 'bonner strasse', 6)[0]", ms=ms), {"s": "bonner-strasse", "n": "Bonner Straße", "limits": [40, 30], "zahl": 2})
+
+    def test_dieselben_kartenpunkte_wie_im_html(self):
+        start = beispiel()
+        nr = self.js("a.kartenpunkte(d.m, d.m.map((_, i) => i))", m=sb.daten_js(start)["m"])
+        self.assertEqual(set(nr), {p["nr"] for p in sb.punkte(start)})
+
+    def test_naechster_punkt(self):
+        self.assertEqual(self.js("[a.naechster(d.p, 1, 1, 5), a.naechster(d.p, 50, 50, 5)]", p=[{"x": 0, "y": 0}, {"x": 4, "y": 4}]), [{"x": 0, "y": 0}, None])
+
+
+if __name__ == "__main__":
+    unittest.main()

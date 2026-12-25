@@ -34,8 +34,7 @@ class Rahmen(unittest.TestCase):
                 self.assertEqual(h.count(teil) >= 1, True, f"{name}: {teil}")
             self.assertEqual(h.count("<main"), 1)
             self.assertEqual(h.count("<footer"), 1)
-        self.assertIn('<a href="index.html" aria-current="page">', self.lies("index.html"))
-        self.assertIn("<!--STATISCH-->", self.lies("index.html"))  # füllt erst seo_bauen.py
+        self.assertIn("<!--STATISCH-->", self.lies("tabelle.html"))  # füllt erst seo_bauen.py
 
     def test_erzeugte_seite(self):
         h = rahmen.anfang('A & "B"', "standorte/a.html", beschreibung="x < y", tiefe="../") + "<h1>A</h1>\n" + rahmen.ende("../", (("Mehr", "brueche.html"),))
@@ -48,19 +47,19 @@ class Rahmen(unittest.TestCase):
             self.assertEqual(h.count(f"</{tag}>"), 1, tag)
 
     def test_verweise_auf_eigene_dateien_gibt_es(self):
-        texte = {"": self.lies("index.html") + self.lies("datenschutz.html"), "../": rahmen.anfang("A", "a.html", tiefe="../") + rahmen.ende("../")}
+        texte = {"": self.lies("tabelle.html") + self.lies("datenschutz.html"), "../": rahmen.anfang("A", "a.html", tiefe="../") + rahmen.ende("../")}
         for tiefe, h in texte.items():
             for adresse in re.findall(r'(?:src|href)="([^"#:]+\.(?:css|js|svg|png|html))[#"]', h):
                 self.assertTrue(adresse.startswith(tiefe), adresse)
-                if adresse in ("brueche.html", "verhaltensgruppen.html"):
-                    continue  # schreibt seiten_bauen.py
+                if adresse[len(tiefe):] in ("brueche.html", "verhaltensgruppen.html", "index.html", "karte.html", "daten.html", "befunde/index.html"):
+                    continue  # schreiben seiten_bauen.py und startseite_bauen.py
                 self.assertTrue(os.path.exists(os.path.join(self.ziel, adresse[len(tiefe):])), adresse)
         for adresse in re.findall(r'url\("([^"]+)"\)', self.lies("style.css")):
             self.assertTrue(os.path.exists(os.path.join(self.ziel, adresse)), adresse)
 
     def test_nichts_wird_von_fremden_servern_geladen(self):
         # die Datenschutzerklärung sagt das zu; Verweise zum Anklicken sind erlaubt, og:image rufen nur die Dienste ab, die einen Link zeigen
-        h = self.lies("index.html") + self.lies("datenschutz.html") + rahmen.anfang("A", "a.html") + rahmen.ende()
+        h = self.lies("tabelle.html") + self.lies("datenschutz.html") + rahmen.anfang("A", "a.html") + rahmen.ende()
         self.assertEqual(re.findall(r'<(?:script|img|iframe|source)[^>]+src="(?:https?:)?//[^"]*"', h), [])
         self.assertEqual([x for x in re.findall(r"<link[^>]+>", h) if "https://" in x and 'rel="canonical"' not in x], [])
         self.assertIsNone(re.search(r"@import|url\(\"?(?:https?:)?//", self.lies("style.css")))

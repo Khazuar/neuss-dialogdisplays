@@ -4,42 +4,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neuss Dialogdisplays – Messdaten</title>
+<title>Große Tabellen – Neuss Dialogdisplays</title>
 <meta name="description" content="Geschwindigkeitsmessungen der Dialogdisplays in Neuss: V85, Einhaltung des Tempolimits, Fahrzeuge je Tag, bereinigte Daten als CSV (CC0). Eigene Auswertung aus einer Informationsfreiheitsanfrage, nicht amtlich.">
-<link rel="canonical" href="https://khazuar.github.io/neuss-dialogdisplays/">
+<link rel="canonical" href="https://khazuar.github.io/neuss-dialogdisplays/tabelle.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Neuss Dialogdisplays – Messdaten">
+<meta property="og:title" content="Große Tabellen – Neuss Dialogdisplays">
 <meta property="og:description" content="Geschwindigkeitsmessungen der Dialogdisplays in Neuss: V85, Einhaltung, bereinigte Daten als CSV (CC0).">
-<meta property="og:url" content="https://khazuar.github.io/neuss-dialogdisplays/">
+<meta property="og:url" content="https://khazuar.github.io/neuss-dialogdisplays/tabelle.html">
 <meta property="og:locale" content="de_DE">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Dataset","name":"Neuss Dialogdisplays – Messdaten",
-"description":"Geschwindigkeitsmessungen von Dialogdisplays im Stadtgebiet Neuss, per Informationsfreiheitsanfrage erhalten und ausgewertet: V85, V95, Einhaltungsquote, Fahrzeuge je Stunde, bereinigt um Sommerzeit, Rauschboden und Regen. Eigene Berechnungen, nicht amtlich.",
-"url":"https://khazuar.github.io/neuss-dialogdisplays/","inLanguage":"de","isAccessibleForFree":true,
-"license":"https://creativecommons.org/publicdomain/zero/1.0/","creator":{"@type":"Person","name":"Fabian Grewing"},
-"keywords":["Neuss","Dialogdisplay","Geschwindigkeitsmessung","V85","Tempolimit","Informationsfreiheit"],
-"spatialCoverage":{"@type":"Place","name":"Neuss"},
-"distribution":[
-{"@type":"DataDownload","encodingFormat":"text/csv","name":"Auslesungen (DSD-Dateien)","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/daten/auslesungen.csv"},
-{"@type":"DataDownload","encodingFormat":"text/csv","name":"Eigene Auswertungen","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/daten/auswertungen-eigen.csv"},
-{"@type":"DataDownload","encodingFormat":"text/csv","name":"Städtische Auswertungen","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/daten/auswertungen-stadt.csv"},
-{"@type":"DataDownload","encodingFormat":"text/csv","name":"Kennzahlen je Auswertung, Auslesung und Abschnitt","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/daten/kennzahlen.csv"},
-{"@type":"DataDownload","encodingFormat":"text/csv","name":"Abschnitte","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/daten/abschnitte.csv"},
-{"@type":"DataDownload","encodingFormat":"text/csv","name":"Kennzahlen je Tag","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/daten/tage.csv"},
-{"@type":"DataDownload","encodingFormat":"text/csv","name":"Übersichtstabelle","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/summary.csv"},
-{"@type":"DataDownload","encodingFormat":"application/gzip","name":"Daten je Tag, Stunde und km/h","contentUrl":"https://khazuar.github.io/neuss-dialogdisplays/daten/stunden.csv.gz"}]}
-</script>
 <!--RAHMEN:HEAD-->
 <script src="labor.js"></script>
 </head>
 <body>
 <!--RAHMEN:KOPF-->
 <main id="inhalt">
-  <h1>Neuss Dialogdisplays – Messdaten</h1>
+  <h1>Große Tabellen</h1>
   <p class="intro">
-    Geschwindigkeitsmessungen von Dialogdisplays im Stadtgebiet Neuss, per Informationsfreiheitsanfrage erhalten und aus den
-    Rohdaten ausgewertet. Eigene Berechnungen von Fabian Grewing, nicht amtlich, alle Angaben ohne Gewähr
-    (<a href="#hinweise">Hinweise, Downloads und Dokumentation</a> unter der Tabelle).
+    Alle Kennzahlen aller Messungen, in vier Ansichten. Für einen schnellen Überblick gibt es <a href="karte.html">Karte und Liste</a>,
+    zum Herunterladen die <a href="daten.html">Datenseite</a>; <a href="#hinweise">Hinweise und Dokumentation</a> stehen unter der Tabelle.
   </p>
 
   <div class="controls">
@@ -554,7 +536,7 @@ async function verhaltensgruppen() {
 }
 verhaltensgruppen();
 
-// „Daten“ in der Navigation und der Verweis im Text führen zu #hinweise: den zugeklappten Teil dabei öffnen
+// Der Verweis im Text und alte Adressen führen zu #hinweise: den zugeklappten Teil dabei öffnen
 function oeffneHinweise() {
   const d = document.getElementById("hinweise");
   if (location.hash !== "#hinweise") return;

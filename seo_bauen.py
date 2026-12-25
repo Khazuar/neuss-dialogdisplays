@@ -6,8 +6,8 @@ Aufruf (nach dem Kopieren von site/* nach _site):
 
 Schreibt:
   robots.txt    alles erlaubt, mit Verweis auf die Sitemap
-  sitemap.xml   Startseite, Standortseiten, Verhaltensgruppen, Datenwoerterbuch, llms.txt, CSV-Dateien
-Ersetzt in index.html die Marke <!--STATISCH--> durch eine feste Tabelle (eine Zeile je Auslesung, DSD-Datei) aus summary.csv. Die interaktive
+  sitemap.xml   Startseite, Karte, Befunde, Datenseite, Standortseiten, Verhaltensgruppen, Datenwoerterbuch, llms.txt, CSV-Dateien
+Ersetzt in tabelle.html die Marke <!--STATISCH--> durch eine feste Tabelle (eine Zeile je Auslesung, DSD-Datei) aus summary.csv. Die interaktive
 Tabelle blendet sie aus, sobald sie geladen ist; ohne JavaScript bleibt sie sichtbar.
 """
 import argparse
@@ -22,7 +22,7 @@ import sys
 BASIS = "https://khazuar.github.io/neuss-dialogdisplays/"
 MARKE = "<!--STATISCH-->"
 DATEIEN = ("DATEN.md", "llms.txt", "daten/auslesungen.csv", "daten/auswertungen-eigen.csv", "daten/auswertungen-stadt.csv", "daten/kennzahlen.csv", "daten/abschnitte.csv", "daten/tage.csv",
-           "daten/luecken.csv", "summary.csv")
+           "daten/luecken.csv", "summary.csv", "start.json")
 
 
 def e(x):
@@ -82,7 +82,7 @@ def statische_tabelle(ziel):
 def sitemap(ziel):
     heute = datetime.date.today().isoformat()
     urls = [""]
-    for name in ("verhaltensgruppen.html",):
+    for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html", "daten.html", "tabelle.html", "verhaltensgruppen.html"):
         if os.path.exists(os.path.join(ziel, name)):
             urls.append(name)
     sdir = os.path.join(ziel, "standorte")
@@ -97,7 +97,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ziel", required=True, help="gebauter Seitenordner (_site)")
     a = ap.parse_args()
-    pfad = os.path.join(a.ziel, "index.html")
+    pfad = os.path.join(a.ziel, "tabelle.html")
     with open(pfad, encoding="utf-8") as f:
         seite = f.read()
     tabelle = statische_tabelle(a.ziel)
@@ -106,7 +106,7 @@ def main():
         with open(pfad, "w", encoding="utf-8", newline="") as f:
             f.write(seite)
     else:
-        print(f"Warnung: Marke {MARKE} fehlt in index.html", file=sys.stderr)
+        print(f"Warnung: Marke {MARKE} fehlt in tabelle.html", file=sys.stderr)
     with open(os.path.join(a.ziel, "robots.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {BASIS}sitemap.xml\n")
     with open(os.path.join(a.ziel, "sitemap.xml"), "w", encoding="utf-8", newline="\n") as f:

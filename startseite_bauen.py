@@ -1,0 +1,728 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Fabian Grewing
+"""Baut Startseite, Karte mit Liste, Befunde und Datenseite aus start.json (stadtzahlen.py).
+
+Aufruf (nach stadtzahlen.py und seiten_bauen.py):
+  python3 -I startseite_bauen.py --start _site/start.json --ziel _site
+
+Die Seiten sind fertiges HTML und ohne JavaScript vollständig lesbar; site/start.js macht Regler, Suche, Karte und Liste bedienbar. Alle Zahlen
+kommen aus start.json (docs/stadtzahlen.md), keine steht von Hand im Text.
+"""
+import argparse
+import html
+import json
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
+import karten  # noqa: E402
+import rahmen  # noqa: E402
+from rahmen import BASIS, NAME, REPO  # noqa: E402
+from stufen import STUFEN, stufe  # noqa: E402
+
+DOKU = REPO + "/blob/main/docs/"
+MONATE = ("Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember")
+ZEITEN = (("alle", "Ganzer Tag", "ganzer Tag"), ("nacht", "Nachts", "22 bis 6 Uhr"), ("vormittag", "Vormittags", "6 bis 12 Uhr"),
+          ("nachmittag", "Nachmittags", "12 bis 19 Uhr"), ("abend", "Abends", "19 bis 22 Uhr"), ("schulweg", "Schulweg", "Montag bis Freitag, 7 bis 8 Uhr"))
+ZEITEN_START = ("alle", "nacht", "schulweg")
+MITTAG = 12  # Stunde auf dem Display ohne JavaScript; mit JavaScript die aktuelle
+LED_BREITE, LED_HOEHE = 17, 7
+# Leuchtziffern, 5 mal 7 Punkte, zeilenweise
+LED = {
+    "0": "01110100011000110001100011000101110",
+    "1": "00100011000010000100001000010001110",
+    "2": "01110100010000100110010001000011111",
+    "3": "11111000100010000010000011000101110",
+    "4": "00010001100101010010111110001000010",
+    "5": "11111100001111000001000011000101110",
+    "6": "00110010001000011110100011000101110",
+    "7": "11111000010001000100010000100001000",
+    "8": "01110100011000101110100011000101110",
+    "9": "01110100011000101111000010001001100",
+    "%": "11000110010001000100010001001100011",
+}
+
+
+# ------------------------------------------------------------------ Formatierung
+
+def e(x):
+    return html.escape("" if x is None else str(x), quote=True)
+
+
+def ganz(n):
+    return f"{int(round(n)):,}".replace(",", ".")
+
+
+def dez(x, stellen=1):
+    return f"{x:.{stellen}f}".replace(".", ",")
+
+
+def prozent(x):
+    """Anteil in ganzen Prozent; 99,7 wird nicht zu 100 und 0,3 nicht zu 0."""
+    if x is None:
+        return "–"
+    r = int(round(x))
+    return dez(x) if (r == 100 and x < 100) or (r == 0 and x > 0) else str(r)
+
+
+def vorzeichen(d):
+    return f"+{d}" if d > 0 else f"−{-d}" if d < 0 else "0"
+
+
+def tag_de(s):
+    return f"{int(s[8:10])}.{int(s[5:7])}.{s[:4]}"
+
+
+def monat_de(s):
+    return f"{MONATE[int(s[5:7]) - 1]} {s[:4]}"
+
+
+def millionen(n):
+    return dez(n / 1e6) + "&nbsp;Mio." if n >= 1e6 else ganz(n)
+
+
+# ------------------------------------------------------------------ Messungen
+
+def adresse(m, tiefe=""):
+    return f'{tiefe}standorte/{m["seite"]}.html#{m["id"]}'
+
+
+def abstand(m, z="alle"):
+    k = m["zeiten"].get(z)
+    return k["v85"] - m["limit"] if k and m["limit"] else None
+
+
+def stufe_von(m, z="alle"):
+    k = m["zeiten"].get(z)
+    return stufe(k["v85"], m["limit"]) if k and not m["ausschluss"] else None
+
+
+def titel(m):
+    """Name der Messstelle, mit Fahrtrichtung, wo die Verwaltung eine nennt."""
+    return m["name"] + (f' (Richtung {m["richtung"]})' if m["richtung"] else "")
+
+
+def punkte(start, tiefe=""):
+    """Je Straßenseite ein Punkt: die jüngste Messung, die mitzählt, sonst die jüngste überhaupt (grau)."""
+    nr = {m["id"]: i for i, m in enumerate(start["messungen"])}
+    je = {}
+    for m in start["messungen"]:
+        alt = je.get(m["seite"])
+        if m["breite"] and (alt is None or (not m["ausschluss"], m["bis"]) > (not alt["ausschluss"], alt["bis"])):
+            je[m["seite"]] = m
+    out = []
+    for m in je.values():
+        x, y = karten.punkt(m["breite"], m["laenge"])
+        k = m["zeiten"].get("alle")
+        text = f'{m["name"]}, Tempo {m["limit"]}' + (f', V85 {k["v85"]} km/h' if k else "")
+        out.append({"x": x, "y": y, "stufe": stufe_von(m), "ungenau": (m["unsicherheit_m"] or 0) > karten.UNGENAU_M, "adresse": adresse(m, tiefe), "text": text,
+                    "nr": nr[m["id"]]})
+    rang = [None, "gruen", "gelb", "orange", "rot", "dunkelrot"]
+    return sorted(out, key=lambda p: (rang.index(p["stufe"]), p["nr"]))
+
+
+def daten_js(start):
+    """Kurzfassung für site/start.js: je Messung Name, Limit, Zeitraum, Lage und je Zeitraum [V85, Einhaltung, Fahrzeuge je Stunde]."""
+    ms = []
+    for m in start["messungen"]:
+        x, y = karten.punkt(m["breite"], m["laenge"]) if m["breite"] else (None, None)
+        ms.append({"i": m["id"], "s": m["seite"], "n": m["name"], "r": m["richtung"], "l": m["limit"], "v": tag_de(m["von"]), "b": tag_de(m["bis"]), "d": m["bis"][:10],
+                   "x": x, "y": y, "u": m["unsicherheit_m"], "g": m["ausschluss"], "a": m["zeiten"]["alle"]["fahrzeuge"] if "alle" in m["zeiten"] else 0,
+                   "q": int(m.get("einhaltung_unbekannt") or 0),
+                   "z": {z: [k["v85"], k["einhaltung"], round(k["je_stunde"], 1) if k["je_stunde"] is not None else None] for z, k in m["zeiten"].items()}})
+    return {"m": ms, "std": [s["einhaltung_median"] for s in start["stunden"]], "led": LED, "meter": karten.angaben()["meter_je_einheit"], "kachel": karten.angaben()["kachel"],
+            "kacheln": karten.angaben()["kacheln"]}
+
+
+def json_script(obj, kennung):
+    text = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/").replace("<!--", "<\\!--")
+    return f'<script type="application/json" id="{kennung}">{text}</script>'
+
+
+# ------------------------------------------------------------------ Bausteine
+
+def led_pfade(text):
+    """Leuchtpunkte einer Anzeige als zwei SVG-Pfade (an, aus); site/start.js zeichnet nach demselben Muster."""
+    an, start = set(), (LED_BREITE - (len(text) * 6 - 1)) // 2
+    for i, c in enumerate(text):
+        for k, b in enumerate(LED[c]):
+            if b == "1":
+                an.add((start + i * 6 + k % 5, k // 5))
+
+    def pfad(da):
+        return "".join(f"M{4 + x * 10} {7 + y * 10}a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" for y in range(LED_HOEHE) for x in range(LED_BREITE) if ((x, y) in an) == da)
+    return pfad(True), pfad(False)
+
+
+def display(start):
+    std = [s["einhaltung_median"] for s in start["stunden"]]
+    wert = str(int(round(std[MITTAG] or 0)))
+    an, aus = led_pfade(wert + "%")
+    balken = "".join(f'<span style="height:{v or 0:.0f}%"{" class=an" if h == MITTAG else ""}></span>' for h, v in enumerate(std))
+    zeilen = "".join(f'<tr><th scope="row">{h}–{h + 1} Uhr</th><td class="num">{dez(s["einhaltung_median"]) + "&nbsp;%" if s["einhaltung_median"] is not None else "–"}</td>'
+                     f'<td class="num">{s["messungen"]}</td></tr>' for h, s in enumerate(start["stunden"]))
+    z, regel = start["zeitraeume"]["alle"], start["regel"]
+    return f"""<div class="display" data-display>
+<svg role="img" aria-label="{wert} Prozent" viewBox="0 0 176 74"><path class="led-aus" d="{aus}"/><path class="led-an" d="{an}"/></svg>
+<p aria-live="polite">der Fahrzeuge halten <strong>zwischen {MITTAG} und {MITTAG + 1} Uhr</strong> das Tempolimit ein</p>
+<div class="stunden" aria-hidden="true">{balken}</div>
+<input type="range" min="0" max="23" step="1" value="{MITTAG}" aria-label="Uhrzeit wählen" hidden>
+<div class="achse" aria-hidden="true"><span>0 Uhr</span><span>6</span><span>12</span><span>18</span><span>24 Uhr</span></div>
+</div>
+<details class="frage"><summary>Wie ist das gerechnet?</summary>
+<p>Mittlere Messung (Median) aus {z["einhaltung_messungen"]} Messungen von mindestens {regel["min_tage"]} Tagen: Bei der Hälfte halten mehr Fahrzeuge das Limit ein, bei der anderen
+Hälfte weniger. So zählt jede Messung gleich viel, auch wenn auf einer Straße viel mehr Verkehr ist. Die Werte gelten für die gemessenen Straßen,
+nicht für die ganze Stadt. <a href="{DOKU}stadtzahlen.md">Rechenweg</a></p>
+<div class="tablewrap"><table class="schmal"><thead><tr><th>Uhrzeit</th><th class="num">Einhaltung</th><th class="num">Messungen</th></tr></thead><tbody>{zeilen}</tbody></table></div>
+</details>"""
+
+
+def zeitknoepfe(namen):
+    return ('<div class="knoepfe" role="group" aria-label="Tageszeit" data-zeiten hidden>' + "".join(
+        f'<button type="button" data-zeit="{z}" aria-pressed="{"true" if z == "alle" else "false"}">{e(name)}</button>' for z, name, _ in ZEITEN if z in namen) + "</div>")
+
+
+def legende(anzahl):
+    zeilen = [f'<li><span class="punkt {k}"></span>{e(text)}<span class="anzahl" data-anzahl="{k}">{anzahl.get(k, 0)}</span></li>' for _, k, _, text in reversed(STUFEN)]
+    zeilen.append(f'<li><span class="punkt ohne"></span>zählt nicht mit<span class="anzahl" data-anzahl="ohne">{anzahl.get("ohne", 0)}</span></li>')
+    zeilen.append(f'<li><span class="punkt ungenau"></span>offener Punkt: Lage ungenau (über {karten.UNGENAU_M}&nbsp;m)</li>')
+    return ('<div class="legende-karte"><h3>V85 gegenüber dem Limit</h3><ul>' + "".join(zeilen) + "</ul>"
+            '<details class="frage"><summary>Was ist die V85?</summary><p>85 von 100 Fahrzeugen fahren höchstens so schnell, 15 fahren schneller. Liegt die V85 am '
+            f'Limit oder darunter, halten mindestens 85 von 100 das Limit ein. <a href="{DOKU}stufen.md">Mehr zu den Stufen</a></p></details></div>')
+
+
+def tafel(m, tiefe=""):
+    """Seitenfeld der Karte mit der gewählten Messung; site/start.js füllt es neu."""
+    k = m["zeiten"]["alle"]
+    return f"""<div class="tafel" aria-live="polite" data-tafel>
+<p class="muted" data-feld="zeitraum">{tag_de(m["von"])} bis {tag_de(m["bis"])}</p>
+<h3 data-feld="name">{e(titel(m))}</h3>
+<dl><dt>Tempolimit</dt><dd data-feld="limit">{m["limit"]} km/h</dd>
+<dt>85 von 100 fahren höchstens</dt><dd data-feld="v85">{k["v85"]} km/h</dd>
+<dt>Halten das Limit ein</dt><dd data-feld="quote">{prozent(k["einhaltung"])}{"&nbsp;%" if k["einhaltung"] is not None else ""}</dd></dl>
+<p class="muted" data-feld="hinweis"></p>
+<a class="knopf" data-feld="link" href="{e(adresse(m, tiefe))}">Straße ansehen</a>
+</div>"""
+
+
+def karte(start, namen, tiefe=""):
+    pk = punkte(start, tiefe)
+    anzahl = {}
+    for p in pk:
+        anzahl[p["stufe"] or "ohne"] = anzahl.get(p["stufe"] or "ohne", 0) + 1
+    je = {m["id"]: m for m in start["messungen"]}
+    return f"""<div class="kartenfeld" data-karte>
+<div class="kartenbild">{karten.stadtkarte(pk, tiefe)}
+<div class="zoom" hidden><button type="button" data-zoom="1" aria-label="Vergrößern">+</button><button type="button" data-zoom="-1" aria-label="Verkleinern">−</button></div>
+{karten.QUELLE}</div>
+<div class="kartenseite">{tafel(je[start["neueste"][0]], tiefe)}{legende(anzahl)}</div>
+</div>"""
+
+
+def zeile_messung(m, tiefe=""):
+    k = m["zeiten"]["alle"]
+    return (f'<li><a href="{e(adresse(m, tiefe))}"><span class="punkt {stufe_von(m) or "ohne"}"></span><span><strong>{e(titel(m))}</strong>'
+            f'<small>bis {tag_de(m["bis"])} · Tempo {m["limit"]}</small></span><span class="wert">V85 <strong>{k["v85"]}</strong></span></a></li>')
+
+
+def rekord_wert(r):
+    w = r["wert"]
+    if r["einheit"] == "%":
+        return f"{dez(w)}&nbsp;%"
+    if r["art"].startswith("abstand"):
+        return f"{vorzeichen(int(w))}&nbsp;km/h"
+    return f'{ganz(w)}&nbsp;{"pro Stunde" if r["art"].startswith("verkehr") else e(r["einheit"])}'
+
+
+def rekordliste(start, tiefe=""):
+    je = {m["id"]: m for m in start["messungen"]}
+    out = []
+    for r in start["rekorde"]:
+        links = " und ".join(f'<a href="{e(adresse(je[i], tiefe))}">{e(titel(je[i]))}</a>' for i in r["messungen"][:3]) + (" und weitere" if len(r["messungen"]) > 3 else "")
+        out.append(f'<div><dt>{e(r["titel"])}<br>{links}</dt><dd>{rekord_wert(r)}</dd></div>')
+    return '<dl class="rekorde">' + "".join(out) + "</dl>"
+
+
+def balken(zeilen, hoechstens=100):
+    """Waagerechte Balken: [(Beschriftung, Wert in Prozent, CSS-Klasse)]."""
+    return '<div class="balken">' + "".join(
+        f'<span>{e(t)}</span><span class="bahn"><span class="{k}" style="width:{100 * w / hoechstens:.1f}%"></span></span><strong>{prozent(w)}&nbsp;%</strong>' for t, w, k in zeilen) + "</div>"
+
+
+def punktwolke(start, gross=False, tiefe=""):
+    """Jede zählende Messung ein Punkt, gestapelt nach dem Abstand der V85 zum Limit."""
+    gut = sorted((m for m in start["messungen"] if not m["ausschluss"]), key=lambda m: (abstand(m), m["name"]))
+    von, bis = min(abstand(m) for m in gut), max(abstand(m) for m in gut)
+    hoch = {}
+    for m in gut:
+        hoch[abstand(m)] = hoch.get(abstand(m), 0) + 1
+    b, sx = 720 if gross else 340, 0
+    sx = (b - 20) / (bis - von + 1)
+    r = min(sx * 0.44, 9.5 if gross else 4.4)
+    h = max(hoch.values()) * 2.15 * r + 8
+    unten = 38 if gross else 20
+    x = lambda d: 10 + (d - von + 0.5) * sx  # noqa: E731
+    s = [f'<svg class="wolke" viewBox="0 0 {b} {h + unten:.0f}" role="{"group" if gross else "img"}" aria-label="{len(gut)} Messungen, geordnet nach dem Abstand der V85 zum '
+         f'Tempolimit, von {vorzeichen(von)} bis {vorzeichen(bis)} km/h"><line class="achse" x1="0" x2="{b}" y1="{h:.1f}" y2="{h:.1f}"/>'
+         f'<line class="limit" x1="{x(0) + sx / 2:.1f}" x2="{x(0) + sx / 2:.1f}" y1="0" y2="{h:.1f}"/>']
+    zahl = {}
+    for m in gut:
+        d = abstand(m)
+        zahl[d] = zahl.get(d, 0) + 1
+        kreis = f'<circle class="{stufe_von(m)}" cx="{x(d):.1f}" cy="{h - 2 - (zahl[d] - 0.5) * 2.15 * r:.1f}" r="{r:.1f}"/>'
+        if gross:
+            text = f'{titel(m)}, Tempo {m["limit"]}, bis {tag_de(m["bis"])}: V85 {m["zeiten"]["alle"]["v85"]} km/h ({vorzeichen(d)})'
+            kreis = f'<a href="{e(adresse(m, tiefe))}" data-tipp="{e(text)}" aria-label="{e(text)}">{kreis}</a>'
+        s.append(kreis)
+    marken = [von, 0, bis] if not gross else sorted({von, bis} | {d for d in range(-20, 41, 5) if von + 1 < d < bis - 1})
+    for d in marken:
+        s.append(f'<text x="{x(d):.1f}" y="{h + 15:.0f}" text-anchor="middle">{"Limit" if d == 0 else vorzeichen(d)}</text>')
+    if gross:
+        s.append(f'<text x="{b / 2}" y="{h + 34:.0f}" text-anchor="middle">V85 minus Tempolimit in km/h</text>')
+    return "".join(s) + "</svg>"
+
+
+# ------------------------------------------------------------------ Befunde als Karten
+
+def befundkarten(start, tiefe="", ebene="h3"):
+    z, v = start["zeitraeume"], start["nacht_gegen_vormittag"]
+    gut = [m for m in start["messungen"] if not m["ausschluss"]]
+    tief, hoch = min(abstand(m) for m in gut), max(abstand(m) for m in gut)
+    out = [f"""<article class="befund"><{ebene}>Nachts halten weniger das Limit ein</{ebene}>
+{balken((("6–12 Uhr", z["vormittag"]["einhaltung_median"], "hell"), ("22–6 Uhr", z["nacht"]["einhaltung_median"], "dunkel")))}
+<p>An {v["einhaltung_niedriger"]} von {v["messungen"]} Messungen war die Einhaltung nachts niedriger als am Vormittag.</p>
+<a href="{tiefe}befunde/nacht.html">Tag und Nacht im Vergleich</a></article>""",
+           f"""<article class="befund"><{ebene}>{"Von " + str(-tief) + " unter bis " + str(hoch) + " über dem Limit" if tief < 0 < hoch else "Abstand zum Limit"}</{ebene}>
+{punktwolke(start)}
+<p>Jeder Punkt ist eine Messung: So weit lag die V85 vom Tempolimit entfernt, in km/h.</p>
+<a href="{tiefe}befunde/abstand.html">Alle {len(gut)} Messungen im Vergleich</a></article>"""]
+    n = start["verdeckt"].get("Norf")
+    if n:
+        out.append(f"""<article class="befund"><{ebene}>Villestraße: Das Display blieb dunkel</{ebene}>
+{balken((("Anzeige an", n["offen"]["zu_schnell_prozent"], "hell"), ("Anzeige aus", n["verdeckt"]["zu_schnell_prozent"], "dunkel")), 50)}
+<p>Anteil über {n["limit"] + 3}&nbsp;km/h Richtung Norf, gleiche Kalendertage {n["verdeckt_von"][:4] and int(n["verdeckt_von"][:4]) - 1} und {n["verdeckt_von"][:4]}. Ob die Anzeige der Grund war,
+ist nicht belegt.</p>
+<a href="{tiefe}befunde/villestrasse.html">Was dafür und was dagegen spricht</a></article>""")
+    return '<div class="befunde">' + "".join(out) + "</div>"
+
+
+# ------------------------------------------------------------------ Startseite
+
+def datensatz():
+    """Angaben für Suchmaschinen (schema.org)."""
+    dateien = (("text/csv", "Eigene Auswertungen", "daten/auswertungen-eigen.csv"), ("text/csv", "Kennzahlen je Auswertung, Auslesung und Abschnitt", "daten/kennzahlen.csv"),
+               ("text/csv", "Städtische Auswertungen", "daten/auswertungen-stadt.csv"), ("text/csv", "Auslesungen (DSD-Dateien)", "daten/auslesungen.csv"),
+               ("text/csv", "Abschnitte", "daten/abschnitte.csv"), ("text/csv", "Kennzahlen je Tag", "daten/tage.csv"), ("text/csv", "Übersichtstabelle", "summary.csv"),
+               ("application/gzip", "Daten je Tag, Stunde und km/h", "daten/stunden.csv.gz"))
+    d = {"@context": "https://schema.org", "@type": "Dataset", "name": NAME + " – Messdaten",
+         "description": "Geschwindigkeitsmessungen von Dialogdisplays im Stadtgebiet Neuss, per Informationsfreiheitsanfrage erhalten und ausgewertet: V85, V95, "
+                        "Einhaltungsquote, Fahrzeuge je Stunde, bereinigt um Sommerzeit, Rauschboden und Regen. Eigene Berechnungen, nicht amtlich.",
+         "url": BASIS, "inLanguage": "de", "isAccessibleForFree": True, "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+         "creator": {"@type": "Person", "name": "Fabian Grewing"},
+         "keywords": ["Neuss", "Dialogdisplay", "Geschwindigkeitsmessung", "V85", "Tempolimit", "Informationsfreiheit"], "spatialCoverage": {"@type": "Place", "name": "Neuss"},
+         "distribution": [{"@type": "DataDownload", "encodingFormat": art, "name": name, "contentUrl": BASIS + pfad} for art, name, pfad in dateien]}
+    return '<script type="application/ld+json">' + json.dumps(d, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") + "</script>"
+
+
+# frühere Adressen der Übersicht: index.html#hinweise und Links in alten Mails
+ALT = """<script>
+(function () { var h = location.hash; if (h === "#hinweise") { location.replace("daten.html#hinweise"); }
+else if (h === "#verhaltensgruppen" || h === "#statisch") { location.replace("tabelle.html" + location.search + h); } })();
+</script>"""
+
+
+def startseite(start):
+    beschreibung = ("Wie schnell wird in Neuss gefahren? Messungen der Dialogdisplays auf einer Karte: Tempo, Einhaltung des Limits nach Uhrzeit, neueste "
+                    "Messungen und Daten zum Herunterladen. Eigene Auswertung, nicht amtlich.")
+    je = {m["id"]: m for m in start["messungen"]}
+    alle, sch = start["zeitraeume"]["alle"], start["schneller"]
+    kopf = rahmen.anfang("Wie schnell fährt Neuss?", "", beschreibung, mehr_head=datensatz() + "\n" + ALT + '\n<script src="labor.js"></script>', klasse="start")
+    return kopf + f"""<section class="hell"><div class="innen auftakt">
+<div>
+<h1>Wie schnell fährt Neuss?</h1>
+<p class="vorspann">Dialogdisplays zeigen Vorbeifahrenden ihr Tempo an und zeichnen es auf. Hier stehen die Ergebnisse von {start["standorte_gezaehlt"]} Messstellen in Neuss.</p>
+<form class="suche" action="karte.html" role="search" data-suche>
+<label for="suche">Straße suchen</label>
+<input id="suche" name="q" type="search" autocomplete="off" placeholder="zum Beispiel Bonner Straße">
+<ul class="treffer" hidden></ul><p class="muted" role="status"></p>
+</form>
+</div>
+<div>{display(start)}</div>
+</div></section>
+
+<section class="hell zahlenband" aria-label="Zahlen"><div class="innen">
+<p><strong>{millionen(start["fahrzeuge"])}</strong>Fahrzeuge gemessen, von {monat_de(start["von"])} bis {monat_de(start["bis"])}</p>
+<p><strong>{alle["stufen"]["gruen"]} von {alle["messungen"]}</strong>Messungen: Mindestens 85 von 100 Fahrzeugen halten das Limit ein</p>
+<p><strong>Jedes {sch["jedes"]}.</strong>Fahrzeug fährt bei Tempo {sch["limit"]} schneller als {sch["kmh"]}&nbsp;km/h</p>
+</div></section>
+
+<section id="karte"><div class="innen">
+<div class="titelzeile"><h2>Alle Messstellen auf der Karte</h2>{zeitknoepfe(ZEITEN_START)}</div>
+<a class="sprung" href="#nach-karte">Karte überspringen</a>
+{karte(start, ZEITEN_START)}
+<p id="nach-karte" class="weiter"><a href="karte.html">Karte groß öffnen, filtern und sortieren</a></p>
+</div></section>
+
+<section id="befunde"><div class="innen">
+<h2>Was die Messungen zeigen</h2>
+{befundkarten(start)}
+</div></section>
+
+<section><div class="innen zweispaltig">
+<div><h2>Neueste Messungen</h2><ul class="liste">{"".join(zeile_messung(je[i]) for i in start["neueste"][:7])}</ul>
+<p class="weiter"><a href="karte.html?sort=bis">Alle Messungen nach Datum</a></p></div>
+<div><h2>Höchst- und Tiefstwerte</h2>{rekordliste(start)}</div>
+</div></section>
+
+<section class="hell"><div class="innen dreispaltig">
+<div><h2>Woher die Zahlen kommen</h2><p>Aus den Rohdaten der Displays, die die Stadt Neuss nach dem Informationsfreiheitsgesetz herausgegeben hat. Ausgewertet hat sie Fabian Grewing.
+Nicht amtlich, ohne Gewähr.</p></div>
+<div><h2>Daten zum Weiterrechnen</h2><p>Alles liegt offen: <a href="daten.html">CSV-Dateien und Methode</a>, <a href="{REPO}">Rohdaten und Skripte auf GitHub</a>. Die Daten sind gemeinfrei (CC0).</p></div>
+<div><h2>Für Fachleute</h2><p>Die <a href="tabelle.html">großen Tabellen</a> zeigen alle Kennzahlen, auch nach den Zeiträumen der Verwaltung und je ausgelesener Datei.</p></div>
+</div></section>
+{json_script(daten_js(start), "start-daten")}
+""" + rahmen.ende(skripte='<script src="start.js"></script>')
+
+
+# ------------------------------------------------------------------ Karte und Liste
+
+def listenzeile(m, nr):
+    k = m["zeiten"].get("alle") or {}
+    d, s = abstand(m), stufe_von(m)
+    q = k.get("einhaltung")
+    grund = m["ausschluss"] or ("Gerät misst erst ab dem Limit" if m.get("einhaltung_unbekannt") else "")
+    hinweis = f'<small>{e(grund[0].upper() + grund[1:])}</small>' if grund else ""
+    return (f'<tr data-nr="{nr}"{" class=ohne" if m["ausschluss"] else ""}><th scope="row"><a href="{e(adresse(m))}">{e(titel(m))}</a>{hinweis}</th>'
+            f'<td class="num">{m["limit"] or "–"}</td><td class="num{f" v85-{s}" if s else ""}">{k.get("v85", "–")}</td><td class="num">{vorzeichen(d) if d is not None else "–"}</td>'
+            f'<td class="num">{prozent(q) + "&nbsp;%" if q is not None else "–"}</td><td class="num">{ganz(k["je_stunde"]) if k.get("je_stunde") is not None else "–"}</td>'
+            f'<td class="num">{tag_de(m["bis"])}</td></tr>')
+
+
+def kartenseite(start):
+    limits = sorted({m["limit"] for m in start["messungen"] if m["limit"]})
+    ms = start["messungen"]
+    spalten = (("name", "Messstelle", ""), ("limit", "Limit", " num"), ("v85", "V85", " num"), ("abstand", "Abstand", " num"), ("quote", "Einhaltung", " num"),
+               ("rate", "Fahrzeuge je Stunde", " num"), ("bis", "gemessen bis", " num"))
+    kopf = "".join(f'<th scope="col" class="{k.strip()}" data-spalte="{s}"{" aria-sort=ascending" if s == "name" else ""}>{e(t)}</th>' for s, t, k in spalten)
+    beschreibung = "Alle Messstellen der Dialogdisplays in Neuss auf einer Karte und als Liste: Tempolimit, V85, Einhaltung und Verkehr, nach Tageszeit und Tempolimit gefiltert."
+    return rahmen.anfang("Karte und Liste", "karte.html", beschreibung, aktiv="karte.html", klasse="weit") + f"""<h1>Karte und Liste</h1>
+<p>{len(ms)} Messungen an {start["standorte_gesamt"]} Messstellen. Auf der Karte steht je Messstelle die jüngste, in der Liste jede.</p>
+<form class="filterleiste" data-filterleiste hidden>
+<div><label for="f-q">Straße</label><input id="f-q" name="q" type="search" autocomplete="off"></div>
+<div><label for="f-limit">Tempolimit</label><select id="f-limit" name="limit"><option value="">alle</option>{"".join(f'<option value="{x}">Tempo {x}</option>' for x in limits)}</select></div>
+<div><label for="f-zeit">Tageszeit</label><select id="f-zeit" name="zeit">{"".join(f'<option value="{z}">{e(n)}{"" if z == "alle" else " (" + e(t) + ")"}</option>' for z, n, t in ZEITEN)}</select></div>
+<p role="status" class="muted" data-status></p>
+</form>
+<a class="sprung" href="#liste">Zur Liste springen</a>
+{karte(start, ())}
+<h2 id="liste">Liste</h2>
+<div class="tablewrap"><table class="messliste" data-liste><thead><tr>{kopf}</tr></thead><tbody>{"".join(listenzeile(m, i) for i, m in enumerate(ms))}</tbody></table></div>
+<p class="muted">V85: 85 von 100 Fahrzeugen fahren höchstens so schnell, in km/h. Abstand: V85 minus Limit. Einhaltung: Anteil der Fahrzeuge, die höchstens das Limit fahren.
+Graue Zeilen zählen in den Zahlen der Startseite nicht mit; der Grund steht dabei (<a href="{DOKU}stadtzahlen.md">Regeln</a>).</p>
+<p>Mehr Spalten, die Zeiträume der Verwaltung und die einzelnen Dateien stehen in den <a href="tabelle.html">großen Tabellen</a>.</p>
+{json_script(daten_js(start), "start-daten")}
+""" + rahmen.ende(skripte='<script src="start.js"></script>')
+
+
+# ------------------------------------------------------------------ Befunde
+
+def stundenbild(start):
+    """24 Säulen: Median der Einhaltung je Tagesstunde."""
+    b, h, l, o = 720, 240, 44, 24
+    sx = (b - l - 8) / 24
+    s = [f'<svg class="hist" viewBox="0 0 {b} {h + o + 40}" role="img" aria-label="Median der Einhaltung je Tagesstunde">']
+    for p in (0, 25, 50, 75, 100):
+        y = o + h * (1 - p / 100)
+        s.append(f'<line class="hist-gitter" x1="{l}" x2="{b - 8}" y1="{y:.1f}" y2="{y:.1f}"/><text class="hist-text" x="{l - 6}" y="{y + 4:.1f}" text-anchor="end">{p}&#8239;%</text>')
+    werte = [x["einhaltung_median"] for x in start["stunden"]]
+    for i, x in enumerate(start["stunden"]):
+        w = x["einhaltung_median"]
+        if w is None:
+            continue
+        px, y = l + i * sx, o + h * (1 - w / 100)
+        text = f'{i}–{i + 1} Uhr: {dez(w)} % halten das Limit ein (Median aus {x["messungen"]} Messungen)'
+        s.append(f'<g data-tipp="{e(text)}"><rect class="treffer" x="{px:.1f}" y="{o}" width="{sx:.1f}" height="{h}"/>'
+                 f'<path class="{"b-nacht" if i >= 22 or i < 6 else "b-tag"}" d="M{px + 1.5:.1f} {o + h}V{y + 3:.1f}q0 -3 3 -3H{px + sx - 4.5:.1f}q3 0 3 3V{o + h}Z"/></g>')
+        if w in (min(v for v in werte if v is not None), max(v for v in werte if v is not None)):
+            s.append(f'<text class="hist-text hist-limit-text" x="{px + sx / 2:.1f}" y="{y - 6:.1f}" text-anchor="middle">{prozent(w)}&#8239;%</text>')
+    for i in range(0, 25, 3):
+        s.append(f'<text class="hist-text" x="{l + i * sx:.1f}" y="{o + h + 18}" text-anchor="middle">{i}</text>')
+    s.append(f'<text class="hist-text" x="{(l + b) / 2}" y="{o + h + 36}" text-anchor="middle">Uhrzeit</text>')
+    return "".join(s) + "</svg>"
+
+
+def vergleichsbild(start, tiefe="../"):
+    """Streubild: Einhaltung vormittags (x) gegen nachts (y), ein Punkt je Messung."""
+    g, l, u = 440, 46, 42
+    x = lambda p: l + (g - l - 10) * p / 100  # noqa: E731
+    y = lambda p: 10 + (g - 10 - u) * (1 - p / 100)  # noqa: E731
+    s = [f'<svg class="hist streu" viewBox="0 0 {g} {g}" role="group" aria-label="Einhaltung vormittags gegen nachts, ein Punkt je Messung">']
+    for p in (0, 25, 50, 75, 100):
+        s.append(f'<line class="hist-gitter" x1="{l}" x2="{g - 10}" y1="{y(p):.1f}" y2="{y(p):.1f}"/><line class="hist-gitter" x1="{x(p):.1f}" x2="{x(p):.1f}" y1="10" y2="{g - u}"/>'
+                 f'<text class="hist-text" x="{l - 6}" y="{y(p) + 4:.1f}" text-anchor="end">{p}</text><text class="hist-text" x="{x(p):.1f}" y="{g - u + 16}" text-anchor="middle">{p}</text>')
+    s.append(f'<line class="hist-limit" x1="{x(0)}" y1="{y(0)}" x2="{x(100)}" y2="{y(100)}"/><text class="hist-text hist-limit-text" x="{x(26):.0f}" y="{y(33):.0f}" text-anchor="middle" '
+             f'transform="rotate(-45 {x(26):.0f} {y(33):.0f})">nachts wie vormittags</text>')
+    for m in start["messungen"]:
+        if m["ausschluss"] or m.get("einhaltung_unbekannt") or not {"nacht", "vormittag"} <= set(m["zeiten"]):
+            continue
+        v, n = m["zeiten"]["vormittag"]["einhaltung"], m["zeiten"]["nacht"]["einhaltung"]
+        text = f'{titel(m)}: vormittags {dez(v)} %, nachts {dez(n)} %'
+        s.append(f'<a href="{e(adresse(m, tiefe))}" data-tipp="{e(text)}" aria-label="{e(text)}"><circle class="b-punkt" cx="{x(v):.1f}" cy="{y(n):.1f}" r="5"/></a>')
+    s.append(f'<text class="hist-text" x="{(l + g) / 2:.0f}" y="{g - 6}" text-anchor="middle">Einhaltung 6–12 Uhr in %</text>'
+             f'<text class="hist-text" x="14" y="{(g - u) / 2:.0f}" text-anchor="middle" transform="rotate(-90 14 {(g - u) / 2:.0f})">Einhaltung 22–6 Uhr in %</text>')
+    return "".join(s) + "</svg>"
+
+
+def rechenweg(text, dateien, tiefe="../"):
+    links = ", ".join(f'<a href="{tiefe}daten/{d}">{d}</a>' for d in dateien)
+    return f'<section class="rechenweg"><h2>So ist es gerechnet</h2>{text}<p>Dateien zum Nachrechnen: {links} (<a href="{tiefe}DATEN.md">Datenwörterbuch</a>).</p></section>'
+
+
+def _auswahlsatz(start):
+    r = start["regel"]
+    return (f'<p>Es zählen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen: mindestens {r["min_tage"]} Tage lang, Ort und Zeitraum gesichert, plausible Geschwindigkeiten '
+            f'(<a href="{DOKU}stadtzahlen.md">Regeln</a>). Die Displays hängen dort, wo Verwaltung und Bezirksausschüsse sie haben wollten; die Zahlen gelten für diese Straßen, '
+            "nicht für ganz Neuss.</p>")
+
+
+def befund_seite(titel_, datei, beschreibung, inhalt):
+    return (rahmen.anfang(titel_, "befunde/" + datei, beschreibung, tiefe="../", aktiv="befunde/index.html", klasse="detail artikel")
+            + f'<p class="pfad"><a href="index.html">Befunde</a></p>\n<h1>{e(titel_)}</h1>\n{inhalt}\n' + rahmen.ende("../", skripte='<script src="../start.js"></script>'))
+
+
+def befund_nacht(start):
+    z, v = start["zeitraeume"], start["nacht_gegen_vormittag"]
+    na, vo, n = z["nacht"], z["vormittag"], v["messungen"]
+    je = [m for m in start["messungen"] if not m["ausschluss"] and not m.get("einhaltung_unbekannt")]
+    ausnahmen = sorted((m for m in je if m["zeiten"]["nacht"]["einhaltung"] >= m["zeiten"]["vormittag"]["einhaltung"]), key=lambda m: m["name"])
+    liste = "".join(f'<li><a href="{e(adresse(m, "../"))}">{e(titel(m))}</a>: nachts {dez(m["zeiten"]["nacht"]["einhaltung"])}&nbsp;%, vormittags {dez(m["zeiten"]["vormittag"]["einhaltung"])}&nbsp;%</li>'
+                    for m in ausnahmen)
+    return befund_seite("Nachts halten weniger das Limit ein", "nacht.html", f"Einhaltung des Tempolimits nach Uhrzeit an {n} Messungen der Dialogdisplays in Neuss.", f"""
+<p class="vorspann">Zwischen 22 und 6 Uhr halten in der mittleren Messung {prozent(na["einhaltung_median"])}&nbsp;% der Fahrzeuge das Tempolimit ein, zwischen 6 und 12 Uhr sind es {prozent(vo["einhaltung_median"])}&nbsp;%.
+Das gilt fast überall: An {v["einhaltung_niedriger"]} von {n} Messungen war die Einhaltung nachts niedriger.</p>
+<figure><h2>Im Lauf des Tages</h2>{stundenbild(start)}<figcaption>Anteil der Fahrzeuge, die das Limit einhalten, Median der Messungen je Tagesstunde. Dunkel: 22 bis 6 Uhr.</figcaption></figure>
+<figure class="schmal"><h2>Jede Messung einzeln</h2>{vergleichsbild(start)}<figcaption>Ein Punkt je Messung. Unter der Linie: nachts halten weniger das Limit ein als vormittags. Antippen öffnet die Straße.</figcaption></figure>
+<h2>Der Anteil steigt, die Zahl meist nicht</h2>
+<p>Nachts sind viel weniger Fahrzeuge unterwegs. Je Stunde fahren deshalb nur an {v["mehr_zu_schnell_je_stunde"]} von {n} Messungen nachts mehr Fahrzeuge deutlich zu schnell (Limit plus Messtoleranz) als vormittags.
+Wer nachts unterwegs ist, trifft also seltener auf ein zu schnelles Fahrzeug, aber ein größerer Teil derer, die fahren, ist zu schnell.</p>
+<h2>Woran das liegen könnte</h2>
+<p>Die Displays messen Tempo, keine Gründe. Tagsüber fahren mehr Fahrzeuge hintereinander, und wer hinter einem langsameren fährt, wird mitgebremst. Nachts ist die Straße öfter frei.
+Das könnte einen Teil des Unterschieds erklären, belegt ist es hier nicht. Auch wer nachts fährt und wohin, kann eine Rolle spielen.</p>
+<p>Die V85 lag nachts an {na["v85_ueber_limit"]} von {na["messungen"]} Messungen über dem Limit, vormittags an {vo["v85_ueber_limit"]}.</p>
+{f"<h2>Die Ausnahmen</h2><p>An diesen Messungen war die Einhaltung nachts gleich oder höher:</p><ul>{liste}</ul>" if ausnahmen else ""}
+<p><a href="../karte.html?zeit=nacht">Nachtwerte auf der Karte</a></p>
+""" + rechenweg(_auswahlsatz(start) + f'<p>Median heißt: Jede Messung zählt gleich viel. Zählt man alle Fahrzeuge zusammen, sind es nachts {prozent(na["einhaltung_alle_fahrzeuge"])}&nbsp;% und vormittags '
+                f'{prozent(vo["einhaltung_alle_fahrzeuge"])}&nbsp;%; ein großer Teil davon kommt dann von einer einzigen Straße. {len(start["einhaltung_unbekannt"])} Messungen fehlen, weil das Gerät dort erst ab dem Limit aufzeichnete. '
+                f'Zeiten mit Regen zählen nicht, weil das Radar dann gestört ist. Zu Raten und Anteilen: <a href="{DOKU}raten.md">Dokumentation</a>.</p>',
+                ("kennzahlen.csv", "auswertungen-eigen.csv", "auswertungen-eigen-stunden.csv.gz")))
+
+
+def befund_abstand(start):
+    gut = sorted((m for m in start["messungen"] if not m["ausschluss"]), key=lambda m: (-abstand(m), m["name"]))
+    s, n = start["zeitraeume"]["alle"]["stufen"], len(gut)
+    zeilen = "".join(f'<tr><th scope="row"><a href="{e(adresse(m, "../"))}">{e(titel(m))}</a></th><td class="num">{m["limit"]}</td><td class="num v85-{stufe_von(m)}">{m["zeiten"]["alle"]["v85"]}</td>'
+                     f'<td class="num">{vorzeichen(abstand(m))}</td><td class="num">{prozent(m["zeiten"]["alle"]["einhaltung"])}{"&nbsp;%" if m["zeiten"]["alle"]["einhaltung"] is not None else ""}</td>'
+                     f'<td class="num">{tag_de(m["bis"])}</td></tr>' for m in gut)
+    lz = "".join(f'<tr><th scope="row">Tempo {x["limit"]}</th><td class="num">{x["messungen"]}</td><td class="num">{x["stufen"]["gruen"]}</td><td class="num">{x["v85_ueber_limit"]}</td>'
+                 f'<td class="num">{prozent(x["einhaltung_median"])}{"&nbsp;%" if x["einhaltung_median"] is not None else ""}</td></tr>' for x in start["limits"])
+    stufen_ = "".join(f'<li><span class="punkt {k}"></span>{e(t)}<span class="anzahl">{s[k]}</span></li>' for _, k, _, t in reversed(STUFEN))
+    gross = [x for x in start["limits"] if x["messungen"] >= 10]
+    satz = ""
+    if len(gross) >= 2:
+        satz = ("<p>Zwischen den Limits mit mindestens zehn Messungen ist der Unterschied klein: " + ", ".join(
+            f'bei Tempo {x["limit"]} halten in der mittleren Messung {prozent(x["einhaltung_median"])}&nbsp;% das Limit ein' for x in gross)
+            + ". Es sind aber verschiedene Straßen; was ein anderes Limit auf derselben Straße bewirkt, zeigt dieser Vergleich nicht.</p>")
+    return befund_seite("Wie weit liegt die V85 vom Limit?", "abstand.html", f"V85 minus Tempolimit an {n} Messungen der Dialogdisplays in Neuss.", f"""
+<p class="vorspann">85 von 100 Fahrzeugen fahren höchstens so schnell wie die V85. An {s["gruen"]} von {n} Messungen lag sie am Tempolimit oder darunter, an {n - s["gruen"]} darüber,
+an {s["dunkelrot"]} davon um 10&nbsp;km/h oder mehr.</p>
+<figure><h2>Jede Messung ein Punkt</h2>{punktwolke(start, gross=True, tiefe="../")}<ul class="stufenliste">{stufen_}</ul></figure>
+<h2>Nach Tempolimit</h2>{satz}
+<div class="tablewrap"><table><thead><tr><th>Limit</th><th class="num">Messungen</th><th class="num">V85 höchstens am Limit</th><th class="num">V85 darüber</th><th class="num">Einhaltung (Median)</th></tr></thead><tbody>{lz}</tbody></table></div>
+<h2>Alle Messungen, größter Abstand zuerst</h2>
+<div class="tablewrap"><table><thead><tr><th>Messstelle</th><th class="num">Limit</th><th class="num">V85</th><th class="num">Abstand</th><th class="num">Einhaltung</th><th class="num">gemessen bis</th></tr></thead><tbody>{zeilen}</tbody></table></div>
+""" + rechenweg(_auswahlsatz(start) + f'<p>Die Farben sind eigene Stufen ohne Zuschlag (<a href="{DOKU}stufen.md">Begründung</a>). Ein Abstand von 1 bis 3&nbsp;km/h liegt im Bereich der Messtoleranz und lässt sich nicht sicher '
+                "von 0 unterscheiden. Die V85 steht in ganzen km/h.</p>", ("kennzahlen.csv", "auswertungen-eigen.csv")))
+
+
+def verlaufsbild(v):
+    """Anteil über Limit plus Toleranz je Monat, je Fahrtrichtung eine Linie; Punkte ohne Füllung: Anzeige aus."""
+    farben = {"Norf": "vg-1", "Grevenbroich": "vg-2"}
+    monate = sorted({m["monat"] for r in v.values() for m in r["monate"]})
+    nr = lambda s: int(s[:4]) * 12 + int(s[5:7]) - 1  # noqa: E731
+    m0, m1 = nr(monate[0]), nr(monate[-1])
+    b, h, l, r_, o = 720, 230, 44, 96, 26
+    ymax = 10 * math.ceil(max(m["zu_schnell_prozent"] for r in v.values() for m in r["monate"]) / 10)
+    x = lambda s: l + (b - l - r_) * (nr(s) - m0) / max(1, m1 - m0)  # noqa: E731
+    y = lambda p: o + h * (1 - p / ymax)  # noqa: E731
+    s = [f'<svg class="hist verlauf" viewBox="0 0 {b} {o + h + 44}" role="img" aria-label="Anteil der Fahrzeuge über 53 km/h je Monat und Fahrtrichtung">']
+    zu = sorted(m["monat"] for r in v.values() for m in r["monate"] if m["verdeckt"])
+    halb = (b - l - r_) / max(1, m1 - m0) / 2
+    s.append(f'<rect class="b-zeit" x="{x(zu[0]) - halb:.1f}" y="{o}" width="{x(zu[-1]) - x(zu[0]) + 2 * halb:.1f}" height="{h}"/>'
+             f'<text class="hist-text hist-limit-text" x="{(x(zu[0]) + x(zu[-1])) / 2:.1f}" y="{o - 8}" text-anchor="middle">Anzeige aus</text>')
+    for p in range(0, ymax + 1, 10):
+        s.append(f'<line class="hist-gitter" x1="{l}" x2="{b - r_}" y1="{y(p):.1f}" y2="{y(p):.1f}"/><text class="hist-text" x="{l - 6}" y="{y(p) + 4:.1f}" text-anchor="end">{p}&#8239;%</text>')
+    ende = []
+    for richtung, r in v.items():
+        k = farben[richtung]
+        teile, vor = [], None
+        for m in r["monate"]:
+            if vor is None or nr(m["monat"]) - vor > 2 or (teile and teile[-1][-1]["verdeckt"] != m["verdeckt"] and nr(m["monat"]) - vor > 1):
+                teile.append([])
+            teile[-1].append(m)
+            vor = nr(m["monat"])
+        for t in teile:
+            ecken = " ".join("%.1f,%.1f" % (x(m["monat"]), y(m["zu_schnell_prozent"])) for m in t)
+            s.append(f'<polyline class="linie {k}" points="{ecken}"/>' if len(t) > 1 else "")
+        for m in r["monate"]:
+            text = f'{monat_de(m["monat"] + "-01")}, Richtung {richtung}: {dez(m["zu_schnell_prozent"])} % über {r["limit"] + 3} km/h, V85 {m["v85"]} km/h, Anzeige {"aus" if m["verdeckt"] else "an"}'
+            s.append(f'<g data-tipp="{e(text)}"><circle class="treffer" cx="{x(m["monat"]):.1f}" cy="{y(m["zu_schnell_prozent"]):.1f}" r="12"/>'
+                     f'<circle class="punkt-{"offen" if m["verdeckt"] else "voll"} {k}" cx="{x(m["monat"]):.1f}" cy="{y(m["zu_schnell_prozent"]):.1f}" r="4.5"/></g>')
+        ende.append((y(r["monate"][-1]["zu_schnell_prozent"]), x(r["monate"][-1]["monat"]), richtung))
+    for ey, ex, name in ende:
+        s.append(f'<text class="hist-text hist-limit-text" x="{ex + 10:.1f}" y="{ey + 4:.1f}">{e(name)}</text>')
+    for mo in range(m0, m1 + 1):
+        if mo % 12 in (0, 6) or mo == m0:
+            t = f"{mo // 12}-{mo % 12 + 1:02d}"
+            s.append(f'<text class="hist-text" x="{x(t):.1f}" y="{o + h + 18}" text-anchor="middle">{MONATE[mo % 12][:3]}</text>'
+                     + (f'<text class="hist-text" x="{x(t):.1f}" y="{o + h + 34}" text-anchor="middle">{mo // 12}</text>' if mo % 12 == 0 or mo == m0 else ""))
+    return "".join(s) + "</svg>"
+
+
+def befund_villestrasse(start):
+    v = start["verdeckt"]
+    n = v["Norf"]
+    k = n.get("kontrolle")
+    zeilen = "".join(f'<tr><th scope="row">Richtung {e(r)}</th><td class="num">{dez(x["offen"]["zu_schnell_prozent"])}&nbsp;%</td><td class="num">{dez(x["verdeckt"]["zu_schnell_prozent"])}&nbsp;%</td>'
+                     f'<td class="num">{x["offen"]["v85"]}</td><td class="num">{x["verdeckt"]["v85"]}</td><td class="num">{ganz(x["offen"]["fahrzeuge"])}</td><td class="num">{ganz(x["verdeckt"]["fahrzeuge"])}</td></tr>'
+                     for r, x in v.items())
+    jahr = int(n["verdeckt_von"][:4])
+    kontrolle = ""
+    if k:
+        kontrolle = (f'<li><strong>Der Unterschied bleibt, als die Anzeige wieder läuft.</strong> Im Winter {k["davor"] and int(k["von"][:4]) - 1}/{k["von"][2:4]} waren in Richtung Norf {dez(k["davor"]["zu_schnell_prozent"])}&nbsp;% schneller als '
+                     f'{n["limit"] + 3}&nbsp;km/h, im Winter {k["von"][:4]}/{k["bis"][2:4]} {dez(k["danach"]["zu_schnell_prozent"])}&nbsp;%. Die Anzeige lief beide Male.</li>')
+    return befund_seite("Villestraße: Das Display blieb dunkel", "villestrasse.html", "Vergleich der Messungen auf der Villestraße in Neuss mit und ohne Anzeige des Dialogdisplays.", f"""
+<p class="vorspann">Vom Frühjahr bis Juli {jahr} zeichnete das Display auf der Villestraße (Tempo {n["limit"]}) auf, zeigte aber nichts an. In dieser Zeit fuhren mehr Fahrzeuge deutlich zu schnell als an denselben
+Kalendertagen im Jahr davor. <strong>Ob die dunkle Anzeige der Grund war, ist nicht belegt.</strong></p>
+<figure><h2>Anteil über {n["limit"] + 3}&nbsp;km/h je Monat</h2>{verlaufsbild(v)}<figcaption>Nur Schultage (Montag bis Freitag, ohne Ferien und Feiertage), Zeiten ohne Regen, Monate mit genug Fahrzeugen. {n["limit"] + 3}&nbsp;km/h ist das Limit plus 3&nbsp;km/h Messtoleranz. Offene Punkte: Anzeige aus.</figcaption></figure>
+<h2>Gleiche Kalendertage, {jahr - 1} mit und {jahr} ohne Anzeige</h2>
+<div class="tablewrap"><table><thead><tr><th></th><th class="num">über {n["limit"] + 3} km/h, Anzeige an</th><th class="num">Anzeige aus</th><th class="num">V85 an</th><th class="num">V85 aus</th><th class="num">Fahrzeuge an</th><th class="num">Fahrzeuge aus</th></tr></thead><tbody>{zeilen}</tbody></table></div>
+<h2>Warum die Ursache offen ist</h2>
+<ol>{kontrolle}
+<li><strong>Auch langsamere Fahrzeuge sind schneller geworden.</strong> In Richtung Norf hat sich die ganze Verteilung um etwa denselben Faktor verschoben. Eine Anzeige, die Zuschnelle bremst, sollte vor allem den oberen Teil verändern.
+Eine andere Ausrichtung des Radars verschiebt dagegen alle Werte.</li>
+<li><strong>Das Gerät wurde gleichzeitig umgestellt.</strong> Mit der verdeckten Messung änderten sich auch Einstellungen des Geräts. Ob es dabei neu montiert oder ausgerichtet wurde, wissen wir nicht.</li></ol>
+<p>Zwei Lesarten bleiben: Die Fahrenden haben sich an das Display gewöhnt und fahren seitdem schneller, oder das Gerät misst seit der Umstellung anders. Entscheiden ließe sich das mit Angaben zu Montage und Ausrichtung
+oder mit einem zweiten Messgerät.</p>
+<h2>Was die Verwaltung schreibt</h2>
+<blockquote class="verw"><p>Bei den Standorten auf der Villestraße wurde diesmal eine „verdeckte Messung“ vorgenommen. Ein Unterschied zu den Ergebnissen der „offenen Messung“ vom Jahresanfang ist nicht festzustellen.</p></blockquote>
+<p class="muted">Mitteilung zur Sitzung des Bezirksausschusses III am 14.11.2024. Sie vergleicht V85 und Mittelwert in ganzen km/h; dort beträgt der Unterschied 1 bis 2&nbsp;km/h. Am Anteil der Fahrzeuge deutlich über dem Limit ist er besser zu sehen.</p>
+<p><a href="../standorte/villestrasse.html">Alle Messungen der Villestraße</a></p>
+""" + rechenweg(f'<p>„Gleiche Kalendertage“ schaltet die Jahreszeit aus: verglichen werden nur Schultage zwischen {tag_de(n["verdeckt_von"])} und {tag_de(n["verdeckt_bis"])} mit denselben Tagen des Vorjahres (Richtung Norf). '
+                f'Spannen, weitere Prüfungen und Grenzen stehen in der <a href="{DOKU}verdeckt.md">Dokumentation</a>; ihre Zahlen weichen um wenige Zehntel ab, weil sie auch Zeiten mit Regen zählt.</p>',
+                ("auswertungen-eigen-stunden.csv.gz", "auslesungen.csv")))
+
+
+def befunde_index(start):
+    return (rahmen.anfang("Befunde", "befunde/index.html", "Was die Messungen der Dialogdisplays in Neuss zeigen: Tag und Nacht, Abstand zum Tempolimit, Messung mit und ohne Anzeige.", tiefe="../",
+                          aktiv="befunde/index.html", klasse="weit")
+            + f'<h1>Was die Messungen zeigen</h1>\n<p>Vergleiche über viele Messstellen, mit Rechenweg und Dateien zum Nachrechnen.</p>\n{befundkarten(start, "../", "h2")}\n'
+              f'<h2>Höchst- und Tiefstwerte</h2><p class="muted">Aus den {start["messungen_gezaehlt"]} Messungen, die mitzählen (<a href="{DOKU}stadtzahlen.md">Regeln</a>). Ein Skript sucht sie heraus.</p>'
+              f'<div class="schmal">{rekordliste(start, "../")}</div>'
+            + rahmen.ende("../", skripte='<script src="../start.js"></script>'))
+
+
+# ------------------------------------------------------------------ Daten
+
+def groesse(pfad):
+    try:
+        n = os.path.getsize(pfad)
+    except OSError:
+        return ""
+    return f"{dez(n / 1e6)} MB" if n >= 1e6 else f"{max(1, n // 1000)} KB"
+
+
+DATEILISTE = (
+    ("Zum Einstieg", (("daten/kennzahlen.csv", "V85, Mittel, Einhaltung und Raten je Messung, auch nach Tageszeit"),
+                      ("daten/auswertungen-eigen.csv", "Welches Display hat wann wo gemessen (eigene Auswertungen)"),
+                      ("start.json", "Zahlen der Startseite und der Befunde"))),
+    ("Zum Weiterrechnen", (("daten/auswertungen-eigen-stunden.csv.gz", "Fahrzeuge je Messung, Tag, Stunde und km/h"), ("daten/tage.csv", "Kennzahlen je Tag"),
+                           ("daten/luecken.csv", "Stunden ohne Daten"), ("daten/bewegungen.csv", "Wann Displays umgehängt wurden"),
+                           ("daten/gehend/kennzahlen.csv", "Gegenverkehr, der die Anzeige nicht sieht"))),
+    ("Zeiträume der Verwaltung und ausgelesene Dateien", (("daten/auswertungen-stadt.csv", "Zeiträume und Zahlen aus den Mitteilungen der Verwaltung"),
+                                                        ("daten/auswertungen-stadt-stunden.csv.gz", "dasselbe je Tag, Stunde und km/h"), ("daten/auslesungen.csv", "Ausgelesene Dateien mit Gerät, Lage und Prüfung der Uhr"),
+                                                        ("daten/stunden.csv.gz", "Fahrzeuge je ausgelesener Datei, Tag, Stunde und km/h"), ("daten/abschnitte.csv", "Dateien, an erkannten Brüchen geteilt"),
+                                                        ("summary.csv", "Übersicht der Dateien"), ("auslesungen.yaml", "Alle Einzelheiten je Datei (YAML)"))),
+)
+
+
+def datenseite(start, ziel):
+    teile = []
+    for name, dateien in DATEILISTE:
+        zeilen = "".join(f'<tr><th scope="row"><a href="{p}">{e(p.split("daten/")[-1])}</a></th><td>{e(t)}</td><td class="num">{groesse(os.path.join(ziel, *p.split("/")))}</td></tr>' for p, t in dateien)
+        teile.append(f'<h3>{e(name)}</h3><div class="tablewrap"><table><tbody>{zeilen}</tbody></table></div>')
+    stand = f'Die jüngste Messung endet am {tag_de(start["bis"])}.' if start.get("bis") else ""
+    return rahmen.anfang("Daten und Methode", "daten.html", "Daten der Dialogdisplays in Neuss zum Herunterladen (CSV, CC0), Datenwörterbuch und Methode der Auswertung.", mehr_head=datensatz(), aktiv="daten.html") + f"""<h1>Daten und Methode</h1>
+<p class="vorspann">Alle Daten stehen hier zum Herunterladen, als CSV und gemeinfrei (CC0). {stand}</p>
+<h2 id="dateien">Dateien</h2>
+<p>Was jede Spalte bedeutet, steht im <a href="DATEN.md">Datenwörterbuch</a>. Alles zusammen, auch die einzelnen Fahrzeuge, gibt es als <a href="{REPO}/releases/latest">ZIP</a>;
+die Rohdateien der Geräte und alle Skripte liegen auf <a href="{REPO}">GitHub</a>. KI-Assistenten finden eine Übersicht in <a href="llms.txt">llms.txt</a>.</p>
+{"".join(teile)}
+<h2 id="methode">Von der Rohdatei zur Zahl</h2>
+<ol>
+<li><strong>Auslesen.</strong> Jedes Display speichert für jedes Fahrzeug Zeit und Tempo. Die Stadt Neuss hat diese Dateien nach dem Informationsfreiheitsgesetz herausgegeben. (<a href="{DOKU}dsd-format.md">Dateiformat</a>)</li>
+<li><strong>Uhr prüfen.</strong> Die Geräteuhren kennen keine Sommerzeit und waren teils verstellt. Alle Zeiten sind in Ortszeit umgerechnet; wo die Uhr nicht stimmt, sind die Zeiten rekonstruiert, oder die Fahrzeuge zählen nicht mit. (<a href="{DOKU}uhr-bewertung.md">Prüfung der Uhr</a>)</li>
+<li><strong>Dem Ort zuordnen.</strong> Eine Datei enthält oft noch das Ende der vorigen Messstelle. Wann ein Display umgehängt wurde, steht in den Daten; danach sind die Messungen geteilt. (<a href="{DOKU}auswertungen.md">Zuordnung</a>)</li>
+<li><strong>Störungen abziehen.</strong> Sehr langsame Werte, die nicht vom Verkehr abhängen, sind herausgerechnet, wo das belegt ist. Zeiten mit Regen zählen nicht, weil Regen das Radar stört. (<a href="{DOKU}rauschen.md">Störungen</a>, <a href="{DOKU}wetter.md">Regen</a>)</li>
+<li><strong>Vergleichen.</strong> Die V85 wird direkt mit dem Tempolimit verglichen, ohne Zuschlag. (<a href="{DOKU}stufen.md">Stufen</a>, <a href="{DOKU}stadtzahlen.md">Zahlen über alle Messstellen</a>)</li>
+</ol>
+<h2 id="hinweise">Hinweise und Grenzen</h2>
+<ul>
+<li>Die Auswertungen sind eigene Berechnungen von Fabian Grewing aus den Rohdaten der Stadt Neuss, nicht amtlich und nicht geprüft. Alle Angaben ohne Gewähr.</li>
+<li>Die Displays sind keine geeichten Messgeräte. Unterschiede von wenigen km/h sind nicht sicher.</li>
+<li>Gemessen wird nur dort, wo ein Display hing. Wer daran vorbeifährt, sieht sein Tempo und fährt vielleicht anders als sonst.</li>
+<li>Die Lage der Messstellen ist meist aus Straßennamen und Beschreibungen geschätzt. (<a href="{DOKU}standorte.md">Lage</a>)</li>
+<li>Ein Gerät zählt Fahrzeuge, keine Personen. Auch Fahrräder können darunter sein.</li>
+</ul>
+<h2 id="mehr">Fachansichten</h2>
+<ul>
+<li><a href="tabelle.html">Große Tabellen</a>: eigene und städtische Auswertungen, ausgelesene Dateien, Abschnitte, alle Kennzahlen</li>
+<li><a href="brueche.html">Brüche in den Messungen</a> und ihre Erklärung</li>
+<li><a href="{REPO}#readme">Dokumentation auf GitHub</a></li>
+</ul>
+""" + rahmen.ende()
+
+
+def ohne_zahlen():
+    """Startseite eines Probelaufs, in dem keine Messung mitzählt (docs/stadtzahlen.md)."""
+    return rahmen.anfang("Wie schnell fährt Neuss?", "") + '<h1>Wie schnell fährt Neuss?</h1><p>Noch keine Messung, die mitzählt. <a href="tabelle.html">Alle Tabellen</a></p>' + rahmen.ende()
+
+
+def bauen(start, ziel):
+    """Schreibt die Seiten; gibt die Dateinamen zurück."""
+    if not start["messungen_gezaehlt"]:
+        seiten = {"index.html": ohne_zahlen()}
+    else:
+        seiten = {"index.html": startseite(start), "karte.html": kartenseite(start), "daten.html": datenseite(start, ziel), "befunde/index.html": befunde_index(start),
+                  "befunde/nacht.html": befund_nacht(start), "befunde/abstand.html": befund_abstand(start)}
+        if "Norf" in start["verdeckt"]:
+            seiten["befunde/villestrasse.html"] = befund_villestrasse(start)
+    os.makedirs(os.path.join(ziel, "befunde"), exist_ok=True)
+    for name, text in seiten.items():
+        with open(os.path.join(ziel, *name.split("/")), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+    return list(seiten)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--start", required=True, help="start.json (stadtzahlen.py)")
+    ap.add_argument("--ziel", required=True, help="gebauter Seitenordner (_site)")
+    a = ap.parse_args()
+    with open(a.start, encoding="utf-8") as fh:
+        print(", ".join(bauen(json.load(fh), a.ziel)), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

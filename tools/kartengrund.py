@@ -3,9 +3,9 @@
 
 Die Seite lädt nichts von fremden Servern (site/datenschutz.html), auch keine Kartenkacheln. Darum liegt der Kartengrund im Repository:
 
-  site/karte/grund.svg       Hauptstraßen, Wasser, Stadtgrenze und Ortsnamen
+  site/karte/grund.svg       Hauptstraßen, Wasser und Stadtgrenze
   site/karte/k-<x>-<y>.svg   Nebenstraßen von Neuss in Kacheln, nur für vergrößerte Ausschnitte
-  site/karte/karte.json      Ausschnitt und Maßstab, vorhandene Kacheln, Datenstand
+  site/karte/karte.json      Ausschnitt und Maßstab, Ortsnamen, vorhandene Kacheln, Datenstand
 
 Die Bilder enthalten keine Messstellen; die zeichnen startseite_bauen.py und seiten_bauen.py darüber. In der dunklen Ansicht des Browsers
 wechseln die Farben von selbst.
@@ -48,14 +48,14 @@ ABFRAGEN = {
 }
 # Klasse in OpenStreetMap, Strichbreite, CSS-Klasse; die Reihenfolge ist die Zeichenreihenfolge (unten zuerst)
 KLASSEN = (("tertiary", 2.2, "r"), ("secondary", 3.4, "r"), ("primary", 4.4, "r"), ("trunk", 4.4, "t"), ("motorway", 5.5, "m"))
-ORTE_GROSS = {"Neuss": (22, 600), "Düsseldorf": (22, 600), "Kaarst": (17, 500)}
+ORTE_GROSS = {"Neuss": 22, "Düsseldorf": 22, "Kaarst": 17}
 ORTE = {"Weckhoven", "Norf", "Holzheim", "Grimlinghausen", "Uedesheim", "Rosellerheide", "Allerheiligen", "Furth-Mitte", "Reuschenberg", "Grefrath",
-        "Hoisten", "Gnadental", "Erfttal", "Rosellen", "Weißenberg", "Speck", "Derikum", "Büttgen", "Vogelsang", "Dormagen", "Meerbusch", "Helpenstein",
+        "Hoisten", "Gnadental", "Erfttal", "Rosellen", "Weißenberg", "Speck", "Büttgen", "Vogelsang", "Dormagen", "Meerbusch", "Helpenstein",
         "Lanzerath"}
 STIL = ("<style>.f{fill:#dfe5e8}.s{fill:#eef1f2}.w{fill:#b9d3e0}.l{stroke:#b9d3e0}.r{stroke:#fff}.t{stroke:#d3dade}.m{stroke:#c5ced4}.g{stroke:#8b98a1}"
-        ".o{fill:#4f5b64;stroke:#eef1f2;font-family:Arial,sans-serif}.k{stroke:#fff}path{stroke-linejoin:round;stroke-linecap:round}"
+        ".k{stroke:#fff}path{stroke-linejoin:round;stroke-linecap:round}"
         "@media(prefers-color-scheme:dark){.f{fill:#12181d}.s{fill:#1b232a}.w{fill:#1d3a4a}.l{stroke:#1d3a4a}.r{stroke:#36424b}.t{stroke:#3f4c56}.m{stroke:#4a5863}"
-        ".g{stroke:#71808b}.o{fill:#b3bfc7;stroke:#1b232a}.k{stroke:#2c373f}}</style>")
+        ".g{stroke:#71808b}.k{stroke:#2c373f}}</style>")
 QUELLE = "Kartendaten: © OpenStreetMap-Mitwirkende, ODbL, https://www.openstreetmap.org/copyright"
 
 
@@ -175,16 +175,20 @@ def grund(roh):
         d = "".join(pfad(vereinfache(p, 0.7)) for p in ketten(wege))
         s.append(f'<path class="{css}" fill="none" stroke-width="{breite}" d="{d}"/>')
     s.append(f'<path class="g" fill="none" stroke-width="1.6" stroke-dasharray="7 5" d="{grenze}"/>')
-    da = set()
+    return "".join(s) + "</svg>\n"
+
+
+def ortsnamen(roh):
+    """[[Name, x, y, Schriftgröße]]; die Namen zeichnet karten.py über die Straßen, damit sie beim Vergrößern gleich groß bleiben."""
+    da, out = set(), []
     for o in roh["orte"]["elements"]:
         name = o["tags"].get("name")
         x, y = punkt(o["lat"], o["lon"])
         if name in da or (name not in ORTE and name not in ORTE_GROSS) or not (40 < x < BREITE - 40 and 20 < y < HOEHE - 20):
             continue
         da.add(name)
-        groesse, dicke = ORTE_GROSS.get(name, (14, 500))
-        s.append(f'<text class="o" x="{x:.0f}" y="{y:.0f}" text-anchor="middle" font-size="{groesse}" font-weight="{dicke}" stroke-width="3" paint-order="stroke">{name}</text>')
-    return "".join(s) + "</svg>\n"
+        out.append([name, int(round(x)), int(round(y)), ORTE_GROSS.get(name, 14)])
+    return sorted(out)
 
 
 def schneide(p, x0, y0, x1, y1):
@@ -251,7 +255,7 @@ def main():
     dateien["karte.json"] = json.dumps(
         {"quelle": QUELLE, "stand": min(r["osm3s"]["timestamp_osm_base"] for r in roh.values())[:10], "west": WEST, "nord": NORD, "breite": BREITE, "hoehe": HOEHE,
          "je_grad_laenge": round(KX * MASS, 4), "je_grad_breite": round(MASS, 4), "meter_je_einheit": round(METER, 4), "kachel": KACHEL,
-         "kacheln": sorted([sp, ze] for sp, ze in teile)}, ensure_ascii=False, separators=(",", ":")) + "\n"
+         "orte": ortsnamen(roh), "kacheln": sorted([sp, ze] for sp, ze in teile)}, ensure_ascii=False, separators=(",", ":")) + "\n"
     for name, text in dateien.items():
         with open(os.path.join(a.ziel, name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)

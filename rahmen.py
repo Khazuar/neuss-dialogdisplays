@@ -25,11 +25,11 @@ HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der A
            "Angaben) können nicht ausgeschlossen werden; alle Angaben ohne Gewähr. Gefährdung, Lärm und Ereignisse sind "
            "Schätzungen und kein Gutachten.")
 
-SEITEN = ("index.html", "datenschutz.html")  # mit Marken; site/impressum.html wird derzeit nicht veröffentlicht (docs/betrieb.md)
-DATEIEN = ("style.css", "filter.js", "seite.js", "labor.js", "llms.txt")
+SEITEN = ("tabelle.html", "datenschutz.html")  # mit Marken, die übrigen baut startseite_bauen.py; site/impressum.html wird derzeit nicht veröffentlicht (docs/betrieb.md)
+DATEIEN = ("style.css", "filter.js", "seite.js", "start.js", "labor.js", "llms.txt")
 ORDNER = ("bild", "schrift", "karte")
 
-NAVIGATION = (("Übersicht", "index.html"), ("Daten", "index.html#hinweise"), ("Dokumentation", REPO + "#readme"))
+NAVIGATION = (("Karte und Liste", "karte.html"), ("Befunde", "befunde/index.html"), ("Daten", "daten.html"))
 
 
 def e(x):
@@ -68,7 +68,7 @@ def kopf(tiefe="", aktiv=None):
 
 def fuss(tiefe="", verweise=()):
     """Fuß aller Seiten; verweise: weitere Links dieser Seite als (Text, Adresse)."""
-    links = (("Übersicht", "index.html"), ("Rohdaten und Skripte auf GitHub", REPO)) + tuple(verweise) + (("Datenschutz", "datenschutz.html"),)
+    links = (("Startseite", "index.html"), ("Alle Tabellen", "tabelle.html"), ("Rohdaten und Skripte auf GitHub", REPO)) + tuple(verweise) + (("Datenschutz", "datenschutz.html"),)
     return f"""<footer class="fuss"><div class="innen">
 <p>{e(HINWEIS)}</p>
 <p>Lizenz: Daten und Dokumentation <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0 1.0</a>, Skripte und diese Seite
@@ -79,8 +79,9 @@ Stationen ausgewählt, Einzelwerte zusammengefasst (<a href="{REPO}/blob/main/do
 </div></footer>"""
 
 
-def anfang(titel, pfad, beschreibung=None, tiefe="", mehr_head="", noindex=False):
-    """Beginn einer erzeugten Seite bis einschließlich <main>. pfad: Adresse unter BASIS; mehr_head: weitere Zeilen im <head>."""
+def anfang(titel, pfad, beschreibung=None, tiefe="", mehr_head="", noindex=False, aktiv=None, klasse="detail"):
+    """Beginn einer erzeugten Seite bis einschließlich <main>. pfad: Adresse unter BASIS; mehr_head: weitere Zeilen im <head>; aktiv: Ziel des
+    Navigationspunkts dieser Seite; klasse: CSS-Klasse von <main>."""
     ganz = f"{titel} – {NAME}"
     zeilen = ["<!doctype html>", "<!-- SPDX-License-Identifier: MIT -->", '<html lang="de">', "<head>", '<meta charset="utf-8">',
               '<meta name="viewport" content="width=device-width, initial-scale=1">', f"<title>{e(ganz)}</title>"]
@@ -95,7 +96,7 @@ def anfang(titel, pfad, beschreibung=None, tiefe="", mehr_head="", noindex=False
     zeilen += [f'<meta property="og:url" content="{e(BASIS + pfad)}">', '<meta property="og:locale" content="de_DE">', head(tiefe)]
     if mehr_head:
         zeilen.append(mehr_head)
-    return "\n".join(zeilen + ["</head>", "<body>", kopf(tiefe), '<main class="detail" id="inhalt">', ""])
+    return "\n".join(zeilen + ["</head>", "<body>", kopf(tiefe, aktiv), f'<main class="{klasse}" id="inhalt">', ""])
 
 
 def ende(tiefe="", verweise=(), skripte=""):
