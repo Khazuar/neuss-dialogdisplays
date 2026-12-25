@@ -652,12 +652,12 @@ class Seite(unittest.TestCase):
         self.assertNotIn('class="haeuser', ohne)
         self.assertIn("Geschätzte Lage", ohne)
         for url in re.findall(r'(?:href|src)="(https?://[^"]+)"', h):
-            self.assertRegex(url, r"^https://(khazuar\.github\.io/neuss-dialogdisplays/|www\.dwd\.de/|github\.com/Khazuar|ris-neuss\.itk-rheinland\.de|creativecommons\.org|www\.openstreetmap\.org)")
+            self.assertRegex(url, r"^https://(neuss\.verkehr-in-zahlen\.de/|www\.dwd\.de/|github\.com/Khazuar|ris-neuss\.itk-rheinland\.de|creativecommons\.org|www\.openstreetmap\.org)")
 
     def test_keine_externen_adressen_ausser_github_und_ris(self):
         h = self.html([eintrag()])
         for url in re.findall(r'(?:href|src)="(https?://[^"]+)"', h):
-            self.assertRegex(url, r"^https://(khazuar\.github\.io/neuss-dialogdisplays/|www\.dwd\.de/|github\.com/Khazuar|ris-neuss\.itk-rheinland\.de|creativecommons\.org)")
+            self.assertRegex(url, r"^https://(neuss\.verkehr-in-zahlen\.de/|www\.dwd\.de/|github\.com/Khazuar|ris-neuss\.itk-rheinland\.de|creativecommons\.org)")
 
 
 def hist(n, mitte=25, streuung=6):
@@ -1081,7 +1081,7 @@ class FilterSeite(unittest.TestCase):
     def test_keine_externen_adressen_im_filter(self):
         h = self.html(self.daten())
         for url in re.findall(r'(?:href|src)="(https?://[^"]+)"', h):
-            self.assertRegex(url, r"^https://(khazuar\.github\.io/neuss-dialogdisplays/|www\.dwd\.de/|github\.com/Khazuar|ris-neuss\.itk-rheinland\.de|creativecommons\.org)")
+            self.assertRegex(url, r"^https://(neuss\.verkehr-in-zahlen\.de/|www\.dwd\.de/|github\.com/Khazuar|ris-neuss\.itk-rheinland\.de|creativecommons\.org)")
 
     def test_bauen_liest_die_zellen(self):
         daten = self.daten()

@@ -15,7 +15,7 @@ Messung, wenn eines davon zutrifft; geprüft wird in dieser Reihenfolge:
 3. Ihre Geschwindigkeiten sind nicht plausibel (V95 mindestens 60 km/h über dem Limit).
 4. Sie ist kürzer als 7 Tage, oder das Gerät hat weniger als 120 Stunden vollständig aufgezeichnet.
 
-Beim Datenstand vom Dezember 2026 zählen 96 von 108 Messungen an 79 von 84 Standorten. Die übrigen bleiben in der [Tabelle](https://khazuar.github.io/neuss-dialogdisplays/tabelle.html)
+Beim Datenstand vom Dezember 2026 zählen 96 von 108 Messungen an 79 von 84 Standorten. Die übrigen bleiben in der [Tabelle](https://neuss.verkehr-in-zahlen.de/tabelle.html)
 und auf den Seiten der Straßen, mit dem Grund.
 
 **Einhaltung nur, wo das Gerät langsam genug misst.** Drei der 96 Messungen (Mühlenstraße zweimal, Lanzerather Buschweg, jeweils Tempo 10) haben erst ab

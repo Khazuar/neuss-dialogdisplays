@@ -19,7 +19,7 @@ import os
 import shutil
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-BASIS = "https://khazuar.github.io/neuss-dialogdisplays/"
+BASIS = "https://neuss.verkehr-in-zahlen.de/"
 REPO = "https://github.com/Khazuar/neuss-dialogdisplays"
 NAME = "Neuss Dialogdisplays"
 HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der Auswertung (Skripte, Annahmen, Zuordnung der "

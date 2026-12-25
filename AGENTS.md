@@ -1,11 +1,11 @@
 # Hinweise für KI-Assistenten
 
 Dieses Repository enthält die Rohdaten (DSD-Dateien) der Dialogdisplays in Neuss und die Skripte, die daraus die Seite
-<https://khazuar.github.io/neuss-dialogdisplays/> bauen. Für Fragen zu einem Standort oder zu Geschwindigkeiten gilt:
+<https://neuss.verkehr-in-zahlen.de/> bauen. Für Fragen zu einem Standort oder zu Geschwindigkeiten gilt:
 
 ## 1. Fertige Daten laden, nicht selbst rechnen
 
-Die bereinigten Daten liegen fertig unter <https://khazuar.github.io/neuss-dialogdisplays/daten/> (per `curl` erreichbar,
+Die bereinigten Daten liegen fertig unter <https://neuss.verkehr-in-zahlen.de/daten/> (per `curl` erreichbar,
 Spalten in [DATEN.md](DATEN.md)). Sie sind in Ortszeit, mit geprüfter Uhr, ohne Rauschboden und nach Einsätzen zugeordnet.
 `dsd2csv.py` auf eine einzelne DSD-Datei anzuwenden, liefert dagegen die rohe Sicht der Datei: Gerätezeit, Rauschen und
 Fahrzeuge anderer Standorte. Die ganze Pipeline lokal nachzurechnen (`.github/workflows/pages.yml`) dauert über zehn Minuten

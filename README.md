@@ -10,7 +10,7 @@ Messstelle auswertet.
 > (Skripte, Annahmen, Zuordnung der Angaben zu den Auslesungen) können nicht ausgeschlossen werden; alle Angaben
 > sind ohne Gewähr.** Gefährdung, Lärm und Ereignisse pro Nacht sind Schätzungen und kein Gutachten. – Fabian Grewing
 
-**Fertige, bereinigte Daten** (je eigener und städtischer Auswertung, nicht nur je Datei) liegen unter <https://khazuar.github.io/neuss-dialogdisplays/daten/>,
+**Fertige, bereinigte Daten** (je eigener und städtischer Auswertung, nicht nur je Datei) liegen unter <https://neuss.verkehr-in-zahlen.de/daten/>,
 beschrieben in [DATEN.md](DATEN.md). Hinweise für KI-Assistenten: [AGENTS.md](AGENTS.md).
 
 **Drei Ebenen** ([docs/auswertungen.md](docs/auswertungen.md)): Eine DSD-Datei ist eine **Auslesung** (das Gerät wurde vor Ort
@@ -113,7 +113,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 Die CSV- und YAML-Dateien liegen nicht im Repository, sondern werden von GitHub Actions aus den DSDs
 erzeugt:
 
-- **Webseite:** <https://khazuar.github.io/neuss-dialogdisplays/> – Startseite, Karte, Befunde, je Straße eine Seite und Tabellen mit allen Auswertungen
+- **Webseite:** <https://neuss.verkehr-in-zahlen.de/> – Startseite, Karte, Befunde, je Straße eine Seite und Tabellen mit allen Auswertungen
   und Auslesungen, außerdem `summary.csv` und `auslesungen.yaml` mit allen
   Auslesungen. Die Seite wird bei jedem Push auf `main` neu gebaut. Die einzelnen CSV-Dateien (ein Fahrzeug
   pro Zeile, zusammen rund 270 MB) stehen dort bewusst nicht.
@@ -250,4 +250,4 @@ könnte. Das ist keine Rechtsberatung.
 
 Fabian Grewing, <fabian.grewing@proton.me>
 
-- [Datenschutzerklärung](https://khazuar.github.io/neuss-dialogdisplays/datenschutz.html)
+- [Datenschutzerklärung](https://neuss.verkehr-in-zahlen.de/datenschutz.html)
