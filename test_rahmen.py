@@ -30,7 +30,7 @@ class Rahmen(unittest.TestCase):
         for name in rahmen.SEITEN:
             h = self.lies(name)
             self.assertNotIn("<!--RAHMEN:", h, name)
-            for teil in ('<header class="kopf">', '<footer class="fuss">', 'id="inhalt"', 'href="#inhalt"', "Deutscher Wetterdienst"):
+            for teil in ('<header class="kopf">', '<footer class="fuss">', 'id="inhalt"', 'href="#inhalt"', "Deutscher Wetterdienst", rahmen.PRIVAT):
                 self.assertEqual(h.count(teil) >= 1, True, f"{name}: {teil}")
             self.assertEqual(h.count("<main"), 1)
             self.assertEqual(h.count("<footer"), 1)
@@ -38,7 +38,7 @@ class Rahmen(unittest.TestCase):
 
     def test_erzeugte_seite(self):
         h = rahmen.anfang('A & "B"', "standorte/a.html", beschreibung="x < y", tiefe="../") + "<h1>A</h1>\n" + rahmen.ende("../", (("Mehr", "brueche.html"),))
-        self.assertIn("<title>A &amp; &quot;B&quot; – Neuss Dialogdisplays</title>", h)
+        self.assertIn("<title>A &amp; &quot;B&quot; – Verkehrsmessungen in Neuss</title>", h)
         self.assertIn(f'<link rel="canonical" href="{rahmen.BASIS}standorte/a.html">', h)
         self.assertIn('<a href="../brueche.html">Mehr</a>', h)
         self.assertNotIn("noindex", h)

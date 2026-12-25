@@ -11,7 +11,7 @@ dagegen nur ein exaktes Parsing der DSD-Dateien.
 
 | Ort | Inhalt |
 | --- | --- |
-| <https://neuss.verkehr-in-zahlen.de/daten/> | die Dateien dieses Wörterbuchs, bei jedem Push neu erzeugt |
+| <https://neuss.verkehrsmessungen.de/daten/> | die Dateien dieses Wörterbuchs, bei jedem Push neu erzeugt |
 | Release (ZIP, Ordner `bereinigt/`) | dieselben Dateien zum Archivieren und Zitieren eines festen Stands |
 | `start.json` (Wurzel der Seite) | Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, wie Startseite, Karte und Befunde sie zeigen ([Regeln](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md)) |
 | `summary.csv`, `auslesungen.yaml` (Wurzel der Seite) | Kennzahlen je Auslesung und alle Blöcke der YAML (Rauschboden, Uhr, Gefährdung, Lärm …) |
@@ -282,7 +282,7 @@ unverändert.
 import math
 import pandas as pd
 
-basis = "https://neuss.verkehr-in-zahlen.de/daten/"
+basis = "https://neuss.verkehrsmessungen.de/daten/"
 eigene = pd.read_csv(basis + "auswertungen-eigen.csv")
 stunden = pd.read_csv(basis + "auswertungen-eigen-stunden.csv.gz")
 stunden = stunden.merge(eigene[["eigen_id", "standort_seite", "tempolimit_kmh"]], on="eigen_id")

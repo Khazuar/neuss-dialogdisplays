@@ -2998,7 +2998,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     kopf = haupt[vorn] if haupt else None
     kurz = re.sub("<[^>]+>", "", strassenseite.satz(kopf)) if kopf and (kopf["zeiten"].get("alle") or {}).get("v85") is not None else ""
     z = [rahmen.anfang(
-        f"{name} in Neuss: Tempomessung", f"standorte/{slug}.html", tiefe="../", aktiv="karte.html", klasse="detail strasse",
+        f"{name}: Tempomessung", f"standorte/{slug}.html", tiefe="../", aktiv="karte.html", klasse="detail strasse",
         beschreibung=f"Geschwindigkeitsmessungen in Neuss, {name}. {kurz}".strip(),
         mehr_head='<link rel="help" type="text/plain" href="../llms.txt" title="Hinweise für Sprachmodelle: Daten je eigener Auswertung unter /daten/, '
                   'nicht je Auslesung">\n<script src="../labor.js"></script>\n' + rahmen.krumen(("Karte und Liste", "karte.html"), (name, f"standorte/{slug}.html"))),
@@ -3079,7 +3079,7 @@ def seite(rel, rows, meta_standort, uhr_dateien, zellen=None, verz=None, gleich=
 
 
 def weiterleitung(ziel, titel):
-    return (f'<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<title>{e(titel)} – Neuss Dialogdisplays</title>\n'
+    return (f'<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<title>{e(titel)} – {e(rahmen.NAME)}</title>\n'
             f'<meta http-equiv="refresh" content="0; url={e(ziel)}">\n<link rel="canonical" href="{e(ziel)}">\n</head>\n<body>\n'
             f'<p>Diese Seite ist umgezogen: <a href="{e(ziel)}">{e(titel)}</a>.</p>\n</body>\n</html>\n')
 

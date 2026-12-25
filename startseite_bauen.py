@@ -346,7 +346,7 @@ def startseite(start):
     return kopf + f"""<section class="hell"><div class="innen auftakt">
 <div>
 <h1>Wie schnell fährt Neuss?</h1>
-<p class="vorspann">Dialogdisplays zeigen Vorbeifahrenden ihr Tempo an und zeichnen es auf. Hier stehen die Ergebnisse von {start["standorte_gezaehlt"]} Messstellen in Neuss.</p>
+<p class="vorspann">Dialogdisplays zeigen Vorbeifahrenden ihr Tempo an und zeichnen es auf. Hier stehen die Ergebnisse von {start["standorte_gezaehlt"]} Messstellen in Neuss. Eine private Auswertung, kein Angebot der Stadt.</p>
 <form class="suche" action="karte.html" role="search" data-suche>
 <label for="suche">Straße suchen</label>
 <input id="suche" name="q" type="search" autocomplete="off" placeholder="zum Beispiel Bonner Straße">
@@ -411,7 +411,7 @@ def kartenseite(start):
                ("rate", "Fahrzeuge je Stunde", " num"), ("bis", "gemessen bis", " num"))
     kopf = "".join(f'<th scope="col" class="{k.strip()}" data-spalte="{s}"{" aria-sort=ascending" if s == "name" else ""}>{e(t)}</th>' for s, t, k in spalten)
     beschreibung = "Alle Messstellen der Dialogdisplays in Neuss auf einer Karte und als Liste: Tempolimit, V85, Einhaltung und Verkehr, nach Tageszeit und Tempolimit gefiltert."
-    return rahmen.anfang("Karte: Tempomessungen in Neuss", "karte.html", beschreibung, aktiv="karte.html", klasse="weit") + f"""<h1>Karte und Liste</h1>
+    return rahmen.anfang("Karte und Liste aller Messstellen", "karte.html", beschreibung, aktiv="karte.html", klasse="weit") + f"""<h1>Karte und Liste</h1>
 <p>{len(ms)} Messungen an {start["standorte_gesamt"]} Messstellen. Auf der Karte steht je Messstelle die jüngste, in der Liste jede.</p>
 <form class="filterleiste" data-filterleiste hidden>
 <div><label for="f-q">Straße</label><input id="f-q" name="q" type="search" autocomplete="off"></div>
@@ -630,7 +630,7 @@ oder mit einem zweiten Messgerät.</p>
 
 
 def befunde_index(start):
-    return (rahmen.anfang("Befunde: Tempo in Neuss nach Uhrzeit und Straße", "befunde/index.html", "Was die Messungen der Dialogdisplays in Neuss zeigen: Tag und Nacht, Abstand zum Tempolimit, Messung mit und ohne Anzeige.", tiefe="../",
+    return (rahmen.anfang("Befunde: Tempo nach Uhrzeit und Straße", "befunde/index.html", "Was die Messungen der Dialogdisplays in Neuss zeigen: Tag und Nacht, Abstand zum Tempolimit, Messung mit und ohne Anzeige.", tiefe="../",
                           aktiv="befunde/index.html", klasse="weit")
             + f'<h1>Was die Messungen zeigen</h1>\n<p>Vergleiche über viele Messstellen, mit Rechenweg und Dateien zum Nachrechnen.</p>\n{befundkarten(start, "../", "h2")}\n'
               f'<h2>Höchst- und Tiefstwerte</h2><p class="muted">Aus den {start["messungen_gezaehlt"]} Messungen, die mitzählen (<a href="{DOKU}stadtzahlen.md">Regeln</a>). Ein Skript sucht sie heraus.</p>'
@@ -668,7 +668,7 @@ def datenseite(start, ziel):
         zeilen = "".join(f'<tr><th scope="row"><a href="{p}">{e(p.split("daten/")[-1])}</a></th><td>{e(t)}</td><td class="num">{groesse(os.path.join(ziel, *p.split("/")))}</td></tr>' for p, t in dateien)
         teile.append(f'<h3>{e(name)}</h3><div class="tablewrap"><table><tbody>{zeilen}</tbody></table></div>')
     stand = f'Die jüngste Messung endet am {tag_de(start["bis"])}.' if start.get("bis") else ""
-    return rahmen.anfang("Verkehrsdaten Neuss: Download und Methode", "daten.html", "Daten der Dialogdisplays in Neuss zum Herunterladen (CSV, CC0), Datenwörterbuch und Methode der Auswertung.", mehr_head=datensatz(), aktiv="daten.html") + f"""<h1>Daten und Methode</h1>
+    return rahmen.anfang("Verkehrsdaten: Download und Methode", "daten.html", "Daten der Dialogdisplays in Neuss zum Herunterladen (CSV, CC0), Datenwörterbuch und Methode der Auswertung.", mehr_head=datensatz(), aktiv="daten.html") + f"""<h1>Daten und Methode</h1>
 <p class="vorspann">Alle Daten stehen hier zum Herunterladen, als CSV und gemeinfrei (CC0). {stand}</p>
 <h2 id="dateien">Dateien</h2>
 <p>Was jede Spalte bedeutet, steht im <a href="DATEN.md">Datenwörterbuch</a>. Alles zusammen, auch die einzelnen Fahrzeuge, gibt es als <a href="{REPO}/releases/latest">ZIP</a>;

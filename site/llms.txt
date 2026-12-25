@@ -1,4 +1,4 @@
-# Neuss Dialogdisplays – Messdaten
+# Verkehrsmessungen in Neuss – Messdaten der Dialogdisplays
 
 > Geschwindigkeitsmessungen von Dialogdisplays im Stadtgebiet Neuss (Informationsfreiheitsanfrage), eigene Auswertung aus den Rohdaten, nicht
 > amtlich, ohne Gewähr. Daten und Dokumentation CC0, Wetterdaten CC BY 4.0 (Deutscher Wetterdienst). Bereinigt: Ortszeit mit Sommerzeit,
@@ -17,41 +17,41 @@ Für Fragen nach Datum, Tageszeit oder Stunde die bereinigten Dateien unter /dat
 
 Für alle Fragen zu einem Standort die **eigenen Auswertungen** nehmen:
 
-- Kennzahlen eines Standorts: [kennzahlen.csv](https://neuss.verkehr-in-zahlen.de/daten/kennzahlen.csv), Zeilen mit `bereich` = `eigen`; `id` ist dort die `eigen_id`
-- Zeitraum und Herkunft der Daten: [auswertungen-eigen.csv](https://neuss.verkehr-in-zahlen.de/daten/auswertungen-eigen.csv)
-- eigene Zeitfenster und Verteilungen: [auswertungen-eigen-stunden.csv.gz](https://neuss.verkehr-in-zahlen.de/daten/auswertungen-eigen-stunden.csv.gz)
+- Kennzahlen eines Standorts: [kennzahlen.csv](https://neuss.verkehrsmessungen.de/daten/kennzahlen.csv), Zeilen mit `bereich` = `eigen`; `id` ist dort die `eigen_id`
+- Zeitraum und Herkunft der Daten: [auswertungen-eigen.csv](https://neuss.verkehrsmessungen.de/daten/auswertungen-eigen.csv)
+- eigene Zeitfenster und Verteilungen: [auswertungen-eigen-stunden.csv.gz](https://neuss.verkehrsmessungen.de/daten/auswertungen-eigen-stunden.csv.gz)
 - Die ID steht in der Adresse der Detailseite: `standorte/<seite>.html#<eigen_id>`
 
-Die Sicht der Verwaltung: [auswertungen-stadt.csv](https://neuss.verkehr-in-zahlen.de/daten/auswertungen-stadt.csv) und `bereich` = `stadt`.
+Die Sicht der Verwaltung: [auswertungen-stadt.csv](https://neuss.verkehrsmessungen.de/daten/auswertungen-stadt.csv) und `bereich` = `stadt`.
 Zeilen mit `bereich` = `auslesung` oder `abschnitt`, `summary.csv` und `auslesungen.yaml` gelten je Datei und nur dafür.
 
 ## Richtung kommend und gehend
 
 Alle Dateien direkt unter /daten/ zählen die Richtung kommend: Fahrzeuge, die auf das Display zufahren und die Anzeige sehen. Manche
 Auslesungen haben auch den Gegenverkehr aufgezeichnet (sieht die Anzeige nicht). Er steht getrennt unter /daten/gehend/ mit
-denselben Dateinamen und Spalten (zum Beispiel [gehend/kennzahlen.csv](https://neuss.verkehr-in-zahlen.de/daten/gehend/kennzahlen.csv)).
+denselben Dateinamen und Spalten (zum Beispiel [gehend/kennzahlen.csv](https://neuss.verkehrsmessungen.de/daten/gehend/kennzahlen.csv)).
 Beide Richtungen nie zusammenzählen; Auswertungen, Abschnitte und Bewegungen gelten für beide.
 
 ## Datenwörterbuch
 
-- [DATEN.md](https://neuss.verkehr-in-zahlen.de/DATEN.md): Welche Datei für welche Frage, Spalten, Zeiträume, Bereinigung, Berechnung von V85 und Einhaltungsquote, Grenzen
+- [DATEN.md](https://neuss.verkehrsmessungen.de/DATEN.md): Welche Datei für welche Frage, Spalten, Zeiträume, Bereinigung, Berechnung von V85 und Einhaltungsquote, Grenzen
 
 ## Bereinigte Daten (CSV)
 
-- [auswertungen-eigen.csv](https://neuss.verkehr-in-zahlen.de/daten/auswertungen-eigen.csv): eigene Auswertungen (unsere Zuordnung), [auswertungen-stadt.csv](https://neuss.verkehr-in-zahlen.de/daten/auswertungen-stadt.csv): städtische Auswertungen (Zeitraum der Verwaltung, mit Zuordnung der Daten darin) und [brueche.csv](https://neuss.verkehr-in-zahlen.de/daten/brueche.csv): Brüche mit Erklärung
-- [kennzahlen.csv](https://neuss.verkehr-in-zahlen.de/daten/kennzahlen.csv) (für Standorte: `bereich` = `eigen`): Fahrzeuge, Mittel, V85, V95, V99, Einhaltung und Raten (Fahrzeuge, zu schnelle Fahrzeuge und Zusatzrisiko je Stunde) je Auswertung, Auslesung, Abschnitt und Zeitraum (alle, Nacht, Vormittag, Nachmittag, Abend, Schulweg)
-- [auslesungen.csv](https://neuss.verkehr-in-zahlen.de/daten/auslesungen.csv): eine Zeile je Auslesung (DSD-Datei) mit Standort, Tempolimit, Zeitraum der Daten, Uhr-Bewertung, Abzügen
-- [abschnitte.csv](https://neuss.verkehr-in-zahlen.de/daten/abschnitte.csv): Abschnitte der Auslesungen mit Wahrscheinlichkeit des Bruchs davor
-- [tage.csv](https://neuss.verkehr-in-zahlen.de/daten/tage.csv): Kennzahlen je Kalendertag mit Wochentag, Ferien, Feiertag
-- [luecken.csv](https://neuss.verkehr-in-zahlen.de/daten/luecken.csv): nicht vollständig aufgezeichnete Stunden
-- [stunden.csv.gz](https://neuss.verkehr-in-zahlen.de/daten/stunden.csv.gz): Fahrzeuge je Tag, Stunde und km/h je Auslesung, alle Standorte (gzip); je Standortseite unter /daten/stunden/<standort_seite>.csv.gz (Name in auslesungen.csv)
+- [auswertungen-eigen.csv](https://neuss.verkehrsmessungen.de/daten/auswertungen-eigen.csv): eigene Auswertungen (unsere Zuordnung), [auswertungen-stadt.csv](https://neuss.verkehrsmessungen.de/daten/auswertungen-stadt.csv): städtische Auswertungen (Zeitraum der Verwaltung, mit Zuordnung der Daten darin) und [brueche.csv](https://neuss.verkehrsmessungen.de/daten/brueche.csv): Brüche mit Erklärung
+- [kennzahlen.csv](https://neuss.verkehrsmessungen.de/daten/kennzahlen.csv) (für Standorte: `bereich` = `eigen`): Fahrzeuge, Mittel, V85, V95, V99, Einhaltung und Raten (Fahrzeuge, zu schnelle Fahrzeuge und Zusatzrisiko je Stunde) je Auswertung, Auslesung, Abschnitt und Zeitraum (alle, Nacht, Vormittag, Nachmittag, Abend, Schulweg)
+- [auslesungen.csv](https://neuss.verkehrsmessungen.de/daten/auslesungen.csv): eine Zeile je Auslesung (DSD-Datei) mit Standort, Tempolimit, Zeitraum der Daten, Uhr-Bewertung, Abzügen
+- [abschnitte.csv](https://neuss.verkehrsmessungen.de/daten/abschnitte.csv): Abschnitte der Auslesungen mit Wahrscheinlichkeit des Bruchs davor
+- [tage.csv](https://neuss.verkehrsmessungen.de/daten/tage.csv): Kennzahlen je Kalendertag mit Wochentag, Ferien, Feiertag
+- [luecken.csv](https://neuss.verkehrsmessungen.de/daten/luecken.csv): nicht vollständig aufgezeichnete Stunden
+- [stunden.csv.gz](https://neuss.verkehrsmessungen.de/daten/stunden.csv.gz): Fahrzeuge je Tag, Stunde und km/h je Auslesung, alle Standorte (gzip); je Standortseite unter /daten/stunden/<standort_seite>.csv.gz (Name in auslesungen.csv)
 
 ## Je Auslesung
 
-- [summary.csv](https://neuss.verkehr-in-zahlen.de/summary.csv): Kennzahlen aller Auslesungen (je Datei, nicht je Standort) in einer Tabelle
-- [auslesungen.yaml](https://neuss.verkehr-in-zahlen.de/auslesungen.yaml): alle Blöcke je Auslesung (Rauschboden, Uhr, Gefährdung, Lärm, Abschnitte)
-- [start.json](https://neuss.verkehr-in-zahlen.de/start.json): Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, mit Grund, wenn sie dort nicht mitzählt ([Regeln](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md))
-- [uebersicht.json](https://neuss.verkehr-in-zahlen.de/uebersicht.json): Zuordnung der Auslesungen zu Standortseiten und Messstellen laut Verwaltung
+- [summary.csv](https://neuss.verkehrsmessungen.de/summary.csv): Kennzahlen aller Auslesungen (je Datei, nicht je Standort) in einer Tabelle
+- [auslesungen.yaml](https://neuss.verkehrsmessungen.de/auslesungen.yaml): alle Blöcke je Auslesung (Rauschboden, Uhr, Gefährdung, Lärm, Abschnitte)
+- [start.json](https://neuss.verkehrsmessungen.de/start.json): Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, mit Grund, wenn sie dort nicht mitzählt ([Regeln](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md))
+- [uebersicht.json](https://neuss.verkehrsmessungen.de/uebersicht.json): Zuordnung der Auslesungen zu Standortseiten und Messstellen laut Verwaltung
 
 ## Dokumentation
 

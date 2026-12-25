@@ -19,9 +19,10 @@ import os
 import shutil
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-BASIS = "https://neuss.verkehr-in-zahlen.de/"
+BASIS = "https://neuss.verkehrsmessungen.de/"
 REPO = "https://github.com/Khazuar/neuss-dialogdisplays"
-NAME = "Neuss Dialogdisplays"
+NAME = "Verkehrsmessungen in Neuss"
+PRIVAT = "Private Auswertung, kein Angebot der Stadt Neuss."
 HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der Auswertung (Skripte, Annahmen, Zuordnung der "
            "Angaben) können nicht ausgeschlossen werden; alle Angaben ohne Gewähr. Gefährdung, Lärm und Ereignisse sind "
            "Schätzungen und kein Gutachten.")
@@ -71,7 +72,7 @@ def fuss(tiefe="", verweise=()):
     """Fuß aller Seiten; verweise: weitere Links dieser Seite als (Text, Adresse)."""
     links = (("Startseite", "index.html"), ("Alle Tabellen", "tabelle.html"), ("Rohdaten und Skripte auf GitHub", REPO)) + tuple(verweise) + (("Datenschutz", "datenschutz.html"),)
     return f"""<footer class="fuss"><div class="innen">
-<p>{e(HINWEIS)}</p>
+<p><strong>{e(PRIVAT)}</strong> {e(HINWEIS)}</p>
 <p>Lizenz: Daten und Dokumentation <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0 1.0</a>, Skripte und diese Seite
 <a href="{REPO}/blob/main/LICENSE">MIT</a>. Wetterdaten (Niederschlag, Temperatur, Wind): Quelle: <a href="https://www.dwd.de/">Deutscher Wetterdienst</a>,
 <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Datenbasis: Deutscher Wetterdienst, Stundenwerte auf Ortszeit-Tage umgerechnet,
