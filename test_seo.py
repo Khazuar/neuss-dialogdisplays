@@ -21,6 +21,13 @@ class Seo(unittest.TestCase):
                     fh.write(text)
             self.assertEqual(re.findall("<loc>(.*?)</loc>", seo_bauen.sitemap(ziel)), [rahmen.BASIS, rahmen.BASIS + "standorte/a-strasse.html"])
 
+    def test_sitemap_ohne_seiten_mit_noindex(self):
+        with tempfile.TemporaryDirectory() as ziel:
+            for name, noindex in (("karte.html", False), ("verhaltensgruppen.html", True)):
+                with open(os.path.join(ziel, name), "w", encoding="utf-8") as fh:
+                    fh.write(rahmen.anfang("A", name, noindex=noindex) + rahmen.ende())
+            self.assertEqual(re.findall("<loc>(.*?)</loc>", seo_bauen.sitemap(ziel)), [rahmen.BASIS, rahmen.BASIS + "karte.html"])
+
     def test_404_geht_unter_jeder_adresse(self):
         h = seo_bauen.nicht_gefunden()
         self.assertIn("noindex", h)
