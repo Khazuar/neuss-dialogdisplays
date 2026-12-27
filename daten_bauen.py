@@ -30,6 +30,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)  # python -I nimmt das Skriptverzeichnis nicht auf
 import aggregat  # noqa: E402
 import einhaltung  # noqa: E402
+import limitwechsel  # noqa: E402
 import gruppen  # noqa: E402
 import kalender  # noqa: E402
 import seiten_bauen  # noqa: E402
@@ -254,7 +255,7 @@ def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
         "auslesung_id", "standort_seite", "standort_name", "ordner", "datei", "geraet", "tempolimit_kmh", "tempolimit_quelle", "strasse", "lage_breite",
         "lage_laenge", "lage_unsicherheit_m", "lage_sicherheit", "fahrtrichtung", "beidseitige_messung", "verdeckte_messung", "messzeitraum_von", "messzeitraum_bis",
         "fahrzeuge_in_datei", "fahrzeuge_gehend_in_datei", "fahrzeuge_ohne_nutzbare_zeit", "rauschen_abgezogen", "regenanteil_abgezogen", "wetterstation", "wetterstation_abstand_km", "fahrzeuge_im_aggregat",
-        "uhr_nutzbarkeit", "uhr_bewertung", "abschnitte", "bezeichnung_verwaltung"])
+        "uhr_nutzbarkeit", "uhr_bewertung", "abschnitte", "bezeichnung_verwaltung", "limitwechsel"])
     fh_a, w_a = _schreiber(os.path.join(ziel, "abschnitte.csv"), [
         "auslesung_id", "abschnitt_nr", "von", "bis", "tage", "fahrzeuge", "bruch_wahrscheinlichkeit", "anmerkung"])
     fh_k, w_k = _schreiber(os.path.join(ziel, "kennzahlen.csv"), KOPF_KENNZAHLEN + KENNZAHLEN)
@@ -290,7 +291,7 @@ def bauen(auswertung, metadaten, uhr, aggregat_ordner, ziel, einsaetze=None):
                               ((rb.get("regen") or {}).get("wetterstation") or {}).get("name", ""),
                               _zelle(((rb.get("regen") or {}).get("wetterstation") or {}).get("abstand_km")),
                               (r.get("bereinigt") or {}).get("anzahl_fahrzeuge") or 0, (r.get("uhr") or {}).get("nutzbarkeit"),
-                              urteil[0] if urteil else "", len(liste) or 1, verw])
+                              urteil[0] if urteil else "", len(liste) or 1, verw, (limitwechsel.pruefe(rel) or {}).get("stufe", "")])
                 n["auslesungen"] += 1
                 if not liste:
                     von, bis = (bz.get("start") or "")[:10], (bz.get("ende") or "")[:10]

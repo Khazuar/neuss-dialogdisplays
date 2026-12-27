@@ -10,6 +10,7 @@ import collections
 import math
 
 import karten
+import limitwechsel
 from einhaltung import erfasst_ab, unbekannt
 from stadtzahlen import MIN_STUNDEN, MIN_TAGE, V95_ABSTAND, aufgezeichnet, tage
 from startseite_bauen import MONATE, e, ganz, json_script, prozent, richtung_text
@@ -90,7 +91,11 @@ def messung(m):
     alle = out["zeiten"].get("alle") or {}
     out["erfasst_ab"] = erfasst_ab(alle.get("histogramm"))
     out["einhaltung_unbekannt"] = unbekannt(out["erfasst_ab"], out["limit"])
+    out["limitwechsel"] = limitwechsel.pruefe(m["rel"])
     out["bedenken"] = bedenken(out)
+    if (out["limitwechsel"] or {}).get("stufe") == "belegt":
+        out["limit"] = None  # kein Limit gilt für die ganze Messung: kein Abstand, keine Einhaltung, keine Farben
+        out["einhaltung_unbekannt"] = False
     return out
 
 
@@ -99,6 +104,8 @@ def bedenken(x):
     alle, z = x["zeiten"].get("alle") or {}, []
     if x["status"] == "unsicher":
         z.append("Ort oder Zeitraum dieser Messung sind unsicher: Das Gerät wurde umgehängt, und der Wechsel lässt sich in den Daten nicht sicher bestimmen.")
+    if (x["limitwechsel"] or {}).get("stufe") == "belegt":
+        z.append(x["limitwechsel"]["text"])
     if alle.get("v95") and x["limit"] and alle["v95"] - x["limit"] >= V95_ABSTAND:
         z.append("Die Geschwindigkeiten sind nicht plausibel, vermutlich hat das Gerät falsch gemessen.")
     if x["tage"] is not None and x["tage"] < MIN_TAGE:
@@ -138,6 +145,8 @@ def rate(x):
 def satz(x):
     k, limit = x["zeiten"]["alle"], x["limit"]
     z = f'85 von 100 Fahrzeugen fuhren höchstens <strong>{k["v85"]} km/h</strong>.'
+    if (x.get("limitwechsel") or {}).get("stufe") == "belegt":
+        return z + " Gemessen wurde an der Grenze zweier Tempolimits."
     if limit:
         z += f" Erlaubt sind {limit}."
         if k["quote"] is not None and not x["einhaltung_unbekannt"]:
@@ -363,6 +372,8 @@ def ansicht(x, anzahl=1):
         z.append('<p class="notice" role="note">Bei dieser Messung war die Anzeige abgeschaltet oder verdeckt: Das Gerät hat gemessen, aber kein Tempo angezeigt.</p>')
     for b in x["bedenken"]:
         z.append(f'<p class="notice" role="note">{e(b)}</p>')
+    if (x["limitwechsel"] or {}).get("stufe") == "moeglich":
+        z.append(f'<p class="notice" role="note">{e(x["limitwechsel"]["text"])}</p>')
     if not x["eigene"]:
         z.append('<p class="notice" role="note">Die Zahlen gelten für die ganze Datei, wie die Stadt sie geliefert hat. Ob alle Daten von dieser Straße stammen, ist nicht geklärt.</p>')
     z.append(f"</div>{lagekarte(x)}</div>")
@@ -384,7 +395,7 @@ def liste(xs, gewaehlt):
         quote = "" if not k or k["quote"] is None or x["einhaltung_unbekannt"] or not x["limit"] else f'{prozent(k["quote"])} % im Limit'
         z.append(f'<li><a href="#{e(x["id"])}" data-messung-link="{e(x["id"])}"{" aria-current=true" if i == gewaehlt else ""}><strong>'
                  f'{e(zeitraum_monate(x["von"], x["bis"])) if x["von"] else "ohne Zeitangabe"}</strong><span>{"Richtung " + e(x["richtung"]) if x["richtung"] else ""}'
-                 f'{" (ohne Anzeige)" if x["verdeckt"] else ""}</span><span>{"Tempo " + str(x["limit"]) if x["limit"] else ""}</span>'
+                 f'{" (ohne Anzeige)" if x["verdeckt"] else ""}</span><span>{"Tempo " + str(x["limit"]) if x["limit"] else "Grenze zweier Limits" if x["limitwechsel"] else ""}</span>'
                  f'<span class="stufentext"><span class="punkt {stufe(k["v85"], x["limit"]) if k and x["limit"] and not x["bedenken"] else "ohne"}"></span>'
                  f'{"V85 " + str(k["v85"]) + " km/h" if k and k["v85"] is not None else "keine Werte"}</span><span>{quote}</span></a></li>')
     z.append("</ul>")

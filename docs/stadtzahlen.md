@@ -12,15 +12,16 @@ Messung, wenn eines davon zutrifft; geprüft wird in dieser Reihenfolge:
 
 1. Sie hat keine Fahrzeuge oder kein Tempolimit.
 2. Ihr Ort oder Zeitraum ist unsicher (`status` = `unsicher`).
-3. Ihre Geschwindigkeiten sind nicht plausibel (V95 mindestens 60 km/h über dem Limit).
-4. Sie ist kürzer als 7 Tage, oder das Gerät hat weniger als 120 Stunden vollständig aufgezeichnet.
+3. Das Display hing nachweislich an der Grenze zweier Tempolimits ([limitwechsel.md](limitwechsel.md)).
+4. Ihre Geschwindigkeiten sind nicht plausibel (V95 mindestens 60 km/h über dem Limit).
+5. Sie ist kürzer als 7 Tage, oder das Gerät hat weniger als 120 Stunden vollständig aufgezeichnet.
 
-Beim Datenstand vom Dezember 2026 zählen 96 von 108 Messungen an 79 von 84 Standorten. Die übrigen bleiben in der [Tabelle](https://neuss.verkehrsmessungen.de/tabelle.html)
+Beim Datenstand vom Dezember 2026 zählen 95 von 108 Messungen an 79 von 84 Standorten. Die übrigen bleiben in der [Tabelle](https://neuss.verkehrsmessungen.de/tabelle.html)
 und auf den Seiten der Straßen, mit dem Grund.
 
-**Einhaltung nur, wo das Gerät langsam genug misst.** Drei der 96 Messungen (Mühlenstraße zweimal, Lanzerather Buschweg, jeweils Tempo 10) haben erst ab
+**Einhaltung nur, wo das Gerät langsam genug misst.** Drei der 95 Messungen (Mühlenstraße zweimal, Lanzerather Buschweg, jeweils Tempo 10) haben erst ab
 9 bis 11 km/h aufgezeichnet. Wer dort das Limit einhielt, steht fast nie in den Daten, und die Einhaltung käme auf 0 bis 5 %. Beginnt die Aufzeichnung
-erst bei Limit − 1 km/h oder darüber, zählt die Messung deshalb bei der Einhaltung nicht mit (93 statt 96), und die Quoten bleiben auch in `kennzahlen.csv`, in der Tabelle und auf den
+erst bei Limit − 1 km/h oder darüber, zählt die Messung deshalb bei der Einhaltung nicht mit (92 statt 95), und die Quoten bleiben auch in `kennzahlen.csv`, in der Tabelle und auf den
 Straßenseiten leer (`einhaltung.py`). Die V85 (24 km/h) ist dort eher zu hoch, die Stufe
 aber robust: Sie bliebe erst dann unter +10 km/h, wenn etwa doppelt so viele Fahrzeuge fehlten, wie aufgezeichnet sind.
 

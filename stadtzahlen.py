@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
 from einhaltung import GRENZE_ABSTAND, unbekannt  # noqa: E402
+from limitwechsel import GRUND as GRUND_LIMITWECHSEL  # noqa: E402
 from stufen import STUFEN, stufe  # noqa: E402
 
 MIN_TAGE = 7  # kürzere Messungen zählen nicht mit
@@ -68,6 +69,8 @@ def ausschluss(m):
         return "keine Fahrzeuge oder kein Tempolimit"
     if m["status"] == "unsicher":
         return "Ort oder Zeitraum unsicher"
+    if m.get("limitwechsel") == "belegt":
+        return GRUND_LIMITWECHSEL
     if alle["v95"] - m["limit"] >= V95_ABSTAND:
         return "Geschwindigkeiten nicht plausibel"
     if m["tage"] < MIN_TAGE:
@@ -93,7 +96,8 @@ def messungen(auswertungen, kennzahlen, auslesungen):
         l = lage.get(a["auslesung_id"]) or {}
         m = {"id": a["eigen_id"], "seite": a["standort_seite"], "name": a["standort_name"], "limit": _zahl(a["tempolimit_kmh"], int),
              "richtung": a["fahrtrichtung"] or None, "von": a["von"], "bis": a["bis"], "tage": tage(a["von"], a["bis"]), "status": a["status"],
-             "verdeckt": l.get("verdeckte_messung") == "1", "breite": _zahl(l.get("lage_breite")), "laenge": _zahl(l.get("lage_laenge")),
+             "verdeckt": l.get("verdeckte_messung") == "1", "limitwechsel": l.get("limitwechsel") or None,
+             "breite": _zahl(l.get("lage_breite")), "laenge": _zahl(l.get("lage_laenge")),
              "unsicherheit_m": _zahl(l.get("lage_unsicherheit_m"), int), "lage": l.get("lage_sicherheit") or None,
              "zeiten": {z: kz[a["eigen_id"]][z] for z in ZEITRAEUME if z in kz.get(a["eigen_id"], {})}}
         m["ausschluss"] = ausschluss(m)
@@ -246,7 +250,7 @@ def rechnen(liste, summen, schnell, je_tag=None):
         je_seite[m["seite"]] += m["zeiten"]["alle"]["fahrzeuge"]
     groesste = je_seite.most_common(1)[0]
     return {
-        "regel": {"min_tage": MIN_TAGE, "min_stunden": MIN_STUNDEN, "v95_abstand_kmh": V95_ABSTAND, "ohne_status": "unsicher", "min_fahrzeuge_je_stunde": MIN_FAHRZEUGE_STUNDE, "grenze_abstand_kmh": GRENZE_ABSTAND},
+        "regel": {"min_tage": MIN_TAGE, "min_stunden": MIN_STUNDEN, "v95_abstand_kmh": V95_ABSTAND, "ohne_status": "unsicher", "ohne_limitwechsel": "belegt", "min_fahrzeuge_je_stunde": MIN_FAHRZEUGE_STUNDE, "grenze_abstand_kmh": GRENZE_ABSTAND},
         "einhaltung_unbekannt": [m["id"] for m in gut if m["einhaltung_unbekannt"]],
         "messungen_gesamt": len(liste), "messungen_gezaehlt": len(gut), "standorte_gesamt": len({m["seite"] for m in liste}),
         "standorte_gezaehlt": len(jung), "fahrzeuge": fz, "von": min(m["von"] for m in gut)[:10], "bis": max(m["bis"] for m in gut)[:10],

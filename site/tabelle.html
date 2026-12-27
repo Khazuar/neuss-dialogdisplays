@@ -55,7 +55,7 @@
     „–“: nicht bestimmbar, etwa weil das Gerät erst ab dem Tempolimit aufzeichnete.
     <span class="warn" aria-hidden="true">⚠</span> nur teilweise nutzbare Zeitstempel (Tooltip).
     „Zu schnell pro Stunde“: Fahrzeuge über Limit plus Toleranz je Stunde, aus vollständig aufgezeichneten Stunden (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/raten.md">warum absolut statt als Anteil</a>).
-    <span class="grau">Grau am Ende</span>: unbrauchbare Daten (keine Fahrzeuge oder unplausible Geschwindigkeiten).
+    <span class="grau">Grau am Ende</span>: nicht gewertet (keine Fahrzeuge, unplausible Geschwindigkeiten oder an der Grenze zweier Tempolimits gemessen).
   </p>
 
 <!--STATISCH-->
@@ -94,7 +94,7 @@
     Sehr langsame Messwerte, deren Rate nicht vom Verkehr abhängt (Fußgänger, Tiere, Echos, Störungen), sind aus allen
     Kennzahlen herausgerechnet, wo sich das belegen lässt; die Detailseiten nennen Anteil und Grund. Zeilen mit
     <span class="warn" aria-hidden="true">⚠</span> haben nur teilweise nutzbare Zeitstempel oder übersprungene
-    Datensätze, der Tooltip nennt den Grund. Als <strong>unbrauchbar</strong> gelten Dateien ohne Fahrzeuge und Dateien, deren Geschwindigkeiten
+    Datensätze oder sind (möglicherweise) an der Grenze zweier Tempolimits gemessen, der Tooltip nennt den Grund. Als <strong>unbrauchbar</strong> gelten Dateien ohne Fahrzeuge und Dateien, deren Geschwindigkeiten
     nicht plausibel sind (V95 mindestens 60&nbsp;km/h über dem Tempolimit; bei allen anderen Dateien höchstens 25&nbsp;km/h darüber). Sie stehen grau am Ende der Tabelle und
     sind aus den Farbstufen ausgenommen. Eine nicht nutzbare Geräteuhr allein macht die Geschwindigkeiten nicht unbrauchbar, sie betrifft nur die
     Auswertung nach Tageszeit. Das Verfahren steht im README.
@@ -287,6 +287,7 @@ const UNBRAUCHBAR_V95_UEBER_LIMIT = 60;
 function unbrauchbar(r) {
   const m = r.metriken && r.metriken.roh;
   if (!m || !m.n) return "keine Fahrzeugdaten";
+  if (r.ohneWertung) return "an der Grenze zweier Tempolimits gemessen";  // limitwechsel.py, docs/limitwechsel.md
   if (r.limit && m.v95 !== null && m.v95 - r.limit >= UNBRAUCHBAR_V95_UEBER_LIMIT) {
     return "Geschwindigkeiten nicht plausibel (V95 " + fmt.format(m.v95) + " km/h bei Tempolimit " + r.limit + " km/h)";
   }
@@ -342,7 +343,7 @@ function cell(tr, col, row) {
     if (zusatz) unterzeile(td, zusatz);
     if (row.kaputt) {
       const s = document.createElement("small");
-      s.className = "kaputt"; s.textContent = "Unbrauchbare Daten: " + row.kaputt;
+      s.className = "kaputt"; s.textContent = "Nicht gewertet: " + row.kaputt;
       td.append(s);
     }
     td.title = row.datei;
@@ -393,7 +394,7 @@ function render() {
   }
   const kaputt = rows.filter((r) => r.kaputt).length;
   document.getElementById("status").textContent = rows.length + " von " + alle.length + ({ abschnitte: " Abschnitten", eigen: " eigenen Auswertungen", stadt: " städtischen Auswertungen" }[ansicht] || " Auslesungen") +
-    (kaputt ? ", davon " + kaputt + " mit unbrauchbaren Daten (grau am Ende)" : "");
+    (kaputt ? ", davon " + kaputt + " nicht gewertet (grau am Ende)" : "");
   for (const th of document.querySelectorAll("#head th")) {
     th.setAttribute("aria-sort", th.dataset.key === sort.key ? (sort.dir > 0 ? "ascending" : "descending") : "none");
   }
@@ -438,7 +439,7 @@ async function start() {
       const z = zeile(r, idx), s = seiten[z.datei];
       if (s && s.defekt) continue;  // von der Verwaltung selbst als defekt bezeichnet: nur als eigene Auswertung (seiten_bauen.py)
       if (s && s.ohne_einhaltung) for (const m of [z, ...Object.values(z.metriken)]) m.quote = m.qual = null;  // Gerät zeichnete erst ab dem Limit auf (einhaltung.py)
-      if (s) { z.seite = s.seite; z.ort = s.standort; z.verdeckt = !!s.verdeckt; }
+      if (s) { z.seite = s.seite; z.ort = s.standort; z.verdeckt = !!s.verdeckt; z.ohneWertung = !!s.ohne_wertung; z.hinweis = [z.hinweis, s.limitwechsel].filter(Boolean).join(" | "); }
       const verw = s && s.verwaltung && s.verwaltung.length ? s.verwaltung : [""];
       for (const v of verw) data.push(Object.assign({}, z, { verwaltung: v }));
     }
@@ -447,7 +448,7 @@ async function start() {
     if (abs && abs.ok) { try { abschnitte = await abs.json(); } catch (e) { abschnitte = []; } }
     dataA = abschnitte.map((a) => ({
       standort: bereinige(a.standort), ort: a.ort, seite: a.seite, datei: a.standort + "/" + a.datei, verwaltung: a.verwaltung.join(" / "),
-      nr: a.nr, anzahl: a.anzahl, limit: a.limit, verdeckt: !!a.verdeckt, start: a.von, ende: a.bis, tage: a.tage, bruch: a.bruch, hinweis: a.hinweis,
+      nr: a.nr, anzahl: a.anzahl, limit: a.limit, verdeckt: !!a.verdeckt, ohneWertung: !!a.ohne_wertung, start: a.von, ende: a.bis, tage: a.tage, bruch: a.bruch, hinweis: [a.hinweis, a.limitwechsel].filter(Boolean).join(" | "),
       metriken: a.metriken, ...a.metriken[zeitraum.id],
     }));
     // Ansicht „Eigene Auswertungen“: eine Zeile je eigener Auswertung; ohne die Datei gilt die Ansicht „Auslesungen“
@@ -455,7 +456,7 @@ async function start() {
     if (eu && eu.ok) { try { einsaetze = await eu.json(); } catch (e) { einsaetze = []; } }
     dataE = einsaetze.map((a) => ({
       standort: bereinige(a.standort), ort: a.ort, seite: a.seite, datei: a.standort + "/" + a.datei, verwaltung: a.verwaltung,
-      limit: a.limit, verdeckt: !!a.verdeckt, start: a.von, ende: a.bis, tage: a.tage, status: a.status, hinweis: "",
+      limit: a.limit, verdeckt: !!a.verdeckt, ohneWertung: !!a.ohne_wertung, start: a.von, ende: a.bis, tage: a.tage, status: a.status, hinweis: a.limitwechsel || "",
       metriken: a.metriken, ...a.metriken[zeitraum.id],
     }));
     // Ansicht „Städtische Auswertungen“: eine Zeile je Zeitraum der Verwaltung (Mitteilung oder ihre Auswertung)
@@ -463,8 +464,8 @@ async function start() {
     if (su && su.ok) { try { staedtische = await su.json(); } catch (e) { staedtische = []; } }
     dataS = staedtische.map((a) => ({
       standort: bereinige(a.standort), ort: a.ort, seite: a.seite, datei: a.standort + "/" + a.datei, verwaltung: a.verwaltung,
-      limit: a.limit, verdeckt: !!a.verdeckt, start: a.von, ende: a.bis, tage: a.tage, quelle: a.quelle,
-      hinweis: a.fremd ? "Im Zeitraum liegen etwa " + fmt.format(a.fremd) + " Fahrzeuge, die nach unserer Zuordnung nicht zu diesem Standort gehören" : "",
+      limit: a.limit, verdeckt: !!a.verdeckt, ohneWertung: !!a.ohne_wertung, start: a.von, ende: a.bis, tage: a.tage, quelle: a.quelle,
+      hinweis: [a.fremd ? "Im Zeitraum liegen etwa " + fmt.format(a.fremd) + " Fahrzeuge, die nach unserer Zuordnung nicht zu diesem Standort gehören" : "", a.limitwechsel].filter(Boolean).join(" | "),
       metriken: a.metriken, ...a.metriken[zeitraum.id],
     }));
     const ansichtWahl = document.getElementById("ansicht");
