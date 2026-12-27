@@ -92,7 +92,9 @@ Richtungen, leer = unbekannt), `messzeitraum_von`/`_bis`
 `regenanteil_abgezogen` (Anzahl; der Regenanteil ist in `rauschen_abgezogen` nicht enthalten), `wetterstation` und `wetterstation_abstand_km`
 (Station, deren Niederschlag für den Regenanteil gilt; leer ohne Regenanteil), `fahrzeuge_im_aggregat` (Summe aller
 Stundenzeilen der Auslesung), `uhr_nutzbarkeit` (formale Prüfung: `nutzbar`, `teilweise_nutzbar`, `nicht_nutzbar`), `uhr_bewertung`,
-`abschnitte` (Zahl), `bezeichnung_verwaltung` (Name der Messstelle in den Mitteilungen der Verwaltung, mehrere mit ` | ` getrennt).
+`abschnitte` (Zahl), `bezeichnung_verwaltung` (Name der Messstelle in den Mitteilungen der Verwaltung, mehrere mit ` | ` getrennt),
+`limitwechsel` (`belegt` = das Display hing nachweislich an der Grenze zweier Tempolimits, V85 und Einhaltung sagen dort wenig aus; `moeglich` = Anhaltspunkt
+aus OpenStreetMap oder einer Mitteilung; leer = nichts bekannt, siehe [docs/limitwechsel.md](docs/limitwechsel.md)).
 
 ### `abschnitte.csv` (eine Zeile je Abschnitt)
 

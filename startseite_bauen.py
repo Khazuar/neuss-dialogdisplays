@@ -487,7 +487,7 @@ def rechenweg(text, dateien, tiefe="../"):
 
 def _auswahlsatz(start):
     r = start["regel"]
-    return (f'<p>Es zählen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen: mindestens {r["min_tage"]} Tage lang und {r["min_stunden"]} Stunden aufgezeichnet, Ort und Zeitraum gesichert, plausible Geschwindigkeiten '
+    return (f'<p>Es zählen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen: mindestens {r["min_tage"]} Tage lang und {r["min_stunden"]} Stunden aufgezeichnet, Ort und Zeitraum gesichert, nicht nachweislich an der Grenze zweier Tempolimits, plausible Geschwindigkeiten '
             f'(<a href="{DOKU}stadtzahlen.md">Regeln</a>). Die Displays hängen dort, wo Verwaltung und Bezirksausschüsse sie haben wollten; die Zahlen gelten für diese Straßen, '
             "nicht für ganz Neuss.</p>")
 

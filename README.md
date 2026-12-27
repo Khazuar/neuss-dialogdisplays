@@ -63,6 +63,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   Gang der Geräteuhr je Datei (`ampeltakt.json` der Seite, gerechnet von `ampelphasen.py`; Abschnitt „Verkehrstaktung“)
 - `tools/verhalten/takt.py` – zeitliche Muster auf die Sekunde je Abschnitt: Ampeltakt und wie langsame Werte zum schnellen Verkehr liegen
   (`docs/kreuzungen.md`, Abschnitt „Zeitliche Muster“)
+- `tools/osm_limitwechsel.py` – Wechsel des Tempolimits auf der Messstraße nahe am Display (`belege/osm-limitwechsel.json`, ODbL)
 - `tools/kartengrund.py` – Kartengrund von Neuss mit Straßennamen als SVG aus OpenStreetMap (`site/karte/`, ODbL), damit die Seite keine Kacheln von
   fremden Servern lädt
 - `tools/ort_hausnummer.py` – bildet Ortsangaben ohne Hausnummer („Höhe Kita“, „Ortseinfahrt“) über OpenStreetMap auf die Hausnummern der
@@ -83,6 +84,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `docs/einschwingen.md` – Einschwingen nach Montage und Brüchen (spielt sich der Verkehr erst ein?) und Art der Änderung an jeder Grenze
 - `docs/verdeckt.md` – Villestraße: offene gegen verdeckte Messung (Display ohne Anzeige), Befund und Grenzen
 - `docs/stufen.md` – Einstufung der V85 gegen das Tempolimit: eigene Stufen ohne Zuschlag, Vergleich mit RASt 06 und Verwaltung
+- `limitwechsel.py`, `belege/limitwechsel.json`, `docs/limitwechsel.md` – Messungen an der Grenze zweier Tempolimits: belegte Fälle, Hinweise aus OpenStreetMap und was daraus folgt
 - `docs/raten.md` – Raten statt Anteile: warum zu schnelle Fahrzeuge je Tag gezählt werden und was daraus folgt
 - `docs/gefaehrdung.md` – Modelle und Annahmen für Gefährdung (Nilsson, Restgeschwindigkeit), Lärm und Ereignisse pro Nacht
 - `docs/wetter.md` – Wetterdaten des DWD (Quelle, Lizenz, Stationswahl, Zeitangabe) und der Befund, dass Regen das Radar stört
@@ -105,7 +107,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `zwischenspeicher.py` – Zwischenspeicher für Ergebnisse je Datei (nur geänderte Dateien oder Skripte werden neu gerechnet)
 - `rahmen.py` – gemeinsamer Rahmen aller Seiten (Angaben im `<head>`, Kopfzeile mit Navigation, Fuß) und Kopieren der festen Dateien aus `site/`
 - `lokal_bauen.py` – baut die GitHub-Pages-Seite lokal nach `_vorschau/` und startet auf Wunsch einen lokalen Server, um sie vor dem Push im Browser anzusehen (`docs/betrieb.md`)
-- `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py`, `test_zaehlstellen.py`, `test_zeitumstellung.py`, `test_rahmen.py`, `test_stadtzahlen.py`, `test_startseite.py`, `test_strassenseite.py`, `test_kartengrund.py`, `test_einhaltung.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
+- `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py`, `test_zaehlstellen.py`, `test_zeitumstellung.py`, `test_rahmen.py`, `test_stadtzahlen.py`, `test_startseite.py`, `test_strassenseite.py`, `test_kartengrund.py`, `test_einhaltung.py`, `test_limitwechsel.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
 - `docs/dsd-format.md` – Beschreibung des (undokumentierten) DSD-Formats und bekannte Datenprobleme
 - `site/` – GitHub Pages: große Tabellen aller Auswertungen (`tabelle.html`), Datenschutz und Impressum (Vorlage ohne Anschrift), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Wahl der Messung und Tageszeit, Nachladen der Abschnitte; ohne JavaScript stehen alle Messungen untereinander und die Abschnitte hinter Verweisen), `start.js` (Startseite, Karte und Liste), `karte.js` (Karten verschieben und vergrößern), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise eigene Auswertungen (`eigen-uebersicht.json`), städtische Auswertungen (`stadt-uebersicht.json`), Auslesungen oder Abschnitte (`abschnitte.json`)
 - `docs/betrieb.md` – Einrichtung von GitHub Pages und Impressum
@@ -211,10 +213,10 @@ In diesem Repository gelten sechs Lizenzen:
 
 | Was | Lizenz |
 |-----|--------|
-| Software: `dsd2csv.py`, `ampelphasen.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, `rahmen.py`, Tests, `tools/`, `site/` (außer `site/schrift/`), `.github/` | [MIT](LICENSE) |
-| Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json`, `belege/zaehlstellen.json` und `belege/osm.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
+| Software: `dsd2csv.py`, `ampelphasen.py`, `rauschen.py`, `gruppen.py`, `zwischenspeicher.py`, `limitwechsel.py`, `uhr_belege.py`, `metadaten.py`, `standorte.py`, `bruch.py`, `kalender.py`, `verhalten.py`, `stadtgruppen.py`, `zaehlstellen.py`, `aggregat.py`, `daten_bauen.py`, `rahmen.py`, Tests, `tools/`, `site/` (außer `site/schrift/`), `.github/` | [MIT](LICENSE) |
+| Daten und Dokumentation: `.dsd`-Dateien, abgeleitete CSV- und YAML-Dateien, `metadaten.yaml`, `uhr-analyse.md`, `belege/` (außer `belege/wetter.json`, `belege/zaehlstellen.json` und `belege/osm*.json`), `README.md`, `DATEN.md`, `docs/` | [CC0 1.0](LICENSE-DATEN) (Public Domain Dedication) |
 | Wetterdaten: `belege/wetter.json` (Daten des Deutschen Wetterdienstes, ausgewählt, auf Ortszeit-Tage umgerechnet und zusammengefasst) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de), **Quelle: Deutscher Wetterdienst** |
-| Angaben aus OpenStreetMap: `belege/osm.json` (Verkehrsführung und Kreuzungen an den Messstellen, mit Versionen der OSM-Elemente), `belege/osm-umfeld.json` (Kreuzungen im Umfeld) und der Kartengrund in `site/karte/` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **© OpenStreetMap-Mitwirkende** |
+| Angaben aus OpenStreetMap: `belege/osm.json` (Verkehrsführung und Kreuzungen an den Messstellen, mit Versionen der OSM-Elemente), `belege/osm-umfeld.json` (Kreuzungen im Umfeld), `belege/osm-limitwechsel.json` (Wechsel des Tempolimits) und der Kartengrund in `site/karte/` | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), **© OpenStreetMap-Mitwirkende** |
 | Radzählungen: `belege/zaehlstellen.json` (Zählstelle RS5 der Stadt Neuss und Zählstation Meerbusch des Rhein-Kreises Neuss, ausgewählt und auf Ortszeit-Stunden umgerechnet) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.de), **Quelle: Stadt Neuss, Rhein-Kreis Neuss** |
 | Schrift der Webseite: `site/schrift/` (Barlow, unverändert als Webschrift) | [SIL Open Font License 1.1](site/schrift/OFL.txt), © The Barlow Project Authors |
 

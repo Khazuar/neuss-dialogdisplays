@@ -1,0 +1,877 @@
+{
+ "lizenz": "© OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright). Diese Datei ist eine aus OpenStreetMap abgeleitete Datenbank und steht unter der ODbL, nicht unter der Lizenz der übrigen Daten.",
+ "erzeugt_von": "tools/osm_limitwechsel.py",
+ "stand_osm": "2026-12-27",
+ "hinweis": "Wechsel des Tempolimits auf der Messstraße bis 170 m vom geschätzten Standort, nur Ordner mit Lage bis ±100 m. Angaben aus OpenStreetMap, keine Beobachtung vor Ort.",
+ "standorte": [
+  {
+   "standort": "02_2024_Bauerbahn, ggü. Nr. 3",
+   "strasse": "Bauerbahn",
+   "punkt": [
+    51.196436,
+    6.644156
+   ],
+   "unsicherheit_m": 45,
+   "wechsel": [
+    {
+     "entfernung_m": 52,
+     "peilung_grad": 14,
+     "limits": [
+      "20",
+      "50"
+     ],
+     "quer": [
+      "Rheydter Straße"
+     ],
+     "knoten": 247387705,
+     "wege": [
+      {
+       "id": 58683198,
+       "version": 10,
+       "zeitstempel": "2025-04-08T07:25:59Z",
+       "limit": "20"
+      },
+      {
+       "id": 256007943,
+       "version": 1,
+       "zeitstempel": "2014-01-10T10:36:17Z",
+       "limit": "50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "03_2024_Hauptstraße 13a",
+   "strasse": "Hauptstraße",
+   "punkt": [
+    51.160833,
+    6.666808
+   ],
+   "unsicherheit_m": 30,
+   "wechsel": []
+  },
+  {
+   "standort": "04_2024_Cyriakusstraße 86-88",
+   "strasse": "Cyriakusstraße",
+   "punkt": [
+    51.17791,
+    6.742979
+   ],
+   "unsicherheit_m": 47,
+   "wechsel": []
+  },
+  {
+   "standort": "06_Rosellener Schulstraße",
+   "strasse": "Rosellener Schulstraße",
+   "punkt": [
+    51.12968,
+    6.727946
+   ],
+   "unsicherheit_m": 49,
+   "wechsel": []
+  },
+  {
+   "standort": "08_2024_Steinhausstraße",
+   "strasse": "Steinhausstraße",
+   "punkt": [
+    51.209557,
+    6.660541
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "09_2024_Hoistener Schulstraße",
+   "strasse": "Hoistener Schulstraße",
+   "punkt": [
+    51.140685,
+    6.702778
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "102_Gierer Straße",
+   "strasse": "Gierer Straße",
+   "punkt": [
+    51.134786,
+    6.731269
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "104_Bonner Straße",
+   "strasse": "Bonner Straße",
+   "punkt": [
+    51.171385,
+    6.754807
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": [
+    {
+     "entfernung_m": 31,
+     "peilung_grad": 186,
+     "limits": [
+      "50",
+      "70"
+     ],
+     "quer": [],
+     "knoten": 371160712,
+     "wege": [
+      {
+       "id": 47328813,
+       "version": 8,
+       "zeitstempel": "2018-07-30T19:19:11Z",
+       "limit": "70"
+      },
+      {
+       "id": 319801628,
+       "version": 6,
+       "zeitstempel": "2025-11-24T08:37:42Z",
+       "limit": "50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "106_Düsseldorfer Straße",
+   "strasse": "Düsseldorfer Straße",
+   "punkt": [
+    51.216757,
+    6.695026
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "10_Holzbüttgener Straße",
+   "strasse": "Holzbüttgener Straße",
+   "punkt": [
+    51.209003,
+    6.650639
+   ],
+   "unsicherheit_m": 97,
+   "wechsel": []
+  },
+  {
+   "standort": "110_Rosellener Kirchstraße",
+   "strasse": "Rosellener Kirchstraße",
+   "punkt": [
+    51.129993,
+    6.728421
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "111_Weckhovener Straße",
+   "strasse": "Weckhovener Straße",
+   "punkt": [
+    51.153777,
+    6.704359
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "114_Niederdonker Weg",
+   "strasse": "Niederdonker Weg",
+   "punkt": [
+    51.227606,
+    6.682492
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "115_Breite Straße",
+   "strasse": "Breite Straße",
+   "punkt": [
+    51.198915,
+    6.682657
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "116_Martinstraße",
+   "strasse": "Martinstraße",
+   "punkt": [
+    51.16225,
+    6.670312
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": []
+  },
+  {
+   "standort": "117_Euskirchener Straße",
+   "strasse": "Euskirchener Straße",
+   "punkt": [
+    51.167942,
+    6.725014
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "118_Ruhrstraße",
+   "strasse": "Ruhrstraße",
+   "punkt": [
+    51.16098,
+    6.737593
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "119_Dreikönigenstraße",
+   "strasse": "Dreikönigenstraße",
+   "punkt": [
+    51.1895,
+    6.688333
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": []
+  },
+  {
+   "standort": "11_Thywissenstraße",
+   "strasse": "Thywissenstraße",
+   "punkt": [
+    51.191613,
+    6.683107
+   ],
+   "unsicherheit_m": 84,
+   "wechsel": []
+  },
+  {
+   "standort": "120_Brücke",
+   "strasse": "Brücke",
+   "punkt": [
+    51.226359,
+    6.656447
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": []
+  },
+  {
+   "standort": "121_Erprather Straße",
+   "strasse": "Erprather Straße",
+   "punkt": [
+    51.164707,
+    6.684627
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": [
+    {
+     "entfernung_m": 29,
+     "peilung_grad": 319,
+     "limits": [
+      "40",
+      "50"
+     ],
+     "quer": [],
+     "knoten": 31465927,
+     "wege": [
+      {
+       "id": 427763731,
+       "version": 6,
+       "zeitstempel": "2025-12-18T13:37:41Z",
+       "limit": "40"
+      },
+      {
+       "id": 427763735,
+       "version": 8,
+       "zeitstempel": "2026-06-01T20:32:42Z",
+       "limit": "50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "122_Lüttenglehner Straße",
+   "strasse": "Lüttenglehner Straße",
+   "punkt": [
+    51.171405,
+    6.637343
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": [
+    {
+     "entfernung_m": 73,
+     "peilung_grad": 107,
+     "limits": [
+      "40",
+      "70"
+     ],
+     "quer": [],
+     "knoten": 434494078,
+     "wege": [
+      {
+       "id": 8492319,
+       "version": 24,
+       "zeitstempel": "2026-01-31T14:05:41Z",
+       "limit": "70"
+      },
+      {
+       "id": 428662967,
+       "version": 2,
+       "zeitstempel": "2024-11-19T21:15:37Z",
+       "limit": "40"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "123_Nievenheimer Straße",
+   "strasse": "Nievenheimer Straße",
+   "punkt": [
+    51.154684,
+    6.734693
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": [
+    {
+     "entfernung_m": 23,
+     "peilung_grad": 351,
+     "limits": [
+      "30",
+      "50"
+     ],
+     "quer": [
+      "Thomas-Mann-Straße"
+     ],
+     "knoten": 255615505,
+     "wege": [
+      {
+       "id": 24739138,
+       "version": 29,
+       "zeitstempel": "2026-01-23T17:51:33Z",
+       "limit": "30"
+      },
+      {
+       "id": 1469846348,
+       "version": 1,
+       "zeitstempel": "2026-01-23T17:51:33Z",
+       "limit": "50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "124_Nixhütter Weg",
+   "strasse": "Nixhütter Weg",
+   "punkt": [
+    51.179737,
+    6.724593
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": []
+  },
+  {
+   "standort": "125_Himmelgeister Straße",
+   "strasse": "Himmelgeister Straße",
+   "punkt": [
+    51.163449,
+    6.785426
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": []
+  },
+  {
+   "standort": "126_Neuenberger Straße",
+   "strasse": "Neuenberger Straße",
+   "punkt": [
+    51.127958,
+    6.738224
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": [
+    {
+     "entfernung_m": 56,
+     "peilung_grad": 240,
+     "limits": [
+      "30",
+      "50"
+     ],
+     "quer": [],
+     "knoten": 312265833,
+     "wege": [
+      {
+       "id": 30113500,
+       "version": 21,
+       "zeitstempel": "2025-11-01T15:02:55Z",
+       "limit": "30"
+      },
+      {
+       "id": 1412593353,
+       "version": 2,
+       "zeitstempel": "2025-07-06T18:52:25Z",
+       "limit": "50"
+      }
+     ]
+    },
+    {
+     "entfernung_m": 112,
+     "peilung_grad": 48,
+     "limits": [
+      "30",
+      "50"
+     ],
+     "quer": [],
+     "knoten": 725481273,
+     "wege": [
+      {
+       "id": 58535751,
+       "version": 12,
+       "zeitstempel": "2025-11-01T15:02:55Z",
+       "limit": "30"
+      },
+      {
+       "id": 58535753,
+       "version": 10,
+       "zeitstempel": "2025-12-18T18:39:53Z",
+       "limit": "50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "12_2024_Hüsenstraße",
+   "strasse": "Hüsenstraße",
+   "punkt": [
+    51.178273,
+    6.741476
+   ],
+   "unsicherheit_m": 52,
+   "wechsel": []
+  },
+  {
+   "standort": "14_2024_Salzstraße",
+   "strasse": "Salzstraße",
+   "punkt": [
+    51.203347,
+    6.688943
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "15_2024_Martinusstraße",
+   "strasse": "Martinusstraße",
+   "punkt": [
+    51.169082,
+    6.789675
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": [
+    {
+     "entfernung_m": 10,
+     "peilung_grad": 111,
+     "limits": [
+      "30",
+      "verkehrsberuhigt"
+     ],
+     "quer": [],
+     "knoten": 12745284406,
+     "wege": [
+      {
+       "id": 29356796,
+       "version": 9,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "limit": "verkehrsberuhigt"
+      },
+      {
+       "id": 1376548460,
+       "version": 4,
+       "zeitstempel": "2025-09-02T15:07:44Z",
+       "limit": "30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "19_Bataverstraße",
+   "strasse": "Bataverstraße",
+   "punkt": [
+    51.232813,
+    6.688412
+   ],
+   "unsicherheit_m": 30,
+   "wechsel": []
+  },
+  {
+   "standort": "21_Hermannstraße",
+   "strasse": "Hermannstraße",
+   "punkt": [
+    51.198831,
+    6.681154
+   ],
+   "unsicherheit_m": 55,
+   "wechsel": []
+  },
+  {
+   "standort": "23-2023_Im_Tal",
+   "strasse": "Im Tal",
+   "punkt": [
+    51.214991,
+    6.679421
+   ],
+   "unsicherheit_m": 40,
+   "wechsel": [
+    {
+     "entfernung_m": 76,
+     "peilung_grad": 109,
+     "limits": [
+      "30",
+      "50"
+     ],
+     "quer": [
+      "Römerstraße"
+     ],
+     "knoten": 133223796,
+     "wege": [
+      {
+       "id": 14034530,
+       "version": 24,
+       "zeitstempel": "2025-03-27T12:33:28Z",
+       "limit": "30"
+      },
+      {
+       "id": 26377964,
+       "version": 7,
+       "zeitstempel": "2023-08-20T19:56:20Z",
+       "limit": "50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "24_Kreitzweg",
+   "strasse": "Kreitzweg",
+   "punkt": [
+    51.165561,
+    6.66056
+   ],
+   "unsicherheit_m": 59,
+   "wechsel": []
+  },
+  {
+   "standort": "33_Holzheimer Weg 109",
+   "strasse": "Holzheimer Weg",
+   "punkt": [
+    51.179984,
+    6.684408
+   ],
+   "unsicherheit_m": 30,
+   "wechsel": []
+  },
+  {
+   "standort": "38_Konrad-Adenauer-Ring (Görresschule)",
+   "strasse": "Konrad-Adenauer-Ring",
+   "punkt": [
+    51.192619,
+    6.669648
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": []
+  },
+  {
+   "standort": "47_Bonner Straße",
+   "strasse": "Bonner Straße",
+   "punkt": [
+    51.177743,
+    6.741213
+   ],
+   "unsicherheit_m": 55,
+   "wechsel": []
+  },
+  {
+   "standort": "54-2023_Holunderweg",
+   "strasse": "Holunderweg",
+   "punkt": [
+    51.180508,
+    6.719374
+   ],
+   "unsicherheit_m": 96,
+   "wechsel": []
+  },
+  {
+   "standort": "55_Alte Uferstraße",
+   "strasse": "Alte Uferstraße",
+   "punkt": [
+    51.142286,
+    6.704722
+   ],
+   "unsicherheit_m": 74,
+   "wechsel": []
+  },
+  {
+   "standort": "70_Aloysiusstraße",
+   "strasse": "Aloysiusstraße",
+   "punkt": [
+    51.148472,
+    6.749487
+   ],
+   "unsicherheit_m": 76,
+   "wechsel": []
+  },
+  {
+   "standort": "76_Daimlerstraße 140",
+   "strasse": "Daimlerstraße",
+   "punkt": [
+    51.225523,
+    6.668943
+   ],
+   "unsicherheit_m": 30,
+   "wechsel": []
+  },
+  {
+   "standort": "80_Kaarster Straße",
+   "strasse": "Kaarster Straße",
+   "punkt": [
+    51.224322,
+    6.653046
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "81_Gohrer Straße",
+   "strasse": "Gohrer Straße",
+   "punkt": [
+    51.160122,
+    6.695739
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "82_Lüttenglehner Straße",
+   "strasse": "Lüttenglehner Straße",
+   "punkt": [
+    51.170287,
+    6.63074
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": [
+    {
+     "entfernung_m": 36,
+     "peilung_grad": 288,
+     "limits": [
+      "40",
+      "50"
+     ],
+     "quer": [
+      "Stephanusstraße",
+      "Vockrather Straße"
+     ],
+     "knoten": 268127240,
+     "wege": [
+      {
+       "id": 8492328,
+       "version": 27,
+       "zeitstempel": "2025-05-14T21:34:17Z",
+       "limit": "40"
+      },
+      {
+       "id": 45834356,
+       "version": 7,
+       "zeitstempel": "2025-12-18T19:29:16Z",
+       "limit": "50"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "84_Am Alten Bach",
+   "strasse": "Am Alten Bach",
+   "punkt": [
+    51.140473,
+    6.747593
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "89_Viersener Straße (Am Jröne Meerke)",
+   "strasse": "Viersener Straße",
+   "punkt": [
+    51.217698,
+    6.655745
+   ],
+   "unsicherheit_m": 52,
+   "wechsel": [
+    {
+     "entfernung_m": 21,
+     "peilung_grad": 315,
+     "limits": [
+      "30",
+      "50"
+     ],
+     "quer": [
+      "Marienburger Straße"
+     ],
+     "knoten": 4246254506,
+     "wege": [
+      {
+       "id": 805583381,
+       "version": 10,
+       "zeitstempel": "2026-09-22T06:07:50Z",
+       "limit": "50"
+      },
+      {
+       "id": 805583382,
+       "version": 10,
+       "zeitstempel": "2026-09-22T06:07:50Z",
+       "limit": "30"
+      }
+     ]
+    },
+    {
+     "entfernung_m": 41,
+     "peilung_grad": 278,
+     "limits": [
+      "30",
+      "50"
+     ],
+     "quer": [],
+     "knoten": 1620601402,
+     "wege": [
+      {
+       "id": 29151364,
+       "version": 30,
+       "zeitstempel": "2026-09-22T06:07:50Z",
+       "limit": "50"
+      },
+      {
+       "id": 805583382,
+       "version": 10,
+       "zeitstempel": "2026-09-22T06:07:50Z",
+       "limit": "30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "90_Krokusstraße (Ecke Tulpenstraße)",
+   "strasse": "Krokusstraße",
+   "punkt": [
+    51.171302,
+    6.679986
+   ],
+   "unsicherheit_m": 53,
+   "wechsel": []
+  },
+  {
+   "standort": "93_Föhrenstraße",
+   "strasse": "Föhrenstraße",
+   "punkt": [
+    51.124383,
+    6.72889
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "95_Reuschenberger Straße",
+   "strasse": "Reuschenberger Straße",
+   "punkt": [
+    51.158404,
+    6.671273
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": [
+    {
+     "entfernung_m": 135,
+     "peilung_grad": 45,
+     "limits": [
+      "30",
+      "50"
+     ],
+     "quer": [],
+     "knoten": 687341239,
+     "wege": [
+      {
+       "id": 32863588,
+       "version": 22,
+       "zeitstempel": "2026-11-19T21:00:02Z",
+       "limit": "50"
+      },
+      {
+       "id": 54602307,
+       "version": 9,
+       "zeitstempel": "2026-11-19T21:00:02Z",
+       "limit": "30"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "97_Preußenstraße",
+   "strasse": "Preußenstraße",
+   "punkt": [
+    51.191628,
+    6.679634
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": []
+  },
+  {
+   "standort": "99_Münchener Straße",
+   "strasse": "Münchener Straße",
+   "punkt": [
+    51.159369,
+    6.664845
+   ],
+   "unsicherheit_m": 60,
+   "wechsel": [
+    {
+     "entfernung_m": 27,
+     "peilung_grad": 263,
+     "limits": [
+      "30",
+      "verkehrsberuhigt"
+     ],
+     "quer": [],
+     "knoten": 6098775558,
+     "wege": [
+      {
+       "id": 26320364,
+       "version": 18,
+       "zeitstempel": "2026-11-19T18:57:07Z",
+       "limit": "30"
+      },
+      {
+       "id": 649998966,
+       "version": 3,
+       "zeitstempel": "2025-09-07T07:57:47Z",
+       "limit": "verkehrsberuhigt"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "standort": "Stationär_Villestraße/FR Norf",
+   "strasse": "Villestraße",
+   "punkt": [
+    51.140516,
+    6.705901
+   ],
+   "unsicherheit_m": 10,
+   "wechsel": []
+  }
+ ]
+}

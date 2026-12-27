@@ -42,6 +42,10 @@ Die Koordinaten der Standorte sind meist Schätzungen aus dem Straßennamen ([do
 danach `python3 -I metadaten.py .` und die erzeugten Dateien (`*/metadaten.yaml`, `belege/metadaten.json`, `belege/standorte.json`)
 mit committen.
 
+**Grenze zweier Tempolimits:** Hängt ein Display nahe an einem Limitwechsel, sagt die Messung über keinen der beiden Bereiche viel aus
+([docs/limitwechsel.md](docs/limitwechsel.md), Spalte `limitwechsel` in `auslesungen.csv`). V85 und Einhaltung dort nicht gegen das Limit deuten. Fällt ein
+solcher Fall auf (Foto, Mitteilung, Ortskenntnis), gehört er mit Quelle nach `belege/limitwechsel.json`.
+
 ## 4. Nüchtern auswerten, nicht Partei ergreifen
 
 Die Seite soll sichtbar machen, was in den Daten steckt: Analysen, Vergleiche, Zeitachsen, Erklärungen und Schlussfolgerungen aus den Daten

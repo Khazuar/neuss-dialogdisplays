@@ -1,0 +1,15 @@
+{
+ "hinweis": "Messungen an der Grenze zweier Tempolimits (limitwechsel.py, docs/limitwechsel.md), je Standortordner. stufe 'belegt': Das Display hängt nachweislich am Wechsel; die Messung zählt in den Stadtzahlen nicht mit und bekommt einen Hinweis. stufe 'moeglich': Es gibt einen Anhaltspunkt, aber die genaue Lage zur Grenze ist nicht bekannt; nur Hinweis. Von Hand geführt. Wechsel, die OpenStreetMap nahe am Display nennt, findet limitwechsel.py selbst in belege/osm-limitwechsel.json; sie stehen nicht hier (ODbL).",
+ "standorte": {
+  "123_Nievenheimer Straße": {
+   "stufe": "belegt",
+   "text": "Das Display hängt unmittelbar hinter dem Schild „Tempo 30“. Sein Radar misst die Fahrzeuge, die darauf zufahren, also zum großen Teil noch vor dem Schild.",
+   "quelle": {"typ": "foto", "datei": "123_Nievenheimer Straße/foto-2026-08-12.jpg", "angabe": "Foto der Verwaltung vom 12.08.2026: Zeichen 274-30 am Mast unmittelbar vor dem Mast des Displays"}
+  },
+  "15_2024_Martinusstraße": {
+   "stufe": "moeglich",
+   "text": "Die Verwaltung schreibt, dass vor dem Beginn des verkehrsberuhigten Bereichs gemessen wurde. Wie nah das Display an dessen Beginn hing, ist nicht bekannt.",
+   "quelle": {"typ": "mitteilung", "vorlage": "69/343/2025", "dokument": "https://ris-neuss.itk-rheinland.de/sessionnetneubi/getfile.asp?id=222482&type=do", "angabe": "Bezeichnung der Messstelle: „Martinusstraße, FR verkehrsberuhigter Bereich (der gemessene Bereich war vor dem Beginn des verkehrsberuhigten Bereiches)“"}
+  }
+ }
+}

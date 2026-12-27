@@ -70,6 +70,8 @@ def statische_tabelle(ziel):
             quote = zahl(r[p + "einhaltung.einhaltungsquote_prozent"], 1)
             if s.get("ohne_einhaltung"):  # einhaltung.py
                 quote, hinweis = "–", "; ".join(x for x in (hinweis, "Gerät zeichnete erst ab dem Tempolimit auf") if x)
+            if s.get("limitwechsel"):  # limitwechsel.py
+                hinweis = "; ".join(x for x in (hinweis, s["limitwechsel"].split(". ")[0].rstrip(".")) if x)
             zeilen.append((name.lower(), r[p + "messzeitraum.start"],
                            f'<tr><td>{ort}</td><td>{e(r["tempolimit_kmh"] or "–")}</td>'
                            f'<td>{datum(r[p + "messzeitraum.start"])} bis {datum(r[p + "messzeitraum.ende"])}</td><td>{n}</td>'
