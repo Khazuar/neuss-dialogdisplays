@@ -203,6 +203,7 @@ class Verhaltensgruppen(unittest.TestCase):
         self.assertIn('<details class="tiefer labor" id="r-gruppen"', h)
         self.assertEqual(h.count('class="tiefer labor"'), 1)
         sv = s.verhaltensgruppen_seite(vg_beispiel())
+        self.assertIn(s.WETTER_QUELLE, sv)
         self.assertIn('<script src="labor.js"></script>', sv)
         self.assertIn('<div class="labor">', sv)
         self.assertIn('class="kein-labor"', sv)
@@ -549,7 +550,8 @@ class Seite(unittest.TestCase):
     def test_hinweis_zu_fehlern_steht_im_fuss_jeder_seite(self):
         h = self.html([])
         self.assertEqual(h.count("Fehler in der Auswertung"), h.count("<!doctype html>"))
-        self.assertIn("Schätzungen und kein Gutachten", h)
+        self.assertIn("Schätzungen, kein Gutachten", re.sub(r"\s+", " ", h))  # am Abschnitt „Gefährdung und Lärm“, nicht im Fuß
+
     def test_widersprueche_stehen_auf_der_seite(self):
         e = eintrag(tempolimit_widerspruch={"dsd_kmh": 10, "mitteilung_kmh": 30, "verwendet_kmh": 30, "grund": "g"})
         e["abgleich_dsd"]["ausserhalb_des_erfassungszeitraums"] = {
@@ -1004,6 +1006,7 @@ class FilterSeite(unittest.TestCase):
         h = self.html(daten)
         self.assertIn('data-feld="wetter"', h)
         self.assertIn(">Nur trockene Stunden<", h)
+        self.assertIn(s.WETTER_QUELLE, h)  # Vermerk an der Angabe, der Fuß nennt den DWD nicht mehr
         self.assertIn("docs/totzeit.md", h)
         m = re.search(r'<script type="application/json" class="filter-daten">(.*?)</script>', h, re.S)
         self.assertEqual(json.loads(m.group(1))["trocken"], daten["trocken"])  # die Zellen kommen mit in die Datentabelle

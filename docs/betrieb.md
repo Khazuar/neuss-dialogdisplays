@@ -41,7 +41,7 @@ aus `openssl rand -hex 16`). Fehlt er, etwa in einem Fork, wird nichts gemeldet.
 ## Seite vor dem Push lokal ansehen
 
 Kopfzeile, Navigation, Fuß und die Angaben im `<head>` aller Seiten stehen einmal in `rahmen.py`: `seiten_bauen.py` ruft sie auf, in den festen
-Seiten (`site/tabelle.html`, `site/datenschutz.html`, `site/impressum.html`) ersetzt `rahmen.py` die Marken `<!--RAHMEN:…-->`. Direkt aus `site/` geöffnet, haben diese
+Seiten (`site/tabelle.html`, `site/lizenzen.html`, `site/datenschutz.html`, `site/impressum.html`) ersetzt `rahmen.py` die Marken `<!--RAHMEN:…-->`. Direkt aus `site/` geöffnet, haben diese
 Seiten darum weder Gestaltung noch Kopf und Fuß.
 
 `lokal_bauen.py` führt dieselben Schritte aus wie `pages.yml` (ohne Tests) und schreibt die Seite nach `_vorschau/`:

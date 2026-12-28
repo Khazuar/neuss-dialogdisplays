@@ -127,7 +127,7 @@ def nicht_gefunden():
 def sitemap(ziel):
     """Ohne <lastmod>: Wann sich der Inhalt einer Seite zuletzt geaendert hat, weiss der Build nicht, und ein falsches Datum ist schlechter als keins."""
     urls = [""]
-    for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html", "daten.html", "tabelle.html", "nicht-gezaehlt.html", "messung-vorschlagen.html"):
+    for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html", "daten.html", "tabelle.html", "nicht-gezaehlt.html", "messung-vorschlagen.html", "lizenzen.html"):
         if os.path.exists(os.path.join(ziel, name)):
             urls.append(re.sub(r"(^|/)index\.html$", r"\1", name))
     sdir = os.path.join(ziel, "standorte")

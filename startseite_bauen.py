@@ -484,7 +484,7 @@ Wie viele es je Stunde sind, steht auf der <a href="befunde/nacht.html">Seite zu
 <h2 id="fahrzeuge">Einzelne Fahrzeuge und Zeiten</h2>
 <p>Auch innerhalb einer Messung zählt nicht jeder Eintrag. Was auf eine Straße zutrifft, steht dort unter „Genauer hinsehen“.</p>
 <ul>
-<li><strong>Regen:</strong> Zeiten mit Regen am Standort zählen nicht, weil Regen das Radar stört. (<a href="{DOKU}wetter.md">Regen</a>)</li>
+<li><strong>Regen:</strong> Zeiten mit Regen am Standort zählen nicht, weil Regen das Radar stört (Datenbasis: Deutscher Wetterdienst, Werte zusammengefasst). (<a href="{DOKU}wetter.md">Regen</a>)</li>
 <li><strong>Störungen:</strong> Sehr langsame Werte, deren Zahl nicht vom Verkehr abhängt, sind herausgerechnet, wo sich das belegen lässt. (<a href="{DOKU}rauschen.md">Störungen</a>)</li>
 <li><strong>Uhr:</strong> Fahrzeuge ohne nutzbare Uhrzeit zählen nicht, wenn sich die Zeit nicht rekonstruieren lässt. (<a href="{DOKU}uhr-bewertung.md">Prüfung der Uhr</a>)</li>
 <li><strong>Andere Straße:</strong> Daten vom vorigen oder nächsten Ort des Displays sind der dortigen Messung zugeordnet. (<a href="{DOKU}auswertungen.md">Zuordnung</a>)</li>
@@ -619,7 +619,7 @@ Das könnte einen Teil des Unterschieds erklären, belegt ist es hier nicht. Auc
 <p><a href="../karte.html?zeit=nacht">Nachtwerte auf der Karte</a></p>
 """ + rechenweg(_auswahlsatz(start) + f'<p>Median heißt: Jede Messung zählt gleich viel. Zählt man alle Fahrzeuge zusammen, sind es nachts {prozent(na["einhaltung_alle_fahrzeuge"])}&nbsp;% und vormittags '
                 f'{prozent(vo["einhaltung_alle_fahrzeuge"])}&nbsp;%; ein großer Teil davon kommt dann von einer einzigen Straße. {len(start["einhaltung_unbekannt"])} Messungen fehlen, weil das Gerät dort erst ab dem Limit aufzeichnete. '
-                f'Zeiten mit Regen zählen nicht, weil das Radar dann gestört ist. Zu Raten und Anteilen: <a href="{DOKU}raten.md">Dokumentation</a>.</p>',
+                f'Zeiten mit Regen zählen nicht, weil das Radar dann gestört ist (Datenbasis: Deutscher Wetterdienst, Werte zusammengefasst). Zu Raten und Anteilen: <a href="{DOKU}raten.md">Dokumentation</a>.</p>',
                 ("kennzahlen.csv", "auswertungen-eigen.csv", "auswertungen-eigen-stunden.csv.gz")))
 
 
@@ -709,7 +709,7 @@ def befund_villestrasse(start):
     return befund_seite("Villestraße: Das Display blieb dunkel", "villestrasse.html", "Vergleich der Messungen auf der Villestraße in Neuss mit und ohne Anzeige des Dialogdisplays.", f"""
 <p class="vorspann">Vom Frühjahr bis Juli {jahr} zeichnete das Display auf der Villestraße (Tempo {n["limit"]}) auf, zeigte aber nichts an. In dieser Zeit fuhren mehr Fahrzeuge deutlich zu schnell als an denselben
 Kalendertagen im Jahr davor. <strong>Ob die dunkle Anzeige der Grund war, ist nicht belegt.</strong></p>
-<figure><h2>Anteil über {n["limit"] + 3}&nbsp;km/h je Monat</h2>{verlaufsbild(v)}<figcaption>Nur Schultage (Montag bis Freitag, ohne Ferien und Feiertage), Zeiten ohne Regen, Monate mit genug Fahrzeugen. {n["limit"] + 3}&nbsp;km/h ist das Limit plus 3&nbsp;km/h Messtoleranz. Offene Punkte: Anzeige aus.</figcaption></figure>
+<figure><h2>Anteil über {n["limit"] + 3}&nbsp;km/h je Monat</h2>{verlaufsbild(v)}<figcaption>Nur Schultage (Montag bis Freitag, ohne Ferien und Feiertage), Zeiten ohne Regen (Datenbasis: Deutscher Wetterdienst, Werte zusammengefasst), Monate mit genug Fahrzeugen. {n["limit"] + 3}&nbsp;km/h ist das Limit plus 3&nbsp;km/h Messtoleranz. Offene Punkte: Anzeige aus.</figcaption></figure>
 <h2>Gleiche Kalendertage, {jahr - 1} mit und {jahr} ohne Anzeige</h2>
 <div class="tablewrap"><table><thead><tr><th></th><th class="num">über {n["limit"] + 3} km/h, Anzeige an</th><th class="num">Anzeige aus</th><th class="num">V85 an</th><th class="num">V85 aus</th><th class="num">Fahrzeuge an</th><th class="num">Fahrzeuge aus</th></tr></thead><tbody>{zeilen}</tbody></table></div>
 <h2>Warum die Ursache offen ist</h2>
@@ -768,7 +768,7 @@ def datenseite(start, ziel):
         teile.append(f'<h3>{e(name)}</h3><div class="tablewrap"><table><tbody>{zeilen}</tbody></table></div>')
     stand = f'Die jüngste Messung endet am {tag_de(start["bis"])}.' if start.get("bis") else ""
     return rahmen.anfang("Verkehrsdaten: Download und Methode", "daten.html", "Daten der Dialogdisplays in Neuss zum Herunterladen (CSV, CC0), Datenwörterbuch und Methode der Auswertung.", mehr_head=datensatz(), aktiv="daten.html") + f"""<h1>Daten und Methode</h1>
-<p class="vorspann">Alle Daten stehen hier zum Herunterladen, als CSV und gemeinfrei (CC0). {stand}</p>
+<p class="vorspann">Alle Daten stehen hier zum Herunterladen, als CSV und gemeinfrei (<a href="lizenzen.html">CC0</a>). {stand}</p>
 <h2 id="dateien">Dateien</h2>
 <p>Was jede Spalte bedeutet, steht im <a href="DATEN.md">Datenwörterbuch</a>. Alles zusammen, auch die einzelnen Fahrzeuge, gibt es als <a href="{REPO}/releases/latest">ZIP</a>;
 die Rohdateien der Geräte und alle Skripte liegen auf <a href="{REPO}">GitHub</a>. KI-Assistenten finden eine Übersicht in <a href="llms.txt">llms.txt</a>.</p>
@@ -778,12 +778,12 @@ die Rohdateien der Geräte und alle Skripte liegen auf <a href="{REPO}">GitHub</
 <li><strong>Auslesen.</strong> Jedes Display speichert für jedes Fahrzeug Zeit und Tempo. Die Dateien stammen von der Stadt Neuss: Einen Teil hat sie nach dem Informationsfreiheitsgesetz herausgegeben, einen Teil stellt die zuständige Stelle direkt bereit. (<a href="{DOKU}dsd-format.md">Dateiformat</a>)</li>
 <li><strong>Uhr prüfen.</strong> Die Geräteuhren kennen keine Sommerzeit und waren teils verstellt. Alle Zeiten sind in Ortszeit umgerechnet; wo die Uhr nicht stimmt, sind die Zeiten rekonstruiert, oder die Fahrzeuge zählen nicht mit. (<a href="{DOKU}uhr-bewertung.md">Prüfung der Uhr</a>)</li>
 <li><strong>Dem Ort zuordnen.</strong> Eine Datei enthält oft noch das Ende der vorigen Messstelle. Wann ein Display umgehängt wurde, steht in den Daten; danach sind die Messungen geteilt. (<a href="{DOKU}auswertungen.md">Zuordnung</a>)</li>
-<li><strong>Störungen abziehen.</strong> Sehr langsame Werte, die nicht vom Verkehr abhängen, sind herausgerechnet, wo das belegt ist. Zeiten mit Regen zählen nicht, weil Regen das Radar stört. (<a href="{DOKU}rauschen.md">Störungen</a>, <a href="{DOKU}wetter.md">Regen</a>)</li>
+<li><strong>Störungen abziehen.</strong> Sehr langsame Werte, die nicht vom Verkehr abhängen, sind herausgerechnet, wo das belegt ist. Zeiten mit Regen zählen nicht, weil Regen das Radar stört (Datenbasis: Deutscher Wetterdienst, Werte zusammengefasst). (<a href="{DOKU}rauschen.md">Störungen</a>, <a href="{DOKU}wetter.md">Regen</a>)</li>
 <li><strong>Vergleichen.</strong> Die V85 wird direkt mit dem Tempolimit verglichen, ohne Zuschlag. (<a href="{DOKU}stufen.md">Stufen</a>, <a href="{DOKU}stadtzahlen.md">Zahlen über alle Messstellen</a>)</li>
 </ol>
 <h2 id="hinweise">Hinweise und Grenzen</h2>
 <ul>
-<li>Die Auswertungen sind eigene Berechnungen von Fabian Grewing aus den Rohdaten der Stadt Neuss, nicht amtlich und nicht geprüft. Alle Angaben ohne Gewähr.</li>
+<li>Die Auswertungen sind eigene Berechnungen von Fabian Grewing aus den Rohdaten der Stadt Neuss, nicht amtlich und nicht geprüft. Alle Angaben ohne Gewähr. Gefährdung, Lärm und Ereignisse sind Schätzungen und kein Gutachten.</li>
 <li>Die Displays sind keine geeichten Messgeräte. Unterschiede von wenigen km/h sind nicht sicher.</li>
 <li>Gemessen wird nur dort, wo ein Display hing. Wer daran vorbeifährt, sieht sein Tempo und fährt vielleicht anders als sonst.</li>
 <li>Die Lage der Messstellen ist meist aus Straßennamen und Beschreibungen geschätzt. (<a href="{DOKU}standorte.md">Lage</a>)</li>

@@ -28,7 +28,7 @@ HINWEIS = ("Eigene Berechnungen aus den Rohdaten, nicht amtlich. Fehler in der A
            "Angaben) können nicht ausgeschlossen werden; alle Angaben ohne Gewähr. Gefährdung, Lärm und Ereignisse sind "
            "Schätzungen und kein Gutachten.")
 
-SEITEN = ("tabelle.html", "datenschutz.html", "impressum.html")  # mit Marken, die übrigen baut startseite_bauen.py; die Anschrift setzt site/impressum_bauen.py ein
+SEITEN = ("tabelle.html", "lizenzen.html", "datenschutz.html", "impressum.html")  # mit Marken, die übrigen baut startseite_bauen.py; die Anschrift setzt site/impressum_bauen.py ein
 DATEIEN = ("style.css", "filter.js", "seite.js", "start.js", "karte.js", "labor.js", "llms.txt")
 ORDNER = ("bild", "schrift", "karte", "foto")
 
@@ -70,14 +70,13 @@ def kopf(tiefe="", aktiv=None):
 
 
 def fuss(tiefe="", verweise=()):
-    """Fuß aller Seiten; verweise: weitere Links dieser Seite als (Text, Adresse)."""
-    links = (("Startseite", "index.html"), ("Alle Tabellen", "tabelle.html"), ("Rohdaten und Skripte auf GitHub", REPO)) + tuple(verweise) + (("Impressum", "impressum.html"), ("Datenschutz", "datenschutz.html"))
+    """Fuß aller Seiten; verweise: weitere Links dieser Seite als (Text, Adresse).
+
+    Die Lizenzen stehen auf lizenzen.html. Quellen, die unmittelbar an der Angabe stehen müssen, nennt der Fuß nicht: OpenStreetMap steht an jeder Karte
+    (karten.py), der Deutsche Wetterdienst überall, wo eine Seite Wetterangaben verwendet (docs/wetter.md)."""
+    links = (("Startseite", "index.html"), ("Alle Tabellen", "tabelle.html"), ("Rohdaten und Skripte auf GitHub", REPO)) + tuple(verweise) + (("Lizenzen und Quellen", "lizenzen.html"), ("Impressum", "impressum.html"), ("Datenschutz", "datenschutz.html"))
     return f"""<footer class="fuss"><div class="innen">
-<p><strong>{e(PRIVAT)}</strong> {e(HINWEIS)}</p>
-<p>Lizenz: Daten und Dokumentation <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.de">CC0 1.0</a>, Skripte und diese Seite
-<a href="{REPO}/blob/main/LICENSE">MIT</a>. Wetterdaten (Niederschlag, Temperatur, Wind): Quelle: <a href="https://www.dwd.de/">Deutscher Wetterdienst</a>,
-<a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Datenbasis: Deutscher Wetterdienst, Stundenwerte auf Ortszeit-Tage umgerechnet,
-Stationen ausgewählt, Einzelwerte zusammengefasst (<a href="{REPO}/blob/main/docs/wetter.md">Wetterdaten</a>).</p>
+<p><strong>{e(PRIVAT)}</strong> Eigene Berechnungen, nicht amtlich. Fehler in der Auswertung sind möglich, alle Angaben ohne Gewähr.</p>
 <p>Fehler gefunden, oder etwas zu einer Straße zu ergänzen? <a href="{e(_adresse("impressum.html", tiefe))}#kontakt">Hinweis geben</a></p>
 <p class="verweise">{"".join(f'<a href="{e(_adresse(ziel, tiefe))}">{e(text)}</a>' for text, ziel in links)}</p>
 </div></footer>"""

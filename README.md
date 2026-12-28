@@ -211,7 +211,7 @@ prüfen.
 
 ## Lizenz
 
-In diesem Repository gelten sechs Lizenzen:
+In diesem Repository gelten sechs Lizenzen (für Besucher der Webseite: [Lizenzen und Quellen](https://neuss.verkehrsmessungen.de/lizenzen.html), beide Stellen zusammen ändern):
 
 | Was | Lizenz |
 |-----|--------|

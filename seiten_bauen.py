@@ -282,6 +282,7 @@ def verwaltung_karte(eintrag, mit_abgleich=True):
 
 
 HINWEIS = rahmen.HINWEIS
+WETTER_QUELLE = "Datenbasis: Deutscher Wetterdienst, Werte zusammengefasst."  # steht überall, wo eine Seite Wetterangaben verwendet (docs/wetter.md)
 
 
 def gefaehrdung_tabelle(row):
@@ -709,10 +710,10 @@ def filter_abschnitt(row, daten, sid, namen=None):
              f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>, <a href="{REPO}/blob/main/docs/wetter.md#regen-am-standort">Regen am Standort</a>). '
              'Die Kennzahlen dieser Auswertung zählen deshalb nur Zeiten ohne Regen. Regentage haben an der nächsten Wetterstation mindestens 2 mm '
              'Niederschlag, trockene Tage weniger als 0,1 mm; gezählt werden auch dort nur die Zeiten ohne Regen. „Alle Stunden, auch mit Regen“ '
-             'zeigt zum Vergleich, wie stark der Regen die Zahlen bewegt.' if mit_tagen else
+             'zeigt zum Vergleich, wie stark der Regen die Zahlen bewegt. ' + WETTER_QUELLE if mit_tagen else
              ' Mit „nur trockene Stunden“ fallen Stunden mit Regen am Standort weg, dazu die Stunde davor und die danach: Bei Regen erzeugt '
              'das Gerät Störungen, und jede sperrt es für einige Sekunden, sodass in Regenstunden Fahrzeuge fehlen '
-             f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). Der Vergleich zeigt, wie stark das die Zahlen bewegt.' if mit_trocken else '') +
+             f'(<a href="{REPO}/blob/main/docs/totzeit.md">Gerätesperre</a>). Der Vergleich zeigt, wie stark das die Zahlen bewegt. {WETTER_QUELLE}' if mit_trocken else '') +
             (' „Ampelphase“ teilt die Fahrzeuge nach ihrer Lage im Umlauf des Ampeltakts (Abschnitt „Verkehrstaktung“): Die Grünphase ist aus den '
              'Daten geschätzt, als der Teil des Umlaufs, in dem der schnelle Verkehr mit hoher Rate am Display ankommt; die Signalzeiten selbst '
              'sind nicht bekannt. „Ohne die ersten 10 und letzten 5 s“ lässt Anfahren und Bremsen am Rand weg. Mit '
@@ -1673,7 +1674,7 @@ def gruppen_teil(m, vg):
             z.append('<div class="tablewrap"><table><caption class="muted">Gruppen dieses Abschnitts. Modus: häufigstes Tempo (2-km/h-Klassen). Stabil: '
                      'Übereinstimmung des Profils zwischen geraden und ungeraden Wochen (1 = gleich). Verhalten: die deutlichsten Unterschiede zur '
                      'Hauptgruppe am selben Ort (Faktor auf die Menge). Absolut: Faktor auf die Menge der Gruppe selbst bei leichtem Regen (0,5 bis 2 mm) und in '
-                     'Schulferien, ohne Bezug auf den übrigen Verkehr; in Klammern, wenn er weniger als zwei Standardfehler von 1 abweicht.</caption><thead><tr><th>Gruppe</th><th>Art</th><th class="num">Modus km/h</th>'
+                     'Schulferien, ohne Bezug auf den übrigen Verkehr; in Klammern, wenn er weniger als zwei Standardfehler von 1 abweicht. ' + WETTER_QUELLE + '</caption><thead><tr><th>Gruppe</th><th>Art</th><th class="num">Modus km/h</th>'
                      '<th class="num">Anteil</th><th class="num">Stabil</th><th>Verhalten</th><th>Absolut</th><th>Beziehungen</th></tr></thead><tbody>' +
                      "".join(zeilen) + "</tbody></table></div>")
         for d in a.get("bereichsdeutungen") or []:
@@ -1748,7 +1749,7 @@ def verhaltensgruppen_seite(vg):
 Ferien und Verkehrsmenge ändert. Je Abschnitt einer Auslesung sucht ein Modell so viele Gruppen, wie ungesehene Wochen besser vorhersagen; in
 {ganz(u.get("mit_mehreren_gruppen"))} von {ganz(u.get("mit_modell"))} Abschnitten mit Modell sind es mehr als eine (mit verschobenem Wetter, Licht und
 Ferien nur in {ganz(u.get("placebo_mit_mehreren_gruppen"))}). Gruppen gleicher Tempolage aus allen Standorten bilden eine Stadtgruppe; ihr Verhalten
-ist der Mittelwert der Unterschiede zur Hauptgruppe am jeweiligen Ort. <a href="{REPO}/blob/main/docs/verhalten.md">Verfahren und Grenzen</a>.</p>
+ist der Mittelwert der Unterschiede zur Hauptgruppe am jeweiligen Ort. <a href="{REPO}/blob/main/docs/verhalten.md">Verfahren und Grenzen</a>. {WETTER_QUELLE}</p>
 <p class="muted">Namen: S- (Stadt), MS- (Standort), A (Abschnitt). Die Namen der Stadtgruppen stehen im Register und werden nie wiederverwendet:
 Buchstabe der Tempolage bei der Aufnahme (R sehr langsam, L langsam, M nahe der Hauptgruppe, F schneller) und laufende Nummer. Eine Deutung hat
 eine Stufe (Hypothese, gestützt, tragfähig); ab „tragfähig“ ersetzt sie den Namen.</p>

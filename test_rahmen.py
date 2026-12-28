@@ -32,7 +32,7 @@ class Rahmen(unittest.TestCase):
         for name in rahmen.SEITEN:
             h = self.lies(name)
             self.assertNotIn("<!--RAHMEN:", h, name)
-            for teil in ('<header class="kopf">', '<footer class="fuss">', 'id="inhalt"', 'href="#inhalt"', "Deutscher Wetterdienst", rahmen.PRIVAT):
+            for teil in ('<header class="kopf">', '<footer class="fuss">', 'id="inhalt"', 'href="#inhalt"', 'href="lizenzen.html"', rahmen.PRIVAT):
                 self.assertEqual(h.count(teil) >= 1, True, f"{name}: {teil}")
             self.assertEqual(h.count("<main"), 1)
             self.assertEqual(h.count("<footer"), 1)
@@ -51,6 +51,13 @@ class Rahmen(unittest.TestCase):
         with self.assertRaises(ValueError):  # nie ohne Anschrift veröffentlichen
             impressum_bauen.fuelle(h, {"IMPRESSUM_STRASSE": "Musterweg 1", "IMPRESSUM_ORT": " "})
         self.assertIn("[PLZ und Ort]", impressum_bauen.fuelle(h, {}, muster=True))
+
+    def test_lizenzen(self):
+        h = self.lies("lizenzen.html")
+        for teil in ("Quelle: <a href=\"https://www.dwd.de/\">Deutscher Wetterdienst</a>", "licenses/by/4.0/", "Datenbasis: Deutscher Wetterdienst", "OpenStreetMap-Mitwirkende", "odbl/1-0", "zero/1.0",
+                     "LICENSE", "by-sa/4.0", "alle Rechte", "schrift/OFL.txt"):  # Pflichtangaben, auf die der Fuß jeder Seite verweist
+            self.assertIn(teil.lower(), h.lower())
+        self.assertIn('href="../lizenzen.html"', rahmen.fuss("../"))
 
     def test_erzeugte_seite(self):
         h = rahmen.anfang('A & "B"', "standorte/a.html", beschreibung="x < y", tiefe="../") + "<h1>A</h1>\n" + rahmen.ende("../", (("Mehr", "brueche.html"),))
