@@ -112,7 +112,7 @@ class Nachbarn(unittest.TestCase):
 
     def test_html(self):
         h = st.nachbarn_html("a", self.start())
-        self.assertIn('<a href="b.html"><strong>B &amp; Co</strong>', h)
+        self.assertIn('<strong>B &amp; Co</strong></span><span>Tempo 30, V85 35</span>', h)
         self.assertNotIn("None", h)
         self.assertEqual([st.nachbarn_html(*x) for x in (("d", self.start()), ("a", None), ("a", {"messungen": []}))], [""] * 3)
 

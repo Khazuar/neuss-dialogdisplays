@@ -469,7 +469,8 @@ def nicht_gezaehlt(start):
         + "".join(f'<li id="{e(m["id"])}"><a href="{e(adresse(m))}"><strong>{e(titel(m))}</strong></a>, {zeitraum_tage(m)}: Tempo {m["limit"]}, '
                   f'aufgezeichnet ab {m["erfasst_ab"]}&nbsp;km/h</li>' for m in ohne) + "</ul>")
     return rahmen.anfang("Was nicht mitzählt, und warum", "nicht-gezaehlt.html", "Welche Messungen der Dialogdisplays in Neuss in den Zahlen über alle Messstellen fehlen, jede mit ihrem Grund.",
-                         aktiv="daten.html") + f"""<h1>Was nicht mitzählt, und warum</h1>
+                         aktiv="daten.html") + f"""<p class="pfad"><a href="daten.html">Daten</a></p>
+<h1>Was nicht mitzählt, und warum</h1>
 <p class="vorspann">In die Zahlen über alle Messstellen gehen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen ein. Die übrigen {len(raus)} stehen hier einzeln, jede mit ihrem Grund.</p>
 <p>Ausgewählt wird nach festen Regeln, nicht danach, wie das Ergebnis ausfällt. Eine Messung zählt, wenn Ort und Zeitraum gesichert sind, ein Tempolimit für die ganze Messung gilt,
 die Geschwindigkeiten plausibel sind und mindestens {r["min_tage"]} Tage und {r["min_stunden"]} Stunden aufgezeichnet wurden. Auch was nicht mitzählt, bleibt sichtbar: auf der Seite der Straße,
@@ -505,7 +506,8 @@ def vorschlagen(verz):
                      for b in verz.bezirke)
     doppelt = sorted({t for t in sum(je.values(), []) if sum(t in x for x in je.values()) > 1})
     return rahmen.anfang("Eine Messung vorschlagen", "messung-vorschlagen.html", "Wie sich in Neuss eine Messung mit einem Dialogdisplay vorschlagen lässt und welcher Bezirksausschuss für welchen Stadtteil zuständig ist.",
-                         aktiv="karte.html") + f"""<h1>Eine Messung vorschlagen</h1>
+                         aktiv="karte.html") + f"""<p class="pfad"><a href="karte.html">Karte und Liste</a></p>
+<h1>Eine Messung vorschlagen</h1>
 <p class="vorspann">Wo ein Display hängt, entscheidet die Stadt Neuss. Diese Seite wertet nur aus, sie nimmt keine Vorschläge an und leitet nichts weiter. Es gibt aber zwei offizielle Wege.</p>
 <h2>Über den Bezirksausschuss</h2>
 <p>Jeder der acht Stadtbezirke hat einen Bezirksausschuss. Er kann zu allem, was den Bezirk betrifft, Vorschläge machen (<a href="{HAUPTSATZUNG}">Hauptsatzung</a>, §&nbsp;9), und dort stellt die Verwaltung auch

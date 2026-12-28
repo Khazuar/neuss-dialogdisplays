@@ -436,14 +436,13 @@ def nachbarn(slug, start, n=4):
 
 
 def nachbarn_html(slug, start):
-    """Weiter zu anderen Straßen: Tempolimit, V85 und Einhaltung ihrer jüngsten Messung; leer ohne Lage."""
+    """Weiter zu anderen Straßen: Tempolimit und V85 ihrer jüngsten Messung; leer ohne Lage."""
     ms = nachbarn(slug, start) if start and start.get("karte") else []  # ohne „karte“: Probelauf, in dem keine Messung mitzählt
     if not ms:
         return ""
-    z = ['<section class="nachbarn"><h2>Messungen in der Nähe</h2><ul class="messreihe">']
-    for m in ms:
-        k = m["zeiten"]["alle"]
-        quote = "" if m["einhaltung_unbekannt"] or k["einhaltung"] is None else f'{prozent(k["einhaltung"])} % im Limit'
-        z.append(f'<li><a href="{e(m["seite"])}.html"><strong>{e(m["name"])}</strong><span>{e(zeitraum_monate(m["von"], m["bis"]))}</span><span>{"Tempo " + str(m["limit"]) if m["limit"] else ""}</span>'
-                 f'<span class="stufentext"><span class="punkt {(stufe(k["v85"], m["limit"]) if m["limit"] else None) or "ohne"}"></span>V85 {k["v85"]} km/h</span><span>{quote}</span></a></li>')
+    z = ['<section class="nachbarn"><h2>In der Nähe gemessen</h2><ul class="treffer">']
+    for m in ms:  # eine Zeile je Straße: Der Abschnitt steht auf jeder Seite und soll nur weiterführen
+        v85 = m["zeiten"]["alle"]["v85"]
+        z.append(f'<li><a href="{e(m["seite"])}.html"><span class="name"><span class="punkt {(stufe(v85, m["limit"]) if m["limit"] else None) or "ohne"}"></span><strong>{e(m["name"])}</strong></span>'
+                 f'<span>{"Tempo " + str(m["limit"]) + ", " if m["limit"] else ""}V85 {v85}</span></a></li>')
     return "".join(z) + '</ul><p><a href="../karte.html">Alle Straßen auf der Karte</a></p></section>'

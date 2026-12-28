@@ -460,7 +460,7 @@ svg.bild .blass { opacity: 0.25; }
 .messreihe a:hover { background: var(--head); }
 .messreihe a[aria-current] { background: var(--flaeche); box-shadow: inset 4px 0 var(--fg); } .messreihe a[aria-current] strong { color: var(--fg); text-decoration: none; }
 @media (max-width: 800px) { .messreihe a { grid-template-columns: repeat(2, minmax(0, 1fr)); } .messreihe strong { grid-column: 1 / -1; } .messreihe a > span:empty { display: none; } }
-.nachbarn { margin-top: 48px; }
+.nachbarn { margin-top: 48px; } .nachbarn .treffer { max-width: 640px; margin: 0 0 12px; }
 .genauer .messwahl { margin-bottom: 16px; }
 details.tiefer { border-top: 1px solid var(--line); }
 details.tiefer:last-of-type { border-bottom: 1px solid var(--line); }
