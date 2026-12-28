@@ -212,12 +212,13 @@ class Adressen(unittest.TestCase):
 @unittest.skipUnless(NODE, "node fehlt")
 class Auswahl(unittest.TestCase):
     """Was site/seite.js für weitere Filter selbst rechnet, passt zu den fertigen Werten aus strassenseite.py."""
-    ZELLEN = {"v": 1, "limit": 30, "tage": {"0|7": 10, "5|7": 10, "0|23": 5}, "z": {"0|7": [20, 60, 30, 20, 40, 20], "5|7": [32, 400], "0|23": [28, 10]}, "r": {}}
+    ZELLEN = {"v": 1, "limit": 30, "tage": {"0|7": 10, "5|7": 10, "0|23": 5}, "z": {"0|7": [20, 60, 30, 20, 40, 20], "5|7": [32, 400], "0|23": [28, 10]}, "r": {},
+              "ampel": {"gruen": {"tage": {"0|7": 4}, "z": {"0|7": [30, 20, 40, 20]}, "r": {}}, "takt": {"tage": {"0|7": 10}, "z": {"0|7": [20, 60, 30, 20, 40, 20]}, "r": {}}}}
 
     def rechne(self, **f):
         js = ("const s=require('./site/seite.js'),A=require('./site/filter.js'),[q,f]=process.argv.slice(1).map(x=>JSON.parse(x));"
               "console.log(JSON.stringify(s.rechne(A,q,f,q.limit,50)))")
-        f = dict({"zeit": "alle", "tage": "alle", "wetter": "alle", "abschnitt": "alle"}, **f)
+        f = dict({"zeit": "alle", "tage": "alle", "wetter": "alle", "ampel": "alle", "abschnitt": "alle"}, **f)
         return json.loads(subprocess.run([NODE, "-e", js, json.dumps(self.ZELLEN), json.dumps(f)], cwd=HIER, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8"))
 
     def test_schulweg_ohne_wahl_der_tage_nur_werktage(self):
@@ -232,6 +233,22 @@ class Auswahl(unittest.TestCase):
         v = self.rechne()["verlauf"]
         for h, p in enumerate(st.tagesverlauf(self.ZELLEN, 30)):
             self.assertEqual(None if p is None else [round(p[0], 6), round(100 * p[1] / p[0], 6)], None if v[h] is None else [round(a, 6) for a in v[h]])
+
+    def test_ampelphase(self):
+        z = self.rechne(ampel="gruen")["z"]
+        self.assertEqual((z["n"], z["v85"], z["quote"], z["je_stunde"], z["rate"]), ("40", 40, "50 %", "10", "5,0"))  # je Stunde dieser Phase
+        self.assertEqual(self.rechne(ampel="takt")["z"]["quote"], "80 %")
+        self.assertEqual(self.rechne(ampel="rot")["z"]["abstand"], "Zu wenige Fahrzeuge")
+
+    def test_hinweise_im_filterfeld_nur_wo_es_die_auswahl_gibt(self):
+        h = st.leiste(st.messung(eintrag(zellen={"z": {}, "tage": {}})))
+        self.assertNotIn("Ampel", h)
+        self.assertNotIn("data-ampelhinweis", h)
+        self.assertNotIn("Rauschboden", h)
+        for zellen in ({"ampel": {"gruen": {}}, "r": {"0|7": [5, 1]}}, {"gehend": {"ampel": {"gruen": {}}}, "r": {"0|7": [5, 1]}}):
+            h = st.leiste(st.messung(eintrag(zellen=dict({"z": {}, "tage": {}}, **zellen))))
+            self.assertIn("data-ampelhinweis", h)
+            self.assertIn("Rauschboden und einzelne Tempobereiche", h)
 
     def test_zu_wenige_fahrzeuge(self):
         x = self.rechne(zeit="nacht")["z"]

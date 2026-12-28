@@ -87,7 +87,9 @@ def messung(m):
            "tage": tage(von, bis) if von and bis else None, "richtung": richtung_text(ein.get("fahrtrichtung")) or None, "status": ein.get("status"),
            "verdeckt": bool(((m.get("meta_messung") or {}).get("geraet") or {}).get("verdeckte_messung")), "breite": st.get("breite"),
            "laenge": st.get("laenge"), "unsicherheit_m": st.get("unsicherheit_m"), "strasse": st.get("strasse"), "verlauf": tagesverlauf(m.get("zellen"), row.get("tempolimit_kmh")),
-           "eigene": bool(ein)}
+           "eigene": bool(ein), "rauschen": bool((m.get("zellen") or {}).get("r"))}
+    z = m.get("zellen") or {}  # Auswahl „Ampelphase“: nur wo eine Grünphase geschätzt ist (ampelphasen.py), je Richtung
+    out["ampel"] = any(t.get("ampel") for d in (z, z.get("gehend") or {}) for t in [d] + list(d.get("abschnitte") or ()))
     alle = out["zeiten"].get("alle") or {}
     out["erfasst_ab"] = erfasst_ab(alle.get("histogramm"))
     out["einhaltung_unbekannt"] = unbekannt(out["erfasst_ab"], out["limit"])
@@ -351,8 +353,8 @@ def leiste(x):
         z.append('<div class="knoepfe" role="group" aria-label="Richtung"><button type="button" data-richtung="kommend" aria-pressed="true">Zum Display</button>'
                  '<button type="button" data-richtung="gehend" aria-pressed="false">Gegenverkehr</button></div>')
     z.append('<div class="knoepfe"><button type="button" data-mehrfilter aria-expanded="false">Mehr Filter</button></div></div>'
-             '<div class="filterfeld" hidden><div class="controls"></div><p class="muted">Mit diesen Filtern zählen nur vollständig aufgezeichnete Stunden. Rauschboden, einzelne '
-             'Tempobereiche und Ampelphasen gibt es im <a data-werkzeug>Werkzeug für Fachleute</a>.</p></div>')
+             '<div class="filterfeld" hidden><div class="controls"></div>' + ('<p class="muted" data-ampelhinweis></p>' if x.get("ampel") else "") + '<p class="muted">Mit diesen Filtern zählen nur vollständig aufgezeichnete Stunden. '
+             + ("Rauschboden und einzelne Tempobereiche" if x.get("rauschen") else "Einzelne Tempobereiche") + ' gibt es im <a data-werkzeug>Werkzeug für Fachleute</a>.</p></div>')
     return "".join(z)
 
 

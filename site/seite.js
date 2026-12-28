@@ -16,7 +16,7 @@
       if (!t) { return; }
       if (t === "gehend" || t === "gegenverkehr") { out.seite = "gehend"; return; }
       if (t === "analyse") { out.mehr = true; return; }
-      var f = /^(zeit|tage|wetter|abschnitt)-(\w+)$/.exec(t);
+      var f = /^(zeit|tage|wetter|ampel|abschnitt)-(\w+)$/.exec(t);
       if (f) { out.filter[f[1]] = f[2]; return; }
       var id = kennt(/^m-/.test(t) ? "a-" + t.slice(2) : t), art = ALT[t] || t;
       if (id) { out.eintrag = id; } else if (arten.indexOf(art) >= 0) {
@@ -41,10 +41,10 @@
   function rate(x) { return x >= 9.5 ? zahl(x) : zahl(x, 1); }
 
   // Werte für eine Auswahl, die nicht fertig in der Seite steht: gleiche Form wie dort (strassenseite.richtung_js). A: site/filter.js, quelle: Zellen
-  // der Messung, f: {zeit, tage, wetter, abschnitt}, bis: Ende der Achse. Der Schulweg gilt ohne Wahl der Tage für Montag bis Freitag.
+  // der Messung, f: {zeit, tage, wetter, ampel, abschnitt}, bis: Ende der Achse. Der Schulweg gilt ohne Wahl der Tage für Montag bis Freitag.
   var MIN_FAHRZEUGE = 30, WENIGE = 300;  // darunter kein Bild; darunter der Hinweis, dass die Werte unsicher sind
   function rechne(A, quelle, f, limit, bis) {
-    var x = A.datenFuer(quelle, f.abschnitt, f.wetter, null), tage = f.zeit === "schulweg" && f.tage === "alle" ? "werktag" : f.tage;
+    var x = A.datenFuer(quelle, f.abschnitt, f.wetter, f.ampel), tage = f.zeit === "schulweg" && f.tage === "alle" ? "werktag" : f.tage;
     var w = A.waehle(x, f.zeit, tage, false), k = A.kennzahlen(w.hist, limit), n = k ? k.n : 0, z = { std: A.ZEIT[f.zeit], n: zahl(Math.round(n)), wenige: n < WENIGE, vergleich: "" }, i;
     var out = { z: z, verlauf: A.verlauf(x, tage, limit), geteilt: !!limit && !x.erstAb,
                 unbekannt: x.erstAb ? "Nicht bestimmbar: Das Gerät zeichnete erst ab " + x.erstAb + " km/h auf, langsamere Fahrzeuge fehlen." : "" };
@@ -149,7 +149,7 @@
     return o ? o.value : null;
   }
 
-  var FELDER = ["zeit", "tage", "wetter", "abschnitt"];
+  var FELDER = ["zeit", "tage", "wetter", "ampel", "abschnitt"];
   function adresse() {
     if (teilseite || !messwahl) { return; }
     var neu = "#" + eintrag + FELDER.map(function (n) { return filter[n] ? "/" + n + "-" + filter[n] : ""; }).join("") + (offen ? "/" + offen : "") + (seite === "gehend" ? "/gehend" : "");
@@ -234,7 +234,7 @@
     seite = z.seite;
     if (z.eintrag && ansichten.some(function (a) { return a.getAttribute("data-ansicht") === z.eintrag; })) { ansicht = z.eintrag; }
     filter = z.filter;
-    mehr = z.mehr || !!(filter.tage || filter.wetter || filter.abschnitt);
+    mehr = z.mehr || !!(filter.tage || filter.wetter || filter.ampel || filter.abschnitt);
     waehle(z.eintrag || eintrag);
     zeigeSeite(d);
     offen = z.abschnitt;
@@ -270,15 +270,19 @@
       var k = teil.querySelector('[data-seite="kommend"]') || teil, g = teil.querySelector('[data-seite="gehend"]'), feld = a.querySelector(".filterfeld .controls");
       function lies(x) { var s = x && x.querySelector("script.filter-daten"); return s ? JSON.parse(s.textContent) : null; }
       zellen[id] = { kommend: lies(k), gehend: lies(g), standard: {} };
-      FELDER.forEach(function (n) {
-        var s = k.querySelector('select[data-feld="' + n + '"]');
-        if (!s) { return; }
+      function baue(n, s, richtung) {
         var block = d.importNode(s.parentNode, true), sel = block.querySelector("select");
-        sel.id = "f-" + n + "-" + id;
+        sel.id = "f-" + n + (richtung ? "-" + richtung : "") + "-" + id;
+        if (richtung) { block.setAttribute("data-nur", richtung); }
         block.querySelector("label").htmlFor = sel.id;
         zellen[id].standard[n] = sel.options[0].value;
         sel.addEventListener("change", function () { setze(n, sel.value); });
         feld.appendChild(block);
+      }
+      FELDER.forEach(function (n) {
+        var s = k.querySelector('select[data-feld="' + n + '"]'), sg = n === "ampel" && g && g.querySelector('select[data-feld="ampel"]');
+        if (s) { baue(n, s, n === "ampel" ? "kommend" : null); }
+        if (sg) { baue(n, sg, "gehend"); }  // die Grünphase ist je Richtung geschätzt, manchmal nur für eine
       });
       zeigeWerte();
     }).catch(function () {
@@ -299,7 +303,12 @@
     var a = hier(), D = a && datenVon(a);
     if (!D) { return; }
     var gehend = seite === "gehend" && !!D.gehend, f = {}, c = zellen[ansicht], feld = a.querySelector(".filterfeld"), svg = a.querySelector("svg[data-hist]");
-    var fertig = !filter.tage && !filter.wetter && !filter.abschnitt, name = filter.zeit || "alle";
+    if (c && c.kommend) {  // Auswahl Ampelphase der gewählten Richtung
+      alle("[data-nur]", feld).forEach(function (b) { b.hidden = b.getAttribute("data-nur") !== (gehend ? "gehend" : "kommend"); });
+      var ampelfeld = alle('select[data-feld="ampel"]', feld).filter(function (s) { return !s.parentNode.hidden; })[0];
+      if (filter.ampel && !(ampelfeld && alle("option", ampelfeld).some(function (o) { return o.value === filter.ampel; }))) { delete filter.ampel; adresse(); }
+    }
+    var fertig = !filter.tage && !filter.wetter && !filter.ampel && !filter.abschnitt, name = filter.zeit || "alle";
     var bis = svg ? +svg.getAttribute("data-bis") : 0;
     if ((mehr || !fertig || !D.zeiten[name]) && !(c && c.kommend)) { ladeZellen(a); c = zellen[ansicht]; }
     var bereit = !!(c && c.kommend);
@@ -313,8 +322,17 @@
     stand = hole_(gehend ? "gehend" : "kommend");
     var ganz = !gehend && fertig && name === "alle";
     var bezug = ganz ? null : gehend ? hole_("kommend").z : D.zeiten.alle, z = stand.z;
+    var bezugName = gehend ? "Richtung zum Display" : "insgesamt", vor = gehend ? "Zum Display: " : "Insgesamt: ";
+    if (bereit && filter.ampel) {  // eine Phase gegen alle Phasen derselben Stunden, alle Phasen gegen die ganze Messung dieser Richtung
+      var phase = filter.ampel !== "takt", g = {};
+      Object.keys(f).forEach(function (n) { g[n] = f[n]; });
+      g.ampel = "takt";
+      bezug = phase ? rechne(wurzel.Auswahl, c[gehend ? "gehend" : "kommend"], g, D.limit, bis).z : (gehend ? D.gehend : D).zeiten.alle;
+      bezugName = phase ? "alle Phasen" : "insgesamt";
+      vor = phase ? "Alle Phasen: " : "Insgesamt: ";
+    }
     stand.bezug = bezug;
-    stand.bezugName = gehend ? "Richtung zum Display" : "insgesamt";
+    stand.bezugName = bezugName;
 
     // Leiste und Filterfeld
     alle("[data-zeit]", a).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-zeit") === name)); });
@@ -324,6 +342,11 @@
     knopf.parentNode.hidden = !werkzeug(ansicht);
     feld.hidden = !mehr;
     feld.toggleAttribute("aria-busy", !bereit);
+    var ampelhinweis = feld.querySelector("[data-ampelhinweis]");
+    if (ampelhinweis) {
+      ampelhinweis.textContent = !bereit ? "" : filter.ampel ? "Die Phasen sind aus den Daten geschätzt, die Signalzeiten sind nicht bekannt. Es zählen nur Stunden mit festem Ampelprogramm. Werte je Stunde gelten je Stunde dieser Phase." :
+        !ampelfeld ? "Die Ampelphase ließ sich hier nur " + (gehend ? "für die Fahrtrichtung zum Display" : "für den Gegenverkehr") + " schätzen." : "";
+    }
     if (bereit) { alle("select[data-feld]", feld).forEach(function (s) { s.value = f[s.getAttribute("data-feld")]; }); }
     var hinweis = a.querySelector("[data-gegenverkehr]");
     if (hinweis) { hinweis.hidden = !gehend; }
@@ -331,7 +354,7 @@
     // Zeile mit der Auswahl
     var teile = [];
     if (fertig && z.zeit) { teile.push(z.zeit); } else if (bereit) {
-      alle("select[data-feld]", feld).forEach(function (s) { if (filter[s.getAttribute("data-feld")]) { teile.push(s.options[s.selectedIndex].text); } });
+      alle("select[data-feld]", feld).forEach(function (s) { if (!s.parentNode.hidden && filter[s.getAttribute("data-feld")]) { teile.push(s.options[s.selectedIndex].text); } });
       if (filter.zeit === "schulweg" && !filter.tage) { teile.push("Mo–Fr ohne Feiertage"); }
     } else { teile.push("Wird geladen …"); }
     if (gehend) { teile.push("Gegenverkehr"); }
@@ -340,8 +363,8 @@
     a.querySelector("[data-zurueck]").hidden = ganz;
 
     // Werte
-    var w = { bezug: stand.bezugName, unbekannt: stand.unbekannt, bezug_v85: "", bezug_quote: "", bezug_rate: "" }, vor = gehend ? "Zum Display: " : "Insgesamt: ";
-    if (bezug) {
+    var w = { bezug: stand.bezugName, unbekannt: stand.unbekannt, bezug_v85: "", bezug_quote: "", bezug_rate: "" };
+    if (bezug && bezug.v85 !== "–") {
       w.bezug_v85 = vor + bezug.v85 + " km/h";
       w.bezug_quote = stand.unbekannt ? "" : vor + bezug.quote;
       w.bezug_rate = vor + bezug.rate;
@@ -354,7 +377,7 @@
     if (svg) { zeigeHist(svg, z, bezug && bezug.h, D.limit); }
     if (t && stand.verlauf) {
       var pt = t.closest(".tafelbild").querySelector(".ablesen");
-      pt.setAttribute("data-text", "Fahrzeuge je Stunde im Mittel " + (fertig ? "aller" : "der gewählten") + " Tage.");
+      pt.setAttribute("data-text", "Fahrzeuge je Stunde " + (filter.ampel ? "dieser Ampelphase, im Mittel " : "im Mittel ") + (fertig ? "aller" : "der gewählten") + " Tage.");
       ablesenAus(t.closest(".tafelbild"));
       var m = 0;
       [stand.verlauf, D.verlauf].forEach(function (v) { (v || []).forEach(function (x) { if (x) { m = Math.max(m, x[0]); } }); });

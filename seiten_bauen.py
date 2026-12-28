@@ -2823,7 +2823,7 @@ def taktung_richtung(ab_liste, r, limit_text, mit_ampel=True):
                        f'eine niedrige Ankunftsrate“ die Ankünfte am besten erklärt; innen kommen '
                        f'{dez(f["kontrast"], 1) if f.get("kontrast") else "deutlich mehr"}-mal so viele schnelle Fahrzeuge je Sekunde an wie außen. '
                        f'Bei einer Ampel davor ist das ihre Grün- und Gelbzeit, versetzt um die Fahrzeit bis zum Display. Die Auswahl „Ampelphase“ '
-                       f'im Werkzeug für Fachleute (Straßenseite, „Mehr Filter“) zeigt die Grünphase, dieselbe ohne die ersten 10 und letzten 5 s und die Rotphase.{bez}')
+                       f'(oben auf der Straßenseite unter „Mehr Filter“) zeigt die Grünphase, dieselbe ohne die ersten 10 und letzten 5 s und die Rotphase.{bez}')
             elif art == "bezug":
                 tz = (t.get("takt_z") or {}).get(r)
                 txt = ((f'Diese Richtung zeigt den Takt nicht selbst (Taktmaß Z {dez(tz, 1)}; ohne Takt liegt es um 1, ab 2 gilt eine Richtung als '
