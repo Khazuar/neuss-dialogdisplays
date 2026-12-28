@@ -32,14 +32,25 @@ c · T / 3600 der Zeit blind, und so viele Fahrzeuge fehlen, wenn sie unabhängi
   passt zum Verhältnis in der Tabelle.
 - Warum die Geräte so langsam wieder aufnehmen, ist nicht belegt. Vielleicht verfolgt das Radar das erste Fahrzeug weiter, solange es im Strahl ist, und übersieht das nächste.
 
-**Probe an bekannten Verlusten:** Auf Messungen mit kurzer Sperre wurde eine feste Sperre gelegt. „Tatsächlich“ sind die dabei entfernten Fahrzeuge und der mit demselben Verfahren
-geschätzte kleine Verlust des Ausgangsgeräts zusammen.
+**Probe mit zusätzlicher Sperre:** Auf Messungen mit kurzer Sperre wurde eine feste Sperre gelegt. „Entfernt“ ist der Anteil der dabei gestrichenen Messungen, also ein bekannter Verlust.
+Das Ausgangsgerät verpasst aber schon selbst Fahrzeuge, und wie viele, ist nur mit demselben Verfahren geschätzt. „Zusammen“ enthält beides.
 
-| Messungen je Stunde | Villestraße, 5 s | Villestraße, 8 s | Nixhütter Weg, 5 s | Nixhütter Weg, 8 s |
-| --- | --- | --- | --- | --- |
-| 25 bis 75 | 8 % (geschätzt 7) | 13 % (11) | 7 % (7) | 13 % (12) |
-| 75 bis 125 | 14 % (13) | 22 % (22) | 10 % (11) | 19 % (18) |
-| 125 bis 250 | 24 % (24) | 36 % (36) | 28 % (23) | 45 % (39) |
+| Messung, Sperre | Messungen je Stunde | entfernt (bekannt) | Ausgangsgerät (geschätzt) | zusammen | Schätzung |
+| --- | --- | --- | --- | --- | --- |
+| Villestraße, 5 s | 25 bis 75 | 3 % | 5 % | 8 % | 7 % |
+| | 75 bis 125 | 4 % | 11 % | 14 % | 13 % |
+| | 125 bis 250 | 5 % | 20 % | 24 % | 24 % |
+| Villestraße, 8 s | 25 bis 75 | 8 % | 6 % | 13 % | 11 % |
+| | 75 bis 125 | 12 % | 12 % | 22 % | 22 % |
+| | 125 bis 250 | 18 % | 22 % | 36 % | 36 % |
+| Nixhütter Weg, 5 s | 25 bis 75 | 3 % | 4 % | 7 % | 7 % |
+| | 75 bis 125 | 4 % | 6 % | 10 % | 11 % |
+| | 125 bis 250 | 15 % | 15 % | 28 % | 23 % |
+| Nixhütter Weg, 8 s | 25 bis 75 | 8 % | 4 % | 13 % | 12 % |
+| | 75 bis 125 | 13 % | 7 % | 19 % | 18 % |
+| | 125 bis 250 | 33 % | 19 % | 45 % | 39 % |
+
+Die Probe zeigt, dass das Verfahren einen zusätzlichen Verlust etwa richtig mitnimmt. Ob der Verlust der Ausgangsgeräte stimmt, zeigt sie nicht. Dafür bräuchte es eine unabhängige Zählung.
 
 **Vergleich mit einem anderen Gerät:** An der Kaarster Straße zählte ein Gerät eines anderen Typs (SDR Traffic+, Ordner `Kaarster_Str_SDR`) im Herbst 2023 in der Spitze über 500 Fahrzeuge je Stunde in
 Richtung Viersener Straße. Das Display kam im Januar und Februar 2025 in Richtung Kaarst nie über 223. Richtung und Zeit sind verschieden und seine genaue Stelle ist nicht
@@ -50,10 +61,14 @@ Messungen, beim Gegenverkehr bei 10 von 34. Die Grenze ist gesetzt, nicht gemess
 [`saettigung.csv`](../DATEN.md). Es zählen nur vollständig aufgezeichnete Stunden ohne Regen.
 
 **Was daraus folgt:** Fahrzeugzahlen und Raten (auch „zu schnelle Fahrzeuge pro Stunde“) sind Untergrenzen, und das auf verkehrsreichen Straßen stärker als auf ruhigen. Der Abstand
-zwischen beiden ist also größer, als die Zahlen zeigen. V85 und Einhaltung ändern sich kaum (Versuch 3). Keine Messung wird deshalb ausgeschlossen, keine Zahl hochgerechnet.
+zwischen beiden ist also größer, als die Zahlen zeigen. V85 und Einhaltung ändern sich kaum (Versuch 3).
+Zählt man in jeder trockenen Stunde die fehlenden Fahrzeuge mit dem Tempo der erfassten hinzu, ändert sich die V85 je Messung um höchstens 0,3 km/h und die Einhaltung um höchstens
+1,2 Prozentpunkte (Median +0,1; 105 Messungen, Dezember 2026). Keine Messung wird deshalb ausgeschlossen, keine Zahl hochgerechnet.
 
 **Grenzen:** Fahren die Fahrzeuge in Kolonnen, fehlen eher mehr als geschätzt, denn dicht hinter dem gemessenen kommt dann oft ein weiteres. Störungen und Fahrzeuge, die nur kurz im Strahl
 sind, lassen sich nicht trennen. In sehr dichten Stunden ist die Schätzung am unsichersten; die Seite rundet auf 5 %.
+Umgekehrt halten Fahrzeuge auf einem Fahrstreifen immer etwas Abstand. Die ersten ein bis zwei Sekunden der Lücke könnten daher ganz oder teilweise echt sein; dann wären T und der Verlust kleiner
+(bei 160 Messungen je Stunde macht eine Sekunde etwa 4 Prozentpunkte aus).
 
 ## Frage
 
