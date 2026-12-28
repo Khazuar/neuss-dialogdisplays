@@ -348,8 +348,7 @@
         !ampelfeld ? "Die Ampelphase ließ sich hier nur " + (gehend ? "für die Fahrtrichtung zum Display" : "für den Gegenverkehr") + " schätzen." : "";
     }
     if (bereit) { alle("select[data-feld]", feld).forEach(function (s) { s.value = f[s.getAttribute("data-feld")]; }); }
-    var hinweis = a.querySelector("[data-gegenverkehr]");
-    if (hinweis) { hinweis.hidden = !gehend; }
+    alle("[data-gegenverkehr]", a).forEach(function (h) { h.hidden = !gehend; });
 
     // Zeile mit der Auswahl
     var teile = [];

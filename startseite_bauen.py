@@ -760,7 +760,8 @@ DATEILISTE = (
                       ("daten/auswertungen-eigen.csv", "Welches Display hat wann wo gemessen (eigene Auswertungen)"),
                       ("start.json", "Zahlen der Startseite und der Befunde"))),
     ("Zum Weiterrechnen", (("daten/auswertungen-eigen-stunden.csv.gz", "Fahrzeuge je Messung, Tag, Stunde und km/h"), ("daten/tage.csv", "Kennzahlen je Tag"),
-                           ("daten/luecken.csv", "Stunden ohne Daten"), ("daten/bewegungen.csv", "Wann Displays umgehängt wurden"),
+                           ("daten/luecken.csv", "Stunden ohne Daten"), ("daten/saettigung.csv", "Geschätzter Anteil nicht erfasster Fahrzeuge"),
+                           ("daten/bewegungen.csv", "Wann Displays umgehängt wurden"),
                            ("daten/gehend/kennzahlen.csv", "Gegenverkehr, der die Anzeige nicht sieht"))),
     ("Zeiträume der Verwaltung und ausgelesene Dateien", (("daten/auswertungen-stadt.csv", "Zeiträume und Zahlen aus den Mitteilungen der Verwaltung"),
                                                         ("daten/auswertungen-stadt-stunden.csv.gz", "dasselbe je Tag, Stunde und km/h"), ("daten/auslesungen.csv", "Ausgelesene Dateien mit Gerät, Lage und Prüfung der Uhr"),
@@ -796,6 +797,7 @@ die Rohdateien der Geräte und alle Skripte liegen auf <a href="{REPO}">GitHub</
 <li>Gemessen wird nur dort, wo ein Display hing. Wer daran vorbeifährt, sieht sein Tempo und fährt vielleicht anders als sonst.</li>
 <li>Die Lage der Messstellen ist meist aus Straßennamen und Beschreibungen geschätzt. (<a href="{DOKU}standorte.md">Lage</a>)</li>
 <li>Ein Gerät zählt Fahrzeuge, keine Personen. Auch Fahrräder können darunter sein.</li>
+<li>Nach jeder Messung ist ein Gerät einige Sekunden fast blind. Bei dichtem Verkehr fehlen deshalb Fahrzeuge, auf manchen Straßen geschätzt bis zu ein Drittel. (<a href="{DOKU}totzeit.md#sättigung">Schätzung</a>)</li>
 </ul>
 <h2 id="mehr">Fachansichten</h2>
 <ul>

@@ -1,8 +1,59 @@
 # Gerätesperre (Totzeit): Wie viele Fahrzeuge die Geräte verpassen (Forschungsstand)
 
-> Eigene Berechnung, ohne Gewähr. Noch nicht Teil der Auswertung: Keine Kennzahl ist um die Sperre korrigiert. Alle Zahlen stammen aus den
-> Skripten `tools/totzeit_regen.py`, `tools/totzeit_eichung.py` und `tools/totzeit_doppelt.py` (Stand Oktober 2026, 109 Dateien, Ergebnis
+> Eigene Berechnung, ohne Gewähr. Keine Kennzahl ist um die Sperre korrigiert. Seit Dezember 2026 schätzt die Seite je Messung, wie viele Fahrzeuge fehlen,
+> und weist darauf hin, wo es viele sind ([Sättigung](#sättigung)). Diese Schätzung ersetzt die älteren „etwa 3 %“ aus den Versuchen 2 und 5.
+> Die Zahlen der Versuche 1 bis 6 stammen aus den Skripten `tools/totzeit_regen.py`, `tools/totzeit_eichung.py` und `tools/totzeit_doppelt.py` (Stand Oktober 2026, 109 Dateien, Ergebnis
 > von `lokal_bauen.py` als Eingabe).
+
+## Sättigung
+
+**Befund:** Nach einer Messung ist ein Gerät meist deutlich länger eingeschränkt als die eingestellte Sperre. Im Median der Messungen fehlen dadurch
+schätzungsweise 15 % der Fahrzeuge der Richtung kommend (10 % der Messungen unter 4 %, 10 % über 26 %, höchstens 30 %), in der verkehrsreichsten Werktagsstunde
+21 % (höchstens 37 %). Stand Dezember 2026, 105 von 108 eigenen Auswertungen; bei dreien reichen die Daten nicht.
+
+**Verfahren** (`saettigung.py`): Für jede Messung wird gezählt, wie oft s Sekunden später wieder eine folgt, nicht nur die nächste. Geteilt durch dieselbe Häufigkeit
+bei 60 bis 120 s Abstand ergibt das g(s). Bei freiem Verkehr und einem Gerät ohne Blindzeit wäre g(s) etwa 1, in Kolonnen größer. Tatsächlich ist g(s) während der Sperre 0 und
+steigt danach oft erst über mehrere Sekunden auf 1. Die Summe dieser Lücke ist die **wirksame Blindzeit T**. Bei c Messungen je Stunde ist das Gerät den Anteil
+c · T / 3600 der Zeit blind, und so viele Fahrzeuge fehlen, wenn sie unabhängig davon ankommen.
+
+| Eingestellte Sperre (kleinster Abstand) | Messungen | T im Median | Verhältnis |
+| --- | --- | --- | --- |
+| 1 bis 2 s | 8 | 4,2 s | 2,1 |
+| 5 bis 6 s | 51 | 7,6 s | 1,5 |
+| 8 bis 9 s | 9 | 12,0 s | 1,5 |
+
+(nur Geräte, die eine Richtung aufzeichnen)
+
+- **Die Richtungen sperren einander nicht.** Zwischen Fahrzeugen verschiedener Richtung kommen alle Abstände vor, auch 0 bis 2 s. Darum wird je Richtung gerechnet.
+- **T hängt nicht von der Verkehrsdichte ab.** Von elf geprüften Messungen, nach Verkehrsdichte geteilt, bleibt T ab 30 Messungen je Stunde bei zehn innerhalb von 2 s
+  (Ausnahme: Himmelgeister Straße, kurze Sperre und dichte Gruppen).
+  Die Lücke ist also kein Merkmal des Berufsverkehrs. Dass sie vom Gerät kommt, zeigt der Nixhütter Weg: Das Gerät dort sperrt kurz, und schon nach 3 bis 4 s ist g(s) etwa 1.
+- **Das erklärt den Faktor aus Versuch 1.** Eine Störung bei Regen kostet dort 1,7-mal (5 s Sperre) und 1,9-mal (1 bis 2 s) so viel Verkehr wie die eingestellte Sperre. Das
+  passt zum Verhältnis in der Tabelle.
+- Warum die Geräte so langsam wieder aufnehmen, ist nicht belegt. Vielleicht verfolgt das Radar das erste Fahrzeug weiter, solange es im Strahl ist, und übersieht das nächste.
+
+**Probe an bekannten Verlusten:** Auf Messungen mit kurzer Sperre wurde eine feste Sperre gelegt. „Tatsächlich“ sind die dabei entfernten Fahrzeuge und der mit demselben Verfahren
+geschätzte kleine Verlust des Ausgangsgeräts zusammen.
+
+| Messungen je Stunde | Villestraße, 5 s | Villestraße, 8 s | Nixhütter Weg, 5 s | Nixhütter Weg, 8 s |
+| --- | --- | --- | --- | --- |
+| 25 bis 75 | 8 % (geschätzt 7) | 13 % (11) | 7 % (7) | 13 % (12) |
+| 75 bis 125 | 14 % (13) | 22 % (22) | 10 % (11) | 19 % (18) |
+| 125 bis 250 | 24 % (24) | 36 % (36) | 28 % (23) | 45 % (39) |
+
+**Vergleich mit einem anderen Gerät:** An der Kaarster Straße zählte ein Gerät eines anderen Typs (SDR Traffic+, Ordner `Kaarster_Str_SDR`) im Herbst 2023 in der Spitze über 500 Fahrzeuge je Stunde in
+Richtung Viersener Straße. Das Display kam im Januar und Februar 2025 in Richtung Kaarst nie über 223. Richtung und Zeit sind verschieden und seine genaue Stelle ist nicht
+bekannt. Das ist also kein Beweis, passt aber dazu, dass das Display bei dichtem Verkehr viel verpasst, eher mehr als die geschätzten 29 %.
+
+**Der Hinweis auf der Straßenseite** („Viele Fahrzeuge vermutlich nicht erfasst“) steht, wo in der verkehrsreichsten Werktagsstunde gerundet mindestens 25 % fehlen: bei 45 der 105
+Messungen, beim Gegenverkehr bei 10 von 34. Die Grenze ist gesetzt, nicht gemessen. Die Schätzung jeder Messung steht unter „Datenqualität, Lage und Downloads“ und in
+[`saettigung.csv`](../DATEN.md). Es zählen nur vollständig aufgezeichnete Stunden ohne Regen.
+
+**Was daraus folgt:** Fahrzeugzahlen und Raten (auch „zu schnelle Fahrzeuge pro Stunde“) sind Untergrenzen, und das auf verkehrsreichen Straßen stärker als auf ruhigen. Der Abstand
+zwischen beiden ist also größer, als die Zahlen zeigen. V85 und Einhaltung ändern sich kaum (Versuch 3). Keine Messung wird deshalb ausgeschlossen, keine Zahl hochgerechnet.
+
+**Grenzen:** Fahren die Fahrzeuge in Kolonnen, fehlen eher mehr als geschätzt, denn dicht hinter dem gemessenen kommt dann oft ein weiteres. Störungen und Fahrzeuge, die nur kurz im Strahl
+sind, lassen sich nicht trennen. In sehr dichten Stunden ist die Schätzung am unsichersten; die Seite rundet auf 5 %.
 
 ## Frage
 
@@ -74,6 +125,8 @@ Gerät mit langer Sperre sie sähe):
 - **Die Poisson-Rechnung überschätzt den Verlust stark.** Bei dünnem Verkehr stimmt sie, ab 50 Datensätzen je Stunde liegt der gemessene
   Verlust bei einem Viertel bis einem Fünftel. Die Fahrzeuge kommen also nicht zufällig: Knapp hinter einem gemessenen Fahrzeug folgen
   seltener weitere, als Poisson erwarten lässt.
+  *Überholt (Dezember 2026):* Der größte Teil davon liegt nicht am Verkehr, sondern an den Vergleichsgeräten. Sie übersehen selbst Fahrzeuge in den ersten etwa 4 s, die
+  simulierte Sperre nimmt deshalb kaum noch etwas weg. Siehe [Sättigung](#sättigung).
 - **Vorbehalt:** Auch die Geräte mit kurzer Sperre sind nicht die Wahrheit. Was sie selbst verpassen (dicht folgende Fahrzeuge, die das Radar
   nicht trennt), fehlt auch hier. Die Zahlen sind deshalb eine **Untergrenze**. Und 10 der 18 Dateien stammen von einer einzigen Straße
   (Villestraße, Landesstraße mit Tempo 50).
@@ -123,7 +176,7 @@ durch die Sperre (Untergrenze, siehe Vorbehalt in Versuch 2), nicht 10 %. Regens
   liegen 14 % bei 5 s, von den verschieden schnellen 10 %, sonst sind beide flach über 6 bis 9 s verteilt. Eher Gruppen (Kolonnen, Rad- oder
   Fußgängergruppen) als Doppelmessungen. Bisher also weiterhin kein Hinweis auf Doppelmessungen in nennenswertem Umfang.
 
-## Was daraus folgt
+## Was daraus folgt (Stand der Versuche 1 bis 6)
 
 **Umgesetzt (Oktober 2026):** Statt zu korrigieren, lassen sich Regenstunden weglassen. Die Auswahl „Wetter: nur trockene Stunden“ in der Auswertung mit allen Filtern
 (Straßenseiten, „Mehr Filter“) und die Spalte `regenklasse` der Stundendaten ([DATEN.md](../DATEN.md)) beschränken auf Stunden ohne Regen. Der
@@ -143,17 +196,18 @@ Stunden; ein Teil der Unterschiede, auch die negativen, kommt daher und nicht vo
 - **Regenstunden:** Die Verkehrsmenge ist dort messbar zu niedrig, abhängig von der Zahl der Phantome. Für Mengen in Regenstunden (Stunden-
   und Tageswerte) wäre eine Korrektur sinnvoll; sie scheitert vorerst am unerklärten Faktor 2. Ein nächster Versuch: die Sperre je
   Regenstunde aus der beobachteten Folge der Datensätze statt aus der Zahl der Phantome schätzen.
-- **Allgemeine Sperre:** Klein (im Median etwa 3 %, Untergrenze), in dichten Stunden mehr. Für Tempo und Einhaltung kaum wichtig, für Fahrzeuge
+- **Allgemeine Sperre:** Nach Versuch 5 klein (im Median etwa 3 %, Untergrenze). Überholt: Die Vergleichsgeräte aus Versuch 2 sind selbst etwa 4 s blind, siehe
+  [Sättigung](#sättigung). Für Tempo und Einhaltung kaum wichtig, für Fahrzeuge
   je Tag spürbar, aber dieselbe Verzerrung haben die Zahlen der Verwaltung (gleiche Geräte).
 - **Gewichte im Aggregat:** Eine gebrochene Gewichtung je Stunde wäre technisch einfach. Für die allgemeine Sperre ist die Eichung aber zu
-  unsicher (Untergrenze, eine Straße dominiert), für den Regen fehlt die Erklärung des Faktors 2. Deshalb noch keine Korrektur in den Daten.
+  unsicher (Untergrenze, eine Straße dominiert). Deshalb noch keine Korrektur in den Daten.
 - **Eine bessere Wahrheit** wären unabhängige Zählungen (Zählstellen, Video) an einem Messort, oder zwei Geräte mit verschiedener Sperre am
   selben Ort zur selben Zeit.
 
 ## Nachrechnen
 
 ```sh
-python3 -I lokal_bauen.py                    # _vorschau/auswertung.json
+python3 -I lokal_bauen.py                    # _vorschau/auswertung.json, saettigung.json
 python3 -I tools/totzeit_regen.py            # Versuch 1
 python3 -I tools/totzeit_eichung.py          # Versuche 2 bis 5
 python3 -I tools/totzeit_doppelt.py          # Versuch 6

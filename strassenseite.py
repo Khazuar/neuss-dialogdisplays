@@ -11,6 +11,7 @@ import math
 
 import karten
 import limitwechsel
+import saettigung
 import verkehrsfluss
 from einhaltung import erfasst_ab, unbekannt
 from stadtzahlen import MIN_STUNDEN, MIN_TAGE, V95_ABSTAND, aufgezeichnet, tage
@@ -379,6 +380,10 @@ def klapphinweis(titel, inhalt, attribute=""):
             + (inhalt if inhalt.startswith(("<p", "<ul")) else f"<p>{inhalt}</p>") + "</details>")
 
 
+def saettigung_html(s):
+    return f'{e(saettigung.text(s))} {e(saettigung.FOLGE)} <a href="{saettigung.DOKU}">Mehr dazu</a>'
+
+
 def ansicht(x, anzahl=1):
     """Der Block einer Messung: Satz, Zeitraum, Karte, Werte und Diagramme. anzahl: Messungen in dieser Straße."""
     k = x["zeiten"].get("alle")
@@ -403,11 +408,15 @@ def ansicht(x, anzahl=1):
     fluss = x["verkehrsfluss"]
     if fluss["titel"]:
         z.append(klapphinweis(fluss["titel"], f'{e(" ".join([fluss["text"]] + (fluss["gruen"] if fluss["stufe"] == "stark" else [])))} <a href="{FLUSS_DOKU}">Mehr dazu</a>'))
+    if saettigung.gesaettigt((x.get("saettigung") or {}).get("kommend")):
+        z.append(klapphinweis(saettigung.TITEL, saettigung_html(x["saettigung"]["kommend"])))
     if not x["eigene"]:
         z.append(klapphinweis("Zuordnung zur Straße nicht geklärt", "Die Zahlen gelten für die ganze Datei, wie die Stadt sie geliefert hat. Ob alle Daten von dieser Straße stammen, ist nicht geklärt."))
     z.append(f"</div>{lagekarte(x)}</div>")
     z.append(f'<div class="tafel">{leiste(x)}<p class="stand"><span data-stand>Alle Tage, rund um die Uhr</span> <button type="button" data-zurueck hidden>Zurücksetzen</button></p>'
              + (klapphinweis(GEGENVERKEHR, x["gehend_text"], " data-gegenverkehr hidden") if x.get("gehend") else "")
+             + (klapphinweis(saettigung.TITEL + " (Gegenverkehr)", saettigung_html(x["saettigung"]["gehend"]), " data-gegenverkehr hidden")
+                if x.get("gehend") and saettigung.gesaettigt((x.get("saettigung") or {}).get("gehend")) else "")
              + f'<div class="wertekarte">{werte(x)}</div>{bilder(x)}</div>')
     z.append(json_script(daten_js(x), "d-" + x["id"]).replace("<script ", '<script class="ansicht-daten" ', 1))
     return "".join(z) + "</article>"

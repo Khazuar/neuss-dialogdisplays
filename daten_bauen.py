@@ -10,7 +10,8 @@ belege/metadaten.json und belege/uhr-bewertung.json. Ausgabe in <ziel>:
   auslesungen.csv, abschnitte.csv, kennzahlen.csv, tage.csv, luecken.csv (Klartext) sowie stunden/<standort>.csv.gz je Standortseite und
   stunden.csv.gz (alle Standorte); die Stundendateien sind gzip-komprimiert (Klartext waere rund 280 MB). Mit einsaetze.json zusaetzlich
   auswertungen-eigen.csv, auswertungen-stadt.csv, brueche.csv, bewegungen.csv, auswertungen-eigen-stunden.csv.gz und
-  auswertungen-stadt-stunden.csv.gz (docs/auswertungen.md); einschwingen.csv und einschwingen-schritte.csv (docs/einschwingen.md).
+  auswertungen-stadt-stunden.csv.gz (docs/auswertungen.md); einschwingen.csv und einschwingen-schritte.csv (docs/einschwingen.md);
+  saettigung.csv, beide Richtungen in einer Datei (saettigung.json von ampelphasen.py, docs/totzeit.md).
   Die Richtung gehend (Gegenverkehr) steht getrennt in <ziel>/gehend/: dieselben Dateien und Spalten (ohne
   auslesungen, abschnitte, Auswertungen, brueche, bewegungen; deren Grenzen gelten fuer beide Richtungen), nie mit der Richtung kommend gemischt.
 Die Dateien enthalten nur, was dsd2csv.py ohnehin berechnet: Ortszeit, nur nutzbare Zeit, Rauschboden und Regenanteil abgezogen,
@@ -31,6 +32,7 @@ sys.path.insert(0, HIER)  # python -I nimmt das Skriptverzeichnis nicht auf
 import aggregat  # noqa: E402
 import einhaltung  # noqa: E402
 import limitwechsel  # noqa: E402
+import saettigung  # noqa: E402
 import verkehrsfluss  # noqa: E402
 import gruppen  # noqa: E402
 import kalender  # noqa: E402
@@ -231,6 +233,15 @@ def einschwingen_schreiben(ziel, einsaetze):
                               _zelle(s["v85"]), _zelle(s["v95"]), _zelle(s["abdeckung"])])
     fh_a.close()
     fh_s.close()
+
+
+def saettigung_schreiben(ziel, eintraege):
+    """saettigung.csv: je eigener Auswertung und Richtung die Blindzeit und der geschaetzte Anteil nicht erfasster Fahrzeuge (saettigung.py)."""
+    fh, w = _schreiber(os.path.join(ziel, "saettigung.csv"), ["eigen_id", "richtung"] + list(saettigung.SPALTEN))
+    zeilen = [[eid, r] + [x[r][k] for k in saettigung.SPALTEN] for eid, x in sorted(eintraege.items()) for r in ("kommend", "gehend") if r in x]
+    w.writerows(zeilen)
+    fh.close()
+    return len(zeilen)
 
 
 def _grenze(g):
@@ -451,6 +462,7 @@ def main():
         with open(pfad_e, encoding="utf-8") as fh:
             einsaetze = json.load(fh)
     n = bauen(daten[0], daten[1], daten[2], a.aggregat, a.ziel, einsaetze)
+    n["saettigung"] = saettigung_schreiben(a.ziel, saettigung.lesen(os.path.join(os.path.dirname(os.path.abspath(a.auswertung)), "saettigung.json")))
     print("Daten in %s: %s" % (a.ziel, ", ".join("%s %d" % (k, v) for k, v in n.items())), file=sys.stderr)
 
 

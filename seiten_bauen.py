@@ -29,6 +29,7 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
 import einhaltung  # noqa: E402
 import limitwechsel  # noqa: E402
+import saettigung  # noqa: E402
 import verkehrsfluss  # noqa: E402
 import einschwingen  # noqa: E402
 import gruppen  # noqa: E402
@@ -2931,7 +2932,7 @@ def abschnitt_inhalt(art, m, kontext):
             return None
         return ((gruppen_einleitung() if k["vg"] else "") + zwei_seiten(m, art, lambda x, sid: gruppen_teil(x, k["vg"]))
                 + standort_gruppen(k["vg"], k["slug"], k["messungen"]))
-    return (fahrzeugzahlen(m) + messung_teil(m, k["gleich"], k["index"], k["brueche"]) + "<h3>Diese Straße</h3>"
+    return (fahrzeugzahlen(m) + saettigung_teil(m) + messung_teil(m, k["gleich"], k["index"], k["brueche"]) + "<h3>Diese Straße</h3>"
             + allgemein_teil(k["name"], k["messungen"], k["verz"], m["rel"]))
 
 
@@ -2944,9 +2945,35 @@ def gegenverkehr_teil(m):
             f'<p><a href="#{e(m["id"])}/analyse/gehend">Nach Tageszeit, Tagen und Wetter filtern</a></p>')
 
 
+SAETTIGUNG = None  # saettigung.json von ampelphasen.py (main: neben der auswertung.json)
+
+
+@functools.lru_cache(maxsize=None)
+def saettigung_eintraege(pfad=None):
+    return saettigung.lesen(pfad or SAETTIGUNG)
+
+
+def saettigung_von(m):
+    """{Richtung: Kennzahlen} einer eigenen Auswertung (saettigung.py), sonst {}: Für einzelne Dateien und Zeiträume der Verwaltung gilt die Schätzung nicht."""
+    if not ist_eigene(m):
+        return {}
+    return saettigung_eintraege().get((m.get("einsatz") or m.get("einsatz_daten") or {}).get("id")) or {}
+
+
+def saettigung_teil(m):
+    """Geschätzte Vollständigkeit der Zählung je Richtung unter „Datenqualität, Lage und Downloads“, auch wo oben kein Hinweis steht."""
+    x = saettigung_von(m)
+    if not x:
+        return ""
+    return ("<h4>Nicht erfasste Fahrzeuge (Schätzung)</h4>" + "".join(
+        f'<p>{e(vor + saettigung.text(x[r]))}</p>' for r, vor in (("kommend", ""), ("gehend", "Gegenverkehr: ")) if r in x)
+        + f'<p class="muted">{e(saettigung.FOLGE)} <a href="{saettigung.DOKU}">Verfahren</a></p>')
+
+
 def kopf_messung(m):
     """Eintrag für den Kopf der Seite (strassenseite.py), mit der Richtung gehend, wo es sie gibt."""
     x, r = strassenseite.messung(m), richtung_gehend(m)
+    x["saettigung"] = saettigung_von(m)
     if r:
         g = strassenseite.messung(dict(m, row=r["row"], zellen=r["zellen"]))
         if (g["zeiten"].get("alle") or {}).get("v85") is not None and (x["zeiten"].get("alle") or {}).get("v85") is not None:
@@ -3307,13 +3334,14 @@ def main():
     ap.add_argument("--einsaetze", help="einsaetze.json von einsaetze.py (Standard: neben der auswertung.json, falls vorhanden)")
     ap.add_argument("--takt", help="ampeltakt.json von ampelphasen.py (Standard: neben der auswertung.json, falls vorhanden)")
     a = ap.parse_args()
-    global AMPELTAKT
+    global AMPELTAKT, SAETTIGUNG
     daten = []
     for pfad in (a.auswertung, a.metadaten, a.uhr):
         with open(pfad, encoding="utf-8") as fh:
             daten.append(json.load(fh))
     ordner = os.path.dirname(os.path.abspath(a.auswertung))
     AMPELTAKT = a.takt or os.path.join(ordner, "ampeltakt.json")
+    SAETTIGUNG = os.path.join(ordner, "saettigung.json")
     slugs = bauen(*daten, a.ziel, a.zellen or ordner, a.adressen, a.verhalten or os.path.join(ordner, "verhaltensgruppen.json"),
                   a.einsaetze or os.path.join(ordner, "einsaetze.json"))
     print(f"{len(slugs)} Standortseiten in {os.path.join(a.ziel, 'standorte')}", file=sys.stderr)

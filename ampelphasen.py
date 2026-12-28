@@ -21,6 +21,9 @@ der Stunde weniger die bereinigten des Aggregats). Phantome folgen keiner Ampel:
 (Grünphase: ihre Länge / Umlauf, ohne Ränder: (Länge - 15 s) / Umlauf, Rotphase: der Rest), höchstens so viel, wie sie hat. Die Zellen (Tagschlüssel|Stunde wie gruppen.zellen_json, auch nur trockene Stunden) kommen unter "ampel" in
 einsaetze-zellen.json, je Abschnitt und für die Richtung gehend getrennt.
 
+Weil hier die einzelnen Fahrzeuge jeder eigenen Auswertung vorliegen, schätzt der Schritt auch, wie viele Fahrzeuge bei dichtem Verkehr fehlen
+(saettigung.py, saettigung.json).
+
   python3 -I ampelphasen.py --auswertung _site/auswertung.json --aggregat _aggregat [--cache .zwischenspeicher]
 """
 import argparse
@@ -35,6 +38,7 @@ sys.path.insert(0, os.path.join(HIER, "tools", "verhalten"))
 import ampeltakt as A  # noqa: E402
 import gruppen  # noqa: E402
 import rauschen  # noqa: E402
+import saettigung  # noqa: E402
 
 np = A.np
 SCHEIBEN = ("gruen", "kern", "rot")  # geschätzte Grünphase, dieselbe ohne die Ränder (ampeltakt.RAND_VORN, RAND_HINTEN), außerhalb
@@ -193,6 +197,7 @@ def main():
     ap.add_argument("--einsaetze", help="einsaetze.json (Standard: neben der auswertung.json)")
     ap.add_argument("--metadaten", default=os.path.join(HIER, "belege", "metadaten.json"))
     ap.add_argument("--takt", help="Ausgabe des Takts je Abschnitt (Standard: ampeltakt.json neben der auswertung.json)")
+    ap.add_argument("--saettigung", help="Ausgabe der Sättigung (Standard: saettigung.json neben der auswertung.json)")
     ap.add_argument("--umfeld", default=os.path.join(HIER, "belege", "osm-umfeld.json"))
     ap.add_argument("--daten", default=HIER)
     ap.add_argument("--cache")
@@ -214,6 +219,9 @@ def main():
     zellen_alle = lies(zellen_pfad)
     agg = {"kommend": lies(os.path.join(a.aggregat, "einsaetze.aggregat.json")),
            "gehend": lies(os.path.join(a.aggregat, "einsaetze-gehend.aggregat.json"))}
+    satt = saettigung.rechnen(einsaetze, stroeme, agg, A.zeitpunkt(0))
+    saettigung.schreiben(a.saettigung or os.path.join(ordner_der_auswertung, "saettigung.json"), satt)
+    print(f"saettigung: {len(satt)} Auswertungen geschätzt, {sum(any(map(saettigung.gesaettigt, x.values())) for x in satt.values())} mit Hinweis", file=sys.stderr)
     mit_ampel = ampel_in_der_naehe(umfeld)
     ordner = {seiten_bauen.messung_id(rel, m["datei"]): rel for rel, s_ in metadaten["standorte"].items() for m in s_.get("messungen") or ()}
     abschnitte = collections.defaultdict(list)

@@ -50,6 +50,9 @@ solcher Fall auf (Foto, Mitteilung, Ortskenntnis), gehört er mit Quelle nach `b
 `verkehrsfluss` in `auslesungen.csv`). Eine gute Einhaltung oder ein niedriges mittleres Tempo dort nicht ohne diesen Vorbehalt deuten. Die Stufe
 beschreibt das Umfeld, nicht die Größe des Fehlers. Bekannte Vorfahrtregelungen gehören nach `belege/vorfahrt.json`.
 
+**Nicht erfasste Fahrzeuge:** Nach jeder Messung sind die Geräte einige Sekunden fast blind. Auf verkehrsreichen Straßen fehlt geschätzt bis zu ein Drittel der Fahrzeuge
+([docs/totzeit.md](docs/totzeit.md#sättigung), `saettigung.csv`). Fahrzeugzahlen und Raten sind Untergrenzen; V85 und Einhaltung betrifft das kaum.
+
 ## 4. Nüchtern auswerten, nicht Partei ergreifen
 
 Die Seite soll sichtbar machen, was in den Daten steckt: Analysen, Vergleiche, Zeitachsen, Erklärungen und Schlussfolgerungen aus den Daten

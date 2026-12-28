@@ -41,6 +41,7 @@ Detailseite (`#e-…`). `bereich` = `stadt` ist die Sicht der Verwaltung, `ausle
 | Warum gibt es einen Bruch (Umhängen, Ferien, unerklärt)? | `brueche.csv` |
 | Wann wurde ein Gerät umgehängt oder in Betrieb genommen (minutengenau)? | `bewegungen.csv` |
 | Wie schnell spielt sich der Verkehr nach einer Montage oder Änderung ein, und was hat sich geändert? | `einschwingen.csv`, `einschwingen-schritte.csv` |
+| Wie viele Fahrzeuge fehlen, weil das Gerät nach jeder Messung kurz blind ist? | `saettigung.csv` |
 | Kennzahlen je Kalendertag (Ferien, Feiertage, Wochentag) | `tage.csv` |
 | Eigene Zeitfenster (zum Beispiel 7–8 Uhr, nur Dienstage, nur Ferien), Verteilungen, jede andere Frage nach Stunde und Geschwindigkeit | `auswertungen-eigen-stunden.csv.gz`; je Auslesung `stunden/<standort_seite>.csv.gz` oder `stunden.csv.gz` |
 | War in einer Stunde nichts los oder wurde nichts aufgezeichnet? | `luecken.csv` zusammen mit den Stundenzeilen |
@@ -238,6 +239,13 @@ abends 15–18 Uhr), `tempo_median_diff_kmh`, `tempo_faktor`, `anteil_sofort` (A
 `eigen_id`, `abschnitt_nr`, `von_tag`, `bis_tag` (Tage nach dem Beginn), `von`, `bis`, `fahrzeuge`, `mittel_kmh`, `v85_kmh`, `v95_kmh`
 (Werktag, Samstag und Sonntag herausgerechnet, Quantile in der km/h-Klasse interpoliert), `abdeckung` (Anteil vollständig aufgezeichneter
 Stunden).
+
+### `saettigung.csv` (eine Zeile je eigener Auswertung und Richtung)
+
+Schätzung, wie vollständig die Zählung ist ([docs/totzeit.md](docs/totzeit.md#sättigung)), aus vollständig aufgezeichneten Stunden ohne Regen: `eigen_id`, `richtung` (`kommend`, `gehend`),
+`blindzeit_s` (wirksame Blindzeit nach einer Messung), `verpasst_prozent` (geschätzter Anteil nicht erfasster an allen Fahrzeugen), `spitzenstunde` (Beginn der
+verkehrsreichsten Stunde an Werktagen), `messungen_spitzenstunde` (Mittel je Stunde), `verpasst_spitzenstunde_prozent`, `stunden` (ausgewertete Stunden). Keine andere Zahl
+ist damit hochgerechnet. Fahrzeugzahlen und Raten verschiedener Messungen deshalb nicht ohne diesen Vorbehalt vergleichen. Fehlt eine Auswertung, reichen die Daten nicht.
 
 ### `gehend/`: die Richtung gehend (Gegenverkehr)
 

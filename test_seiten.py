@@ -11,6 +11,7 @@ import gruppen
 import seiten_bauen as s
 
 s.ampeltakt_eintraege = lambda *a: {}  # Tests unabhaengig von einer ampeltakt.json (Verkehrstaktung: test_taktung)
+s.saettigung_eintraege = lambda *a: {}  # und von einer saettigung.json (test_saettigung)
 s.umfeld_eintraege = lambda *a: {}     # und von belege/osm-umfeld.json (test_umfeld)
 s.vorfahrt_eintraege = lambda *a: {}   # und von belege/vorfahrt.json (test_umfeld_vorfahrt_aus_ortskenntnis)
 
