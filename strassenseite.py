@@ -371,6 +371,11 @@ def lagekarte(x, tiefe="../"):
                             strasse=x["strasse"])
 
 
+def klapphinweis(titel, inhalt):
+    """Hinweis als eine Zeile, zugeklappt; inhalt ist fertiges HTML."""
+    return f'<details class="notice"><summary>{e(titel)}</summary><p>{inhalt}</p></details>'
+
+
 def ansicht(x, anzahl=1):
     """Der Block einer Messung: Satz, Zeitraum, Karte, Werte und Diagramme. anzahl: Messungen in dieser Straße."""
     k = x["zeiten"].get("alle")
@@ -389,14 +394,13 @@ def ansicht(x, anzahl=1):
     for i, b in enumerate(x["bedenken"], 1):
         mehr = (f' Die Messung zählt deshalb in den Zahlen über alle Messstellen nicht mit (<a href="../nicht-gezaehlt.html#{e(x["eigen_id"])}">alle Ausnahmen</a>).'
                 if x.get("ausschluss") and i == len(x["bedenken"]) else "")
-        z.append(f'<p class="notice" role="note">{e(b)}{mehr}</p>')
+        grenze = x["limitwechsel"] and b == x["limitwechsel"]["text"]
+        z.append(klapphinweis(limitwechsel.titel(x["limitwechsel"]), e(b) + mehr) if grenze else f'<p class="notice" role="note">{e(b)}{mehr}</p>')
     if (x["limitwechsel"] or {}).get("stufe") == "moeglich":
-        z.append(f'<p class="notice" role="note">{e(x["limitwechsel"]["text"])}</p>')
+        z.append(klapphinweis(limitwechsel.titel(x["limitwechsel"]), e(x["limitwechsel"]["text"])))
     fluss = x["verkehrsfluss"]
-    if fluss["stufe"] == "stark":
-        z.append(f'<p class="notice" role="note">{e(" ".join([fluss["text"]] + fluss["gruen"]))} <a href="{FLUSS_DOKU}">Mehr dazu</a></p>')
-    elif fluss["stufe"] == "mehrere":
-        z.append(f'<p class="muted">{e(fluss["text"])} <a href="{FLUSS_DOKU}">Mehr dazu</a></p>')
+    if fluss["titel"]:
+        z.append(klapphinweis(fluss["titel"], f'{e(" ".join([fluss["text"]] + (fluss["gruen"] if fluss["stufe"] == "stark" else [])))} <a href="{FLUSS_DOKU}">Mehr dazu</a>'))
     if not x["eigene"]:
         z.append('<p class="notice" role="note">Die Zahlen gelten für die ganze Datei, wie die Stadt sie geliefert hat. Ob alle Daten von dieser Straße stammen, ist nicht geklärt.</p>')
     z.append(f"</div>{lagekarte(x)}</div>")

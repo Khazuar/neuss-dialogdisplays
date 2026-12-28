@@ -80,21 +80,57 @@ def _starke(x):
     return out
 
 
+def _direkt(s, x):
+    """Sicher höchstens NAH_M entfernt, auch bei ungünstigster Lage."""
+    return s["entfernung_m"] + x["unsicherheit_m"] <= NAH_M
+
+
+def _form(k):
+    return "Einmündung" if k.get("form") == "T" else "Kreuzung"
+
+
+def _titel_stark(x):
+    nah = [k for k in x["kreuzungen"] if k["entfernung_m"] - x["unsicherheit_m"] <= REICHWEITE_M]
+    ampeln = [k for k in nah if k.get("ampel")] + [a for a in x.get("ampeln_ohne_kreuzung") or () if a["entfernung_m"] - x["unsicherheit_m"] <= REICHWEITE_M]
+    ohne = [k for k in nah if not k.get("ampel") and regel(k, x) == "wartet"]
+    rechts = {v["quer"] for v in x.get("vorfahrt") or () if v["regel"] == "rechts_vor_links"}
+    t = [("Direkt an einer Ampel" if any(_direkt(a, x) for a in ampeln) else "In der Nähe einer Ampel")] if ampeln else []
+    if any(rechts & set(k["quer"]) for k in ohne):
+        t.append("Rechts vor links")
+    if any(not rechts & set(k["quer"]) for k in ohne):
+        t.append("Kreuzung ohne Vorfahrt in der Nähe")
+    return ", ".join([t[0]] + [s[0].lower() + s[1:] if s.startswith("Rechts") else s for s in t[1:]])
+
+
+def _titel_kreuzungen(ks, x):
+    """„Direkt an einer Einmündung“, „In der Nähe mehrerer Kreuzungen und Einmündungen“; ks nicht leer."""
+    direkt = [k for k in ks if _direkt(k, x)]
+    ks = direkt or ks
+    formen = sorted({_form(k) for k in ks}, reverse=True)
+    if len(ks) == 1:
+        return ("Direkt an einer " if direkt else "In der Nähe einer ") + formen[0]
+    return ("Direkt an mehreren " if direkt else "In der Nähe mehrerer ") + " und ".join(f + "en" for f in formen)
+
+
 def pruefe(ordner, umfeld=None):
-    """{"stufe", "gruende": [...], "text": Satz für die Seite}. ordner: Standortordner."""
+    """{"stufe", "gruende": [...], "text": Satz für die Seite, "titel": eine Zeile dazu oder None}. ordner: Standortordner."""
     x = (eintraege() if umfeld is None else umfeld).get(ordner)
     if not x or "kreuzungen" not in x or not x.get("messstrasse_gefunden", True):
-        return {"stufe": "unbekannt", "gruende": [], "text": "Freier Verkehrsfluss: nicht beurteilt, die genaue Lage des Displays ist nicht bekannt."}
+        return {"stufe": "unbekannt", "gruende": [], "titel": None, "text": "Freier Verkehrsfluss: nicht beurteilt, die genaue Lage des Displays ist nicht bekannt."}
     stark = _starke(x)
     if stark:
-        return {"stufe": "stark", "gruende": stark, "text": f'Der Verkehr fließt hier vermutlich nicht frei. Nahe am Display: {"; ".join(stark)}. {FOLGE}'}
-    n = sum(1 for k in x["kreuzungen"] if k["entfernung_m"] <= REICHWEITE_M)
+        return {"stufe": "stark", "gruende": stark, "titel": _titel_stark(x), "text": f'Der Verkehr fließt hier vermutlich nicht frei. Nahe am Display: {"; ".join(stark)}. {FOLGE}'}
+    ks = sorted((k for k in x["kreuzungen"] if k["entfernung_m"] <= REICHWEITE_M), key=lambda k: k["entfernung_m"])
+    n = len(ks)
+    namen = ": " + ", ".join(f'{" / ".join(q for q in k["quer"] if not q.startswith("(")) or "ohne Namen"} ({k["entfernung_m"]} m)' for k in ks) if ks else ""
     zahl = f'{n or "keine"} {"Kreuzung oder Einmündung" if n < 2 else "Kreuzungen oder Einmündungen"} bis {REICHWEITE_M} m'
     if sum(punkte(k, x) for k in x["kreuzungen"]) >= PUNKTE_MEHRERE:
-        return {"stufe": "mehrere", "gruende": [zahl],
-                "text": f"Freier Verkehrsfluss: mehrere mögliche Störungen, {zahl} vom geschätzten Standort (±{x['unsicherheit_m']} m). "
+        return {"stufe": "mehrere", "gruende": [zahl], "titel": _titel_kreuzungen(ks, x),
+                "text": f"Freier Verkehrsfluss: mehrere mögliche Störungen, {zahl} vom geschätzten Standort (±{x['unsicherheit_m']} m){namen}. "
                         "Wer dort abbiegt, einbiegt oder Vorfahrt gewährt, fährt langsamer."}
-    return {"stufe": "gering", "gruende": [zahl], "text": f"Freier Verkehrsfluss: geringe Störung zu erwarten, {zahl} vom geschätzten Standort (±{x['unsicherheit_m']} m)."}
+    return {"stufe": "gering", "gruende": [zahl],
+            "titel": _titel_kreuzungen(ks, x) if any(_direkt(k, x) for k in ks) else None,
+            "text": f"Freier Verkehrsfluss: geringe Störung zu erwarten, {zahl} vom geschätzten Standort (±{x['unsicherheit_m']} m){namen}."}
 
 
 # ------------------------------------------------------------------ Vergleich mit der Grünphase
@@ -134,7 +170,7 @@ def gruenphase_text(g, wer="", mit_einhaltung=True):
 def main():
     for ordner in sorted(eintraege()):
         p = pruefe(ordner)
-        print(f'{p["stufe"]:9} {ordner}: {"; ".join(p["gruende"])}')
+        print(f'{p["stufe"]:9} {ordner}: {p["titel"] or "–"} [{"; ".join(p["gruende"])}]')
 
 
 if __name__ == "__main__":

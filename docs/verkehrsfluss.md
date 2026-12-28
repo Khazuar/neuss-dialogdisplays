@@ -10,10 +10,10 @@ jedes Displays ein.
 
 | Stufe | Grundlage | Folge |
 | --- | --- | --- |
-| `stark` | Ampel auf der Messstraße, oder die Messstraße hat an einer Kreuzung keine Vorfahrt (Schild oder belegtes rechts vor links), nach Abzug der Unsicherheit der Lage höchstens 100 m entfernt | Hinweis auf der Straßenseite, Warnzeichen in der Tabelle |
-| `mehrere` | mindestens 3 Punkte, siehe unten | Satz auf der Straßenseite |
-| `gering` | weniger als 3 Punkte | Angabe unter „Datenqualität, Lage und Downloads“ |
-| `unbekannt` | Lage ungenauer als ±100 m oder Messstraße in OpenStreetMap nicht gefunden | ebenso |
+| `stark` | Ampel auf der Messstraße, oder die Messstraße hat an einer Kreuzung keine Vorfahrt (Schild oder belegtes rechts vor links), nach Abzug der Unsicherheit der Lage höchstens 100 m entfernt | Hinweis auf der Straßenseite (zugeklappt), Warnzeichen in der Tabelle |
+| `mehrere` | mindestens 3 Punkte, siehe unten | Hinweis auf der Straßenseite (zugeklappt) |
+| `gering` | weniger als 3 Punkte | Hinweis nur direkt an einer Kreuzung oder Einmündung, sonst Angabe unter „Datenqualität, Lage und Downloads“ |
+| `unbekannt` | Lage ungenauer als ±100 m oder Messstraße in OpenStreetMap nicht gefunden | Angabe unter „Datenqualität, Lage und Downloads“ |
 
 Punkte: Jede Kreuzung oder Einmündung zählt bis 100 m einen Punkt, bis 50 m zwei. Wartet dort nachweislich nur die Querstraße, zählt sie die Hälfte. Eine kleine
 nachrangige Einmündung stört also wenig, mehrere zusammen stören mehr. Die Gewichte und die Grenzen sind gesetzt, nicht gemessen.
@@ -23,6 +23,8 @@ Gründen. Stand Dezember 2026: 14 stark, 12 mehrere, 25 gering, 51 unbekannt (Or
 
 **Nichts wird ausgeschlossen.** Störungen bremsen in der Regel. Eine Überschreitung trotz Störung bleibt aussagekräftig, eine gute Einhaltung nur mit
 Vorbehalt. Das unterscheidet diese Fälle von Messungen an der [Grenze zweier Tempolimits](limitwechsel.md), wo gar kein Limit für die ganze Messung gilt.
+
+„Direkt an“ heißt: auch bei ungünstigster Lage höchstens 50 m entfernt. Sonst steht „In der Nähe“.
 
 ## Vergleich mit der Grünphase
 

@@ -48,6 +48,18 @@ class Stufen(unittest.TestCase):
         for u in ({}, {"A": {"strasse": "A", "unsicherheit_m": 280, "lage_zu_ungenau": True}}, {"A": dict(stelle()["A"], messstrasse_gefunden=False)}):
             self.assertEqual(vf.pruefe("A", u)["stufe"], "unbekannt")
 
+    def test_titel(self):
+        def titel(*a, **k):
+            return vf.pruefe("A", stelle(*a, **k))["titel"]
+        t = dict(kreuzung(40), form="T")
+        self.assertIsNone(titel())
+        self.assertEqual(titel(t), "Direkt an einer Einmündung")
+        self.assertIsNone(titel(t, pm=20))  # vielleicht weiter weg und nur eine
+        self.assertEqual(titel(t, dict(t, quer=["C"])), "Direkt an mehreren Einmündungen")
+        self.assertEqual(titel(t, kreuzung(30), pm=60), "In der Nähe mehrerer Kreuzungen und Einmündungen")
+        self.assertEqual(titel(kreuzung(60, warte=["A-Straße"])), "Kreuzung ohne Vorfahrt in der Nähe")
+        self.assertEqual(titel(kreuzung(20, "C", ampel=[1]), t, vorfahrt=[{"quer": "B-Straße", "regel": "rechts_vor_links"}]), "Direkt an einer Ampel, rechts vor links")
+
     def test_alle_ordner(self):
         for rel in vf.eintraege():
             self.assertIn(vf.pruefe(rel)["stufe"], vf.STUFEN)
@@ -73,7 +85,9 @@ class Folgen(unittest.TestCase):
         self.assertIn("Ampel Bergheimer Straße", h)
         self.assertIn("In der geschätzten Grünphase", h)
         self.assertIn("mehrere mögliche Störungen", st.ansicht(st.messung(eintrag(rel="125_Himmelgeister Straße"))))
+        self.assertIn('<details class="notice"><summary>In der Nähe einer Ampel</summary>', h)  # zugeklappt
         self.assertNotIn("Verkehrsfluss", st.ansicht(st.messung(eintrag(rel="126_Neuenberger Straße"))))
+        self.assertIn("<summary>Direkt an einer Einmündung</summary>", st.ansicht(st.messung(eintrag(rel="122_Lüttenglehner Straße"))))
 
     def test_kein_ausschluss(self):
         self.assertIsNone(sz.ausschluss(dict(messung(), verkehrsfluss="stark")))

@@ -63,6 +63,11 @@ def osm_wechsel(x):
     return None
 
 
+def titel(p):
+    """Eine Zeile für den zusammengeklappten Hinweis auf der Straßenseite."""
+    return "Am Übergang zweier Tempolimits, zählt nicht mit" if p["stufe"] == "belegt" else "Möglicherweise am Übergang zweier Tempolimits"
+
+
 def osm_text(w):
     namen = ["verkehrsberuhigtem Bereich" if s == "verkehrsberuhigt" else f"Tempo {s}" for s in w["limits"]]
     wo = f' an der Kreuzung oder Einmündung {" / ".join(w["quer"])}' if w["quer"] else ""

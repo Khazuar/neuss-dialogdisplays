@@ -120,6 +120,7 @@ dl.facts dd { margin: 0; }
 details summary { cursor: pointer; color: var(--link); }
 @media (max-width: 600px) { dl.facts { grid-template-columns: 1fr; } dl.facts dt { margin-top: 6px; } }
 .notice { border-left: 4px solid var(--warn); background: var(--flaeche); padding: 8px 14px; margin: 12px 0 20px; max-width: 80ch; }
+details.notice { padding: 0 14px; margin: 8px 0; } details.notice summary { padding: 10px 0; color: var(--fg); } details.notice p { margin: 0 0 12px; }
 
 /* Histogramme (seiten_bauen.py, Inline-SVG) */
 :root { --h-ok: #3b82c4; --h-ueber: #d9622b; --h-nachts: #7a3fc4; --h-gitter: #d9dee3; }
