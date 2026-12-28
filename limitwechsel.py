@@ -65,7 +65,7 @@ def osm_wechsel(x):
 
 def titel(p):
     """Eine Zeile für den zusammengeklappten Hinweis auf der Straßenseite."""
-    return "Am Übergang zweier Tempolimits, zählt nicht mit" if p["stufe"] == "belegt" else "Möglicherweise am Übergang zweier Tempolimits"
+    return "Am Übergang zweier Tempolimits" if p["stufe"] == "belegt" else "Möglicherweise am Übergang zweier Tempolimits"
 
 
 def osm_text(w):

@@ -57,6 +57,18 @@ class Kopf(unittest.TestCase):
         self.assertIn("nicht plausibel", st.messung(eintrag(v85=90))["bedenken"][0])
         self.assertIn("nur etwa 50 Stunden", st.messung(eintrag(stunden=50.0))["bedenken"][0])
 
+    def test_hinweise_sind_zugeklappt(self):
+        for x, titel in ((eintrag(status="unsicher"), "Ort oder Zeitraum unsicher"), (eintrag(bis="2024-01-04T00:00:00"), "Zu kurz gemessen"),
+                         (eintrag(v85=90), "Geschwindigkeiten nicht plausibel"), (eintrag(stunden=50.0), "Zu wenige Stunden aufgezeichnet"),
+                         (eintrag(meta_messung={"geraet": {"verdeckte_messung": True}}), "Anzeige abgeschaltet oder verdeckt"),
+                         (eintrag(einsatz_daten=None), "Zuordnung zur Straße nicht geklärt")):
+            m = st.messung(x)
+            h = st.ansicht(m)
+            self.assertIn(f'<details class="notice"><summary>{titel}</summary><p>', h)
+            self.assertNotIn('<p class="notice"', h)
+            if m["bedenken"]:
+                self.assertIn(f"<summary>{titel}, zählt nicht mit</summary>", st.ansicht(dict(m, ausschluss="x")))
+
     def test_grund_wenn_die_messung_nicht_mitzaehlt(self):
         x = dict(st.messung(eintrag(status="unsicher")), eigen_id="e-1")
         st.begruende(x, {"messungen": [{"id": "e-1", "ausschluss": "Ort oder Zeitraum unsicher", "begruendung": "Weil <es> so ist."}]})

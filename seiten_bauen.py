@@ -1005,8 +1005,7 @@ def vergleich_teil(row, meta_messung):
     z = []
     wid = widersprueche(row, meta_messung)
     if wid:
-        z.append('<div class="notice" role="note"><strong>Widersprüche und Auffälligkeiten zwischen DSD und Mitteilung:</strong><ul>' +
-                 "".join(f"<li>{w}</li>" for w in wid) + "</ul></div>")
+        z.append(strassenseite.klapphinweis("Widersprüche zwischen Datei und Mitteilung", "<ul>" + "".join(f"<li>{w}</li>" for w in wid) + "</ul>"))
     if not verw:
         z.append("<p>Zu dieser Auswertung liegen keine Zahlen der Verwaltung vor, mit denen sich vergleichen ließe.</p>")
         return "".join(z)
@@ -1117,14 +1116,14 @@ def zwei_seiten(m, art, inhalt):
             + "".join(f'<option value="{v}">{e(t)}</option>' for v, t in SEITEN) + '</select></div></div>'
             f'<div data-seite="kommend"><p class="muted seite-titel" data-ohne-skript>{e(SEITEN[0][1])}</p>{vorne}</div>'
             f'<div data-seite="gehend"><p class="muted seite-titel" data-ohne-skript>{e(SEITEN[1][1])}</p>'
-            f'<p class="notice" role="note">{e(GEHEND_TEXT)}</p>{_verkehr_hinweis(m)}{hinten or "<p>Keine Werte.</p>"}</div>')
+            f'{strassenseite.klapphinweis(strassenseite.GEGENVERKEHR, e(GEHEND_TEXT))}{_verkehr_hinweis(m)}{hinten or "<p>Keine Werte.</p>"}</div>')
 
 
 def _verkehr_hinweis(m):
     """Bei der Richtung gehend: die Verkehrsfuehrung an der Messstelle (welcher Verkehr dort in Gegenrichtung fahren darf)."""
     st = (((m.get("metadaten") or {}).get("standorte") or {}).get(m["row"]["standort"]) or {}).get("standort")
     vk = verkehr_text(st)
-    return f'<div class="notice" role="note"><p>Verkehrsführung an der Messstelle:</p>{vk}</div>' if vk else ""
+    return strassenseite.klapphinweis("Verkehrsführung an der Messstelle", vk) if vk else ""
 
 
 def analyse_teil(row, daten, mid, namen=None):
@@ -1745,7 +1744,7 @@ def verhaltensgruppen_seite(vg):
 <p class="kein-labor">Diese Seite ist Forschungsstand und gehört nicht zur Auswertung. <a href="index.html">Zur Startseite</a>.</p>
 <div class="labor">
 <h1>Verhaltensgruppen der Stadt</h1>
-<p class="notice" role="note"><strong>Hinweis:</strong> {e(HINWEIS)} Forschungsstand: Die Gruppen fließen in keine Kennzahl ein.</p>
+{strassenseite.klapphinweis("Forschungsstand, eigene Berechnung ohne Gewähr", e(HINWEIS) + " Forschungsstand: Die Gruppen fließen in keine Kennzahl ein.")}
 <p>Eine Verhaltensgruppe ist ein Teil des Verkehrs mit festem Geschwindigkeitsprofil, dessen Menge sich auf eigene Weise mit Tageszeit, Licht, Wetter,
 Ferien und Verkehrsmenge ändert. Je Abschnitt einer Auslesung sucht ein Modell so viele Gruppen, wie ungesehene Wochen besser vorhersagen; in
 {ganz(u.get("mit_mehreren_gruppen"))} von {ganz(u.get("mit_modell"))} Abschnitten mit Modell sind es mehr als eine (mit verschobenem Wetter, Licht und
@@ -2112,9 +2111,8 @@ def messung_hinweis(m, index):
         for eid in ohne.get("daten_in") or []:
             ziel = next((x for x in index.values() if x.get("einsatz") == eid), None)
             links.append(f'<a href="{e(ziel["slug"])}.html#{e(eid)}">{e(ziel["name"])}</a>' if ziel else e(eid))
-        return ('<p class="notice" role="note"><strong>Keine eigene Auswertung:</strong> ' +
-                (f'Die Daten dieser Auslesung gehören nach unserer Zuordnung zur eigenen Auswertung {", ".join(links)} (abgeleitet, nicht bestätigt).'
-                 if links else e(ohne["grund"][0].upper() + ohne["grund"][1:]) + ".") + '</p>')
+        return strassenseite.klapphinweis("Keine eigene Auswertung", (f'Die Daten dieser Auslesung gehören nach unserer Zuordnung zur eigenen Auswertung {", ".join(links)} (abgeleitet, nicht bestätigt).'
+                 if links else e(ohne["grund"][0].upper() + ohne["grund"][1:]) + "."))
     ein = m.get("einsatz_info")
     if not ein or not (ein["abgegeben"] or ein.get("nicht_beruecksichtigt")):
         return ""
@@ -2125,9 +2123,8 @@ def messung_hinweis(m, index):
         teile.append(f'{zeit_de(a["von"])} bis {zeit_de(a["bis"])} gehören zur eigenen Auswertung {link}' + ("" if a.get("sicher", True) else " (unsicher)"))
     for a in ein.get("nicht_beruecksichtigt") or []:
         teile.append(f'{zeit_de(a["von"])} bis {zeit_de(a["bis"])} gehören zu keinem bekannten Standort')
-    return ('<p class="notice" role="note"><strong>Die Auslesung enthält Daten eines anderen Standorts (abgeleitet, nicht '
-            'bestätigt):</strong> ' + "; ".join(teile) + '. Die Kennzahlen dieser Ansicht gelten für die ganze Auslesung; die Auswertung nach '
-            'unserer Zuordnung zeigt die eigene Auswertung.</p>')
+    return strassenseite.klapphinweis("Enthält Daten eines anderen Standorts", 'Nach unserer Zuordnung (abgeleitet, nicht bestätigt): ' + "; ".join(teile) + '. Die Kennzahlen dieser Ansicht gelten für die ganze Auslesung; die Auswertung nach '
+            'unserer Zuordnung zeigt die eigene Auswertung.')
 
 
 def bruch_zuordnung(mid, brueche):
@@ -2164,7 +2161,7 @@ def brueche_seite(ein, index):
         "Brüche in den Auslesungen", "brueche.html",
         beschreibung="Tage, an denen sich die Messdaten eines Dialogdisplays in Neuss dauerhaft ändern, mit Zuordnung und Belegen.") + f"""<nav class="muted" aria-label="Navigation"><a href="daten.html">← Daten</a></nav>
 <h1>Brüche in den Auslesungen und ihre Erklärung</h1>
-<p class="notice" role="note"><strong>Hinweis:</strong> {e(HINWEIS)}</p>
+{strassenseite.klapphinweis("Eigene Berechnung ohne Gewähr", e(HINWEIS))}
 <p>Ein Bruch ist der Tag, an dem sich die Daten einer Auslesung dauerhaft ändern. Jeder Bruch wird, soweit möglich, erklärt: durch eine Angabe der
 Verwaltung, durch eine Bewegung des Geräts kurz davor (Transportlücke mit anderem Verkehr danach, oder Inbetriebnahme nach einer Pause; die
 Bruchsuche braucht auf jeder Seite eine Woche und lässt Ferien aus, darum liegt der Bruch oft einige Tage nach dem Umhängen) oder durch ein
@@ -2305,8 +2302,8 @@ def stadt_teil(m, index):
                  'nach Stunden gezählt</caption><thead><tr><th class="num">Nr.</th><th>Zeitraum</th><th>Zuordnung</th></tr></thead><tbody>'
                  + "".join(zeilen) + "</tbody></table></div>")
     if s.get("fremd_fahrzeuge"):
-        z.append(f'<p class="notice" role="note">Im Zeitraum liegen etwa {dez(s["fremd_fahrzeuge"], 0)} Fahrzeuge, die nach unserer Zuordnung zu keiner '
-                 'eigenen Auswertung dieses Standorts gehören (abgeleitet, nicht bestätigt).</p>')
+        z.append(strassenseite.klapphinweis("Enthält Daten eines anderen Standorts", f'Im Zeitraum liegen etwa {dez(s["fremd_fahrzeuge"], 0)} Fahrzeuge, die nach unserer Zuordnung zu keiner '
+                 'eigenen Auswertung dieses Standorts gehören (abgeleitet, nicht bestätigt).'))
     if s.get("bewegungen"):
         z.append('<h4>Bewegungen des Geräts im Zeitraum</h4><ul>' + "".join(
             f'<li>{e(BEWEGUNG_STUFE_TEXT.get(b["stufe"], b["stufe"]))}: {_zeitraum_text(b["von"], b["bis"])}</li>' for b in s["bewegungen"]) + "</ul>")
@@ -2600,8 +2597,8 @@ def messung_teil(m, gleich, index=None, brueche=None):
     z.append(bruch_zuordnung(m["id"], brueche or []))
     z.append(messqualitaet(row, mit_filter=bool(daten and daten.get("z") and daten.get("r"))))
     for dd in (m["meta_messung"] or {}).get("doppelte_daten", []):
-        z.append(f'<p class="notice" role="note">Diese Datei enthält dieselben Fahrzeugdaten wie {e(dd["datei"])} ({dez(dd["anteil_dieser_datei_prozent"], 0)}&nbsp;% '
-                 'dieser Datei sind dort ebenfalls enthalten).</p>')
+        z.append(strassenseite.klapphinweis("Gleiche Daten wie in einer anderen Datei", f'Diese Datei enthält dieselben Fahrzeugdaten wie {e(dd["datei"])} ({dez(dd["anteil_dieser_datei_prozent"], 0)}&nbsp;% '
+                 'dieser Datei sind dort ebenfalls enthalten).'))
     return "".join(z)
 
 
@@ -2881,7 +2878,7 @@ def taktung_teil(m, takt=None, umfeld=None):
                  + "".join(f'<option value="{v}">{e(t_)}</option>' for v, t_ in SEITEN) + '</select></div></div>')
         for r, titel in mit:
             z.append(f'<div data-seite="{r}"><p class="muted seite-titel" data-ohne-skript>{e(titel)}</p>'
-                     + (f'<p class="notice" role="note">{e(GEHEND_TEXT)}</p>' if r == "gehend" else "")
+                     + (strassenseite.klapphinweis(strassenseite.GEGENVERKEHR, e(GEHEND_TEXT)) if r == "gehend" else "")
                      + taktung_richtung(abschnitte, r, limit_text, mit_ampel) + '</div>')
     else:
         z.append(taktung_richtung(abschnitte, "kommend", limit_text, mit_ampel))
@@ -3025,10 +3022,10 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     z.append('<section class="genauer"><h2>Genauer hinsehen</h2>')
     for m in messungen:
         if m.get("ausblenden"):
-            z.append(f'<p class="notice" role="note">Die Auslesung {e(m["row"]["datei"])} bezeichnet die Verwaltung selbst als fehlerhaft '
+            z.append(strassenseite.klapphinweis("Datei laut Verwaltung fehlerhaft", f'Die Auslesung {e(m["row"]["datei"])} bezeichnet die Verwaltung selbst als fehlerhaft '
                      f'(„{e(m["ausblenden"])}“); sie steht hier nicht als Auslesung. '
-                     + ("Ihre Daten gehen nach unserer Zuordnung in die eigene Auswertung ein, die hier steht.</p>" if m.get("einsatz_eintrag") else
-                        "Ihre Daten gehören nach unserer Zuordnung zu keiner eigenen Auswertung an diesem Standort.</p>"))
+                     + ("Ihre Daten gehen nach unserer Zuordnung in die eigene Auswertung ein, die hier steht." if m.get("einsatz_eintrag") else
+                        "Ihre Daten gehören nach unserer Zuordnung zu keiner eigenen Auswertung an diesem Standort.")))
 
     # nicht aufgeführte Auslesungen: Verweise auf sie führen zu ihrer eigenen Auswertung
     versteckt = {m["einsatz_eintrag"]["id"]: m["id"] for m in messungen if m.get("ausblenden") and m.get("einsatz_eintrag")}

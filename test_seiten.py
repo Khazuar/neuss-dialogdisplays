@@ -337,7 +337,7 @@ class Einsatz(unittest.TestCase):
         self.assertLess(h.index("Für Fachleute"), h.index("data-fachwahl"))
         self.assertLess(h.index('value="e-07-2024-einsteinstrasse-15"'), h.index(f'value="{m["id"]}"'))  # eigene Auswertung zuerst
         self.assertIn("mit Daten aus anderen Auslesungen desselben Geräts (abgeleitet, nicht bestätigt)", h)
-        self.assertIn("Die Auslesung enthält Daten eines anderen Standorts", h)  # Hinweis an der Auslesung
+        self.assertIn("Enthält Daten eines anderen Standorts", h)  # Hinweis an der Auslesung
         self.assertIn('href="../daimlerstrasse.html#e-76-daimlerstrasse"', h)
         self.assertIn("Umhängen (Transportlücke) 13.12.2024 11:28–11:55, Änderung z = 23,4, Wechsel im Tagesverlauf um 11:50", h)
         self.assertIn('href="../rosmarinstrasse.html#a-79-rosmarinstrasse-16"', h)
@@ -561,7 +561,7 @@ class Seite(unittest.TestCase):
         row = zeile()
         row["tempolimit_quelle"], row["tempolimit_dsd_kmh"] = "mitteilung_verwaltung", 10
         h = stadt_seite(row, meta, {})
-        self.assertIn("Widersprüche und Auffälligkeiten zwischen DSD und Mitteilung", h)
+        self.assertIn("Widersprüche zwischen Datei und Mitteilung", h)
         self.assertIn("Die Mitteilung nennt 30&nbsp;km/h, die Anzeige-Schwelle in der DSD-Konfiguration steht auf 10&nbsp;km/h", h)
         self.assertIn("Für die Einhaltungsquoten gilt 30&nbsp;km/h", h)
         self.assertIn("laut Mitteilung der Verwaltung; DSD-Konfiguration 10 km/h", h)
@@ -572,7 +572,7 @@ class Seite(unittest.TestCase):
     def test_ohne_widerspruch_kein_hinweisblock(self):
         h = self.html([eintrag(abgleich_dsd={"fahrzeuge_je_tag": 840, "v85_kmh": 31, "mittel_kmh": 25,
                                              "abweichung_dsd_minus_verwaltung": {}})])
-        self.assertNotIn("Widersprüche und Auffälligkeiten", h)
+        self.assertNotIn("Widersprüche zwischen Datei", h)
     def test_kurze_abschnitte_werden_zusammengefasst(self):
         h = self.html([])
         self.assertIn("1 weitere kurze Abschnitte", h)

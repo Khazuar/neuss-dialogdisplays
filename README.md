@@ -88,6 +88,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   `belege/neuss-adressen.csv`, `belege/neuss-stadtteile.json` (Rhein-Kreis Neuss, dl-de/zero-2-0), `belege/neuss-stadtbezirke.json` und `belege/osm-orte.json` (ODbL)
 - `limitwechsel.py`, `belege/limitwechsel.json`, `docs/limitwechsel.md` – Messungen an der Grenze zweier Tempolimits: belegte Fälle, Hinweise aus OpenStreetMap und was daraus folgt
 - `verkehrsfluss.py`, `docs/verkehrsfluss.md` – mögliche Störungen des freien Verkehrsflusses nahe am Display (Ampel, Vorfahrt, Einmündungen) und Vergleich mit der Grünphase
+- `docs/hinweise.md` – einheitliche Kurztitel der zugeklappten Hinweise auf den Straßenseiten
 - `docs/raten.md` – Raten statt Anteile: warum zu schnelle Fahrzeuge je Tag gezählt werden und was daraus folgt
 - `docs/gefaehrdung.md` – Modelle und Annahmen für Gefährdung (Nilsson, Restgeschwindigkeit), Lärm und Ereignisse pro Nacht
 - `docs/wetter.md` – Wetterdaten des DWD (Quelle, Lizenz, Stationswahl, Zeitangabe) und der Befund, dass Regen das Radar stört

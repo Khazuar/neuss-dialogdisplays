@@ -24,6 +24,7 @@ LANGSAM_AB = 15  # zeichnet das Gerät unter diesem Wert auf, erklärt die Seite
 MIN_FAHRZEUGE = 30  # weniger Fahrzeuge geben kein Bild
 WENIGE = 300  # darunter sagt die Seite, dass die Werte unsicher sind (wie in site/seite.js)
 B, H, UNTEN, OBEN = 480, 236, 210, 34  # Diagramm: Breite, Höhe, Grundlinie, oberster Balken
+GEGENVERKEHR = "Gegenverkehr, sieht die Anzeige nicht"
 FLUSS_DOKU = "https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/verkehrsfluss.md"
 
 
@@ -99,7 +100,8 @@ def messung(m):
     out["verkehrsfluss"] = dict(verkehrsfluss.pruefe(m["rel"]), gruen=[
         verkehrsfluss.gruenphase_text(g, wer, not out["einhaltung_unbekannt"])
         for wer, g in (("", verkehrsfluss.gruenphase(z, out["limit"])), (" im Gegenverkehr", verkehrsfluss.gruenphase(z.get("gehend"), out["limit"]))) if g])
-    out["bedenken"] = bedenken(out)
+    paare = bedenken(out)
+    out["bedenken_titel"], out["bedenken"] = [t for t, _ in paare], [b for _, b in paare]
     if (out["limitwechsel"] or {}).get("stufe") == "belegt":
         out["limit"] = None  # kein Limit gilt für die ganze Messung: kein Abstand, keine Einhaltung, keine Farben
         out["einhaltung_unbekannt"] = False
@@ -107,19 +109,19 @@ def messung(m):
 
 
 def bedenken(x):
-    """Gründe, die Zahlen einer Messung vorsichtig zu lesen: dieselben Regeln wie in stadtzahlen.ausschluss."""
+    """[(Titel, Text)]: Gründe, die Zahlen einer Messung vorsichtig zu lesen, dieselben Regeln wie in stadtzahlen.ausschluss."""
     alle, z = x["zeiten"].get("alle") or {}, []
     if x["status"] == "unsicher":
-        z.append("Ort oder Zeitraum dieser Messung sind unsicher: Das Gerät wurde umgehängt, und der Wechsel lässt sich in den Daten nicht sicher bestimmen.")
+        z.append(("Ort oder Zeitraum unsicher", "Ort oder Zeitraum dieser Messung sind unsicher: Das Gerät wurde umgehängt, und der Wechsel lässt sich in den Daten nicht sicher bestimmen."))
     if (x["limitwechsel"] or {}).get("stufe") == "belegt":
-        z.append(x["limitwechsel"]["text"])
+        z.append((limitwechsel.titel(x["limitwechsel"]), x["limitwechsel"]["text"]))
     if alle.get("v95") and x["limit"] and alle["v95"] - x["limit"] >= V95_ABSTAND:
-        z.append("Die Geschwindigkeiten sind nicht plausibel, vermutlich hat das Gerät falsch gemessen.")
+        z.append(("Geschwindigkeiten nicht plausibel", "Die Geschwindigkeiten sind nicht plausibel, vermutlich hat das Gerät falsch gemessen."))
     if x["tage"] is not None and x["tage"] < MIN_TAGE:
-        z.append(f'Nur {x["tage"]} {"Tag" if x["tage"] == 1 else "Tage"} gemessen: Einzelne Tage bestimmen das Ergebnis.' if x["tage"] else "Weniger als einen Tag gemessen.")
+        z.append(("Zu kurz gemessen", f'Nur {x["tage"]} {"Tag" if x["tage"] == 1 else "Tage"} gemessen: Einzelne Tage bestimmen das Ergebnis.' if x["tage"] else "Weniger als einen Tag gemessen."))
     stunden = aufgezeichnet(alle.get("n") or 0, alle.get("je_stunde"))
     if stunden is not None and stunden < MIN_STUNDEN and (x["tage"] or 0) >= MIN_TAGE:
-        z.append(f'Das Gerät hat in {x["tage"]} Tagen nur etwa {int(round(stunden))} Stunden vollständig aufgezeichnet. Die Zahlen sind deshalb nicht belastbar.')
+        z.append(("Zu wenige Stunden aufgezeichnet", f'Das Gerät hat in {x["tage"]} Tagen nur etwa {int(round(stunden))} Stunden vollständig aufgezeichnet. Die Zahlen sind deshalb nicht belastbar.'))
     return z
 
 
@@ -371,9 +373,10 @@ def lagekarte(x, tiefe="../"):
                             strasse=x["strasse"])
 
 
-def klapphinweis(titel, inhalt):
-    """Hinweis als eine Zeile, zugeklappt; inhalt ist fertiges HTML."""
-    return f'<details class="notice"><summary>{e(titel)}</summary><p>{inhalt}</p></details>'
+def klapphinweis(titel, inhalt, attribute=""):
+    """Hinweis als eine Zeile, zugeklappt (Liste der Titel: docs/hinweise.md); inhalt ist fertiges HTML, ein Satz oder Blöcke."""
+    return (f'<details class="notice"{attribute}><summary>{e(titel)}</summary>'
+            + (inhalt if inhalt.startswith(("<p", "<ul")) else f"<p>{inhalt}</p>") + "</details>")
 
 
 def ansicht(x, anzahl=1):
@@ -389,24 +392,22 @@ def ansicht(x, anzahl=1):
     z.append(f'<p class="muted">{" · ".join(angaben)}</p>')
     if anzahl > 1:
         z.append(f'<p><a href="#messungen">Alle {anzahl} Messungen in dieser Straße</a></p>')
-    if x["verdeckt"]:
-        z.append('<p class="notice" role="note">Bei dieser Messung war die Anzeige abgeschaltet oder verdeckt: Das Gerät hat gemessen, aber kein Tempo angezeigt.</p>')
     for i, b in enumerate(x["bedenken"], 1):
         mehr = (f' Die Messung zählt deshalb in den Zahlen über alle Messstellen nicht mit (<a href="../nicht-gezaehlt.html#{e(x["eigen_id"])}">alle Ausnahmen</a>).'
                 if x.get("ausschluss") and i == len(x["bedenken"]) else "")
-        grenze = x["limitwechsel"] and b == x["limitwechsel"]["text"]
-        z.append(klapphinweis(limitwechsel.titel(x["limitwechsel"]), e(b) + mehr) if grenze else f'<p class="notice" role="note">{e(b)}{mehr}</p>')
+        z.append(klapphinweis(x["bedenken_titel"][i - 1] + (", zählt nicht mit" if x.get("ausschluss") else ""), e(b) + mehr))
+    if x["verdeckt"]:
+        z.append(klapphinweis("Anzeige abgeschaltet oder verdeckt", "Bei dieser Messung war die Anzeige abgeschaltet oder verdeckt: Das Gerät hat gemessen, aber kein Tempo angezeigt."))
     if (x["limitwechsel"] or {}).get("stufe") == "moeglich":
         z.append(klapphinweis(limitwechsel.titel(x["limitwechsel"]), e(x["limitwechsel"]["text"])))
     fluss = x["verkehrsfluss"]
     if fluss["titel"]:
         z.append(klapphinweis(fluss["titel"], f'{e(" ".join([fluss["text"]] + (fluss["gruen"] if fluss["stufe"] == "stark" else [])))} <a href="{FLUSS_DOKU}">Mehr dazu</a>'))
     if not x["eigene"]:
-        z.append('<p class="notice" role="note">Die Zahlen gelten für die ganze Datei, wie die Stadt sie geliefert hat. Ob alle Daten von dieser Straße stammen, ist nicht geklärt.</p>')
+        z.append(klapphinweis("Zuordnung zur Straße nicht geklärt", "Die Zahlen gelten für die ganze Datei, wie die Stadt sie geliefert hat. Ob alle Daten von dieser Straße stammen, ist nicht geklärt."))
     z.append(f"</div>{lagekarte(x)}</div>")
     z.append(f'<div class="tafel">{leiste(x)}<p class="stand"><span data-stand>Alle Tage, rund um die Uhr</span> <button type="button" data-zurueck hidden>Zurücksetzen</button></p>'
-             + (f'<div class="notice" role="note" data-gegenverkehr hidden><p>Gegenverkehr: Diese Fahrzeuge fahren vom Display weg und sehen die Anzeige nicht.</p>'
-                f'<details class="frage"><summary>Wie wird er gemessen?</summary>{x["gehend_text"]}</details></div>' if x.get("gehend") else "")
+             + (klapphinweis(GEGENVERKEHR, x["gehend_text"], " data-gegenverkehr hidden") if x.get("gehend") else "")
              + f'<div class="wertekarte">{werte(x)}</div>{bilder(x)}</div>')
     z.append(json_script(daten_js(x), "d-" + x["id"]).replace("<script ", '<script class="ansicht-daten" ', 1))
     return "".join(z) + "</article>"
