@@ -6,7 +6,7 @@ Aufruf (nach dem Kopieren von site/* nach _site):
 
 Schreibt:
   robots.txt    alles erlaubt, mit Verweis auf die Sitemap
-  sitemap.xml   Startseite, Karte, Befunde, Datenseite, Standortseiten (ohne Weiterleitungen), Datenwoerterbuch, llms.txt, CSV-Dateien
+  sitemap.xml   Startseite, Karte, Befunde, Datenseite, was nicht mitzählt, Messung vorschlagen, Standortseiten (ohne Weiterleitungen), Datenwoerterbuch, llms.txt, CSV-Dateien
   404.html      Seite fuer Adressen, die es nicht gibt (GitHub Pages liefert sie dann aus)
 Ersetzt in tabelle.html die Marke <!--STATISCH--> durch eine feste Tabelle (eine Zeile je Auslesung, DSD-Datei) aus summary.csv. Die interaktive
 Tabelle blendet sie aus, sobald sie geladen ist; ohne JavaScript bleibt sie sichtbar.
@@ -127,7 +127,7 @@ def nicht_gefunden():
 def sitemap(ziel):
     """Ohne <lastmod>: Wann sich der Inhalt einer Seite zuletzt geaendert hat, weiss der Build nicht, und ein falsches Datum ist schlechter als keins."""
     urls = [""]
-    for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html", "daten.html", "tabelle.html"):
+    for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html", "daten.html", "tabelle.html", "nicht-gezaehlt.html", "messung-vorschlagen.html"):
         if os.path.exists(os.path.join(ziel, name)):
             urls.append(re.sub(r"(^|/)index\.html$", r"\1", name))
     sdir = os.path.join(ziel, "standorte")

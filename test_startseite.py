@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 import karten
+import ortsverzeichnis
 import rahmen
 import stadtzahlen as sz
 import startseite_bauen as sb
@@ -29,6 +30,7 @@ def beispiel():
         x.update(mehr)
         x["tage"] = sz.tage(x["von"], x["bis"])
         x["ausschluss"] = sz.ausschluss(x)
+        x["begruendung"] = sz.begruendung(x, {"teile": "a-1#1 2024-01-01..2024-03-01 (eigen, unsicher)", "standort_seite": seite}, {})
         return x
     liste = [m("e-1", "a-strasse", "A <Straße> & Co", 30, "2023-01-01", "2023-03-01", 41, 40.0), m("e-2", "a-strasse", "A <Straße> & Co", 50, "2024-01-01", "2024-03-01", 45, 99.7),
              m("e-3", "b-strasse", "B-Straße", 30, "2024-01-01", "2024-03-01", 60, 10.0, status="unsicher", unsicherheit_m=400, laenge=6.72),
@@ -101,7 +103,7 @@ class Seiten(unittest.TestCase):
         cls.ordner.cleanup()
 
     def test_alle_seiten(self):
-        self.assertEqual(set(self.seiten), {"index.html", "karte.html", "daten.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html"})
+        self.assertEqual(set(self.seiten), {"index.html", "karte.html", "nicht-gezaehlt.html", "messung-vorschlagen.html", "daten.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html"})
         for name, h in self.seiten.items():
             for tag in ("html", "main", "h1", "header", "footer"):
                 self.assertEqual((len(re.findall(rf"<{tag}[\s>]", h)), h.count(f"</{tag}>")), (1, 1), f"{name}: {tag}")
@@ -143,6 +145,26 @@ class Seiten(unittest.TestCase):
         for name, h in self.seiten.items():
             self.assertEqual(re.findall(r'<(?:script|img|image|iframe|source)[^>]+(?:src|href)="(?:https?:)?//[^"]*"', h), [], name)
 
+    def test_jede_ausgenommene_messung_steht_mit_grund_da(self):
+        h = self.seiten["nicht-gezaehlt.html"]
+        raus = [m for m in self.start["messungen"] if m["ausschluss"]]
+        self.assertEqual([m["id"] for m in raus], ["e-3"])
+        self.assertIn('<li id="e-3"><a href="standorte/b-strasse.html#e-3"', h)
+        for m in raus:
+            self.assertIn(m["begruendung"], h)
+        for name in ("index.html", "karte.html", "daten.html"):
+            self.assertIn('href="nicht-gezaehlt.html', self.seiten[name], name)
+
+    def test_messung_vorschlagen(self):
+        h = self.seiten["messung-vorschlagen.html"]
+        for nr in ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii"):  # site/start.js springt dorthin
+            self.assertEqual(h.count(f'id="bezirk-{nr}"'), 1)
+        self.assertNotIn("<form", h)  # die Seite nimmt selbst nichts an
+
+    def test_verzeichnis_fuer_die_suche(self):
+        with open(os.path.join(self.ziel, "suche.json"), encoding="utf-8") as fh:
+            self.assertEqual(set(json.load(fh)), {"quelle", "bezirke", "seiten", "orte", "strassen"})
+
     def test_alte_adressen(self):
         self.assertIn('location.replace("daten.html#hinweise")', self.seiten["index.html"])
         self.assertIn('id="hinweise"', self.seiten["daten.html"])
@@ -177,9 +199,29 @@ class Skript(unittest.TestCase):
         self.assertEqual(namen("b"), [])
         self.assertEqual(self.js("a.suche(d.ms, 'bonner strasse', 6)[0]", ms=ms), {"s": "bonner-strasse", "n": "Bonner Straße", "limits": [40, 30], "zahl": 2})
 
+    def test_suche_ueber_alles(self):
+        ms = [{"s": "dreikoenigenstrasse", "n": "Dreikönigenstraße", "l": 30, "o": ["Dreikönigenviertel"]}, {"s": "norfer-kirchstrasse", "n": "Norfer Kirchstraße", "l": 30, "o": ["Norf"]}]
+        v = {"orte": [["Norf", "Stadtteil", ["V"], 1, [], []], ["Furth-Süd", "Stadtteil", ["I"], 0, [], ["Neusserfurth"]]], "strassen": [["Oberstraße", ["Innenstadt"], ["I"], [[0, 1]]]]}
+        def finde(q, verz=v):
+            r = self.js("a.sucheAlles(d.ms, d.v, d.q, 7)", ms=ms, v=verz, q=q)
+            return [(t["art"], t["n"]) for t in r["treffer"]], r["ungefaehr"]
+        self.assertEqual(finde("Norf"), ([("ort", "Norf"), ("messung", "Norfer Kirchstraße")], False))  # das Genaueste zuerst
+        self.assertEqual(finde("oberstr."), ([("strasse", "Oberstraße")], False))
+        self.assertEqual(finde("Neusserfurth"), ([("ort", "Furth-Süd")], False))
+        self.assertEqual(finde("Dreikonigen"), ([("messung", "Dreikönigenstraße")], True))
+        self.assertEqual(finde("Obrestraße"), ([("strasse", "Oberstraße")], True))
+        self.assertEqual(finde("Xyzabc"), ([], True))
+        self.assertEqual(finde("Norf", None), ([("messung", "Norfer Kirchstraße")], False))  # Verzeichnis noch nicht geladen
+        self.assertEqual(self.js("d.ms.map(m => a.passtMessung(m, 'Norf'))", ms=ms), [False, True])
+        self.assertEqual(self.js("[a.abstandText(3), a.abstandText(12)]"), ["etwa 300\u00a0m", "etwa 1,2\u00a0km"])
+
+    def test_namen_wie_im_verzeichnis(self):
+        namen = ["St.Antoniusstraße", "Sankt-Antonius-Str.", "Am Südpark", "Böhmerstr. 5", "Speck / Wehl / Helpenstein"]
+        self.assertEqual(self.js("d.n.map(n => a.norm(n).replace(/ /g, \"\"))", n=namen), [ortsverzeichnis.norm(n) for n in namen])
+
     def test_dieselben_kartenpunkte_wie_im_html(self):
         start = beispiel()
-        nr = self.js("a.kartenpunkte(d.m, d.m.map((_, i) => i))", m=sb.daten_js(start)["m"])
+        nr = self.js("a.kartenpunkte(d.m, d.m.map((_, i) => i))", m=sb.daten_js(start, ortsverzeichnis.Verzeichnis())["m"])
         self.assertEqual(set(nr), {p["nr"] for p in sb.punkte(start)})
 
     def test_naechster_punkt(self):

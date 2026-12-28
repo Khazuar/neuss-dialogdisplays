@@ -78,6 +78,7 @@ def fuss(tiefe="", verweise=()):
 <a href="{REPO}/blob/main/LICENSE">MIT</a>. Wetterdaten (Niederschlag, Temperatur, Wind): Quelle: <a href="https://www.dwd.de/">Deutscher Wetterdienst</a>,
 <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC BY 4.0</a>. Datenbasis: Deutscher Wetterdienst, Stundenwerte auf Ortszeit-Tage umgerechnet,
 Stationen ausgewählt, Einzelwerte zusammengefasst (<a href="{REPO}/blob/main/docs/wetter.md">Wetterdaten</a>).</p>
+<p>Fehler gefunden, oder etwas zu einer Straße zu ergänzen? <a href="{e(_adresse("impressum.html", tiefe))}#kontakt">Hinweis geben</a></p>
 <p class="verweise">{"".join(f'<a href="{e(_adresse(ziel, tiefe))}">{e(text)}</a>' for text, ziel in links)}</p>
 </div></footer>"""
 

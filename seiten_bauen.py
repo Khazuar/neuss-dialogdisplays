@@ -3006,6 +3006,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
                "stadt_von": stadt_von}
     haupt = [kopf_messung(m) for m in eigene or auslesungen or stadt]
     for x in haupt:
+        strassenseite.begruende(x, start)
         x["vergleich"] = strassenseite.vergleich(x, start)
     vorn = strassenseite.vorauswahl(haupt) if haupt else None
     kopf = haupt[vorn] if haupt else None

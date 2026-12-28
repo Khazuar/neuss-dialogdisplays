@@ -50,7 +50,7 @@ Beide Richtungen nie zusammenzählen; Auswertungen, Abschnitte und Bewegungen ge
 
 - [summary.csv](https://neuss.verkehrsmessungen.de/summary.csv): Kennzahlen aller Auslesungen (je Datei, nicht je Standort) in einer Tabelle
 - [auslesungen.yaml](https://neuss.verkehrsmessungen.de/auslesungen.yaml): alle Blöcke je Auslesung (Rauschboden, Uhr, Gefährdung, Lärm, Abschnitte)
-- [start.json](https://neuss.verkehrsmessungen.de/start.json): Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, mit Grund, wenn sie dort nicht mitzählt ([Regeln](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md))
+- [start.json](https://neuss.verkehrsmessungen.de/start.json): Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, mit Grund, wenn sie dort nicht mitzählt (als Seite: [nicht-gezaehlt.html](https://neuss.verkehrsmessungen.de/nicht-gezaehlt.html), [Regeln](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md))
 - [uebersicht.json](https://neuss.verkehrsmessungen.de/uebersicht.json): Zuordnung der Auslesungen zu Standortseiten und Messstellen laut Verwaltung
 
 ## Dokumentation

@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
 import karten  # noqa: E402
+import ortsverzeichnis  # noqa: E402
 import rahmen  # noqa: E402
 from rahmen import BASIS, NAME, REPO  # noqa: E402
 from stufen import STUFEN, stufe  # noqa: E402
@@ -128,14 +129,14 @@ def punkte(start, tiefe=""):
     return sorted(out, key=lambda p: (rang.index(p["stufe"]), p["nr"]))
 
 
-def daten_js(start):
-    """Kurzfassung für site/start.js: je Messung Name, Limit, Zeitraum, Lage und je Zeitraum [V85, Einhaltung, Fahrzeuge je Stunde]."""
+def daten_js(start, verz):
+    """Kurzfassung für site/start.js: je Messung Name, Limit, Zeitraum, Lage, Orte (ortsverzeichnis.py) und je Zeitraum [V85, Einhaltung, Fahrzeuge je Stunde]."""
     ms = []
     for m in start["messungen"]:
         x, y = karten.punkt(m["breite"], m["laenge"]) if m["breite"] else (None, None)
         ms.append({"i": m["id"], "s": m["seite"], "n": m["name"], "r": richtung_text(m["richtung"]), "l": m["limit"], "v": tag_de(m["von"]), "b": tag_de(m["bis"]), "d": m["bis"][:10],
                    "x": x, "y": y, "u": m["unsicherheit_m"], "g": m["ausschluss"], "a": m["zeiten"]["alle"]["fahrzeuge"] if "alle" in m["zeiten"] else 0,
-                   "q": int(m.get("einhaltung_unbekannt") or 0),
+                   "q": int(m.get("einhaltung_unbekannt") or 0), "o": ortsverzeichnis.suchorte(verz, m),
                    "z": {z: [k["v85"], k["einhaltung"], round(k["je_stunde"], 1) if k["je_stunde"] is not None else None] for z, k in m["zeiten"].items()}})
     return {"m": ms, "std": [s["einhaltung_median"] for s in start["stunden"]], "led": LED}
 
@@ -178,7 +179,7 @@ def display(start):
 <details class="frage"><summary>Wie ist das gerechnet?</summary>
 <p>Mittlere Messung (Median) aus {z["einhaltung_messungen"]} Messungen von mindestens {regel["min_tage"]} Tagen: Bei der Hälfte halten mehr Fahrzeuge das Limit ein, bei der anderen
 Hälfte weniger. So zählt jede Messung gleich viel, auch wenn auf einer Straße viel mehr Verkehr ist. Die Werte gelten für die gemessenen Straßen,
-nicht für die ganze Stadt. <a href="{DOKU}stadtzahlen.md">Rechenweg</a></p>
+nicht für die ganze Stadt. <a href="nicht-gezaehlt.html">Was nicht mitzählt</a>, <a href="{DOKU}stadtzahlen.md">Rechenweg</a></p>
 <div class="tablewrap"><table class="schmal"><thead><tr><th>Uhrzeit</th><th class="num">Einhaltung</th><th class="num">Messungen</th></tr></thead><tbody>{zeilen}</tbody></table></div>
 </details>"""
 
@@ -188,9 +189,9 @@ def zeitknoepfe(namen):
         f'<button type="button" data-zeit="{z}" aria-pressed="{"true" if z == "alle" else "false"}">{e(name)}</button>' for z, name, _ in ZEITEN if z in namen) + "</div>")
 
 
-def legende(anzahl):
+def legende(anzahl, tiefe=""):
     zeilen = [f'<li><span class="punkt {k}"></span>{e(text)}<span class="anzahl" data-anzahl="{k}">{anzahl.get(k, 0)}</span></li>' for _, k, _, text in reversed(STUFEN)]
-    zeilen.append(f'<li><span class="punkt ohne"></span>zählt nicht mit<span class="anzahl" data-anzahl="ohne">{anzahl.get("ohne", 0)}</span></li>')
+    zeilen.append(f'<li><span class="punkt ohne"></span><span>zählt nicht mit (<a href="{tiefe}nicht-gezaehlt.html">warum?</a>)</span><span class="anzahl" data-anzahl="ohne">{anzahl.get("ohne", 0)}</span></li>')
     zeilen.append(f'<li><span class="punkt ungenau"></span>offener Punkt: Lage ungenau (über {karten.UNGENAU_M}&nbsp;m)</li>')
     return ('<div class="legende-karte"><h3>V85 gegenüber dem Limit</h3><ul>' + "".join(zeilen) + "</ul>"
             '<details class="frage"><summary>Was ist die V85?</summary><p>85 von 100 Fahrzeugen fahren höchstens so schnell, 15 fahren schneller. Liegt die V85 am '
@@ -201,7 +202,7 @@ def tafel(m, tiefe=""):
     """Seitenfeld der Karte mit der gewählten Messung; site/start.js füllt es neu."""
     k = m["zeiten"]["alle"]
     return f"""<div class="tafel" aria-live="polite" data-tafel>
-<p class="muted" data-feld="zeitraum">{tag_de(m["von"])} bis {tag_de(m["bis"])}</p>
+<p class="muted" data-feld="zeitraum">{zeitraum_tage(m)}</p>
 <h3 data-feld="name">{e(titel(m))}</h3>
 <dl><dt>Tempolimit</dt><dd data-feld="limit">{m["limit"]} km/h</dd>
 <dt>85 von 100 fahren höchstens</dt><dd data-feld="v85">{k["v85"]} km/h</dd>
@@ -221,7 +222,7 @@ def karte(start, namen, tiefe=""):
 <div class="kartenbild">{karten.stadtkarte(pk, tiefe)}
 {karten.KNOEPFE}
 {karten.QUELLE}</div>
-<div class="kartenseite">{tafel(je[start["neueste"][0]], tiefe)}{legende(anzahl)}</div>
+<div class="kartenseite">{tafel(je[start["neueste"][0]], tiefe)}{legende(anzahl, tiefe)}</div>
 </div>"""
 
 
@@ -337,7 +338,7 @@ else if (h === "#verhaltensgruppen" || h === "#statisch") { location.replace("ta
 </script>"""
 
 
-def startseite(start):
+def startseite(start, verz):
     beschreibung = ("Wie schnell wird in Neuss gefahren? Messungen der Dialogdisplays auf einer Karte, mit Tempo, Einhaltung des Limits nach Uhrzeit, neuesten "
                     "Messungen und Daten zum Herunterladen.")
     je = {m["id"]: m for m in start["messungen"]}
@@ -346,11 +347,12 @@ def startseite(start):
     return kopf + f"""<section class="hell"><div class="innen auftakt">
 <div>
 <h1>Wie schnell fährt Neuss?</h1>
-<p class="vorspann">Dialogdisplays zeigen Vorbeifahrenden ihr Tempo an und zeichnen es auf. Hier stehen die Ergebnisse von {start["standorte_gezaehlt"]} Messstellen in Neuss. Eine private Auswertung, kein Angebot der Stadt.</p>
+<p class="vorspann">Dialogdisplays zeigen Vorbeifahrenden ihr Tempo an und zeichnen es auf. Hier stehen die Ergebnisse von {start["standorte_gesamt"]} Messstellen in Neuss. Eine private Auswertung, kein Angebot der Stadt.</p>
 <form class="suche" action="karte.html" role="search" data-suche>
-<label for="suche">Straße suchen</label>
+<label for="suche">Straße oder Ortsteil suchen</label>
 <input id="suche" name="q" type="search" autocomplete="off" placeholder="zum Beispiel Bonner Straße">
 <ul class="treffer" hidden></ul><p class="muted" role="status"></p>
+<div class="ungemessen" data-ungemessen aria-live="polite" hidden></div>
 </form>
 </div>
 <div>{display(start)}</div>
@@ -360,6 +362,7 @@ def startseite(start):
 <p><strong>{millionen(start["fahrzeuge"])}</strong>Fahrzeuge gemessen, von {monat_de(start["von"])} bis {monat_de(start["bis"])}</p>
 <p><strong>{alle["stufen"]["gruen"]} von {alle["messungen"]}</strong>Messungen: Mindestens 85 von 100 Fahrzeugen halten das Limit ein</p>
 <p><strong>Jedes {sch["jedes"]}.</strong>Fahrzeug fährt bei Tempo {sch["limit"]} schneller als {sch["kmh"]}&nbsp;km/h</p>
+<p class="muted auswahl">Gezählt sind {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen. <a href="nicht-gezaehlt.html">Welche nicht, und warum</a></p>
 </div></section>
 
 <section id="karte"><div class="innen">
@@ -387,7 +390,7 @@ def startseite(start):
 <p><a href="daten.html">CSV-Dateien und Methode</a>, <a href="{REPO}">Rohdaten und Skripte auf GitHub</a>. Die Daten sind gemeinfrei (CC0).</p></div>
 <div><h2>Für Fachleute</h2><p>Die <a href="tabelle.html">großen Tabellen</a> zeigen alle Kennzahlen, auch nach den Zeiträumen der Verwaltung und je ausgelesener Datei.</p></div>
 </div></section>
-{json_script(daten_js(start), "start-daten")}
+{json_script(daten_js(start, verz), "start-daten")}
 """ + rahmen.ende(skripte='<script src="karte.js"></script>\n<script src="start.js"></script>')
 
 
@@ -405,7 +408,7 @@ def listenzeile(m, nr):
             f'<td class="num">{tag_de(m["bis"])}</td></tr>')
 
 
-def kartenseite(start):
+def kartenseite(start, verz):
     limits = sorted({m["limit"] for m in start["messungen"] if m["limit"]})
     ms = start["messungen"]
     spalten = (("name", "Messstelle", ""), ("limit", "Limit", " num"), ("v85", "V85", " num"), ("abstand", "Abstand", " num"), ("quote", "Einhaltung", " num"),
@@ -415,20 +418,113 @@ def kartenseite(start):
     return rahmen.anfang("Karte und Liste aller Messstellen", "karte.html", beschreibung, aktiv="karte.html", klasse="weit") + f"""<h1>Karte und Liste</h1>
 <p>{len(ms)} Messungen an {start["standorte_gesamt"]} Messstellen. Auf der Karte steht je Messstelle die jüngste, in der Liste jede.</p>
 <form class="filterleiste" data-filterleiste hidden>
-<div><label for="f-q">Straße</label><input id="f-q" name="q" type="search" autocomplete="off"></div>
+<div><label for="f-q">Straße oder Ortsteil</label><input id="f-q" name="q" type="search" autocomplete="off"></div>
 <div><label for="f-limit">Tempolimit</label><select id="f-limit" name="limit"><option value="">alle</option>{"".join(f'<option value="{x}">Tempo {x}</option>' for x in limits)}</select></div>
 <div><label for="f-zeit">Tageszeit</label><select id="f-zeit" name="zeit">{"".join(f'<option value="{z}">{e(n)}{"" if z == "alle" else " (" + e(t) + ")"}</option>' for z, n, t in ZEITEN)}</select></div>
 <p role="status" class="muted" data-status></p>
 </form>
+<div class="ungemessen" data-ungemessen aria-live="polite" hidden></div>
 <a class="sprung" href="#liste">Zur Liste springen</a>
 {karte(start, ())}
 <h2 id="liste">Liste</h2>
 <div class="tablewrap"><table class="messliste" data-liste><thead><tr>{kopf}</tr></thead><tbody>{"".join(listenzeile(m, i) for i, m in enumerate(ms))}</tbody></table></div>
 <p class="muted">V85: 85 von 100 Fahrzeugen fahren höchstens so schnell, in km/h. Abstand: V85 minus Limit. Einhaltung: Anteil der Fahrzeuge, die höchstens das Limit fahren.
-Graue Zeilen zählen in den Zahlen der Startseite nicht mit; der Grund steht dabei (<a href="{DOKU}stadtzahlen.md">Regeln</a>).</p>
+Graue Zeilen zählen in den Zahlen der Startseite nicht mit; der Grund steht dabei (<a href="nicht-gezaehlt.html">alle Ausnahmen</a>).</p>
+<p>Eine Straße fehlt? <a href="messung-vorschlagen.html">So lässt sich eine Messung vorschlagen</a>.</p>
 <p>Mehr Spalten, die Zeiträume der Verwaltung und die einzelnen Dateien stehen in den <a href="tabelle.html">großen Tabellen</a>.</p>
-{json_script(daten_js(start), "start-daten")}
+{json_script(daten_js(start, verz), "start-daten")}
 """ + rahmen.ende(skripte='<script src="karte.js"></script>\n<script src="start.js"></script>')
+
+
+# ------------------------------------------------------------------ Was nicht mitzählt
+
+GRUPPEN = (("Ort oder Zeitraum unsicher", "Ort oder Zeitraum nicht gesichert", "Die Displays ziehen von Straße zu Straße, und eine ausgelesene Datei enthält oft Daten von zwei Orten. Wann ein "
+            "Display umgehängt wurde, lässt sich meist aus den Daten bestimmen. Wo das nicht sicher gelingt, könnten Fahrzeuge einer anderen Straße in den Zahlen stecken."),
+           ("an der Grenze zweier Tempolimits gemessen", "An der Grenze zweier Tempolimits gemessen", ""),
+           ("Geschwindigkeiten nicht plausibel", "Geschwindigkeiten nicht plausibel", ""),
+           ("", "Zu kurz gemessen", ""))
+
+
+def zeitraum_tage(m):
+    von, bis = tag_de(m["von"]), tag_de(m["bis"])
+    return von if von == bis else f"{von} bis {bis}"
+
+
+def nicht_gezaehlt(start):
+    """Jede Messung, die in den Zahlen über alle Messstellen fehlt, mit ihrem Grund, und was sonst herausgerechnet ist."""
+    raus, r = [m for m in start["messungen"] if m["ausschluss"]], start["regel"]
+    gruppen = {}
+    for m in raus:
+        gruppen.setdefault(next(i for i, g in enumerate(GRUPPEN) if m["ausschluss"].startswith(g[0])), []).append(m)
+    teile = []
+    for i, ms in sorted(gruppen.items()):
+        _, name, text = GRUPPEN[i]
+        zeilen = "".join(f'<li id="{e(m["id"])}"><a href="{e(adresse(m))}"><strong>{e(titel(m))}</strong></a>, {zeitraum_tage(m)}<br>{e(m.get("begruendung") or m["ausschluss"])}</li>'
+                         for m in ms)
+        teile.append(f'<h3>{e(name)} ({len(ms)})</h3>{f"<p>{e(text)}</p>" if text else ""}<ul class="gruende">{zeilen}</ul>')
+    ohne = [m for m in start["messungen"] if m["id"] in start["einhaltung_unbekannt"]]
+    einhaltung = "" if not ohne else (
+        f'<h2 id="einhaltung">Messungen ohne Angabe zur Einhaltung</h2><p>Diese {len(ohne)} Messungen zählen bei der V85 mit, bei der Einhaltung nicht: Das Gerät zeichnete erst ab etwa dem '
+        'Tempolimit auf. Wer langsamer fuhr, steht nicht in den Daten, und der Anteil lässt sich deshalb nicht bestimmen.</p><ul class="gruende">'
+        + "".join(f'<li id="{e(m["id"])}"><a href="{e(adresse(m))}"><strong>{e(titel(m))}</strong></a>, {zeitraum_tage(m)}: Tempo {m["limit"]}, '
+                  f'aufgezeichnet ab {m["erfasst_ab"]}&nbsp;km/h</li>' for m in ohne) + "</ul>")
+    return rahmen.anfang("Was nicht mitzählt, und warum", "nicht-gezaehlt.html", "Welche Messungen der Dialogdisplays in Neuss in den Zahlen über alle Messstellen fehlen, jede mit ihrem Grund.",
+                         aktiv="daten.html") + f"""<h1>Was nicht mitzählt, und warum</h1>
+<p class="vorspann">In die Zahlen über alle Messstellen gehen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen ein. Die übrigen {len(raus)} stehen hier einzeln, jede mit ihrem Grund.</p>
+<p>Ausgewählt wird nach festen Regeln, nicht danach, wie das Ergebnis ausfällt. Eine Messung zählt, wenn Ort und Zeitraum gesichert sind, ein Tempolimit für die ganze Messung gilt,
+die Geschwindigkeiten plausibel sind und mindestens {r["min_tage"]} Tage und {r["min_stunden"]} Stunden aufgezeichnet wurden. Auch was nicht mitzählt, bleibt sichtbar: auf der Seite der Straße,
+grau auf der <a href="karte.html">Karte</a> und in den <a href="daten.html">Dateien</a>. (<a href="{DOKU}stadtzahlen.md">Regeln im Einzelnen</a>)</p>
+<h2 id="messungen">Messungen, die nicht mitzählen</h2>
+{"".join(teile)}
+{einhaltung}
+<h2 id="stunden">Stunden mit wenig Verkehr</h2>
+<p>Beim Verlauf über den Tag zählt eine Messung in einer Stunde nur mit, wenn dort insgesamt mindestens {r["min_fahrzeuge_je_stunde"]} Fahrzeuge erfasst sind. Nachts sind es deshalb weniger Messungen als am Tag.
+Wie viele es je Stunde sind, steht auf der <a href="befunde/nacht.html">Seite zu Tag und Nacht</a>.</p>
+<h2 id="fahrzeuge">Einzelne Fahrzeuge und Zeiten</h2>
+<p>Auch innerhalb einer Messung zählt nicht jeder Eintrag. Was auf eine Straße zutrifft, steht dort unter „Genauer hinsehen“.</p>
+<ul>
+<li><strong>Regen:</strong> Zeiten mit Regen am Standort zählen nicht, weil Regen das Radar stört. (<a href="{DOKU}wetter.md">Regen</a>)</li>
+<li><strong>Störungen:</strong> Sehr langsame Werte, deren Zahl nicht vom Verkehr abhängt, sind herausgerechnet, wo sich das belegen lässt. (<a href="{DOKU}rauschen.md">Störungen</a>)</li>
+<li><strong>Uhr:</strong> Fahrzeuge ohne nutzbare Uhrzeit zählen nicht, wenn sich die Zeit nicht rekonstruieren lässt. (<a href="{DOKU}uhr-bewertung.md">Prüfung der Uhr</a>)</li>
+<li><strong>Andere Straße:</strong> Daten vom vorigen oder nächsten Ort des Displays sind der dortigen Messung zugeordnet. (<a href="{DOKU}auswertungen.md">Zuordnung</a>)</li>
+<li><strong>Gegenverkehr:</strong> Er sieht die Anzeige nicht und steht deshalb getrennt auf der Straßenseite.</li>
+</ul>
+""" + rahmen.ende()
+
+
+# ------------------------------------------------------------------ Messung vorschlagen
+
+HAUPTSATZUNG = "https://www.neuss.de/fileadmin/Redaktion/downloads/ortsrecht/30-01_hauptsatzung.pdf"
+ANREGUNGEN = "https://www.neuss.de/service/anregungen-und-beschwerden"
+
+
+def vorschlagen(verz):
+    """Wohin mit dem Wunsch nach einer Messung: Bezirksausschuss und Anregung an den Rat (docs/ortsverzeichnis.md)."""
+    je = verz.teile_je_bezirk()
+    zeilen = "".join(f'<li id="bezirk-{b["nr"].lower()}"><a href="{e(b["ausschuss"])}"><strong>Bezirksausschuss&nbsp;{b["nr"]}</strong></a> ({e(b["name"])})<br>Stadtteile: {e(", ".join(je[b["nr"]]))}</li>'
+                     for b in verz.bezirke)
+    doppelt = sorted({t for t in sum(je.values(), []) if sum(t in x for x in je.values()) > 1})
+    return rahmen.anfang("Eine Messung vorschlagen", "messung-vorschlagen.html", "Wie sich in Neuss eine Messung mit einem Dialogdisplay vorschlagen lässt und welcher Bezirksausschuss für welchen Stadtteil zuständig ist.",
+                         aktiv="karte.html") + f"""<h1>Eine Messung vorschlagen</h1>
+<p class="vorspann">Wo ein Display hängt, entscheidet die Stadt Neuss. Diese Seite wertet nur aus, sie nimmt keine Vorschläge an und leitet nichts weiter. Es gibt aber zwei offizielle Wege.</p>
+<h2>Über den Bezirksausschuss</h2>
+<p>Jeder der acht Stadtbezirke hat einen Bezirksausschuss. Er kann zu allem, was den Bezirk betrifft, Vorschläge machen (<a href="{HAUPTSATZUNG}">Hauptsatzung</a>, §&nbsp;9), und dort stellt die Verwaltung auch
+die Ergebnisse der Dialogdisplays vor. Ansprechbar sind die Mitglieder des Ausschusses. Die Verweise führen zu Mitgliedern und Sitzungen im Ratsinformationssystem der Stadt.</p>
+<ul class="gruende">{zeilen}</ul>
+<p class="muted">Die Grenzen der Bezirke folgen der Gebietskarte zur Hauptsatzung, sie ist hier auf etwa 50&nbsp;m genau nachgezeichnet.{" Durch " + " und ".join(doppelt) + " verläuft eine Bezirksgrenze." if doppelt else ""}
+Für eine einzelne Straße nennt die <a href="./">Suche auf der Startseite</a> den Bezirk.</p>
+<h2>Als Anregung an den Rat</h2>
+<p>Nach der Gemeindeordnung kann man sich mit Anregungen und Beschwerden an den Rat wenden, allein oder gemeinsam mit anderen; Unterschriften muss man dafür nicht sammeln. In Neuss berät darüber der Ausschuss für Anregungen,
+Beschwerden und Bürgerbeteiligung (AABB). Eingaben gehen mit Name und Anschrift per E-Mail an <a href="mailto:aabb@stadt.neuss.de?subject=Eingabe%20f%C3%BCr%20den%20AABB">aabb@stadt.neuss.de</a>,
+Betreff „Eingabe für den AABB“. Alle Angaben, die dafür nötig sind, nennt die <a href="{ANREGUNGEN}">Stadt auf ihrer Seite</a>.</p>
+<h2>Was in den Vorschlag gehört</h2>
+<ul>
+<li>die Straße und die Stelle, möglichst mit Hausnummer oder Querstraße</li>
+<li>die Fahrtrichtung, die gemessen werden soll, und das Tempolimit dort</li>
+<li>was die Messung klären soll, zum Beispiel das Tempo zu einer bestimmten Tageszeit oder nach einer Änderung an der Straße</li>
+<li>ob in der Nähe schon gemessen wurde: Das zeigt die <a href="karte.html">Karte</a>.</li>
+</ul>
+""" + rahmen.ende()
 
 
 # ------------------------------------------------------------------ Befunde
@@ -488,7 +584,7 @@ def rechenweg(text, dateien, tiefe="../"):
 def _auswahlsatz(start):
     r = start["regel"]
     return (f'<p>Es zählen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen: mindestens {r["min_tage"]} Tage lang und {r["min_stunden"]} Stunden aufgezeichnet, Ort und Zeitraum gesichert, nicht nachweislich an der Grenze zweier Tempolimits, plausible Geschwindigkeiten '
-            f'(<a href="{DOKU}stadtzahlen.md">Regeln</a>). Die Displays hängen dort, wo Verwaltung und Bezirksausschüsse sie haben wollten; die Zahlen gelten für diese Straßen, '
+            f'(<a href="../nicht-gezaehlt.html">was nicht mitzählt, und warum</a>). Die Displays hängen dort, wo Verwaltung und Bezirksausschüsse sie haben wollten; die Zahlen gelten für diese Straßen, '
             "nicht für ganz Neuss.</p>")
 
 
@@ -693,6 +789,7 @@ die Rohdateien der Geräte und alle Skripte liegen auf <a href="{REPO}">GitHub</
 </ul>
 <h2 id="mehr">Fachansichten</h2>
 <ul>
+<li><a href="nicht-gezaehlt.html">Was nicht mitzählt, und warum</a>: jede ausgenommene Messung mit ihrem Grund</li>
 <li><a href="tabelle.html">Große Tabellen</a>: eigene und städtische Auswertungen, ausgelesene Dateien, Abschnitte, alle Kennzahlen</li>
 <li><a href="brueche.html">Brüche in den Messungen</a> und ihre Erklärung</li>
 <li><a href="{REPO}#readme">Dokumentation auf GitHub</a></li>
@@ -710,7 +807,9 @@ def bauen(start, ziel):
     if not start["messungen_gezaehlt"]:
         seiten = {"index.html": ohne_zahlen()}
     else:
-        seiten = {"index.html": startseite(start), "karte.html": kartenseite(start), "daten.html": datenseite(start, ziel), "befunde/index.html": befunde_index(start),
+        verz = ortsverzeichnis.Verzeichnis()
+        ortsverzeichnis.schreibe(ortsverzeichnis.bauen(start, verz), os.path.join(ziel, "suche.json"))
+        seiten = {"index.html": startseite(start, verz), "karte.html": kartenseite(start, verz), "nicht-gezaehlt.html": nicht_gezaehlt(start), "messung-vorschlagen.html": vorschlagen(verz), "daten.html": datenseite(start, ziel), "befunde/index.html": befunde_index(start),
                   "befunde/nacht.html": befund_nacht(start), "befunde/abstand.html": befund_abstand(start)}
         if "Norf" in start["verdeckt"]:
             seiten["befunde/villestrasse.html"] = befund_villestrasse(start)

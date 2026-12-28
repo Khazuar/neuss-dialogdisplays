@@ -57,6 +57,15 @@ class Kopf(unittest.TestCase):
         self.assertIn("nicht plausibel", st.messung(eintrag(v85=90))["bedenken"][0])
         self.assertIn("nur etwa 50 Stunden", st.messung(eintrag(stunden=50.0))["bedenken"][0])
 
+    def test_grund_wenn_die_messung_nicht_mitzaehlt(self):
+        x = dict(st.messung(eintrag(status="unsicher")), eigen_id="e-1")
+        st.begruende(x, {"messungen": [{"id": "e-1", "ausschluss": "Ort oder Zeitraum unsicher", "begruendung": "Weil <es> so ist."}]})
+        self.assertIn('Weil &lt;es&gt; so ist. Die Messung zählt deshalb', st.ansicht(x))
+        self.assertIn('href="../nicht-gezaehlt.html#e-1"', st.ansicht(x))
+        self.assertIn("Zählt in der Übersicht nicht mit: Ort oder Zeitraum unsicher", st.liste([x, st.messung(eintrag("a-2"))], 1))
+        y = dict(st.messung(eintrag()), eigen_id="e-2")
+        self.assertNotIn("nicht-gezaehlt", st.ansicht(st.begruende(y, None)))
+
     def test_vorauswahl_ist_die_juengste_ohne_bedenken(self):
         xs = [st.messung(eintrag("a-1")), st.messung(eintrag("a-2", von="2024-03-01T00:00:00", bis="2024-04-01T00:00:00")),
               st.messung(eintrag("a-3", von="2024-05-01T00:00:00", bis="2024-06-01T00:00:00", status="unsicher"))]

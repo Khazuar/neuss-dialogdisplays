@@ -42,6 +42,8 @@ class Rahmen(unittest.TestCase):
         h = self.lies("impressum.html")
         self.assertIn("noindex", h)
         self.assertIn('href="../impressum.html"', rahmen.fuss("../"))
+        self.assertIn('href="../impressum.html#kontakt"', rahmen.fuss("../"))  # Kontakt auf jeder Seite
+        self.assertIn('id="kontakt"', h)
         angaben = {"IMPRESSUM_STRASSE": "Musterweg 1 <a>", "IMPRESSUM_ORT": "12345 Musterstadt"}
         voll = impressum_bauen.fuelle(h, angaben)
         self.assertIn("Musterweg 1 &lt;a&gt;<br>\n    12345 Musterstadt", voll)
@@ -66,7 +68,7 @@ class Rahmen(unittest.TestCase):
         for tiefe, h in texte.items():
             for adresse in re.findall(r'(?:src|href)="([^"#:]+\.(?:css|js|svg|png|html))[#"]', h):
                 self.assertTrue(adresse.startswith(tiefe), adresse)
-                if adresse[len(tiefe):] in ("brueche.html", "verhaltensgruppen.html", "index.html", "karte.html", "daten.html", "befunde/index.html"):
+                if adresse[len(tiefe):] in ("brueche.html", "verhaltensgruppen.html", "index.html", "karte.html", "daten.html", "befunde/index.html", "nicht-gezaehlt.html"):
                     continue  # schreiben seiten_bauen.py und startseite_bauen.py
                 self.assertTrue(os.path.exists(os.path.join(self.ziel, adresse[len(tiefe):])), adresse)
         for adresse in re.findall(r'url\("([^"]+)"\)', self.lies("style.css")):

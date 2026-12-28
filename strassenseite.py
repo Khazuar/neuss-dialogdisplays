@@ -116,6 +116,15 @@ def bedenken(x):
     return z
 
 
+def begruende(x, start):
+    """Trägt aus start.json ein, warum die Messung in den Zahlen über alle Messstellen fehlt: kurz (ausschluss) und in Sätzen statt des allgemeinen Hinweises."""
+    m = next((m for m in (start or {}).get("messungen") or () if m["id"] == x["eigen_id"]), {}) if x["eigen_id"] else {}
+    x["ausschluss"] = m.get("ausschluss")
+    if m.get("begruendung") and x["status"] == "unsicher" and x["bedenken"]:
+        x["bedenken"][0] = m["begruendung"]
+    return x
+
+
 def vorauswahl(liste):
     """Index der Messung, mit der die Seite beginnt: die jüngste ohne Bedenken (wie auf der Karte), sonst die jüngste mit Fahrzeugen."""
     return max(range(len(liste)), key=lambda i: (bool(liste[i]["zeiten"].get("alle")), not liste[i]["bedenken"], liste[i]["bis"], liste[i]["id"]))
@@ -370,8 +379,10 @@ def ansicht(x, anzahl=1):
         z.append(f'<p><a href="#messungen">Alle {anzahl} Messungen in dieser Straße</a></p>')
     if x["verdeckt"]:
         z.append('<p class="notice" role="note">Bei dieser Messung war die Anzeige abgeschaltet oder verdeckt: Das Gerät hat gemessen, aber kein Tempo angezeigt.</p>')
-    for b in x["bedenken"]:
-        z.append(f'<p class="notice" role="note">{e(b)}</p>')
+    for i, b in enumerate(x["bedenken"], 1):
+        mehr = (f' Die Messung zählt deshalb in den Zahlen über alle Messstellen nicht mit (<a href="../nicht-gezaehlt.html#{e(x["eigen_id"])}">alle Ausnahmen</a>).'
+                if x.get("ausschluss") and i == len(x["bedenken"]) else "")
+        z.append(f'<p class="notice" role="note">{e(b)}{mehr}</p>')
     if (x["limitwechsel"] or {}).get("stufe") == "moeglich":
         z.append(f'<p class="notice" role="note">{e(x["limitwechsel"]["text"])}</p>')
     if not x["eigene"]:
@@ -397,8 +408,11 @@ def liste(xs, gewaehlt):
                  f'{e(zeitraum_monate(x["von"], x["bis"])) if x["von"] else "ohne Zeitangabe"}</strong><span>{"Richtung " + e(x["richtung"]) if x["richtung"] else ""}'
                  f'{" (ohne Anzeige)" if x["verdeckt"] else ""}</span><span>{"Tempo " + str(x["limit"]) if x["limit"] else "Grenze zweier Limits" if x["limitwechsel"] else ""}</span>'
                  f'<span class="stufentext"><span class="punkt {stufe(k["v85"], x["limit"]) if k and x["limit"] and not x["bedenken"] else "ohne"}"></span>'
-                 f'{"V85 " + str(k["v85"]) + " km/h" if k and k["v85"] is not None else "keine Werte"}</span><span>{quote}</span></a></li>')
+                 f'{"V85 " + str(k["v85"]) + " km/h" if k and k["v85"] is not None else "keine Werte"}</span><span>{quote}</span>'
+                 + (f'<small>Zählt in der Übersicht nicht mit: {e(x["ausschluss"])}</small>' if x.get("ausschluss") else "") + '</a></li>')
     z.append("</ul>")
+    if any(x.get("ausschluss") for x in xs):
+        z.append('<p class="muted"><a href="../nicht-gezaehlt.html">Welche Messungen nicht mitzählen, und warum</a></p>')
     if len({x["limit"] for x in xs if x["limit"]}) > 1:
         z.append('<p class="muted">Das Tempolimit war verschieden. Die Einhaltung lässt sich deshalb nicht direkt vergleichen.</p>')
     if len(collections.Counter((x["breite"], x["laenge"]) for x in xs if x["breite"])) > 1:

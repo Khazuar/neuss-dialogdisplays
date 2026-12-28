@@ -24,10 +24,10 @@
     return { an: pfade[0], aus: pfade[1] };
   }
 
-  // Straßennamen vergleichbar machen: Groß und klein, Umlaute (auch ae, oe, ue), ß und die Abkürzung „Str.“ spielen keine Rolle
+  // Straßennamen vergleichbar machen: Groß und klein, Umlaute (auch ae, oe, ue), ß, „Str.“ und „Sankt“ spielen keine Rolle (wie ortsverzeichnis.py: norm)
   function norm(s) {
     return String(s).toLowerCase().replace(/ß/g, "ss").replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue")
-      .replace(/str(\.|(?=\s|$))/g, "strasse").replace(/[^a-z0-9]+/g, " ").trim();
+      .replace(/str(\.|(?=\s|$))/g, "strasse").replace(/\bsankt\b/g, "st").replace(/[^a-z0-9]+/g, " ").trim();
   }
 
   function passt(name, frage) {
@@ -49,6 +49,57 @@
     out.sort(function (a, b) { return (norm(a.n).indexOf(f) !== 0) - (norm(b.n).indexOf(f) !== 0) || a.n.localeCompare(b.n, "de"); });
     return out.slice(0, hoechstens);
   }
+
+  // Größere Nachsicht, wenn sonst nichts passt: Umlaute ohne Punkte, doppelte Buchstaben, Leerzeichen
+  function grob(s) { return norm(s).replace(/([aou])e/g, "$1").replace(/(.)\1/g, "$1").replace(/ /g, ""); }
+
+  // Tippfehler zwischen der Frage und dem Anfang des Namens (Levenshtein); der Rest des Namens zählt nicht
+  function fehler(frage, name) {
+    var alt = [], neu, i, j;
+    for (j = 0; j <= name.length; j++) { alt.push(j); }
+    for (i = 1; i <= frage.length; i++) {
+      neu = [i];
+      for (j = 1; j <= name.length; j++) { neu.push(Math.min(alt[j] + 1, neu[j - 1] + 1, alt[j - 1] + (frage[i - 1] === name[j - 1] ? 0 : 1))); }
+      alt = neu;
+    }
+    return Math.min.apply(null, alt);
+  }
+
+  // Suche über alles: gemessene Straßen, Stadtteile und Ortslagen, Straßen ohne Messung (suche.json, ortsverzeichnis.py; null, solange es nicht geladen ist).
+  // Ergebnis: [{art: "messung" | "ort" | "strasse", n: Name, x: Eintrag}], das Genaueste zuerst; ungefaehr: nichts passte genau.
+  function sucheAlles(messungen, verzeichnis, frage, hoechstens) {
+    var f = norm(frage), alle = [], V = verzeichnis || { orte: [], strassen: [] };
+    if (f.length < 2) { return { treffer: [], ungefaehr: false }; }
+    suche(messungen, frage, 99).forEach(function (x) { alle.push({ art: "messung", n: x.n, x: x }); });
+    var sammle = function (gut) {
+      V.orte.forEach(function (o) { if ([o[0]].concat(o[5]).some(gut)) { alle.push({ art: "ort", n: o[0], x: o }); } });
+      V.strassen.forEach(function (s) { if (gut(s[0])) { alle.push({ art: "strasse", n: s[0], x: s }); } });
+    };
+    sammle(function (n) { return passt(n, frage); });
+    var ungefaehr = !alle.length;
+    if (ungefaehr && f.length >= 4) {
+      var g = grob(frage), erlaubt = g.length < 5 ? 0 : g.length < 9 ? 1 : 2, aehnlich = function (n) { return grob(n).indexOf(g) >= 0 || fehler(g, grob(n)) <= erlaubt; }, da = {};
+      messungen.forEach(function (m) { if (!da[m.s] && aehnlich(m.n)) { da[m.s] = true; alle.push({ art: "messung", n: m.n, x: suche(messungen, m.n, 99).filter(function (y) { return y.s === m.s; })[0] }); } });
+      sammle(aehnlich);
+      var guete = function (t) { return fehler(g, grob(t.n)); };
+      alle.sort(function (a, b) { return guete(a) - guete(b); });
+      return { treffer: alle.slice(0, hoechstens), ungefaehr: true };
+    }
+    var arten = ["messung", "ort", "strasse"], rang = function (t) {
+      var n = norm(t.n);
+      return (n === f || n === f + "strasse" || n === f + " strasse" ? 0 : n.indexOf(f) === 0 ? 10 : 20) + arten.indexOf(t.art);
+    };
+    alle.sort(function (a, b) { return rang(a) - rang(b) || a.n.localeCompare(b.n, "de"); });
+    return { treffer: alle.slice(0, hoechstens), ungefaehr: false };
+  }
+
+  // Passt eine Messung zur Frage: unter ihrer Straße oder unter ihrem Stadtteil oder Ort
+  function passtMessung(m, frage) {
+    return passt(m.n, frage) || (m.o || []).some(function (o) { return passt(o, frage); });
+  }
+
+  // Abstand aus suche.json (in 100 m) als Text
+  function abstandText(hundert) { return hundert < 10 ? "etwa " + hundert * 100 + "\u00a0m" : "etwa " + (hundert / 10).toFixed(1).replace(".", ",") + "\u00a0km"; }
 
   // Je Straße ein Punkt: die jüngste Messung der Auswahl, die mitzählt, sonst die jüngste überhaupt (wie startseite_bauen.py: punkte)
   function kartenpunkte(messungen, nummern) {
@@ -77,7 +128,7 @@
 
   function vorzeichen(d) { return d > 0 ? "+" + d : d < 0 ? "\u2212" + (-d) : "0"; }
 
-  var api = { stufe: stufe, ledPfade: ledPfade, norm: norm, passt: passt, suche: suche, kartenpunkte: kartenpunkte, naechster: naechster, prozent: prozent, vorzeichen: vorzeichen };
+  var api = { stufe: stufe, ledPfade: ledPfade, norm: norm, passt: passt, suche: suche, sucheAlles: sucheAlles, passtMessung: passtMessung, abstandText: abstandText, kartenpunkte: kartenpunkte, naechster: naechster, prozent: prozent, vorzeichen: vorzeichen };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   var doc = wurzel.document;
   if (!doc) { return; }
@@ -135,39 +186,101 @@
     stelle(new Date().getHours());
   }
 
+  // ---------------------------------------------------------------- Verzeichnis aller Straßen; wird erst geladen, wenn jemand sucht
+  var verzeichnis = null, unterwegs = null;
+  function ladeVerzeichnis() {
+    if (!unterwegs) {
+      unterwegs = wurzel.fetch("suche.json").then(function (a) { if (!a.ok) { throw new Error(a.status); } return a.json(); })
+        .then(function (d) { verzeichnis = d; }).catch(function () { /* ohne Verzeichnis findet die Suche nur gemessene Straßen */ });
+    }
+    return unterwegs;
+  }
+  function el(name, text, klasse) {
+    var x = doc.createElement(name);
+    if (text) { x.textContent = text; }
+    if (klasse) { x.className = klasse; }
+    return x;
+  }
+
+  // Straße oder Ort ohne eigene Messung: die nächsten Messstellen und der Weg zu einer Messung
+  var kasten0 = doc.querySelector("[data-ungemessen]");
+  function zeigeUngemessen(t) {
+    if (!kasten0) { return; }
+    kasten0.textContent = "";
+    kasten0.hidden = !t;
+    if (!t) { return; }
+    var strasse = t.art === "strasse", bezirke = (t.x[2] || []).filter(Boolean), nah = strasse ? t.x[3] : t.x[4], wo = strasse ? t.x[1].join(" und ") : t.x[1];
+    var titel = el("p"), liste = el("ul", "", "treffer");
+    titel.appendChild(el("strong", t.n));
+    titel.appendChild(doc.createTextNode(" (" + wo + "): Hier hat noch kein Display gemessen. Am nächsten " + (nah.length === 1 ? "liegt:" : "liegen:")));
+    nah.forEach(function (p) {
+      var seite = verzeichnis.seiten[p[0]], i = kartenpunkte(M, M.map(function (_, k) { return k; }).filter(function (k) { return M[k].s === seite; }))[0], m = M[i];
+      if (!m) { return; }
+      var w = m.z.alle, li = el("li"), a = el("a"), links = el("span", "", "name"), s = m.g || !w ? null : stufe(w[0], m.l);
+      a.href = "standorte/" + m.s + ".html";
+      links.appendChild(el("span", "", "punkt " + (s || "ohne")));
+      links.appendChild(el("strong", m.n));
+      a.appendChild(links);
+      a.appendChild(el("span", abstandText(p[1])));
+      li.appendChild(a);
+      liste.appendChild(li);
+    });
+    var weg = el("p"), v = el("a", "So lässt sich eine Messung vorschlagen");
+    v.href = "messung-vorschlagen.html" + (bezirke.length ? "#bezirk-" + bezirke[0].toLowerCase() : "");
+    weg.appendChild(doc.createTextNode(bezirke.length ? "Zuständig " + (bezirke.length > 1 ? "sind die Bezirksausschüsse " : "ist der Bezirksausschuss ") +
+      bezirke.map(function (b) { return b + " (" + verzeichnis.bezirke[b] + ")"; }).join(" und ") + ". " : ""));
+    weg.appendChild(v);
+    kasten0.appendChild(titel);
+    kasten0.appendChild(liste);
+    kasten0.appendChild(weg);
+  }
+
   // ---------------------------------------------------------------- Straßensuche
   var formular = doc.querySelector("[data-suche]");
   if (formular) {
     var feld = formular.querySelector("input"), treffer = formular.querySelector(".treffer"), meldung = formular.querySelector("[role=status]");
+    var ergebnis = { treffer: [] };
+    var ziel = function (t) { return t.art === "messung" ? "standorte/" + t.x.s + ".html" : t.art === "ort" && t.x[3] ? "karte.html?q=" + encodeURIComponent(t.n) : null; };
+    var angabe = function (t) {
+      if (t.art === "messung") { return t.x.limits.length ? "Tempo " + t.x.limits.sort(function (p, q) { return p - q; }).join(" und ") : ""; }
+      if (t.art === "ort") { return t.x[1] + (t.x[3] ? ", " + t.x[3] + (t.x[3] === 1 ? " Messstelle" : " Messstellen") : ", keine Messung"); }
+      return t.x[1].join(" und ") + ", keine Messung";
+    };
     var zeigeTreffer = function () {
-      var t = suche(M, feld.value, 6);
+      ergebnis = sucheAlles(M, verzeichnis, feld.value, 7);
+      zeigeUngemessen(null);
       treffer.textContent = "";
-      t.forEach(function (x) {
-        var li = doc.createElement("li"), a = doc.createElement("a"), n = doc.createElement("strong"), l = doc.createElement("span");
-        a.href = "standorte/" + x.s + ".html";
-        n.textContent = x.n;
-        l.textContent = x.limits.length ? "Tempo " + x.limits.sort(function (p, q) { return p - q; }).join(" und ") : "";
-        a.appendChild(n);
-        a.appendChild(l);
+      ergebnis.treffer.forEach(function (t) {
+        var li = el("li"), weiter = ziel(t), a = el(weiter ? "a" : "button");
+        if (weiter) { a.href = weiter; } else {
+          a.type = "button";
+          a.addEventListener("click", function () { feld.value = t.n; treffer.hidden = true; meldung.textContent = ""; zeigeUngemessen(t); });
+        }
+        a.appendChild(el("strong", t.n));
+        a.appendChild(el("span", angabe(t)));
         li.appendChild(a);
         treffer.appendChild(li);
       });
-      treffer.hidden = !t.length;
-      meldung.textContent = norm(feld.value).length < 2 ? "" : t.length ? t.length + (t.length === 1 ? " Straße gefunden" : t.length === 6 ? " Straßen gefunden, Eingabetaste zeigt alle" : " Straßen gefunden") :
-        "Dort hat noch kein Display gemessen, oder der Name ist anders geschrieben.";
+      var n = ergebnis.treffer.length;
+      treffer.hidden = !n;
+      meldung.textContent = norm(feld.value).length < 2 ? "" : !n ? (verzeichnis ? "In Neuss ist keine Straße und kein Ortsteil mit diesem Namen verzeichnet." : "Dort hat noch kein Display gemessen, oder der Name ist anders geschrieben.")
+        : ergebnis.ungefaehr ? "Nicht genau gefunden, das sind ähnliche Namen." : n === 7 ? "Mehr als sechs Treffer, die Eingabetaste zeigt alle Messungen dazu" : n + " Treffer";
     };
-    feld.addEventListener("input", zeigeTreffer);
+    feld.addEventListener("focus", function () { ladeVerzeichnis().then(function () { if (feld.value && kasten0.hidden) { zeigeTreffer(); } }); });
+    feld.addEventListener("input", function () { ladeVerzeichnis(); zeigeTreffer(); });
     formular.addEventListener("submit", function (ev) {
-      var t = suche(M, feld.value, 2);
-      if (t.length === 1) { ev.preventDefault(); wurzel.location.href = "standorte/" + t[0].s + ".html"; }
+      var t = ergebnis.treffer, genau = t[0] && norm(t[0].n) === norm(feld.value) && !(t[1] && norm(t[1].n) === norm(feld.value));
+      if (t.length !== 1 && !genau && (!t.length || t.some(function (x) { return ziel(x); })) && !ergebnis.ungefaehr) { return; }  // karte.html?q= zeigt alle Messungen dazu
+      ev.preventDefault();
+      if (t.length === 1 || genau) { treffer.querySelector("a, button").click(); }
     });
     formular.addEventListener("keydown", function (ev) {
-      var links = Array.prototype.slice.call(treffer.querySelectorAll("a")), i = links.indexOf(doc.activeElement);
+      var links = Array.prototype.slice.call(treffer.querySelectorAll("a, button")), i = links.indexOf(doc.activeElement);
       if (ev.key === "ArrowDown" && links.length) { ev.preventDefault(); links[Math.min(i + 1, links.length - 1)].focus(); }
       if (ev.key === "ArrowUp" && i >= 0) { ev.preventDefault(); (i ? links[i - 1] : feld).focus(); }
       if (ev.key === "Escape") { treffer.hidden = true; feld.focus(); }
     });
-    if (feld.value) { zeigeTreffer(); }  // zurück im Browser
+    if (feld.value) { ladeVerzeichnis().then(zeigeTreffer); }  // zurück im Browser
   }
 
   // ---------------------------------------------------------------- Karte
@@ -324,7 +437,7 @@
     var anwenden = function () {
       var q = filter.elements.q.value, l = filter.elements.limit.value;
       zeit = filter.elements.zeit.value;
-      nummern = M.map(function (_, i) { return i; }).filter(function (i) { return (!norm(q) || passt(M[i].n, q)) && (!l || M[i].l === +l); });
+      nummern = M.map(function (_, i) { return i; }).filter(function (i) { return (!norm(q) || passtMessung(M[i], q)) && (!l || M[i].l === +l); });
       var da = {};
       nummern.forEach(function (i) { da[i] = true; });
       zeilen.forEach(function (z) { z.tr.hidden = !da[z.nr]; });
@@ -334,6 +447,14 @@
       if (nummern.length && !da[gewaehlt]) { waehle(kartenpunkte(M, nummern)[0] || nummern[0]); } else { waehle(gewaehlt); }
       var n = nummern.length;
       filter.querySelector("[data-status]").textContent = n === M.length ? "" : n ? n + (n === 1 ? " Messung" : " Messungen") : "Keine Messung passt zu dieser Auswahl.";
+      zeigeUngemessen(null);
+      if (norm(q).length > 2 && !M.some(function (m) { return passtMessung(m, q); })) {  // die Straße gibt es vielleicht, nur ohne Messung
+        ladeVerzeichnis().then(function () {
+          if (filter.elements.q.value !== q) { return; }
+          var e = sucheAlles(M, verzeichnis, q, 2), t = e.treffer;
+          if (t.length && (t.length === 1 || norm(t[0].n) === norm(q)) && t[0].art !== "messung") { zeigeUngemessen(t[0]); }
+        });
+      }
       merkeAdresse();
     };
     spalten.forEach(function (th) {

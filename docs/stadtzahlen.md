@@ -17,7 +17,9 @@ Messung, wenn eines davon zutrifft; geprüft wird in dieser Reihenfolge:
 5. Sie ist kürzer als 7 Tage, oder das Gerät hat weniger als 120 Stunden vollständig aufgezeichnet.
 
 Beim Datenstand vom Dezember 2026 zählen 95 von 108 Messungen an 79 von 84 Standorten. Die übrigen bleiben in der [Tabelle](https://neuss.verkehrsmessungen.de/tabelle.html)
-und auf den Seiten der Straßen, mit dem Grund.
+und auf den Seiten der Straßen. Jede steht mit ihrem Grund auf der Seite
+[Was nicht mitzählt, und warum](https://neuss.verkehrsmessungen.de/nicht-gezaehlt.html); die Sätze dort bildet `stadtzahlen.py` (`begruendung`) aus den Daten, in
+`start.json` stehen sie im Feld `begruendung`.
 
 **Einhaltung nur, wo das Gerät langsam genug misst.** Drei der 95 Messungen (Mühlenstraße zweimal, Lanzerather Buschweg, jeweils Tempo 10) haben erst ab
 9 bis 11 km/h aufgezeichnet. Wer dort das Limit einhielt, steht fast nie in den Daten, und die Einhaltung käme auf 0 bis 5 %. Beginnt die Aufzeichnung
@@ -32,9 +34,9 @@ viel. Zählt man stattdessen alle Fahrzeuge zusammen, kommt ein Viertel allein v
 
 | Einhaltung | Median der Messungen | alle Fahrzeuge zusammen |
 |---|---|---|
-| ganzer Tag | 74,7 % | 62,3 % |
-| 22–6 Uhr | 60,7 % | 51,2 % |
-| 6–12 Uhr | 78,0 % | 64,8 % |
+| ganzer Tag | 74,7 % | 63,1 % |
+| 22–6 Uhr | 61,1 % | 51,8 % |
+| 6–12 Uhr | 78,1 % | 65,5 % |
 
 **Je Tagesstunde** gilt dasselbe, aber nur für Messungen mit mindestens 20 Fahrzeugen in dieser Stunde (nachts um 3 sind es darum weniger). Gezählt werden wie in
 `kennzahlen.csv` nur Fahrzeuge in Zeiten ohne Regen; das Skript prüft, dass Stundendatei und Kennzahlen dieselbe Zahl ergeben.

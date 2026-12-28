@@ -43,6 +43,22 @@ class Auswahl(unittest.TestCase):
         self.assertIsNone(messung(alle=zeit(fahrzeuge=1200, rate=10.0))["ausschluss"])  # 120 aufgezeichnete Stunden
         self.assertEqual(messung(alle=zeit(fahrzeuge=600, rate=10.0))["ausschluss"], "nur 60 Stunden aufgezeichnet")
 
+    def test_begruendung_in_saetzen(self):
+        def warum(teile="", abgegeben="", **mehr):
+            m = messung(**mehr)
+            a = {"teile": teile, "abgegeben": abgegeben, "von": "2024-01-01T00:00:00", "standort_seite": "a"}
+            return sz.begruendung(m, a, {"e-7": ("b", "B-Straße"), "e-6": ("a", "A-Straße")})
+        self.assertIsNone(warum())
+        self.assertIn("4 Tage gemessen", warum(bis="2024-01-05T00:00:00"))
+        self.assertIn("weniger als einen Tag", warum(bis="2024-01-01T08:00:00"))
+        self.assertIn("nur etwa 60 Stunden", warum(alle=zeit(fahrzeuge=600, rate=10.0)))
+        self.assertIn("nur ungefähr", warum(status="unsicher", teile="a-1#1 2024-01-01..2024-02-01 (eigen, unsicher)"))
+        teil = warum(status="unsicher", teile="a-1#1 2024-01-01..2024-01-20 (eigen, sicher); a-2#1 2024-01-20..2024-02-01 (andere_messung, unsicher)")
+        self.assertIn("vom 20.1.2024 bis 1.2.2024", teil)
+        self.assertIn("Verkehrsmuster", teil)
+        self.assertIn("von vorher (1.12.2023 bis 31.12.2023). Sie sind der Messstelle B-Straße", warum(status="unsicher", abgegeben="2023-12-01..2023-12-31 -> e-7"))
+        self.assertIn("derselben Straße", warum(status="unsicher", abgegeben="2024-02-02..2024-02-09 -> e-6"))
+
     def test_einhaltung_nur_wenn_das_geraet_unter_dem_limit_misst(self):
         liste = [messung("e-9", limit=10), messung("e-8", limit=10), messung("e-3", limit=30)]
         sz.grenze_eintragen(liste, {"e-9": 9, "e-8": 8, "e-3": 11})

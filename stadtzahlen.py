@@ -16,6 +16,7 @@ import datetime
 import gzip
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
@@ -81,6 +82,58 @@ def ausschluss(m):
     return None
 
 
+TEIL = re.compile(r"\S+#\d+ (\S+?)\.\.(\S+) \((\w+), (sicher|unsicher)\)")
+ABGEGEBEN = re.compile(r"(\S+?)\.\.(\S+) -> (\S+)")
+
+
+def _tag(s):
+    return f"{int(s[8:10])}.{int(s[5:7])}.{s[:4]}"
+
+
+def unsicher_warum(a, namen):
+    """Woran es liegt, dass Ort oder Zeitraum einer eigenen Auswertung unsicher sind, aus den Spalten teile und abgegeben (auswertungen-eigen.csv).
+
+    namen: {eigen_id: (Seite, Name)}. Unsicher ist entweder ein Teil der Messung selbst oder, ob abgegebene Daten desselben Geräts nicht doch hierher gehören."""
+    teile = TEIL.findall(a.get("teile") or "")
+    offen = [(von, bis, herkunft) for von, bis, herkunft, s in teile if s == "unsicher"]
+    if offen and len(offen) == len(teile):
+        return "Das Display wurde umgehängt. Wann es hier hing, lässt sich aus den Daten nur ungefähr bestimmen, für den ganzen Zeitraum ist der Ort deshalb nicht gesichert."
+    if offen:
+        return (f"Für die Zeit vom {_tag(offen[0][0])} bis {_tag(offen[-1][1])} ist nicht gesichert, dass das Display hier hing."
+                + (" Die Daten stehen in der Datei einer anderen Messung und sind nur nach dem Verkehrsmuster zugeordnet." if offen[0][2] == "andere_messung" else ""))
+    fremd = ABGEGEBEN.findall(a.get("abgegeben") or "")
+    if fremd:
+        von, bis, ziel = fremd[0]
+        seite, name = namen.get(ziel, (None, None))
+        wo = "einer anderen Messung derselben Straße" if seite == a["standort_seite"] else f"der Messstelle {name}" if name else "einer anderen Messstelle"
+        vorher = von < a["von"]
+        return (f'Die Datei enthält auch Daten {"von vorher" if vorher else "von danach"} ({_tag(von)} bis {_tag(bis)}). Sie sind {wo} zugeordnet, das ist aber nicht gesichert. '
+                f'Der {"Anfang" if vorher else "Schluss"} dieser Messung könnte deshalb falsch liegen.')
+    return "Das Display wurde umgehängt, und der Wechsel lässt sich in den Daten nicht sicher bestimmen."
+
+
+def begruendung(m, a, namen):
+    """Der Grund des Ausschlusses in ganzen Sätzen, für nicht-gezaehlt.html und die Straßenseite; None, wenn die Messung zählt."""
+    grund, alle = m["ausschluss"], m["zeiten"].get("alle")
+    if not grund:
+        return None
+    if not alle:
+        return "Die Messung enthält keine auswertbaren Fahrzeuge."
+    if not m["limit"]:
+        return "Das Tempolimit ist nicht bekannt."
+    if m["status"] == "unsicher":
+        return unsicher_warum(a, namen)
+    if m.get("limitwechsel") == "belegt":
+        return ("Das Display hing an der Grenze zweier Tempolimits. Dort bremsen oder beschleunigen die Fahrzeuge gerade, und kein Limit gilt für die ganze Messung.")
+    if alle["v95"] - m["limit"] >= V95_ABSTAND:
+        return "Die Geschwindigkeiten sind nicht plausibel, vermutlich hat das Gerät falsch gemessen."
+    if m["tage"] < MIN_TAGE:
+        return (f'Das Gerät hat hier nur {m["tage"]} {"Tag" if m["tage"] == 1 else "Tage"} gemessen' if m["tage"] else "Das Gerät hat hier weniger als einen Tag gemessen") + \
+            f", nötig sind {MIN_TAGE} Tage: Sonst bestimmen einzelne Tage das Ergebnis."
+    stunden = int(round(aufgezeichnet(alle["fahrzeuge"], alle["je_stunde"])))
+    return f'Das Gerät hat in {m["tage"]} Tagen nur etwa {stunden} Stunden vollständig aufgezeichnet, nötig sind {MIN_STUNDEN}.'
+
+
 def messungen(auswertungen, kennzahlen, auslesungen):
     """Je eigener Auswertung ein Eintrag mit Kennzahlen je Zeitraum, Lage und Grund des Ausschlusses."""
     kz = collections.defaultdict(dict)
@@ -92,6 +145,7 @@ def messungen(auswertungen, kennzahlen, auslesungen):
                 "je_stunde": _zahl(r["fahrzeuge_je_stunde"]), "zu_schnell_je_stunde": _zahl(r["ueber_limit_plus_toleranz_je_stunde"])}
     lage = {r["auslesung_id"]: r for r in auslesungen}
     out = []
+    namen = {a["eigen_id"]: (a["standort_seite"], a["standort_name"]) for a in auswertungen}
     for a in auswertungen:
         l = lage.get(a["auslesung_id"]) or {}
         m = {"id": a["eigen_id"], "seite": a["standort_seite"], "name": a["standort_name"], "limit": _zahl(a["tempolimit_kmh"], int),
@@ -101,6 +155,7 @@ def messungen(auswertungen, kennzahlen, auslesungen):
              "unsicherheit_m": _zahl(l.get("lage_unsicherheit_m"), int), "lage": l.get("lage_sicherheit") or None,
              "zeiten": {z: kz[a["eigen_id"]][z] for z in ZEITRAEUME if z in kz.get(a["eigen_id"], {})}}
         m["ausschluss"] = ausschluss(m)
+        m["begruendung"] = begruendung(m, a, namen)
         out.append(m)
     out.sort(key=lambda m: (m["name"].lower(), m["von"], m["id"]))
     return out
