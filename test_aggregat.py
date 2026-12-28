@@ -201,7 +201,7 @@ class Gesamt(unittest.TestCase):
         for r in self.stunden():
             if r["voll"] == "1":
                 dd = dt.datetime.strptime(r["datum"], "%Y-%m-%d")
-                je_zelle["%d|%d" % (gruppen.tagschluessel(dd), int(r["stunde"]))][int(r["kmh"])] += int(r["anzahl"])
+                je_zelle["%d|%d" % (gruppen.zellentag(dd), int(r["stunde"]))][int(r["kmh"])] += int(r["anzahl"])
         z = self.zellen["z"]
         self.assertEqual(set(je_zelle), set(z))
         for k, zaehler in je_zelle.items():

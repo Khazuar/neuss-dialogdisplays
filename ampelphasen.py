@@ -18,7 +18,7 @@ Es zählen nur vollständig aufgezeichnete Stunden der Auswertung (Aggregat aus 
 Tag eine Phase hat. Jede Scheibe zählt von einer Stunde nur ihren Anteil am Umlauf (tage): Raten je Stunde
 gelten je Stunde dieser Phase und sind zwischen den Scheiben vergleichbar. Die Scheiben brauchen die einzelnen Fahrzeuge, der Rauschboden ist aber eine Schätzung je Stunde und km/h (Fahrzeuge
 der Stunde weniger die bereinigten des Aggregats). Phantome folgen keiner Ampel: Jede Scheibe verliert davon ihren Anteil am Umlauf
-(Grünphase: ihre Länge / Umlauf, ohne Ränder: (Länge - 15 s) / Umlauf, Rotphase: der Rest), höchstens so viel, wie sie hat. Die Zellen (Tagschlüssel|Stunde wie gruppen.zellen_json, auch nur trockene Stunden) kommen unter "ampel" in
+(Grünphase: ihre Länge / Umlauf, ohne Ränder: (Länge - 15 s) / Umlauf, Rotphase: der Rest), höchstens so viel, wie sie hat. Die Zellen (Tag|Stunde wie gruppen.zellen_json, auch nur trockene Stunden) kommen unter "ampel" in
 einsaetze-zellen.json, je Abschnitt und für die Richtung gehend getrennt.
 
 Weil hier die einzelnen Fahrzeuge jeder eigenen Auswertung vorliegen, schätzt der Schritt auch, wie viele Fahrzeuge bei dichtem Verkehr fehlen
@@ -132,7 +132,7 @@ def zellen(s, v, sc, stunden, filter_=None, stunden_anteile=None, rausch=None):
     D = {k: collections.Counter() for k in namen}  # Stunden je Zelle, für jede Scheibe nur ihr Anteil am Umlauf: Raten je Stunde dieser Phase
     for (d, h), teil in D_stunden.items():
         if d not in ts:
-            ts[d] = gruppen.tagschluessel(dt.datetime(d.year, d.month, d.day))
+            ts[d] = gruppen.zellentag(dt.datetime(d.year, d.month, d.day))
         ant = (stunden_anteile or {}).get((d, h))
         for k in namen:
             D[k][(ts[d], h)] += (ant[k] if ant else 1.0) * teil

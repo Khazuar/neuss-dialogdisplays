@@ -241,6 +241,34 @@ class FilterJs(unittest.TestCase):
         self.assertEqual(out["n"], [True, True])  # 'alle' wie bisher
         self.assertIn("Ampelphase: nur Stunden", out["html"])
 
+    def test_schulferien(self):
+        """Tage in den Schulferien haben den Tagschluessel + 10: "alle" zaehlt sie mit, "ja" und "nein" teilen die Auswahl ohne Rest."""
+        daten = mit_verhalten(self.daten)
+        for teil in ("tage", "z"):
+            daten[teil]["10|7"], daten[teil]["17|7"] = (2, 1) if teil == "tage" else ([30, 60], [50, 5])
+        daten["r"] = {"0|7": [5, 3], "10|7": [5, 4]}
+        daten["verhalten"]["raten"]["10|7"] = [1.0, 50.0]
+        daten["trocken"] = {"tage": {"0|7": 1, "10|7": 2}, "z": {"0|7": [30, 9], "10|7": [30, 60]}, "r": {}}
+        daten["ampel"] = {"takt": {"tage": {"0|7": 1, "10|7": 2}, "z": {"0|7": [40, 7], "10|7": [40, 8]}, "r": {}}}
+        skript = ("const f=require(process.argv[1]); const d=JSON.parse(require('fs').readFileSync(process.argv[2],'utf8')), o={};"
+                  "const n=w=>Object.values(w.hist).reduce((a,b)=>a+b,0);"
+                  "for (const x of ['alle','ja','nein']) { const a=f.datenFuer(d,'alle','alle','alle',x), t=f.datenFuer(d,'alle','trocken','alle',x), p=f.datenFuer(d,'alle','alle','takt',x);"
+                  " o[x]=[['alle','alle'],['alle','werktag'],['schulweg','sonn'],['schulweg','0']].map(s=>{const w=f.waehle(a,s[0],s[1],false); return [n(w),w.stunden];})"
+                  "  .concat([[n(f.waehle(a,'alle','alle',true)), f.verhaltensgruppe(a,'schulweg','alle',2).n], [n(f.waehle(t,'alle','alle',false)), Object.values(t.tageAlle).reduce((a,b)=>a+b,0)],"
+                  "  [n(f.waehle(p,'alle','alle',false)), 0]]); }"
+                  "console.log(JSON.stringify(o));")
+        with tempfile.TemporaryDirectory() as t:
+            p = os.path.join(t, "d.json")
+            with open(p, "w", encoding="utf-8") as fh:
+                json.dump(daten, fh)
+            o = json.loads(subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js"), p], stdout=subprocess.PIPE, check=True,
+                                          timeout=60).stdout.decode("utf-8"))
+        for a, j, n in zip(o["alle"], o["ja"], o["nein"]):
+            for i in (0, 1):
+                self.assertAlmostEqual(a[i], j[i] + n[i], places=6)
+        self.assertEqual(o["ja"], [[65, 3], [60, 2], [5, 1], [60, 2], [4, 50], [60, 3], [8, 0]])
+        self.assertEqual(o["nein"][0], [self.fahrzeuge, 672])
+
     def test_rauschboden(self):
         """Der Rauschboden zeigt alle aufgezeichneten Fahrten grau und nur den herausgerechneten Rauschboden farbig."""
         daten = copy.deepcopy(self.daten)

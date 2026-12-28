@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
-// Auswahl nach Tageszeit, Tagen, Abschnitt und Verhaltensgruppe auf den Detailseiten der Standorte.
+// Auswahl nach Tageszeit, Tagen, Schulferien, Abschnitt und Verhaltensgruppe auf den Detailseiten der Standorte.
 // Liest ausschliesslich die Datentabelle (script.filter-daten) der eigenen Seite und rechnet daraus Kennzahlen und
 // Histogramm. Keine Verbindungen zu anderen Servern, nichts wird gespeichert. Datenformat: gruppen.py (Zellen) und
 // verhalten.py (Verhaltensgruppen je Abschnitt), Beschreibung in docs/verhalten.md.
-// Eine Auswahl ist die Summe der Zellen (Tagschluessel, Stunde). Eine Verhaltensgruppe hat ein festes Geschwindigkeitsprofil
+// Eine Auswahl ist die Summe der Zellen (Tagschluessel, Stunde); Tage in den Schulferien haben den Tagschluessel + 10. Eine Verhaltensgruppe hat ein festes Geschwindigkeitsprofil
 // (2-km/h-Klassen) und je Zelle eine erwartete Zahl von Fahrzeugen (Summe der Stundenraten des Modells, das Tageszeit, Licht,
 // Wetter, Ferien und Verkehrsmenge kennt). Fuer eine Auswahl ist die Gruppe: Summe der erwarteten Fahrzeuge mal Profil.
 // Fahrzeuge werden den Gruppen nicht zugeordnet; das Modell enthaelt alle aufgezeichneten Fahrten, auch den Rauschboden.
@@ -15,8 +15,10 @@
     nacht: [22, 23, 0, 1, 2, 3, 4, 5], vormittag: [6, 7, 8, 9, 10, 11], nachmittag: [12, 13, 14, 15, 16, 17, 18],
     abend: [19, 20, 21], schulweg: [7]
   };
+  var FERIEN = 10;  // gruppen.FERIEN: Tagschluessel ab hier liegen in den Schulferien
   var TAGE = { alle: [0, 1, 2, 3, 4, 5, 6, 7], werktag: [0, 1, 2, 3, 4], samstag: [5], sonn: [6, 7] };
   for (var i = 0; i < 8; i++) { TAGE[String(i)] = [i]; }
+  for (var name in TAGE) { TAGE[name] = TAGE[name].concat(TAGE[name].map(function (t) { return t + FERIEN; })); }  // mit und ohne Ferien; datenFuer trennt
   var HIST = { B: 600, H: 312, L: 50, R: 12, T: 46, U: 52, BREITE_MAX: 5, MIN_FAHRZEUGE: 50, WENIG_FAHRZEUGE: 1000, VMAX: 255 };
   var PROFIL_BREITE = 2;  // km/h je Klasse der Profile (verhalten.py), die letzte Klasse ist "ab 90"
 
@@ -386,9 +388,16 @@
     return limit && ab !== null && ab >= limit - 1 ? ab : null;
   }
 
+  // Nur die Zellen in den Schulferien ("ja") oder ausserhalb ("nein")
+  function nurFerien(zellen, ferien) {
+    var out = {};
+    for (var k in zellen || {}) { if ((parseInt(k, 10) >= FERIEN) === (ferien === "ja")) { out[k] = zellen[k]; } }
+    return out;
+  }
+
   // Daten fuer die Auswahl: ganzer Zeitraum oder ein Abschnitt (eigene Zellen und Gruppen, gleiches Tempolimit), auf Wunsch nur die trockenen
   // Stunden (eigene Zellen "trocken", dsd2csv.py). Die Verhaltensgruppen gelten fuer alle Stunden und entfallen dann.
-  function datenFuer(daten, nr, wetter, ampel) {
+  function datenFuer(daten, nr, wetter, ampel, ferien) {
     var quelle = daten, d = {}, i, k;
     if (nr && nr !== "alle" && daten.abschnitte) {
       for (i = 0; i < daten.abschnitte.length; i++) {
@@ -419,6 +428,13 @@
       d.verhalten = null;
       d.ampel = ampel;
     }
+    if (ferien && ferien !== "alle") {
+      d.tage = nurFerien(d.tage, ferien);
+      d.z = nurFerien(d.z, ferien);
+      d.r = nurFerien(d.r, ferien);
+      if (d.tageAlle) { d.tageAlle = nurFerien(d.tageAlle, ferien); }
+      if (d.verhalten) { d.verhalten = { profile: d.verhalten.profile, klassen: d.verhalten.klassen, namen: d.verhalten.namen, raten: nurFerien(d.verhalten.raten, ferien) }; }
+    }
     return d;
   }
 
@@ -432,6 +448,7 @@
     var abInfo = abschnitt.querySelector(".filter-abschnitt-info"), aktivNr = null;
     var wetterWahl = abschnitt.querySelector('select[data-feld="wetter"]');
     var ampelWahl = abschnitt.querySelector('select[data-feld="ampel"]');
+    var ferienWahl = abschnitt.querySelector('select[data-feld="ferien"]');
     var isolWahl = abschnitt.querySelector('input[data-isoliert]');
     function gruppenOptionen(d) {  // die Verhaltensgruppen gehoeren zum Abschnitt (bei einem Abschnitt auch zum ganzen Zeitraum)
       if (!grWahl) { return; }
@@ -515,9 +532,10 @@
     function zeichnen() {
       var nr = abWahl ? abWahl.value : null, wetter = wetterWahl ? wetterWahl.value : "alle";
       var ampel = ampelWahl ? ampelWahl.value : "alle";
-      var d = datenFuer(daten, nr, wetter, ampel);
-      if (nr + "|" + wetter + "|" + ampel !== aktivNr) {  // Abschnitt, Wetter oder Ampelphase gewechselt: andere Gruppen (Verhaltensgruppen nur für alle Stunden)
-        aktivNr = nr + "|" + wetter + "|" + ampel;
+      var ferien = ferienWahl ? ferienWahl.value : "alle", stand = [nr, wetter, ampel, ferien].join("|");
+      var d = datenFuer(daten, nr, wetter, ampel, ferien);
+      if (stand !== aktivNr) {  // Abschnitt, Wetter, Ampelphase oder Ferien gewechselt: andere Gruppen (Verhaltensgruppen nur für alle Stunden)
+        aktivNr = stand;
         gruppenOptionen(d);
         if (abInfo) {
           abInfo.textContent = !d.von ? "Ganzer Zeitraum." +

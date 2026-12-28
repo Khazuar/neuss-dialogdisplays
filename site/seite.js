@@ -16,7 +16,7 @@
       if (!t) { return; }
       if (t === "gehend" || t === "gegenverkehr") { out.seite = "gehend"; return; }
       if (t === "analyse") { out.mehr = true; return; }
-      var f = /^(zeit|tage|wetter|ampel|abschnitt)-(\w+)$/.exec(t);
+      var f = /^(zeit|tage|ferien|wetter|ampel|abschnitt)-(\w+)$/.exec(t);
       if (f) { out.filter[f[1]] = f[2]; return; }
       var id = kennt(/^m-/.test(t) ? "a-" + t.slice(2) : t), art = ALT[t] || t;
       if (id) { out.eintrag = id; } else if (arten.indexOf(art) >= 0) {
@@ -41,10 +41,10 @@
   function rate(x) { return x >= 9.5 ? zahl(x) : zahl(x, 1); }
 
   // Werte für eine Auswahl, die nicht fertig in der Seite steht: gleiche Form wie dort (strassenseite.richtung_js). A: site/filter.js, quelle: Zellen
-  // der Messung, f: {zeit, tage, wetter, ampel, abschnitt}, bis: Ende der Achse. Der Schulweg gilt ohne Wahl der Tage für Montag bis Freitag.
+  // der Messung, f: {zeit, tage, ferien, wetter, ampel, abschnitt}, bis: Ende der Achse. Der Schulweg gilt ohne Wahl der Tage für Montag bis Freitag.
   var MIN_FAHRZEUGE = 30, WENIGE = 300;  // darunter kein Bild; darunter der Hinweis, dass die Werte unsicher sind
   function rechne(A, quelle, f, limit, bis) {
-    var x = A.datenFuer(quelle, f.abschnitt, f.wetter, f.ampel), tage = f.zeit === "schulweg" && f.tage === "alle" ? "werktag" : f.tage;
+    var x = A.datenFuer(quelle, f.abschnitt, f.wetter, f.ampel, f.ferien), tage = f.zeit === "schulweg" && f.tage === "alle" ? "werktag" : f.tage;
     var w = A.waehle(x, f.zeit, tage, false), k = A.kennzahlen(w.hist, limit), n = k ? k.n : 0, z = { std: A.ZEIT[f.zeit], n: zahl(Math.round(n)), wenige: n < WENIGE, vergleich: "" }, i;
     var out = { z: z, verlauf: A.verlauf(x, tage, limit), geteilt: !!limit && !x.erstAb,
                 unbekannt: x.erstAb ? "Nicht bestimmbar: Das Gerät zeichnete erst ab " + x.erstAb + " km/h auf, langsamere Fahrzeuge fehlen." : "" };
@@ -152,7 +152,7 @@
     return o ? o.value : null;
   }
 
-  var FELDER = ["zeit", "tage", "wetter", "ampel", "abschnitt"];
+  var FELDER = ["zeit", "tage", "ferien", "wetter", "ampel", "abschnitt"];
   function adresse() {
     if (teilseite || !messwahl) { return; }
     var neu = "#" + eintrag + FELDER.map(function (n) { return filter[n] ? "/" + n + "-" + filter[n] : ""; }).join("") + (offen ? "/" + offen : "") + (seite === "gehend" ? "/gehend" : "");
@@ -237,7 +237,7 @@
     seite = z.seite;
     if (z.eintrag && ansichten.some(function (a) { return a.getAttribute("data-ansicht") === z.eintrag; })) { ansicht = z.eintrag; }
     filter = z.filter;
-    mehr = z.mehr || !!(filter.tage || filter.wetter || filter.ampel || filter.abschnitt);
+    mehr = z.mehr || !!(filter.tage || filter.ferien || filter.wetter || filter.ampel || filter.abschnitt);
     waehle(z.eintrag || eintrag);
     zeigeSeite(d);
     offen = z.abschnitt;
@@ -311,7 +311,7 @@
       var ampelfeld = alle('select[data-feld="ampel"]', feld).filter(function (s) { return !s.parentNode.hidden; })[0];
       if (filter.ampel && !(ampelfeld && alle("option", ampelfeld).some(function (o) { return o.value === filter.ampel; }))) { delete filter.ampel; adresse(); }
     }
-    var fertig = !filter.tage && !filter.wetter && !filter.ampel && !filter.abschnitt, name = filter.zeit || "alle";
+    var fertig = !filter.tage && !filter.ferien && !filter.wetter && !filter.ampel && !filter.abschnitt, name = filter.zeit || "alle";
     var bis = svg ? +svg.getAttribute("data-bis") : 0;
     if ((mehr || !fertig || !D.zeiten[name]) && !(c && c.kommend)) { ladeZellen(a); c = zellen[ansicht]; }
     var bereit = !!(c && c.kommend);
@@ -363,6 +363,12 @@
     teile.push(z.n + "\u00a0Fahrzeuge" + (z.wenige ? " (wenige, Werte unsicher)" : ""));
     a.querySelector("[data-stand]").textContent = teile.join(" · ");
     a.querySelector("[data-zurueck]").hidden = ganz;
+    var fw = a.querySelector("[data-ferienwahl]");  // Vorschlag beim Schulweg, wo die Messung beides enthält
+    if (fw) {
+      fw.hidden = filter.zeit !== "schulweg" || !!filter.tage || !!filter.abschnitt;
+      fw.querySelector("span").hidden = !!filter.ferien;
+      alle("[data-ferien]", fw).forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-ferien") === filter.ferien)); });
+    }
 
     // Werte
     var w = { bezug: stand.bezugName, unbekannt: stand.unbekannt, bezug_v85: "", bezug_quote: "", bezug_rate: "" };
@@ -437,6 +443,9 @@
         l.querySelector("button").focus({ preventScroll: true });
       });
     }
+    alle("[data-ferien]", a).forEach(function (b) {  // ein zweiter Klick hebt die Wahl auf
+      b.addEventListener("click", function () { var w = b.getAttribute("data-ferien"); setze("ferien", filter.ferien === w ? "alle" : w); });
+    });
     alle("svg.bild", a).forEach(function (svg) {
       var kasten = svg.closest(".tafelbild"), p = kasten.querySelector(".ablesen"), hist = svg.hasAttribute("data-hist");
       function lies(ev) {

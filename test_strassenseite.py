@@ -102,6 +102,14 @@ class Kopf(unittest.TestCase):
         self.assertIsNone(v[8])  # weniger als eine Stunde aufgezeichnet
         self.assertEqual(st.tagesverlauf(dict(z, trocken={"tage": {"0|7": 1.0}, "z": {"0|7": [20, 3]}}), 30)[7], (3.0, 3.0))
 
+    def test_vorschlag_beim_schulweg_nur_wo_es_beides_gibt(self):
+        def html(z):
+            return st.ansicht(st.messung(eintrag(zellen={"tage": {k: 1 for k in z}, "z": z, "r": {}})))
+        beides = {"0|7": [30, 40], "14|7": [30, 40]}
+        self.assertIn('data-ferienwahl hidden><span>Enthält auch Schulferien.</span>', html(beides))
+        for z in ({"0|7": [30, 400]}, {"10|7": [30, 400]}, dict(beides, **{"14|7": [30, 5]}), {"0|7": [30, 40], "15|7": [30, 40], "10|8": [30, 40]}):
+            self.assertNotIn("data-ferienwahl", html(z))  # nur eines, zu wenige Fahrzeuge, Samstag oder andere Stunde
+
     def test_ohne_fahrzeuge(self):
         m = eintrag()
         m["row"] = {"tempolimit_kmh": 30, "anzahl_fahrzeuge": 0}
@@ -217,9 +225,9 @@ class Adressen(unittest.TestCase):
             self.assertEqual(ist["mehr"], "analyse" in adresse)  # früherer Abschnitt „Eigene Auswahl“: öffnet die Filter oben
 
     def test_filter_in_der_adresse(self):
-        js = "console.log(JSON.stringify(require('./site/seite.js').zerlege('#e-1/zeit-nacht/tage-samstag/abschnitt-2/daten/gehend',x=>x==='e-1'?x:null,['daten'])))"
+        js = "console.log(JSON.stringify(require('./site/seite.js').zerlege('#e-1/zeit-nacht/tage-samstag/ferien-nein/abschnitt-2/daten/gehend',x=>x==='e-1'?x:null,['daten'])))"
         ist = json.loads(subprocess.run([NODE, "-e", js], cwd=HIER, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8"))
-        self.assertEqual((ist["filter"], ist["abschnitt"], ist["seite"]), ({"zeit": "nacht", "tage": "samstag", "abschnitt": "2"}, "daten", "gehend"))
+        self.assertEqual((ist["filter"], ist["abschnitt"], ist["seite"]), ({"zeit": "nacht", "tage": "samstag", "ferien": "nein", "abschnitt": "2"}, "daten", "gehend"))
 
 
 @unittest.skipUnless(NODE, "node fehlt")
@@ -228,11 +236,11 @@ class Auswahl(unittest.TestCase):
     ZELLEN = {"v": 1, "limit": 30, "tage": {"0|7": 10, "5|7": 10, "0|23": 5}, "z": {"0|7": [20, 60, 30, 20, 40, 20], "5|7": [32, 400], "0|23": [28, 10]}, "r": {},
               "ampel": {"gruen": {"tage": {"0|7": 4}, "z": {"0|7": [30, 20, 40, 20]}, "r": {}}, "takt": {"tage": {"0|7": 10}, "z": {"0|7": [20, 60, 30, 20, 40, 20]}, "r": {}}}}
 
-    def rechne(self, **f):
+    def rechne(self, zellen=None, **f):
         js = ("const s=require('./site/seite.js'),A=require('./site/filter.js'),[q,f]=process.argv.slice(1).map(x=>JSON.parse(x));"
               "console.log(JSON.stringify(s.rechne(A,q,f,q.limit,50)))")
-        f = dict({"zeit": "alle", "tage": "alle", "wetter": "alle", "ampel": "alle", "abschnitt": "alle"}, **f)
-        return json.loads(subprocess.run([NODE, "-e", js, json.dumps(self.ZELLEN), json.dumps(f)], cwd=HIER, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8"))
+        f = dict({"zeit": "alle", "tage": "alle", "wetter": "alle", "ferien": "alle", "ampel": "alle", "abschnitt": "alle"}, **f)
+        return json.loads(subprocess.run([NODE, "-e", js, json.dumps(zellen or self.ZELLEN), json.dumps(f)], cwd=HIER, stdout=subprocess.PIPE, check=True).stdout.decode("utf-8"))
 
     def test_schulweg_ohne_wahl_der_tage_nur_werktage(self):
         x = self.rechne(zeit="schulweg")
@@ -241,6 +249,12 @@ class Auswahl(unittest.TestCase):
         self.assertEqual((z["abstand"], z["stufe"], z["wenige"]), ("V85, 10 km/h über dem Limit", "dunkelrot", True))
         self.assertEqual((len(z["h"]), z["h"][20], round(sum(z["h"]))), (51, 600, 1000))
         self.assertEqual(self.rechne(zeit="schulweg", tage="samstag")["z"]["v85"], 32)
+
+    def test_schulferien(self):
+        q = {"limit": 30, "tage": {"0|7": 10, "10|7": 5}, "z": {"0|7": [20, 60], "10|7": [40, 50]}, "r": {}}
+        x = {f: self.rechne(q, zeit="schulweg", ferien=f) for f in ("alle", "ja", "nein")}
+        self.assertEqual({f: (y["z"]["n"], y["z"]["v85"], y["z"]["je_stunde"]) for f, y in x.items()}, {"alle": ("110", 40, "7,3"), "ja": ("50", 40, "10"), "nein": ("60", 20, "6,0")})
+        self.assertEqual((x["ja"]["verlauf"][7], x["nein"]["verlauf"][7]), ([10, 0], [6, 100]))  # der Tagesverlauf folgt der Auswahl
 
     def test_tagesverlauf_wie_in_python(self):
         v = self.rechne()["verlauf"]

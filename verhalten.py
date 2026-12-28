@@ -469,10 +469,10 @@ def auswerten(fahrzeuge, spannen, grenzen, lim, ort, regen, wetter_tage, utc_ver
 
 
 def zellen_raten(L, stunden):
-    """Erwartete Fahrzeuge je Gruppe in den Zellen der Detailseite ('Tag|Stunde', Tag nach gruppen.tagschluessel)."""
+    """Erwartete Fahrzeuge je Gruppe in den Zellen der Detailseite ('Tag|Stunde', Tag nach gruppen.zellentag)."""
     z = {}
     for (tag, h), werte in zip(stunden, L):
-        k = f"{gruppen.tagschluessel(dt.datetime(tag.year, tag.month, tag.day, h))}|{h}"
+        k = f"{gruppen.zellentag(dt.datetime(tag.year, tag.month, tag.day, h))}|{h}"
         alt = z.get(k)
         z[k] = [a + float(b) for a, b in zip(alt, werte)] if alt else [float(b) for b in werte]
     return {k: [round(x, 2) for x in v] for k, v in sorted(z.items())}

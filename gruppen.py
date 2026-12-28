@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Zellen fuer die Auswahl auf den Detailseiten (Tagschluessel x Stunde) und die Zeitscheiben der Tageszeit.
 
-Eine Zelle ist das Histogramm der Fahrzeuge einer Kombination aus Tagschluessel (Montag bis Sonntag, Feiertag) und Stunde, nur aus
-vollstaendig aufgezeichneten Stunden mit nutzbarer Zeit. Die Detailseiten rechnen daraus jede Auswahl (Tageszeit, Tage) im Browser.
+Eine Zelle ist das Histogramm der Fahrzeuge einer Kombination aus Tagschluessel (Montag bis Sonntag, Feiertag; Tage in den Schulferien
+getrennt, siehe zellentag) und Stunde, nur aus vollstaendig aufgezeichneten Stunden mit nutzbarer Zeit. Die Detailseiten rechnen daraus jede Auswahl (Tageszeit, Tage) im Browser.
 
 Frueher stand hier auch die Zerlegung der Verteilung in Lognormal-Gruppen ("Formgruppen"); sie ist seit Oktober 2026 entfernt
 (abgeloest durch die Abschnitte und die Verhaltensgruppen, docs/gruppen.md).
@@ -10,11 +10,13 @@ Frueher stand hier auch die Zerlegung der Verteilung in Lognormal-Gruppen ("Form
 import collections
 import datetime as dt
 
+import kalender
 import rauschen
 
 # Zeitscheiben (Ortszeit): Name, von, bis (Stunde, bis exklusiv); der Schulweg (7-8 Uhr, Mo-Fr) steht in dsd2csv.TEILZEITRAEUME
 ZEITSCHEIBEN = [("nacht", 22, 6), ("vormittag", 6, 12), ("nachmittag", 12, 19), ("abend", 19, 22)]
 TAGE = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag", "Feiertag"]  # Schluessel 0-7
+FERIEN = 10  # Tage in den Schulferien haben in den Zellen den Schluessel + 10 (10 bis 17; site/filter.js)
 
 
 def stunden(von, bis):
@@ -36,8 +38,13 @@ def tagschluessel(zeit):
     return 7 if zeit.date() in _FEIERTAGE[zeit.year] else zeit.weekday()
 
 
+def zellentag(zeit):
+    """Tag einer Zelle: tagschluessel, in den Schulferien (kalender.py, NRW) + FERIEN. Ein Feiertag in den Ferien ist 17."""
+    return tagschluessel(zeit) + (FERIEN if kalender.schulferien(zeit.date()) else 0)
+
+
 def zellen_bauen(vorher, nachher, spannen, fenster_filter=None):
-    """Zellen (Tagschluessel, Stunde) mit Histogrammen der Fahrzeuge in vollstaendig aufgezeichneten Stunden.
+    """Zellen (zellentag, Stunde) mit Histogrammen der Fahrzeuge in vollstaendig aufgezeichneten Stunden.
 
     vorher: [(Ortszeit, v)] mit nutzbarer Zeit vor dem Abzug des Rauschbodens, nachher: dieselbe Liste danach (gleiche Objekte,
     Teilmenge). fenster_filter: nur die 10-Minuten-Fenster (Datum, Stunde, Fenster 0-5), fuer die er True liefert (etwa ohne Regen am
@@ -53,14 +60,14 @@ def zellen_bauen(vorher, nachher, spannen, fenster_filter=None):
     behalten = {id(f) for f in nachher}
     D = collections.Counter()
     for (datum, h), n in abgedeckt.items():
-        D[(tagschluessel(dt.datetime(datum.year, datum.month, datum.day)), h)] += n
+        D[(zellentag(dt.datetime(datum.year, datum.month, datum.day)), h)] += n
     z = collections.defaultdict(collections.Counter)
     r = collections.defaultdict(collections.Counter)
     for f in vorher:
         t, v = f
         if (t.date(), t.hour) not in abgedeckt or (fenster_filter is not None and not fenster_filter(rauschen.fenster_von(t))):
             continue
-        zelle = (tagschluessel(t), t.hour)
+        zelle = (zellentag(t), t.hour)
         if id(f) in behalten:
             z[zelle][v] += 1
         else:

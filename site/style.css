@@ -455,6 +455,8 @@ main.strasse h2 { font-size: 1.9rem; margin: 48px 0 12px; }
 .filterfeld { padding: 12px 24px 14px; margin-bottom: 4px; background: var(--flaeche); border: 1px solid var(--line); border-radius: 10px; } .filterfeld[aria-busy] { min-height: 90px; opacity: 0.6; }
 .stand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; margin: 0 0 8px; font-weight: 600; max-width: none; }
 .stand button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: 400; text-decoration: underline; cursor: pointer; } .stand button[hidden] { display: none; }
+.vorschlag { margin-top: -8px; font-weight: 400; } .vorschlag[hidden], .vorschlag [hidden] { display: none; }
+.vorschlag button[aria-pressed="true"] { color: var(--fg); font-weight: 600; text-decoration: none; }
 .tafel p:empty { display: none; }
 .weitere { padding: 0 24px 12px; } .wertekarte > details.weitere { margin: -8px 0 0; }
 .hist-vergleich { fill: none; stroke: var(--fg); stroke-width: 1.6; } .farbe.linie { height: 0; border-radius: 0; border-top: 2px solid var(--fg); vertical-align: middle; }

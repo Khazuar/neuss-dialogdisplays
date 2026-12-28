@@ -926,7 +926,7 @@ CODE = None
 def _code():
     global CODE
     if CODE is None:
-        dateien = [os.path.join(HIER, f) for f in ("einsaetze.py", "dsd2csv.py", "rauschen.py", "gruppen.py", "verhalten.py",
+        dateien = [os.path.join(HIER, f) for f in ("einsaetze.py", "dsd2csv.py", "rauschen.py", "gruppen.py", "kalender.py", "verhalten.py",
                                                    os.path.join("belege", "wetter.json"), os.path.join("belege", "regen10.json"),
                                                    os.path.join("belege", "standorte.json"))]
         CODE = zwischenspeicher.code_hash(*[f for f in dateien if os.path.exists(f)]) + ("n" if verhalten_da() else "")

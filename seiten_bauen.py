@@ -626,6 +626,7 @@ TAGE_OPTIONEN = [("alle", "Alle Tage"), ("werktag", "Werktage (Mo–Fr)"), ("sam
     [(str(i), t if i < 7 else "Feiertage an Werktagen und Samstagen") for i, t in enumerate(gruppen.TAGE)]
 
 
+FERIEN_OPTIONEN = [("alle", "Alle Tage"), ("ja", "Schulferien"), ("nein", "Keine Schulferien")]
 WETTER_OPTIONEN = [("alle", "Alle Stunden"), ("trocken", "Nur trockene Stunden")]
 # eigene Auswertungen: ohne Regen (10-Minuten-Fenster, erste Option, wie die Kennzahlen), getrennt nach Regentagen und trockenen Tagen; zum
 # Vergleich alle Stunden
@@ -656,6 +657,12 @@ def filter_daten(daten, namen=None):
     return out
 
 
+def ferien_optionen(daten):
+    """Optionen der Auswahl Schulferien; liegt die Messung ganz in den Ferien oder ganz ausserhalb, steht das an der leeren Option."""
+    da = {"ja" if int(k.split("|")[0]) >= gruppen.FERIEN else "nein" for k in daten.get("z") or {}}
+    return [(v, t if v == "alle" or v in da else t + " (keine Daten in dieser Messung)") for v, t in FERIEN_OPTIONEN]
+
+
 def ampel_optionen(daten):
     """Optionen der Auswahl Ampelphase: nur Zeitscheiben mit Fahrzeugen (im Ganzen oder in einem Abschnitt); etwa ohne „Grünphase ohne Ränder“,
     wenn die geschätzte Grünphase kürzer als die Ränder ist."""
@@ -664,7 +671,7 @@ def ampel_optionen(daten):
 
 
 def filter_abschnitt(row, daten, sid, namen=None):
-    """Auswahl nach Tageszeit, Tagen, Abschnitt und Verhaltensgruppe. Die Daten stehen als Tabelle (JSON) im Seitentext, filter.js rechnet daraus.
+    """Auswahl nach Tageszeit, Tagen, Schulferien, Abschnitt und Verhaltensgruppe. Die Daten stehen als Tabelle (JSON) im Seitentext, filter.js rechnet daraus.
 
     Das Feld "Gruppe" gibt es, wenn ein Abschnitt Verhaltensgruppen hat oder ein Rauschboden herausgerechnet ist."""
     if not daten or not daten.get("z"):
@@ -693,17 +700,20 @@ def filter_abschnitt(row, daten, sid, namen=None):
     mit_tagen = bool(daten.get("regentage") or daten.get("trockentage") or any(a.get("regentage") or a.get("trockentage") for a in abschnitte_))
     mit_ampel = bool(daten.get("ampel") or any(a.get("ampel") for a in abschnitte_))
     felder = (auswahl("zeit", "Tageszeit", ZEIT_OPTIONEN) + auswahl("tage", "Tage", TAGE_OPTIONEN) +
+              auswahl("ferien", "Schulferien", ferien_optionen(daten)) +
               (auswahl("wetter", "Wetter", WETTER_OPTIONEN_EIGEN if mit_tagen else WETTER_OPTIONEN) if mit_trocken else "") +
               (auswahl("ampel", "Ampelphase", ampel_optionen(daten)) if mit_ampel else "") +
               (auswahl("abschnitt", "Abschnitt", abschnitt_opt) if abschnitt_opt else "") +
               (auswahl("gruppe", "Gruppe", gruppen_opt) if gruppen_opt else ""))
-    return ('<noscript><p class="muted">Die Auswahl nach Tageszeit, Wochentag, Abschnitt und Gruppe benötigt JavaScript. Ohne JavaScript zeigt diese Seite '
+    return ('<noscript><p class="muted">Die Auswahl nach Tageszeit, Wochentag, Schulferien, Abschnitt und Gruppe benötigt JavaScript. Ohne JavaScript zeigt diese Seite '
             'die Auswertung für alle Fahrzeuge (Tabellen und Histogramm) und die Zeiträume in den Tabellen.</p></noscript>'
             f'<section class="filter" data-filter hidden>'
-            '<p class="muted">Wählen Sie Tageszeit, Tage' + (', Abschnitt' if abschnitt_opt else '') + (' und Gruppe' if gruppen_opt else '') +
+            '<p class="muted">Wählen Sie Tageszeit, Tage, Schulferien' + (', Abschnitt' if abschnitt_opt else '') + (' und Gruppe' if gruppen_opt else '') +
             '; Kennzahlen und Verteilung gelten dann für diese Auswahl. Es zählen nur vollständig aufgezeichnete Stunden, deshalb sind es '
             'etwas weniger Fahrzeuge als auf der Straßenseite.</p>'
             '<details class="frage"><summary>Was wird gezählt, und was bedeutet „ohne Regen“?</summary><p class="muted">Es zählen vollständig aufgezeichnete Stunden mit nutzbarer Uhrzeit (Ortszeit); der Rauschboden ist herausgerechnet, wo belegt. '
+            'Schulferien sind die amtlichen Ferien in Nordrhein-Westfalen vom ersten bis zum letzten Ferientag, mit den Wochenenden und Feiertagen darin; '
+            'bewegliche Ferientage einzelner Schulen sind nicht berücksichtigt. '
             + ('<span class="labor">Gruppen sind die Verhaltensgruppen des Abschnitts (Abschnitt „Verhaltensgruppen“): Bei einer Gruppe bleiben alle aufgezeichneten '
                'Fahrten grau sichtbar, farbig ist, was die Gruppe nach dem Modell davon erklärt.</span>' if mit_vg else '') +
             (' Ohne Regen heißt: Die 10 Minuten mit Regen am Standort fallen weg, dazu die 10 Minuten davor und danach; eine Stunde zählt dann nur '

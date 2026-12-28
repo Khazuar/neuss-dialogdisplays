@@ -1001,6 +1001,9 @@ class FilterSeite(unittest.TestCase):
         self.assertNotIn('data-feld="gruppe"', h1)
         self.assertIn('data-feld="zeit"', h1)
         self.assertIn('data-feld="tage"', h1)
+        ferien = '<option value="alle">Alle Tage</option><option value="ja">Schulferien%s</option><option value="nein">Keine Schulferien</option>'
+        self.assertIn('data-feld="ferien">' + ferien % " (keine Daten in dieser Messung)", h1)
+        self.assertIn('data-feld="ferien">' + ferien % "", self.html(dict(d1, z=dict(d1["z"], **{"10|7": [30, 5]}))))
 
     def test_auswahl_nur_trockene_stunden(self):
         daten = self.daten()

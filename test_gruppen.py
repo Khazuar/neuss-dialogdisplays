@@ -30,6 +30,11 @@ class Hilfen(unittest.TestCase):
         self.assertEqual(g.tagschluessel(z(2025, 4, 18, 12)), 7)  # Karfreitag
         self.assertEqual(g.tagschluessel(z(2025, 10, 31, 12)), 4)  # Reformationstag ist in NRW kein Feiertag
 
+    def test_zellentag_trennt_die_schulferien(self):
+        z = lambda *a: g.zellentag(dt.datetime(*a))
+        self.assertEqual([z(2025, 10, 10, 7), z(2025, 10, 13, 7), z(2025, 10, 25, 7), z(2025, 10, 27, 7)], [4, 10, 15, 0])  # Herbstferien 13. bis 25.10.
+        self.assertEqual((z(2025, 4, 18, 7), z(2025, 10, 3, 7)), (17, 7))  # Karfreitag in den Osterferien, 3. Oktober davor
+
 
 def fahrten_und_spannen(tage=14, seed=1, rausch=False):
     """Zwei Wochen Verkehr: Fahrzeuge (Ortszeit, v), alle in einem durchgehenden Abschnitt."""
@@ -57,6 +62,14 @@ class Zellen(unittest.TestCase):
         self.assertEqual(sum(zd["D"].values()), 14 * 24 * 6)  # jede Stunde war aufgezeichnet (D in Sechsteln einer Stunde)
         self.assertEqual(zd["D"][(0, 8)], 2 * 6)  # zwei Montage
         self.assertTrue(all(v < 8 for c in zd["r"].values() for v in c))
+
+    def test_ferien_haben_eigene_zellen(self):
+        start = dt.datetime(2025, 10, 6)  # Montag, eine Woche Schule, dann Herbstferien
+        fahrten = [(start + dt.timedelta(days=t, hours=7, minutes=5), 30 + t // 7) for t in range(14)]
+        zd = g.zellen_bauen(fahrten, fahrten, [(start, start + dt.timedelta(days=14))])
+        self.assertEqual((zd["D"][(0, 7)], zd["D"][(10, 7)]), (6, 6))
+        self.assertEqual((dict(zd["z"][(0, 7)]), dict(zd["z"][(10, 7)])), ({30: 1}, {31: 1}))
+        self.assertEqual(sum(zd["D"].values()), 14 * 24 * 6)
 
     def test_teilstunden_am_rand_zaehlen_nicht(self):
         fahrten, _ = fahrten_und_spannen(tage=2)

@@ -109,14 +109,14 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   `stadtgruppen.py` – fasst sie zu Gruppen je Standort (MS) und der Stadt (S) zusammen, vergibt Namen aus dem Register und schreibt `verhaltensgruppen.json`
 - `tools/verhalten/` – Forschungsskripte der Verhaltensanalyse (brauchen numpy, nicht Teil der Auswertung)
 - `bruch.py` – erkennt Brüche in der Reihe einer Datei (Verhalten des Verkehrs ändert sich dauerhaft) und zerlegt sie in Abschnitte mit Begründung und Wahrscheinlichkeit; `dsd2csv.py` wertet jeden Abschnitt einzeln aus (YAML-Block `abschnitte`)
-- `gruppen.py` – Zeitscheiben und die Zellen für die Auswahl nach Tageszeit und Tagen auf den Detailseiten
+- `gruppen.py` – Zeitscheiben und die Zellen für die Auswahl nach Tageszeit, Tagen und Schulferien auf den Detailseiten
 - `wetter.py` – erzeugt `belege/wetter.json` aus den Daten des Deutschen Wetterdienstes (Niederschlag je Stunde und Tag, Tageswerte von Temperatur, Wind und Schnee); `zaehlstellen.py` – erzeugt `belege/zaehlstellen.json` aus dem Open-Data-Portal des Rhein-Kreises Neuss; `tageslicht.py` – Sonnenaufgang, Sonnenuntergang und Dämmerung für Neuss, rein rechnerisch
 - `zwischenspeicher.py` – Zwischenspeicher für Ergebnisse je Datei (nur geänderte Dateien oder Skripte werden neu gerechnet)
 - `rahmen.py` – gemeinsamer Rahmen aller Seiten (Angaben im `<head>`, Kopfzeile mit Navigation, Fuß) und Kopieren der festen Dateien aus `site/`
 - `lokal_bauen.py` – baut die GitHub-Pages-Seite lokal nach `_vorschau/` und startet auf Wunsch einen lokalen Server, um sie vor dem Push im Browser anzusehen (`docs/betrieb.md`)
 - `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py`, `test_zaehlstellen.py`, `test_zeitumstellung.py`, `test_rahmen.py`, `test_stadtzahlen.py`, `test_startseite.py`, `test_strassenseite.py`, `test_kartengrund.py`, `test_einhaltung.py`, `test_limitwechsel.py`, `test_verkehrsfluss.py`, `test_saettigung.py`, `test_ortsverzeichnis.py`, `test_ohne_daten.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
 - `docs/dsd-format.md` – Beschreibung des (undokumentierten) DSD-Formats und bekannte Datenprobleme
-- `site/` – GitHub Pages: große Tabellen aller Auswertungen (`tabelle.html`), Datenschutz und Impressum (Vorlage ohne Anschrift), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Wahl der Messung und Tageszeit, Nachladen der Abschnitte; ohne JavaScript stehen alle Messungen untereinander und die Abschnitte hinter Verweisen), `start.js` (Startseite, Karte und Liste), `karte.js` (Karten verschieben und vergrößern), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise eigene Auswertungen (`eigen-uebersicht.json`), städtische Auswertungen (`stadt-uebersicht.json`), Auslesungen oder Abschnitte (`abschnitte.json`)
+- `site/` – GitHub Pages: große Tabellen aller Auswertungen (`tabelle.html`), Datenschutz und Impressum (Vorlage ohne Anschrift), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Schulferien, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Wahl der Messung und Tageszeit, Nachladen der Abschnitte; ohne JavaScript stehen alle Messungen untereinander und die Abschnitte hinter Verweisen), `start.js` (Startseite, Karte und Liste), `karte.js` (Karten verschieben und vergrößern), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise eigene Auswertungen (`eigen-uebersicht.json`), städtische Auswertungen (`stadt-uebersicht.json`), Auslesungen oder Abschnitte (`abschnitte.json`)
 - `docs/betrieb.md` – Einrichtung von GitHub Pages und Impressum
 - `LICENSE`, `LICENSE-DATEN` – Lizenzen für Software bzw. Daten und Dokumentation, siehe [Lizenz](#lizenz)
 - `.github/workflows/` – erzeugt die abgeleiteten Daten und veröffentlicht sie
@@ -187,8 +187,8 @@ sinnvoll.
     wenigen Fahrzeugen breitere Klassen nach Freedman-Diaconis (2 · Quartilsabstand · n^(−1/3), höchstens 5 km/h),
     und die Höhe ist der Anteil der Fahrzeuge je km/h. Die Skala endet beim 99,99-%-Perzentil; schnellere Fahrzeuge
     (meist Messfehler) werden unter dem Bild gezählt
-- `<name>.zellen.json` – Histogramme je Wochentag und Stunde, je Abschnitt, und die Verhaltensgruppen (Profile und erwartete Fahrzeuge je
-  Wochentag und Stunde); daraus rechnet die Detailseite die Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe
+- `<name>.zellen.json` – Histogramme je Wochentag und Stunde (Schulferien getrennt), je Abschnitt, und die Verhaltensgruppen (Profile und erwartete Fahrzeuge je
+  Wochentag und Stunde); daraus rechnet die Detailseite die Auswahl nach Tageszeit, Tagen, Schulferien, Abschnitt und Gruppe
 - `verhaltensgruppen.json` – Verhaltensgruppen auf allen drei Ebenen mit Namen und Beziehungen (`stadtgruppen.py`)
 - `auslesungen.yaml`, `summary.csv` – alle Auslesungen zusammengefasst
 

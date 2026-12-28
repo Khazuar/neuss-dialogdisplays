@@ -9,6 +9,7 @@ wechselt die Tageszeit. Alle Zahlen kommen aus den Kennzahlen der Auswertung (ei
 import collections
 import math
 
+import gruppen
 import karten
 import limitwechsel
 import ohne_daten
@@ -68,6 +69,13 @@ def tagesverlauf(zellen, limit):
     return [(p[0] / t, p[1] / t) if t >= 1 else None for p, t in zip(summe, stunden)]
 
 
+def schulweg_mit_ferien(zellen):
+    """Ob die Messung den Schulweg (Montag bis Freitag, 7 bis 8 Uhr) in und außerhalb der Schulferien enthält, je mit genug Fahrzeugen für ein Bild."""
+    d = (zellen or {}).get("trocken") or zellen or {}
+    n = [sum(sum((d.get("z") or {}).get(f"{t + ab}|7", ())[1::2]) for t in range(5)) for ab in (0, gruppen.FERIEN)]
+    return min(n) >= MIN_FAHRZEUGE
+
+
 def messung(m):
     """Was der Kopf der Seite von einem Eintrag (seiten_bauen.py) braucht."""
     row = m["row"]
@@ -84,6 +92,7 @@ def messung(m):
            "verdeckt": bool(((m.get("meta_messung") or {}).get("geraet") or {}).get("verdeckte_messung")), "breite": st.get("breite"),
            "laenge": st.get("laenge"), "verkehr_grad": (st.get("ausrichtung") or {}).get("verkehr_grad"), "unsicherheit_m": st.get("unsicherheit_m"), "strasse": st.get("strasse"), "verlauf": tagesverlauf(m.get("zellen"), row.get("tempolimit_kmh")),
            "eigene": bool(ein), "rauschen": bool((m.get("zellen") or {}).get("r"))}
+    out["schulweg_ferien"] = schulweg_mit_ferien(m.get("zellen"))
     z = m.get("zellen") or {}  # Auswahl „Ampelphase“: nur wo eine Grünphase geschätzt ist (ampelphasen.py), je Richtung
     out["ampel"] = any(t.get("ampel") for d in (z, z.get("gehend") or {}) for t in [d] + list(d.get("abschnitte") or ()))
     alle = out["zeiten"].get("alle") or {}
@@ -411,6 +420,8 @@ def ansicht(x, anzahl=1, ohne=()):
         z.append(klapphinweis("Zuordnung zur Straße nicht geklärt", "Die Zahlen gelten für die ganze Datei, wie die Stadt sie geliefert hat. Ob alle Daten von dieser Straße stammen, ist nicht geklärt."))
     z.append(f"</div>{lagekarte(x)}</div>")
     z.append(f'<div class="tafel">{leiste(x)}<p class="stand"><span data-stand>Alle Tage, rund um die Uhr</span> <button type="button" data-zurueck hidden>Zurücksetzen</button></p>'
+             + ('<p class="stand vorschlag" data-ferienwahl hidden><span>Enthält auch Schulferien.</span> <button type="button" data-ferien="nein" aria-pressed="false">Nur Schulzeit</button> '
+                '<button type="button" data-ferien="ja" aria-pressed="false">Nur Ferien</button></p>' if x.get("schulweg_ferien") else "")
              + (klapphinweis(GEGENVERKEHR, x["gehend_text"], " data-gegenverkehr hidden") if x.get("gehend") else "")
              + (klapphinweis(saettigung.TITEL + " (Gegenverkehr)", saettigung_html(x["saettigung"]["gehend"]), " data-gegenverkehr hidden")
                 if x.get("gehend") and saettigung.gesaettigt((x.get("saettigung") or {}).get("gehend")) else "")
