@@ -8,7 +8,7 @@
 ## Sättigung
 
 **Befund:** Nach einer Messung ist ein Gerät meist deutlich länger eingeschränkt als die eingestellte Sperre. Im Median der Messungen fehlen dadurch
-schätzungsweise 15 % der Fahrzeuge der Richtung kommend (10 % der Messungen unter 4 %, 10 % über 26 %, höchstens 30 %), in der verkehrsreichsten Werktagsstunde
+schätzungsweise mindestens 15 % der Fahrzeuge der Richtung kommend (10 % der Messungen unter 4 %, 10 % über 26 %, höchstens 30 %), in der verkehrsreichsten Werktagsstunde
 21 % (höchstens 37 %). Stand Dezember 2026, 105 von 108 eigenen Auswertungen; bei dreien reichen die Daten nicht.
 
 **Verfahren** (`saettigung.py`): Für jede Messung wird gezählt, wie oft s Sekunden später wieder eine folgt, nicht nur die nächste. Geteilt durch dieselbe Häufigkeit
@@ -52,23 +52,39 @@ Das Ausgangsgerät verpasst aber schon selbst Fahrzeuge, und wie viele, ist nur 
 
 Die Probe zeigt, dass das Verfahren einen zusätzlichen Verlust etwa richtig mitnimmt. Ob der Verlust der Ausgangsgeräte stimmt, zeigt sie nicht. Dafür bräuchte es eine unabhängige Zählung.
 
-**Vergleich mit einem anderen Gerät:** An der Kaarster Straße zählte ein Gerät eines anderen Typs (SDR Traffic+, Ordner `Kaarster_Str_SDR`) im Herbst 2023 in der Spitze über 500 Fahrzeuge je Stunde in
-Richtung Viersener Straße. Das Display kam im Januar und Februar 2025 in Richtung Kaarst nie über 223. Richtung und Zeit sind verschieden und seine genaue Stelle ist nicht
-bekannt. Das ist also kein Beweis, passt aber dazu, dass das Display bei dichtem Verkehr viel verpasst, eher mehr als die geschätzten 29 %.
+**Probe auf echtem Verkehr mit Kolonnen** (`tools/totzeit_sdr.py`): An der Kaarster Straße hat die Stadt vom 26.09. bis 09.10.2023 mit einem Gerät eines anderen Typs gemessen (SDR Traffic+,
+ein Seitenradar ohne Anzeige). Seine Rohdatei enthält jedes Fahrzeug mit Sekunde und Tempo, in Richtung Viersener Straße 67.211 (V85 61 km/h, wie im Bericht der Verwaltung). Sie liegt nicht im Repository.
+Auf diesen Verkehr wurden Displays mit verschiedenen Sperren simuliert, die nach der Sperre erst allmählich wieder alle Fahrzeuge aufnehmen. Hier ist bekannt, was fehlt:
+
+| Fahrzeuge je Stunde | Sperre 2 s, Anstieg 3 s | 5 s, ohne Anstieg | 5 s, Anstieg 4 s | 5 s, Anstieg 8 s | 8 s, Anstieg 4 s |
+| --- | --- | --- | --- | --- | --- |
+| 25 bis 75 | 13 % (geschätzt 3) | 15 % (5) | 18 % (6) | 20 % (7) | 21 % (9) |
+| 75 bis 150 | 15 % (6) | 19 % (11) | 24 % (13) | 28 % (14) | 30 % (18) |
+| 150 bis 300 | 21 % (11) | 29 % (20) | 37 % (21) | 42 % (23) | 44 % (29) |
+| 300 bis 450 | 27 % (18) | 36 % (30) | 46 % (31) | 51 % (32) | 55 % (40) |
+| 450 bis 700 | 31 % (22) | 41 % (37) | 51 % (37) | 57 % (38) | 60 % (47) |
+
+- **Die Schätzung ist hier immer zu niedrig,** weil Fahrzeuge in Kolonnen kommen: 2 bis 4 s nach einem Fahrzeug folgt dort etwa 1,5-mal so oft das nächste wie bei zufälliger Ankunft. Nahe an Ampeln ist
+  das ebenso zu erwarten. Darum steht auf der Seite „mindestens“. Geprüft ist das nur an dieser einen Straße. Eine Obergrenze lässt sich daraus nicht ableiten.
+- **Die verpassten Fahrzeuge fahren etwas langsamer** als die erfassten derselben Stunde, im Mittel um etwa 2 km/h. Das simulierte Display misst deshalb eine V85, die 0,7 bis 1,3 km/h zu hoch ist, und der
+  Anteil bis 50 km/h (wahr 31,7 %) fällt um 3 bis 5 Prozentpunkte zu niedrig aus. Fehlende Fahrzeuge mit dem Tempo der erfassten derselben Stunde hinzuzurechnen, behebt davon nur einen kleinen Teil.
+
+**Vergleich der Zählungen:** Das Seitenradar kam in der Spitze auf über 500 Fahrzeuge je Stunde, das Display an der Kaarster Straße im Januar und Februar 2025 in Richtung Kaarst nie über 223. Nachts
+liegen beide nah beieinander. Richtung und Zeit sind verschieden, die genaue Stelle des Seitenradars ist nicht bekannt. Ein Beweis ist das nicht, es passt aber zu einem größeren Verlust als den geschätzten 29 %.
 
 **Der Hinweis auf der Straßenseite** („Viele Fahrzeuge vermutlich nicht erfasst“) steht, wo in der verkehrsreichsten Werktagsstunde gerundet mindestens 25 % fehlen: bei 45 der 105
 Messungen, beim Gegenverkehr bei 10 von 34. Die Grenze ist gesetzt, nicht gemessen. Die Schätzung jeder Messung steht unter „Datenqualität, Lage und Downloads“ und in
 [`saettigung.csv`](../DATEN.md). Es zählen nur vollständig aufgezeichnete Stunden ohne Regen.
 
 **Was daraus folgt:** Fahrzeugzahlen und Raten (auch „zu schnelle Fahrzeuge pro Stunde“) sind Untergrenzen, und das auf verkehrsreichen Straßen stärker als auf ruhigen. Der Abstand
-zwischen beiden ist also größer, als die Zahlen zeigen. V85 und Einhaltung ändern sich kaum (Versuch 3).
+zwischen beiden ist also größer, als die Zahlen zeigen. Zur Wirkung auf V85 und Einhaltung siehe die Probe auf echtem Verkehr und Versuch 3.
 Zählt man in jeder trockenen Stunde die fehlenden Fahrzeuge mit dem Tempo der erfassten hinzu, ändert sich die V85 je Messung um höchstens 0,3 km/h und die Einhaltung um höchstens
-1,2 Prozentpunkte (Median +0,1; 105 Messungen, Dezember 2026). Keine Messung wird deshalb ausgeschlossen, keine Zahl hochgerechnet.
+1,2 Prozentpunkte (Median +0,1; 105 Messungen, Dezember 2026). Dass die fehlenden etwas langsamer fahren, erfasst diese Rechnung nicht. Keine Messung wird deshalb ausgeschlossen, keine Zahl hochgerechnet.
 
-**Grenzen:** Fahren die Fahrzeuge in Kolonnen, fehlen eher mehr als geschätzt, denn dicht hinter dem gemessenen kommt dann oft ein weiteres. Störungen und Fahrzeuge, die nur kurz im Strahl
+**Grenzen:** Fahren die Fahrzeuge in Kolonnen, fehlen mehr als geschätzt. Störungen und Fahrzeuge, die nur kurz im Strahl
 sind, lassen sich nicht trennen. In sehr dichten Stunden ist die Schätzung am unsichersten; die Seite rundet auf 5 %.
-Umgekehrt halten Fahrzeuge auf einem Fahrstreifen immer etwas Abstand. Die ersten ein bis zwei Sekunden der Lücke könnten daher ganz oder teilweise echt sein; dann wären T und der Verlust kleiner
-(bei 160 Messungen je Stunde macht eine Sekunde etwa 4 Prozentpunkte aus).
+Umgekehrt halten Fahrzeuge auf einem Fahrstreifen immer etwas Abstand. Bis zu etwa eine Sekunde der Lücke könnte daher echt sein (bei 160 Messungen je Stunde etwa
+4 Prozentpunkte). Auf dem Verkehr der Kaarster Straße wiegen die Kolonnen das mehr als auf.
 
 ## Frage
 

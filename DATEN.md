@@ -243,7 +243,7 @@ Stunden).
 ### `saettigung.csv` (eine Zeile je eigener Auswertung und Richtung)
 
 Schätzung, wie vollständig die Zählung ist ([docs/totzeit.md](docs/totzeit.md#sättigung)), aus vollständig aufgezeichneten Stunden ohne Regen: `eigen_id`, `richtung` (`kommend`, `gehend`),
-`blindzeit_s` (wirksame Blindzeit nach einer Messung), `verpasst_prozent` (geschätzter Anteil nicht erfasster an allen Fahrzeugen), `spitzenstunde` (Beginn der
+`blindzeit_s` (wirksame Blindzeit nach einer Messung), `verpasst_prozent` (geschätzter Anteil nicht erfasster an allen Fahrzeugen; eher eine Untergrenze, in Kolonnen fehlt mehr), `spitzenstunde` (Beginn der
 verkehrsreichsten Stunde an Werktagen), `messungen_spitzenstunde` (Mittel je Stunde), `verpasst_spitzenstunde_prozent`, `stunden` (ausgewertete Stunden). Keine andere Zahl
 ist damit hochgerechnet. Fahrzeugzahlen und Raten verschiedener Messungen deshalb nicht ohne diesen Vorbehalt vergleichen. Fehlt eine Auswertung, reichen die Daten nicht.
 

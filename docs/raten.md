@@ -82,7 +82,7 @@ Rang 63 (V85 +2) auf Rang 30, weil dort 2.300 Fahrzeuge am Tag fahren und 254 zu
   Das ist gewollt, die Raten messen, wo die meiste Überschreitung stattfindet, nicht, wo die Fahrer am schlechtesten fahren. Beides
   gehört zusammen: die Übersicht zeigt „Zu schnell pro Stunde“ neben V85 und Einhaltung.
 - **Die Vollständigkeit der Zählung geht direkt ein.** Bei Anteilen kürzen sich verpasste Fahrzeuge weitgehend heraus, bei Raten nicht.
-  Die Geräte verpassen nach unserer Schätzung im Median 15 % der Fahrzeuge, auf verkehrsreichen Straßen bis zu 30 % ([Sättigung](totzeit.md#sättigung)), bei Regen mehr.
+  Die Geräte verpassen nach unserer Schätzung im Median mindestens 15 % der Fahrzeuge, auf einigen verkehrsreichen Straßen mindestens 30 % ([Sättigung](totzeit.md#sättigung)), bei Regen mehr.
   Die Raten sind also Untergrenzen; wo bei Regen mehr Fahrzeuge fehlen, liegt die Rate dort am stärksten darunter (Auswahl „nur trockene Stunden“
   auf den Detailseiten).
 - **Eine Fahrtrichtung oder beide?** Messungen mit nur einer Fahrtrichtung unterschätzen die Rate an der Straße. Ob beide Richtungen

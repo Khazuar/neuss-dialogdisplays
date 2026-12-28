@@ -148,17 +148,17 @@ def gesaettigt(x):
     return bool(x) and round(x["verpasst_spitzenstunde_prozent"]) >= SCHWELLE
 
 
-def _etwa(p):
-    """Auf 5 % gerundet, so genau ist die Schätzung höchstens."""
-    r = int(5 * round(p / 5.0))
-    return f"etwa {r} %" if r else "unter 3 %"
+def _mindestens(p):
+    """Auf 5 % gerundet, genauer ist die Schätzung nicht. In Kolonnen fehlt mehr, darum „mindestens“ (docs/totzeit.md, Probe auf echtem Verkehr)."""
+    return f"mindestens etwa {int(5 * round(p / 5.0)) or max(1, round(p))} %"
 
 
 def text(x):
     """Was die Schätzung sagt, in Sätzen für die Seite (Hinweis und Datenqualität)."""
     return (f'Nach jeder Messung nimmt das Gerät einige Sekunden lang kaum neue Fahrzeuge auf, hier wirkt das wie eine Pause von etwa {max(1, round(x["blindzeit_s"]))} Sekunden. '
             f'In der verkehrsreichsten Stunde (werktags {x["spitzenstunde"]} bis {x["spitzenstunde"] + 1} Uhr, im Mittel {round(x["messungen_spitzenstunde"])} Messungen) fehlen nach '
-            f'unserer Schätzung {_etwa(x["verpasst_spitzenstunde_prozent"])} der Fahrzeuge, im Ganzen {_etwa(x["verpasst_prozent"])}.')
+            f'unserer Schätzung {_mindestens(x["verpasst_spitzenstunde_prozent"])} der Fahrzeuge, im Ganzen {_mindestens(x["verpasst_prozent"])}.')
 
 
-FOLGE = "Es fuhren also vermutlich mehr Fahrzeuge, auch mehr zu schnelle, als hier stehen. V85 und Einhaltung ändern sich dadurch nach unseren Versuchen kaum."
+FOLGE = ("Es fuhren also vermutlich mehr Fahrzeuge, auch mehr zu schnelle, als hier stehen. Wo viele fehlten, lag die V85 in unseren Versuchen "
+         "um etwa 1 km/h zu hoch und die Einhaltung um bis zu 5 Prozentpunkte zu niedrig.")

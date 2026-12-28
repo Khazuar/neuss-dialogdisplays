@@ -93,8 +93,8 @@ class Seite(unittest.TestCase):
     def test_text(self):
         t = sg.text(WERTE)
         self.assertIn("werktags 16 bis 17 Uhr, im Mittel 157 Messungen", t)
-        self.assertIn("etwa 30 % der Fahrzeuge, im Ganzen etwa 30 %", t)
-        self.assertIn("im Ganzen unter 3 %", sg.text(dict(WERTE, verpasst_prozent=1.0)))
+        self.assertIn("fehlen nach unserer Schätzung mindestens etwa 30 % der Fahrzeuge, im Ganzen mindestens etwa 30 %", t)
+        self.assertIn("im Ganzen mindestens etwa 1 %", sg.text(dict(WERTE, verpasst_prozent=1.0)))
 
     def ansicht(self, **satt):
         x = st.messung(eintrag())
