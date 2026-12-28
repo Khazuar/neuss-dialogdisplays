@@ -151,6 +151,7 @@ def messungen(auswertungen, kennzahlen, auslesungen):
         m = {"id": a["eigen_id"], "seite": a["standort_seite"], "name": a["standort_name"], "limit": _zahl(a["tempolimit_kmh"], int),
              "richtung": a["fahrtrichtung"] or None, "von": a["von"], "bis": a["bis"], "tage": tage(a["von"], a["bis"]), "status": a["status"],
              "verdeckt": l.get("verdeckte_messung") == "1", "limitwechsel": l.get("limitwechsel") or None,
+             "verkehrsfluss": l.get("verkehrsfluss") or "unbekannt",
              "breite": _zahl(l.get("lage_breite")), "laenge": _zahl(l.get("lage_laenge")),
              "unsicherheit_m": _zahl(l.get("lage_unsicherheit_m"), int), "lage": l.get("lage_sicherheit") or None,
              "zeiten": {z: kz[a["eigen_id"]][z] for z in ZEITRAEUME if z in kz.get(a["eigen_id"], {})}}
@@ -306,6 +307,7 @@ def rechnen(liste, summen, schnell, je_tag=None):
     groesste = je_seite.most_common(1)[0]
     return {
         "regel": {"min_tage": MIN_TAGE, "min_stunden": MIN_STUNDEN, "v95_abstand_kmh": V95_ABSTAND, "ohne_status": "unsicher", "ohne_limitwechsel": "belegt", "min_fahrzeuge_je_stunde": MIN_FAHRZEUGE_STUNDE, "grenze_abstand_kmh": GRENZE_ABSTAND},
+        "verkehrsfluss": dict(collections.Counter(m.get("verkehrsfluss") or "unbekannt" for m in gut)),
         "einhaltung_unbekannt": [m["id"] for m in gut if m["einhaltung_unbekannt"]],
         "messungen_gesamt": len(liste), "messungen_gezaehlt": len(gut), "standorte_gesamt": len({m["seite"] for m in liste}),
         "standorte_gezaehlt": len(jung), "fahrzeuge": fz, "von": min(m["von"] for m in gut)[:10], "bis": max(m["bis"] for m in gut)[:10],

@@ -583,11 +583,19 @@ def rechenweg(text, dateien, tiefe="../"):
     return f'<section class="rechenweg"><h2>So ist es gerechnet</h2>{text}<p>Dateien zum Nachrechnen: {links} (<a href="{tiefe}DATEN.md">Datenwörterbuch</a>).</p></section>'
 
 
+def _flusssatz(start):
+    f = start.get("verkehrsfluss") or {}
+    if not f.get("stark"):
+        return ""
+    return (f' {f["stark"]} der gezählten Messungen liegen nahe an einer Ampel oder an einer Kreuzung ohne Vorfahrt. Dort kann die Einhaltung günstiger aussehen als bei '
+            f'freier Fahrt (<a href="{DOKU}verkehrsfluss.md">mehr dazu</a>).' + (f' Bei {f["unbekannt"]} ist die Lage dafür zu ungenau bekannt.' if f.get("unbekannt") else ""))
+
+
 def _auswahlsatz(start):
     r = start["regel"]
     return (f'<p>Es zählen {start["messungen_gezaehlt"]} von {start["messungen_gesamt"]} Messungen: mindestens {r["min_tage"]} Tage lang und {r["min_stunden"]} Stunden aufgezeichnet, Ort und Zeitraum gesichert, nicht nachweislich an der Grenze zweier Tempolimits, plausible Geschwindigkeiten '
             f'(<a href="../nicht-gezaehlt.html">was nicht mitzählt, und warum</a>). Die Displays hängen dort, wo Verwaltung und Bezirksausschüsse sie haben wollten; die Zahlen gelten für diese Straßen, '
-            "nicht für ganz Neuss.</p>")
+            f"nicht für ganz Neuss.{_flusssatz(start)}</p>")
 
 
 def befund_seite(titel_, datei, beschreibung, inhalt):

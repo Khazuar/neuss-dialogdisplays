@@ -29,6 +29,7 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
 import einhaltung  # noqa: E402
 import limitwechsel  # noqa: E402
+import verkehrsfluss  # noqa: E402
 import einschwingen  # noqa: E402
 import gruppen  # noqa: E402
 import karten  # noqa: E402
@@ -1468,7 +1469,7 @@ def standort_abschnitt(st, verz, rel=None, daten_ab=None):
     if vk:
         t.append("<h4>Verkehrsführung</h4>" + vk)
     if rel:
-        t.append(umfeld_html(rel))
+        t.append(umfeld_html(rel) + f'<p class="muted">{e(verkehrsfluss.pruefe(rel)["text"])}</p>')
     t.append(kreuzungen_html(st))
     zeilen = []
     for b in st["belege"]:
@@ -2192,7 +2193,7 @@ def einsaetze_uebersicht(ein, auswertung, uebersicht, slug_von):
         out.append({"standort": r["standort"], "ort": u.get("standort"), "seite": f'standorte/{slug_von.get(r["standort"])}.html#{ziel}',
                     "verwaltung": " / ".join(u.get("verwaltung") or []), "datei": r["datei"], "limit": x["limit"], "von": x["von"], "bis": x["bis"],
                     "tage": tage, "status": x["status"], "teile": len([t for t in x["teile"] if t["von"]]), "verdeckt": bool(u.get("verdeckt")),
-                    "limitwechsel": u.get("limitwechsel"), "ohne_wertung": bool(u.get("ohne_wertung")),
+                    "limitwechsel": u.get("limitwechsel"), "verkehrsfluss": u.get("verkehrsfluss"), "ohne_wertung": bool(u.get("ohne_wertung")),
                     "metriken": metriken})
     return out
 
@@ -2361,7 +2362,7 @@ def stadt_uebersicht(ein, auswertung, uebersicht, slug_von):
                     "verwaltung": (x.get("verwaltung") or {}).get("bezeichnung") or (x.get("pdf") or {}).get("bezeichnung") or "",
                     "datei": ", ".join(zeilen[a]["datei"] for a in x["auslesungen"] if a in zeilen), "limit": x["limit"], "von": von, "bis": bis,
                     "tage": tage, "quelle": x["quelle"], "fremd": x.get("fremd_fahrzeuge") or 0, "verdeckt": bool(u.get("verdeckt")),
-                    "limitwechsel": u.get("limitwechsel"), "ohne_wertung": bool(u.get("ohne_wertung")),
+                    "limitwechsel": u.get("limitwechsel"), "verkehrsfluss": u.get("verkehrsfluss"), "ohne_wertung": bool(u.get("ohne_wertung")),
                     "metriken": _metriken(k["bereinigt"], k.get("teilzeitraeume"))})
     return out
 
@@ -3143,7 +3144,7 @@ def abschnitte_uebersicht(auswertung, uebersicht):
         bz = (r.get("bereinigt") or {}).get("messzeitraum") or r.get("messzeitraum") or {}
         basis = {"standort": r["standort"], "ort": u.get("standort"), "seite": f'{u["seite"]}/daten' if u.get("seite") else None,
                  "verwaltung": u.get("verwaltung") or [], "datei": r["datei"], "limit": r.get("tempolimit_kmh"), "anzahl": len(liste) or 1,
-                 "verdeckt": bool(u.get("verdeckt")), "limitwechsel": u.get("limitwechsel"), "ohne_wertung": bool(u.get("ohne_wertung"))}
+                 "verdeckt": bool(u.get("verdeckt")), "limitwechsel": u.get("limitwechsel"), "verkehrsfluss": u.get("verkehrsfluss"), "ohne_wertung": bool(u.get("ohne_wertung"))}
         if not liste:
             von, bis = (bz.get("start") or "")[:10], (bz.get("ende") or "")[:10]
             tage = (datetime.date.fromisoformat(bis) - datetime.date.fromisoformat(von)).days + 1 if von and bis else None
@@ -3265,6 +3266,9 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
             if grenze:  # Warnzeichen in der Tabelle
                 uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["limitwechsel"] = grenze["text"]
                 uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["ohne_wertung"] = grenze["stufe"] == "belegt"
+            fluss = verkehrsfluss.pruefe(m["rel"])
+            if fluss["stufe"] == "stark":
+                uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["verkehrsfluss"] = fluss["text"]
         for rel in rels:  # alte Adresse je Ordner -> neue Seite
             alt = standort_slug(rel)
             if alt not in neue:

@@ -11,6 +11,7 @@ import math
 
 import karten
 import limitwechsel
+import verkehrsfluss
 from einhaltung import erfasst_ab, unbekannt
 from stadtzahlen import MIN_STUNDEN, MIN_TAGE, V95_ABSTAND, aufgezeichnet, tage
 from startseite_bauen import MONATE, e, ganz, json_script, prozent, richtung_text
@@ -23,6 +24,7 @@ LANGSAM_AB = 15  # zeichnet das Gerät unter diesem Wert auf, erklärt die Seite
 MIN_FAHRZEUGE = 30  # weniger Fahrzeuge geben kein Bild
 WENIGE = 300  # darunter sagt die Seite, dass die Werte unsicher sind (wie in site/seite.js)
 B, H, UNTEN, OBEN = 480, 236, 210, 34  # Diagramm: Breite, Höhe, Grundlinie, oberster Balken
+FLUSS_DOKU = "https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/verkehrsfluss.md"
 
 
 def monat_lang(s):
@@ -94,6 +96,9 @@ def messung(m):
     out["erfasst_ab"] = erfasst_ab(alle.get("histogramm"))
     out["einhaltung_unbekannt"] = unbekannt(out["erfasst_ab"], out["limit"])
     out["limitwechsel"] = limitwechsel.pruefe(m["rel"])
+    out["verkehrsfluss"] = dict(verkehrsfluss.pruefe(m["rel"]), gruen=[
+        verkehrsfluss.gruenphase_text(g, wer, not out["einhaltung_unbekannt"])
+        for wer, g in (("", verkehrsfluss.gruenphase(z, out["limit"])), (" im Gegenverkehr", verkehrsfluss.gruenphase(z.get("gehend"), out["limit"]))) if g])
     out["bedenken"] = bedenken(out)
     if (out["limitwechsel"] or {}).get("stufe") == "belegt":
         out["limit"] = None  # kein Limit gilt für die ganze Messung: kein Abstand, keine Einhaltung, keine Farben
@@ -387,6 +392,11 @@ def ansicht(x, anzahl=1):
         z.append(f'<p class="notice" role="note">{e(b)}{mehr}</p>')
     if (x["limitwechsel"] or {}).get("stufe") == "moeglich":
         z.append(f'<p class="notice" role="note">{e(x["limitwechsel"]["text"])}</p>')
+    fluss = x["verkehrsfluss"]
+    if fluss["stufe"] == "stark":
+        z.append(f'<p class="notice" role="note">{e(" ".join([fluss["text"]] + fluss["gruen"]))} <a href="{FLUSS_DOKU}">Mehr dazu</a></p>')
+    elif fluss["stufe"] == "mehrere":
+        z.append(f'<p class="muted">{e(fluss["text"])} <a href="{FLUSS_DOKU}">Mehr dazu</a></p>')
     if not x["eigene"]:
         z.append('<p class="notice" role="note">Die Zahlen gelten für die ganze Datei, wie die Stadt sie geliefert hat. Ob alle Daten von dieser Straße stammen, ist nicht geklärt.</p>')
     z.append(f"</div>{lagekarte(x)}</div>")

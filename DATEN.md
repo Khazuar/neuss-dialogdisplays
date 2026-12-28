@@ -94,7 +94,9 @@ Richtungen, leer = unbekannt), `messzeitraum_von`/`_bis`
 Stundenzeilen der Auslesung), `uhr_nutzbarkeit` (formale Prüfung: `nutzbar`, `teilweise_nutzbar`, `nicht_nutzbar`), `uhr_bewertung`,
 `abschnitte` (Zahl), `bezeichnung_verwaltung` (Name der Messstelle in den Mitteilungen der Verwaltung, mehrere mit ` | ` getrennt),
 `limitwechsel` (`belegt` = das Display hing nachweislich an der Grenze zweier Tempolimits, V85 und Einhaltung sagen dort wenig aus; `moeglich` = Anhaltspunkt
-aus OpenStreetMap oder einer Mitteilung; leer = nichts bekannt, siehe [docs/limitwechsel.md](docs/limitwechsel.md)).
+aus OpenStreetMap oder einer Mitteilung; leer = nichts bekannt, siehe [docs/limitwechsel.md](docs/limitwechsel.md)),
+`verkehrsfluss` (mögliche Störungen des freien Verkehrsflusses im Umfeld: `gering`, `mehrere` Kreuzungen und Einmündungen, `stark` = Ampel oder keine
+Vorfahrt nahe am Display, `unbekannt` = Lage zu ungenau, siehe [docs/verkehrsfluss.md](docs/verkehrsfluss.md)).
 
 ### `abschnitte.csv` (eine Zeile je Abschnitt)
 

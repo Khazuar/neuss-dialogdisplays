@@ -72,6 +72,8 @@ def statische_tabelle(ziel):
                 quote, hinweis = "–", "; ".join(x for x in (hinweis, "Gerät zeichnete erst ab dem Tempolimit auf") if x)
             if s.get("limitwechsel"):  # limitwechsel.py
                 hinweis = "; ".join(x for x in (hinweis, s["limitwechsel"].split(". ")[0].rstrip(".")) if x)
+            if s.get("verkehrsfluss"):  # verkehrsfluss.py
+                hinweis = "; ".join(x for x in (hinweis, "nahe an Ampel oder Kreuzung ohne Vorfahrt") if x)
             zeilen.append((name.lower(), r[p + "messzeitraum.start"],
                            f'<tr><td>{ort}</td><td>{e(r["tempolimit_kmh"] or "–")}</td>'
                            f'<td>{datum(r[p + "messzeitraum.start"])} bis {datum(r[p + "messzeitraum.ende"])}</td><td>{n}</td>'

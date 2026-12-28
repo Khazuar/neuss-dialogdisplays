@@ -46,6 +46,10 @@ mit committen.
 ([docs/limitwechsel.md](docs/limitwechsel.md), Spalte `limitwechsel` in `auslesungen.csv`). V85 und Einhaltung dort nicht gegen das Limit deuten. Fällt ein
 solcher Fall auf (Foto, Mitteilung, Ortskenntnis), gehört er mit Quelle nach `belege/limitwechsel.json`.
 
+**Freier Verkehrsfluss:** Nahe an Ampeln und Kreuzungen ohne Vorfahrt bremsen Fahrzeuge oder fahren an ([docs/verkehrsfluss.md](docs/verkehrsfluss.md), Spalte
+`verkehrsfluss` in `auslesungen.csv`). Eine gute Einhaltung oder ein niedriges mittleres Tempo dort nicht ohne diesen Vorbehalt deuten. Die Stufe
+beschreibt das Umfeld, nicht die Größe des Fehlers. Bekannte Vorfahrtregelungen gehören nach `belege/vorfahrt.json`.
+
 ## 4. Nüchtern auswerten, nicht Partei ergreifen
 
 Die Seite soll sichtbar machen, was in den Daten steckt: Analysen, Vergleiche, Zeitachsen, Erklärungen und Schlussfolgerungen aus den Daten
