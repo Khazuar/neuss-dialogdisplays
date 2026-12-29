@@ -351,7 +351,7 @@ def bewerte_punkt(h, verz):
         adr_q, _, _ = verz.strasse(h["quer"])
         if adr_q:
             d = min(d, min(abstand((a.ost, a.nord), xy) for a in adr_q))
-    if d > ANNAHMEN["anschluss_max_m"]:
+    if d > h.get("anschluss_m", ANNAHMEN["anschluss_max_m"]):  # anschluss_m: Abschnitt ohne Häuser, von Hand geprüft
         return None, "Punkt liegt nicht an der Straße (nächstes Haus %d m entfernt)" % round(d)
     return _ergebnis("punkt", xy, int(h.get("radius_m", ANNAHMEN["punkt_m"])), h.get("ort") or "Koordinaten des Masts",
                      strasse=name, abweichung=abw, blick_zu=h.get("blick_zu"), blick_himmelsrichtung=h.get("blick_himmelsrichtung"),

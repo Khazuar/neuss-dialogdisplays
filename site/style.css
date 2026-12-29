@@ -239,6 +239,12 @@ table.uebersicht td small.kaputt { color: var(--fg); font-weight: 600; opacity: 
 .punkt.gruen { background: var(--p-gruen); } .punkt.gelb { background: var(--p-gelb); } .punkt.orange { background: var(--p-orange); }
 .punkt.rot { background: var(--p-rot); } .punkt.dunkelrot { background: var(--p-dunkelrot); } .punkt.ohne { background: var(--p-ohne); }
 .punkt.ungenau { border: 4px solid var(--muted); }
+/* laufende Messungen: kleines Display statt eines Punkts, in einer Farbe, die keine V85-Stufe ist */
+:root { --p-laeuft: #2b3a48; --p-steht-aus: #6a7782; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --p-laeuft: #dbe3ea; --p-steht-aus: #97a3ad; } }
+.punkt.laeuft, .punkt.steht-aus { --z: var(--p-laeuft); position: relative; width: 13px; height: 16px; margin: 0 0.5px 4px; border-radius: 2.5px; background: linear-gradient(var(--flaeche), var(--flaeche)) 50% 3px / 6px 1.5px no-repeat, radial-gradient(circle at 50% 9.8px, var(--flaeche) 2.8px, var(--z) 3.3px); }
+.punkt.steht-aus { --z: var(--p-steht-aus); }
+.punkt.laeuft::after, .punkt.steht-aus::after { content: ""; position: absolute; left: 3.5px; top: calc(100% - 0.5px); border: 3px solid transparent; border-top: 4.5px solid var(--z); border-bottom: 0; }
 
 /* Startseite und Karte (startseite_bauen.py) */
 main.start { max-width: none; padding: 0; }
@@ -324,6 +330,12 @@ details.frage p { margin: 0 0 8px; }
 .stadtkarte .ort.ungenau circle { fill: var(--p-rand); stroke: var(--ort); stroke-width: 6; }
 .stadtkarte .ort.gruen { --ort: var(--p-gruen); } .stadtkarte .ort.gelb { --ort: var(--p-gelb); } .stadtkarte .ort.orange { --ort: var(--p-orange); }
 .stadtkarte .ort.rot { --ort: var(--p-rot); } .stadtkarte .ort.dunkelrot { --ort: var(--p-dunkelrot); } .stadtkarte .ort.ohne { --ort: var(--p-ohne); }
+.stadtkarte .ort.laeuft { --ort: var(--p-laeuft); } .stadtkarte .ort.steht-aus { --ort: var(--p-steht-aus); }
+.schild path, .schild rect { fill: var(--ort); }
+.schild rect, .schild .rand { stroke: var(--p-rand); stroke-width: 1.6; } .schild .rand { stroke-width: 3; stroke-linejoin: round; }
+.schild .zeichen { fill: var(--p-rand); stroke: var(--p-rand); stroke-width: 1.5; stroke-linecap: round; }
+.stadtkarte .ort.ungenau .schild path, .stadtkarte .ort.ungenau .schild rect { fill: var(--p-rand); stroke: var(--ort); } .stadtkarte .ort.ungenau .schild rect + path { stroke: none; } .stadtkarte .ort.ungenau .schild .zeichen { fill: var(--ort); }
+.stadtkarte .ort:focus-visible .schild rect, .stadtkarte .ort:focus-visible .schild .rand { stroke: var(--focus); }
 .stadtkarte .ort.an circle { stroke: var(--fg); }
 .stadtkarte .ort.an.ungenau circle { fill: var(--ort); }
 .stadtkarte .ort:focus-visible circle { stroke: var(--focus); }
@@ -341,6 +353,8 @@ details.frage p { margin: 0 0 8px; }
 .tafel dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; margin: 0; }
 .tafel dd { margin: 0; font-weight: 600; text-align: right; }
 .tafel [data-feld="hinweis"] { margin-top: 10px; }
+.tafel dl[hidden] { display: none; }
+.tafel .status { margin: 0; font-weight: 600; }
 .tafel .knopf { margin-top: 14px; }
 .legende-karte { margin-top: auto; border-top: 1px solid var(--line); padding-top: 16px; }
 .legende-karte h3 { font-size: 1rem; margin: 0 0 8px; }
@@ -466,6 +480,11 @@ svg.bild .blass { opacity: 0.25; }
 .messreihe a:hover { background: var(--head); }
 .messreihe a[aria-current] { background: var(--flaeche); box-shadow: inset 4px 0 var(--fg); } .messreihe a[aria-current] strong { color: var(--fg); text-decoration: none; }
 @media (max-width: 800px) { .messreihe a { grid-template-columns: repeat(2, minmax(0, 1fr)); } .messreihe strong { grid-column: 1 / -1; } .messreihe a > span:empty { display: none; } }
+.laufende { margin-top: 20px; } .laufende h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.laufende ul { display: flex; flex-wrap: wrap; gap: 0 24px; list-style: none; margin: 0; padding: 0; }
+.laufende a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.laufend { scroll-margin-top: 24px; }
+.laufend figure { margin: 24px 0 0; max-width: 420px; } .laufend .foto { width: auto; } .laufend .foto img { width: min(100%, 360px); } .laufend figcaption p { margin: 0 0 6px; font-size: 0.95rem; }
 .nachbarn { margin-top: 48px; } .nachbarn .treffer { max-width: 640px; margin: 0 0 12px; }
 .genauer .messwahl { margin-bottom: 16px; }
 details.tiefer { border-top: 1px solid var(--line); }

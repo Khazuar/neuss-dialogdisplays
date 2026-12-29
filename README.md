@@ -30,9 +30,11 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
   (die Lieferung vom Dezember 2026 kam ohne Ordner, Messstelle und Gerätenummer standen im Begleitschreiben)
 - `belege/fotos.json` – Fotos der Verwaltung von den Displays (Kontrolle der Geräte; Ort, Datum und Uhrzeit im Bild): Aufnahmezeit, Gerät
   und Beschriftung, Beleg für Aufhängeort, Blickrichtung und den Zeitpunkt des Umhängens. Die Angaben daraus sind von Hand eingetragen.
-  Verkleinerte Kopien liegen mit Zustimmung der Stadt Neuss in `site/foto/`, Kennzeichen und Personen sind unkenntlich gemacht; sie sind nicht CC0.
+  Verkleinerte Kopien liegen mit Zustimmung der Stadt Neuss in `site/foto/` (die Fotos vom 21.12.2026 stehen in `belege/ohne-daten.json`), Kennzeichen und Personen sind unkenntlich gemacht; sie sind nicht CC0.
   Weitere Fotos (Herkunft `privat`, etwa `Stationär_Villestraße/FR Norf/foto-2026-12-13.jpg`) sind mit Erlaubnis des Urhebers im Repository,
   mit eigenen Angaben zu Urheber und Rechten; sie sind nicht CC0
+- `belege/ohne-daten.json`, `ohne_daten.py` – laufende Messungen: gemeldete Displaystandorte, zu denen noch keine DSD-Datei vorliegt, mit Foto. Sie stehen in
+  Suche, Karte, Liste und auf den Straßenseiten als „Messung läuft“, in keiner Zahl und nicht unter `/daten/` ([docs/standorte.md](docs/standorte.md#laufende-messungen))
 - `dsd2csv.py` – DSD → CSV und YAML-Auswertung
 - `uhr_belege.py` – prüft für jeden Abschnitt einer Aufzeichnung, ob man der Geräteuhr glauben darf
   (`plausibel`, `eingeschraenkt`, `unbrauchbar`), mit Belegen
@@ -112,7 +114,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `zwischenspeicher.py` – Zwischenspeicher für Ergebnisse je Datei (nur geänderte Dateien oder Skripte werden neu gerechnet)
 - `rahmen.py` – gemeinsamer Rahmen aller Seiten (Angaben im `<head>`, Kopfzeile mit Navigation, Fuß) und Kopieren der festen Dateien aus `site/`
 - `lokal_bauen.py` – baut die GitHub-Pages-Seite lokal nach `_vorschau/` und startet auf Wunsch einen lokalen Server, um sie vor dem Push im Browser anzusehen (`docs/betrieb.md`)
-- `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py`, `test_zaehlstellen.py`, `test_zeitumstellung.py`, `test_rahmen.py`, `test_stadtzahlen.py`, `test_startseite.py`, `test_strassenseite.py`, `test_kartengrund.py`, `test_einhaltung.py`, `test_limitwechsel.py`, `test_verkehrsfluss.py`, `test_saettigung.py`, `test_ortsverzeichnis.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
+- `test_dsd2csv.py`, `test_uhr_belege.py`, `test_metadaten.py`, `test_seiten.py`, `test_rauschen.py`, `test_gruppen.py`, `test_filter.py`, `test_lokal.py`, `test_wetter.py`, `test_standorte.py`, `test_bruch.py`, `test_verhalten.py`, `test_aggregat.py`, `test_zaehlstellen.py`, `test_zeitumstellung.py`, `test_rahmen.py`, `test_stadtzahlen.py`, `test_startseite.py`, `test_strassenseite.py`, `test_kartengrund.py`, `test_einhaltung.py`, `test_limitwechsel.py`, `test_verkehrsfluss.py`, `test_saettigung.py`, `test_ortsverzeichnis.py`, `test_ohne_daten.py` – Tests (`python3 -m unittest -v`; die Modelltests brauchen numpy)
 - `docs/dsd-format.md` – Beschreibung des (undokumentierten) DSD-Formats und bekannte Datenprobleme
 - `site/` – GitHub Pages: große Tabellen aller Auswertungen (`tabelle.html`), Datenschutz und Impressum (Vorlage ohne Anschrift), dazu `filter.js` (Auswahl nach Tageszeit, Tagen, Abschnitt und Gruppe auf den Detailseiten, liest nur die Daten der eigenen Seite) und `seite.js` (Wahl der Messung und Tageszeit, Nachladen der Abschnitte; ohne JavaScript stehen alle Messungen untereinander und die Abschnitte hinter Verweisen), `start.js` (Startseite, Karte und Liste), `karte.js` (Karten verschieben und vergrößern), `labor.js` (Labor-Modus mit `?labor`: blendet den Forschungsstand, derzeit die Verhaltensgruppen, für alle anderen aus). Die Übersicht zeigt wahlweise eigene Auswertungen (`eigen-uebersicht.json`), städtische Auswertungen (`stadt-uebersicht.json`), Auslesungen oder Abschnitte (`abschnitte.json`)
 - `docs/betrieb.md` – Einrichtung von GitHub Pages und Impressum
@@ -239,8 +241,8 @@ Die Radzählungen sind **nicht** CC0: Die Zählstelle am Radschnellweg RS5 verö
 (Namensnennung, Weitergabe unter gleichen Bedingungen), deshalb steht die ganze Datei `belege/zaehlstellen.json` unter dieser Lizenz; die
 Reihe aus Meerbusch (Rhein-Kreis Neuss) ist für sich CC0. Einzelheiten in `docs/zaehlstellen.md`.
 
-Die Fotos der Verwaltung von den Displays (`site/foto/`) stehen **nicht** unter CC0 oder MIT: Die Stadt Neuss hat sie zur Verfügung gestellt und der
-Veröffentlichung hier zugestimmt, alle Rechte bleiben vorbehalten. `belege/fotos.json` enthält Aufnahmezeit, Gerät und die Beschriftung im Bild. Fotos anderer Herkunft, die im Repository liegen, stehen **nicht** unter CC0: Die Rechte liegen beim Urheber, der der Veröffentlichung
+Die Fotos der Verwaltung von den Displays (`site/foto/`) stehen **nicht** unter CC0 oder MIT: Die Stadt Neuss hat sie zur Verfügung gestellt, alle Rechte bleiben
+vorbehalten. Der Veröffentlichung der Fotos vom August 2026 hat sie ausdrücklich zugestimmt. `belege/fotos.json` enthält Aufnahmezeit, Gerät und die Beschriftung im Bild. Fotos anderer Herkunft, die im Repository liegen, stehen **nicht** unter CC0: Die Rechte liegen beim Urheber, der der Veröffentlichung
 hier zugestimmt hat (`urheber` und `rechte` am Foto in `belege/fotos.json`).
 
 `belege/neuss-adressen.csv` enthält Hauskoordinaten der Stadt Neuss aus den Gebäudereferenzen von Geobasis NRW. Sie stehen unter der

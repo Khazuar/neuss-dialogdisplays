@@ -21,6 +21,7 @@ import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)  # python -I nimmt das Skriptverzeichnis nicht auf
+import ohne_daten  # noqa: E402
 from standorte import wgs84_zu_utm32  # noqa: E402
 
 NAH = 3  # so viele Messstellen nennt die Suche zu einer Straße ohne Messung
@@ -142,16 +143,20 @@ def suchorte(verz, m):
     return sorted(set(namen))
 
 
-def naechste(punkte, stellen, n=NAH):
-    """[[Nummer der Messstelle, Abstand in 100 m]] ab der nächstgelegenen Adresse."""
-    d = []
-    for i, (x, y) in stellen:
-        d.append((min((x - a) * (x - a) + (y - b) * (y - b) for a, b in punkte) ** 0.5, i))
-    return [[i, max(1, int(round(w / 100)))] for w, i in sorted(d)[:n]]
+def naechste(punkte, stellen, n=NAH, ohne=()):
+    """[[Nummer der Messstelle, Abstand in 100 m]] ab der nächstgelegenen Adresse. ohne: laufende Messungen, ebenso [(Nummer, Punkt)]; sie
+    verdrängen keine Messstelle, sondern kommen dazu, wenn sie näher liegen als die n-te."""
+    def weiten(liste):
+        return sorted((min((x - a) * (x - a) + (y - b) * (y - b) for a, b in punkte) ** 0.5, i) for i, (x, y) in liste)
+    d = weiten(stellen)[:n]
+    d += [w for w in weiten(ohne) if len(d) < n or w[0] < d[-1][0]]
+    return [[i, max(1, int(round(w / 100)))] for w, i in sorted(d)]
 
 
-def bauen(start, verz=None):
-    """Inhalt von suche.json. seiten: Adressen der Messstellen, auf die sich nah bezieht; strassen: nur solche ohne eigene Messung."""
+def bauen(start, verz=None, ohne=()):
+    """Inhalt von suche.json. seiten: Adressen der Messstellen, auf die sich nah bezieht, dahinter die IDs der laufenden Messungen (ohne);
+    strassen: nur solche ohne eigene Messung. Die Zahl der Messstellen je Ort zählt nur Messungen mit Daten; gibt es dort nur laufende, steht
+    ihr Status als siebte Angabe dabei."""
     verz = verz or Verzeichnis()
     je = {}
     for m in start["messungen"]:
@@ -159,11 +164,19 @@ def bauen(start, verz=None):
             je.setdefault(m["seite"], wgs84_zu_utm32(m["breite"], m["laenge"]))
     seiten = sorted(je)
     stellen = [(i, je[s]) for i, s in enumerate(seiten)]
-    gemessen = {norm(grundname(m["name"])) for m in start["messungen"]}
-    strassen = [[s, d["teile"], d["bezirke"], naechste(d["punkte"], stellen)] for s, d in sorted(verz.strassen.items()) if norm(s) not in gemessen]
+    laufend = [(i, wgs84_zu_utm32(x["breite"], x["laenge"])) for i, x in enumerate(ohne, len(seiten))]
+    gemessen = {norm(grundname(m["name"])) for m in list(start["messungen"]) + list(ohne)}
+    strassen = [[s, d["teile"], d["bezirke"], naechste(d["punkte"], stellen, ohne=laufend)] for s, d in sorted(verz.strassen.items()) if norm(s) not in gemessen]
     zahl = collections.Counter()
     for s, orte in {(m["seite"], o) for m in start["messungen"] for o in suchorte(verz, m)}:
         zahl[orte] += 1
+    status = {}  # Orte, an denen nur Messungen ohne Daten laufen; „Messung läuft“ geht vor „Daten stehen aus“
+    for x in sorted(ohne, key=lambda x: x["laeuft"]):
+        status.update({o: x["status"] for o in suchorte(verz, x) if not zahl[o]})
+
+    def eintrag(name, art, bezirke_, punkte_, namen):
+        z = [name, art, bezirke_, zahl[name], [] if zahl[name] or name in status or not punkte_ else naechste(punkte_, stellen, ohne=laufend), namen]
+        return z + ([status[name]] if name in status else [])
     je_teil = collections.defaultdict(list)
     for d in verz.strassen.values():
         for p in d["punkte"]:
@@ -171,15 +184,15 @@ def bauen(start, verz=None):
     orte = []
     for t in verz.teile:
         p = je_teil[t["name"]] or t["ringe"][0]
-        orte.append([t["name"], "Stadtteil", verz.gb.anteile(p), zahl[t["name"]], [] if zahl[t["name"]] else naechste(p, stellen), list(WEITERE_NAMEN.get(t["name"], ()))])
+        orte.append(eintrag(t["name"], "Stadtteil", verz.gb.anteile(p), p, list(WEITERE_NAMEN.get(t["name"], ()))))
     for o in verz.orte:
         if o["name"] not in {n for x in WEITERE_NAMEN.values() for n in x}:
-            orte.append([o["name"], "in " + (verz.gt.von(o["punkt"]) or "Neuss"), [verz.gb.von(o["punkt"])], zahl[o["name"]], [] if zahl[o["name"]] else naechste([o["punkt"]], stellen), []])
+            orte.append(eintrag(o["name"], "in " + (verz.gt.von(o["punkt"]) or "Neuss"), [verz.gb.von(o["punkt"])], [o["punkt"]], []))
     for b in verz.bezirke:
         if b["nr"] in BEZIRK_ALS_ORT:
-            orte.append([b["name"], "Stadtbezirk " + b["nr"], [b["nr"]], zahl[b["name"]], [], []])
+            orte.append(eintrag(b["name"], "Stadtbezirk " + b["nr"], [b["nr"]], None, []))
     return {"quelle": "Straßen: Geobasis NRW; Stadtteile: Rhein-Kreis Neuss (beide dl-de/zero-2-0); kleine Ortslagen: © OpenStreetMap-Mitwirkende (ODbL)",
-            "bezirke": {b["nr"]: b["name"] for b in verz.bezirke}, "seiten": seiten, "orte": sorted(orte, key=lambda o: o[0]), "strassen": strassen}
+            "bezirke": {b["nr"]: b["name"] for b in verz.bezirke}, "seiten": seiten + [x["id"] for x in ohne], "orte": sorted(orte, key=lambda o: o[0]), "strassen": strassen}
 
 
 def schreibe(daten, pfad):
@@ -193,7 +206,8 @@ def main():
     ap.add_argument("--ziel", required=True, help="zu schreibende Datei (_site/suche.json)")
     a = ap.parse_args()
     with open(a.start, encoding="utf-8") as fh:
-        d = bauen(json.load(fh))
+        start = json.load(fh)
+    d = bauen(start, ohne=ohne_daten.eintraege(start))
     schreibe(d, a.ziel)
     print(f'{len(d["strassen"])} Straßen ohne Messung, {len(d["orte"])} Orte', file=sys.stderr)
 

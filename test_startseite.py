@@ -100,7 +100,7 @@ class Seiten(unittest.TestCase):
         rahmen.statisch(cls.ziel)
         cls.start = beispiel()
         cls.seiten = {}
-        for name in sb.bauen(cls.start, cls.ziel):
+        for name in sb.bauen(cls.start, cls.ziel, ()):
             with open(os.path.join(cls.ziel, *name.split("/")), encoding="utf-8") as fh:
                 cls.seiten[name] = fh.read()
 

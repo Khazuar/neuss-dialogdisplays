@@ -25,6 +25,10 @@ nach `suche.json`; der Browser lädt es erst, wenn jemand sucht.
 - **Nächste Messstellen:** die drei mit der kürzesten Luftlinie ab der nächstgelegenen Adresse der Straße, bei Stadtteilen und Ortslagen ohne Messung
   ebenso. Die Lage der Messstellen ist oft geschätzt, der Abstand deshalb nur ungefähr.
 
+- **Laufende Messung** ([standorte.md](standorte.md#laufende-messungen)): Ihre Straße gilt als gemessen und steht mit „Messung läuft“ da. Die Zahl der Messstellen je Ort zählt sie
+  nicht mit; gibt es in einem Ort nur laufende, steht dort „Messung läuft“ statt „keine Messung“. Unter den nächsten Messstellen kommt sie zu den dreien mit Daten dazu, wenn
+  sie näher liegt als die dritte.
+
 ## Suche
 
 Groß- und Kleinschreibung, Umlaute (auch ae, oe, ue), ß, „Str.“ und „Sankt“ spielen keine Rolle. Passt nichts genau, lässt die Suche je nach Länge ein bis zwei

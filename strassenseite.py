@@ -11,11 +11,13 @@ import math
 
 import karten
 import limitwechsel
+import ohne_daten
+import rahmen
 import saettigung
 import verkehrsfluss
 from einhaltung import erfasst_ab, unbekannt
 from stadtzahlen import MIN_STUNDEN, MIN_TAGE, V95_ABSTAND, aufgezeichnet, tage
-from startseite_bauen import MONATE, e, ganz, json_script, prozent, richtung_text, zeitraum_monate
+from startseite_bauen import MONATE, e, ganz, json_script, klasse_ohne, prozent, richtung_text, zeitraum_monate
 from stufen import stufe
 
 ZEITEN = (("alle", "Ganzer Tag", "Alle Tage, rund um die Uhr", range(24)), ("nacht", "Nachts", "22 bis 6 Uhr", (22, 23, 0, 1, 2, 3, 4, 5)),
@@ -377,8 +379,8 @@ def saettigung_html(s):
     return f'{e(saettigung.text(s))} {e(saettigung.FOLGE)} <a href="{saettigung.DOKU}">Mehr dazu</a>'
 
 
-def ansicht(x, anzahl=1):
-    """Der Block einer Messung: Satz, Zeitraum, Karte, Werte und Diagramme. anzahl: Messungen in dieser Straße."""
+def ansicht(x, anzahl=1, ohne=()):
+    """Der Block einer Messung: Satz, Zeitraum, Karte, Werte und Diagramme. anzahl: Messungen in dieser Straße; ohne: laufende Messungen darin."""
     k = x["zeiten"].get("alle")
     titel = "" if anzahl == 1 else f'<h2 class="ansicht-titel" data-ohne-skript>{e(zeitraum_monate(x["von"], x["bis"]))}</h2>' if x["von"] else ""
     z = [f'<article class="ansicht" id="{e(x["id"])}" data-ansicht="{e(x["id"])}">{titel}<div class="ansicht-kopf"><div>']
@@ -390,6 +392,8 @@ def ansicht(x, anzahl=1):
     z.append(f'<p class="muted">{" · ".join(angaben)}</p>')
     if anzahl > 1:
         z.append(f'<p><a href="#messungen">Alle {anzahl} Messungen in dieser Straße</a></p>')
+    z += [f'<p><a href="#{e(o["id"])}">{"In dieser Straße läuft eine weitere Messung" if o["laeuft"] else "Von einer weiteren Messung in dieser Straße stehen die Daten aus"}</a></p>'
+          for o in ohne]
     for i, b in enumerate(x["bedenken"], 1):
         mehr = (f' Die Messung zählt deshalb in den Zahlen über alle Messstellen nicht mit (<a href="../nicht-gezaehlt.html#{e(x["eigen_id"])}">alle Ausnahmen</a>).'
                 if x.get("ausschluss") and i == len(x["bedenken"]) else "")
@@ -415,11 +419,17 @@ def ansicht(x, anzahl=1):
     return "".join(z) + "</article>"
 
 
-def liste(xs, gewaehlt):
-    """Alle Messungen der Straße mit den wichtigsten Werten; ab zwei."""
-    if len(xs) < 2:
+def hausnummer(x):
+    return f'Höhe Nr. {x["hausnummer"]}' if x["hausnummer"] else ""
+
+
+def liste(xs, gewaehlt, ohne=()):
+    """Alle Messungen der Straße mit den wichtigsten Werten; ab zwei. Laufende Messungen (ohne) stehen zuerst und führen zu ihrem Block (laufend)."""
+    if len(xs) + len(ohne) < 2:
         return ""
     z = ['<section class="messungen" id="messungen"><h2>Messungen in dieser Straße</h2><ul class="messreihe">']
+    z += [f'<li><a href="#{e(o["id"])}"><strong>{ohne_daten.foto_vom(o)}</strong><span>{e(hausnummer(o))}</span><span>{"Tempo " + str(o["limit"]) if o["limit"] else ""}</span>'
+          f'<span class="stufentext"><span class="punkt {klasse_ohne(o)}"></span>{e(o["status"])}</span><span></span></a></li>' for o in ohne]
     for i in sorted(range(len(xs)), key=lambda j: (xs[j]["bis"], xs[j]["id"]), reverse=True):
         x, k = xs[i], xs[i]["zeiten"].get("alle")
         quote = "" if not k or k["quote"] is None or x["einhaltung_unbekannt"] or not x["limit"] else f'{prozent(k["quote"])} % im Limit'
@@ -439,28 +449,83 @@ def liste(xs, gewaehlt):
     return "".join(z) + "</section>"
 
 
+# ------------------------------------------------------------------ laufende Messungen (ohne_daten.py)
+
+HIMMELSRICHTUNGEN = {"N": "Norden", "NO": "Nordosten", "O": "Osten", "SO": "Südosten", "S": "Süden", "SW": "Südwesten", "W": "Westen", "NW": "Nordwesten"}
+
+
+def blick_text(a):
+    """Blickrichtung des Displays in Worten, wo sie von Hand angegeben ist."""
+    if a.get("blick_zu"):
+        return f'Display blickt Richtung {a["blick_zu"]}'
+    return f'Display blickt nach {HIMMELSRICHTUNGEN[a["blick_himmelsrichtung"]]}' if a.get("blick_himmelsrichtung") in HIMMELSRICHTUNGEN else ""
+
+
+def laufend_satz(x):
+    if not x["laeuft"]:
+        return "Die Messung ist beendet, die Daten liegen noch nicht vor."
+    return (f'{"Hier" if x["neu"] else "In dieser Straße"} misst gerade ein Display der Stadt Neuss. Die Ergebnisse stehen hier, sobald das Gerät ausgelesen ist und die '
+            "Daten vorliegen.")
+
+
+def laufend(x):
+    """Block einer laufenden Messung: Satz, Karte und Foto, keine Werte."""
+    angaben = [ohne_daten.foto_vom(x), hausnummer(x), f'Tempo {x["limit"]}' if x["limit"] else "", f'Fahrtrichtung {richtung_text(x["richtung"])}' if x["richtung"] else "",
+               blick_text(x["ausrichtung"])]
+    if x["unsicherheit_m"] > karten.UNGENAU_M:
+        angaben.append("Lage ungenau: Bekannt ist nur die Straße, nicht die Stelle")
+    bild = f'../foto/{e(x["kopie"])}'
+    korrektur = ohne_daten.korrektur_text(x)
+    karte_ = karten.lagekarte(x["breite"], x["laenge"], x["unsicherheit_m"], klasse_ohne(x), tiefe="../", strasse=x["name"], richtung=x["ausrichtung"].get("verkehr_grad"))
+    return (f'<section class="laufend" id="{e(x["id"])}"><h2>{e(x["status"])}</h2><div class="ansicht-kopf"><div><p class="vorspann">{e(laufend_satz(x))}</p>'
+            f'<p class="muted">{" · ".join(e(a) for a in angaben if a)}</p>'
+            f'<figure><a class="foto" href="{bild}"><img src="{bild}" width="1080" height="1440" loading="lazy" '
+            f'alt="{e(x["name"])} mit dem Display an seinem Mast, Aufnahme vom {ohne_daten.tag_de(x["tag"])}"></a>'
+            f'<figcaption>{f"<p>{e(korrektur)}</p>" if korrektur else ""}<p class="muted">Beschriftung der Verwaltung im Bild: <q>{e(x["beschriftung"])}</q></p>'
+            f'<p class="muted">{e(x["rechte"])}</p></figcaption></figure></div>{karte_}</div></section>')
+
+
+def neue_seite(slug, start, ohne):
+    """Seite einer Straße, in der es noch keine Messung mit Daten gibt: nur laufende Messungen und die Straßen in der Nähe. Kommen die Daten, baut
+    seiten_bauen.standortseite dieselbe Adresse."""
+    xs = [x for x in ohne if x["seite"] == slug]
+    name = xs[0]["name"]
+    return "".join([rahmen.anfang(f"{name}: Tempomessung", f"standorte/{slug}.html", tiefe="../", aktiv="karte.html", klasse="detail strasse",
+                                  beschreibung=f"{name} in Neuss: {xs[0]['status']}. {laufend_satz(xs[0])}",
+                                  mehr_head='<script src="../labor.js"></script>\n' + rahmen.krumen(("Karte und Liste", "karte.html"), (name, f"standorte/{slug}.html"))),
+                    f'<p class="pfad"><a href="../karte.html">Karte und Liste</a></p>\n<h1>{e(name)}</h1>\n'] + [laufend(x) for x in xs]
+                   + [nachbarn_html(slug, start, ohne), rahmen.ende("../", (), '<script src="../karte.js" defer></script>\n<script src="../seite.js" defer></script>')])
+
+
 # ------------------------------------------------------------------ andere Straßen
 
-def nachbarn(slug, start, n=4):
-    """Die nächstgelegenen Messstellen aus start.json (stadtzahlen.py), die auf der Karte mitzählen: zuerst andere Stellen derselben Straße."""
+def nachbarn(slug, start, n=4, ohne=()):
+    """Die nächstgelegenen Messstellen aus start.json (stadtzahlen.py), die auf der Karte mitzählen: zuerst andere Stellen derselben Straße.
+    Laufende Messungen (ohne) verdrängen keine davon: Liegt eine näher als die n-te, kommt sie dazu."""
     je = {m["id"]: m for m in start["messungen"]}
-    hier = je.get(start["karte"].get(slug)) or next((m for m in start["messungen"] if m["seite"] == slug and m["breite"]), None)
+    hier = (je.get(start["karte"].get(slug)) or next((m for m in start["messungen"] if m["seite"] == slug and m["breite"]), None)
+            or next((x for x in ohne if x["seite"] == slug), None))
     if not hier or not hier["breite"]:
         return []
 
     def rang(m):
         ost = (m["laenge"] - hier["laenge"]) * math.cos(math.radians(hier["breite"]))
         return m["name"].split(" (")[0] != hier["name"].split(" (")[0], math.hypot(ost, m["breite"] - hier["breite"]), m["seite"]
-    return sorted((je[i] for s, i in start["karte"].items() if s != slug and je[i]["breite"]), key=rang)[:n]
+    mit = sorted((je[i] for s, i in start["karte"].items() if s != slug and je[i]["breite"]), key=rang)[:n]
+    return sorted(mit + [x for x in ohne if x["seite"] != slug and (len(mit) < n or rang(x) < rang(mit[-1]))], key=rang)
 
 
-def nachbarn_html(slug, start):
-    """Weiter zu anderen Straßen: Tempolimit und V85 ihrer jüngsten Messung; leer ohne Lage."""
-    ms = nachbarn(slug, start) if start and start.get("karte") else []  # ohne „karte“: Probelauf, in dem keine Messung mitzählt
+def nachbarn_html(slug, start, ohne=()):
+    """Weiter zu anderen Straßen: Tempolimit und V85 ihrer jüngsten Messung oder „Messung läuft“; leer ohne Lage."""
+    ms = nachbarn(slug, start, ohne=ohne) if start and start.get("karte") else []  # ohne „karte“: Probelauf, in dem keine Messung mitzählt
     if not ms:
         return ""
-    z = ['<section class="nachbarn"><h2>In der Nähe gemessen</h2><ul class="treffer">']
+    z = ['<section class="nachbarn"><h2>Messstellen in der Nähe</h2><ul class="treffer">']
     for m in ms:  # eine Zeile je Straße: Der Abschnitt steht auf jeder Seite und soll nur weiterführen
+        if "laeuft" in m:
+            z.append(f'<li><a href="{e(ohne_daten.adresse(m)[len("standorte/"):])}"><span class="name"><span class="punkt {klasse_ohne(m)}"></span><strong>{e(m["name"])}</strong></span>'
+                     f'<span>{e(m["status"])}</span></a></li>')
+            continue
         v85 = m["zeiten"]["alle"]["v85"]
         z.append(f'<li><a href="{e(m["seite"])}.html"><span class="name"><span class="punkt {(stufe(v85, m["limit"]) if m["limit"] else None) or "ohne"}"></span><strong>{e(m["name"])}</strong></span>'
                  f'<span>{"Tempo " + str(m["limit"]) + ", " if m["limit"] else ""}V85 {v85}</span></a></li>')

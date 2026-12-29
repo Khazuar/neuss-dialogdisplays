@@ -135,7 +135,10 @@
     einrichten(d);
     return;
   }
-  if (!messwahl) { return; }
+  if (!messwahl) {  // Straße, in der erst eine Messung läuft: nur die Karte
+    if (wurzel.Karte) { alle("[data-lagekarte]").forEach(wurzel.Karte.lagekarte); }
+    return;
+  }
 
   // ---------------------------------------------------------------- Straßenseite
   var labor = d.documentElement.classList.contains("labor");

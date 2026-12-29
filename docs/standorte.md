@@ -17,7 +17,7 @@ die Rechnung sucht deshalb den Abschnitt der Straße, nicht den Mast.
 | **Mitteilungen der Verwaltung** | Bezeichnung der Messstelle („Kreitzweg (Höhe Ludgerusring)“), Fahrtrichtung („FR Hertzstraße“), „beidseitige Messung“ | `metadaten.yaml`, `verwaltung[].bezeichnung` |
 | **Berichte der Messsoftware** (DataCollect-PDF der Verwaltung, nicht im Repository) | Name der Messstelle mit Hausnummer („Bataverstr. 103“) und die Querstraßen an den Enden der Messstrecke | `belege/standort-hinweise.json`, Quelle `datacollect` |
 | **Begleitschreiben einer Lieferung** (E-Mail der Verwaltung zu den DSD-Dateien, nicht im Repository) | je Datei Messstelle mit Hausnummer oder Querstraße, Fahrtrichtung und Gerätenummer („Nixhütter Weg, Höhe Nr. 13, FR Gnadental (Geräte-Nr. 17350)“); die Gerätenummer stimmt mit der Konfigurationsnummer im Kopf der DSD-Datei überein | `belege/standort-hinweise.json`, Quelle `lieferung`, Stufe `benannt` |
-| **Fotos der Verwaltung** (Kontrolle der Geräte, mit Ort, Datum und Uhrzeit im Bild) | Aufhängeort und Blickrichtung des Displays | verkleinerte Kopien in `site/foto/`, mit Zustimmung der Stadt veröffentlicht, Kennzeichen und Personen unkenntlich (`belege/fotos.json`); die Angaben daraus stehen als Stufe `manuell` in `belege/standort-hinweise.json`; Urheber ist die Stadt Neuss, nicht CC0 |
+| **Fotos der Verwaltung** (Kontrolle der Geräte, mit Ort, Datum und Uhrzeit im Bild) | Aufhängeort und Blickrichtung des Displays | verkleinerte Kopien in `site/foto/`, Kennzeichen und Personen unkenntlich; die vom August 2026 mit ausdrücklicher Zustimmung der Stadt veröffentlicht (`belege/fotos.json`), die vom 21.12.2026 von ihr zur Verfügung gestellt (`belege/ohne-daten.json`); die Angaben daraus stehen als Stufe `manuell` in `belege/standort-hinweise.json`; Urheber ist die Stadt Neuss, nicht CC0 |
 | **Weitere Fotos** (Herkunft `privat`, mit Erlaubnis des Urhebers veröffentlicht, ohne Beschriftung im Bild) | Aufhängeort und Blickrichtung des Displays; mit bloßem Datum kein Zeitpunkt | im Standortordner, `belege/fotos.json` mit `urheber`, `rechte` und `beschreibung`; die Angaben daraus stehen als Stufe `manuell` in `belege/standort-hinweise.json`; nicht CC0 |
 | **Manuelle Korrektur** | Angaben des Betreibers, die in den Unterlagen fehlen (Anschrift einer Schule) | `belege/standort-hinweise.json`, Stufe `manuell` |
 | **Vorlagen, Niederschriften und Anträge** im Ratsinformationssystem | Standortvorschläge und -beschlüsse der Bezirksausschüsse („Lüttenglehner Straße vor der Einmündung Vockrather Straße, FR Neuss“), Anträge und Aussagen in der Sitzung, wo ein Gerät tatsächlich hing („gut 200 Meter von der Grundschule entfernt“) | `belege/standort-hinweise.json`, Quelle `ris`, mit Vorlage, Sitzung und Link |
@@ -220,7 +220,7 @@ enthält davon nur Straße, Hausnummer, Zusatz, Lage und Qualitätsstufe der Adr
 
 Ist bekannt, an welchem Mast das Display hing, steht in `belege/standort-hinweise.json` ein Hinweis der Art `punkt` mit Stufe `manuell`:
 `breite` und `laenge` (WGS 84), `strasse` (der Punkt muss höchstens 60 m vom nächsten Haus dieser Straße liegen, sonst wird er verworfen), optional
-`radius_m` (Standard 10 m: Ablesen auf einer Karte), `ort` (kurze Beschreibung) und `blick_zu`: die Querstraße, in deren Richtung das Display blickt.
+`radius_m` (Standard 10 m: Ablesen auf einer Karte), `anschluss_m` (größerer erlaubter Abstand, wo an der Straße keine Häuser stehen), `ort` (kurze Beschreibung) und `blick_zu`: die Querstraße, in deren Richtung das Display blickt.
 Daraus wird wie bei der Fahrtrichtung die Kompassrichtung der Straße an dieser Stelle bestimmt (`ausrichtung.blick_grad`); erfasst wird der Verkehr,
 der aus dieser Richtung kommt (`ausrichtung.verkehr_grad`, Gegenrichtung). Statt einer Querstraße geht auch `blick_himmelsrichtung` („N“, „SW“,
 „NNW“; 16 Striche): Liegt eine Richtung der Straße am Punkt (aus den Hauskoordinaten) innerhalb der Unschärfe der Angabe (±22,5° bei „N“ oder
@@ -228,6 +228,24 @@ der aus dieser Richtung kommt (`ausrichtung.verkehr_grad`, Gegenrichtung). Statt
 (`rechts`, `links`) ist die Fahrbahnseite des Masts aus Sicht des erfassten Verkehrs (`ausrichtung.seite`). An einer Ecke darf der Punkt statt an
 `strasse` auch an der Querstraße `quer` liegen. `quelle.foto` verweist auf das Foto, aus dem die Angaben stammen. Die Angabe gilt für den ganzen Ordner; hing das Gerät während der Messung
 an mehreren Orten (Brüche, [auswertungen.md](auswertungen.md)), sagt der Hinweis in `quelle.angabe`, wofür sie belegt ist.
+
+## Laufende Messungen
+
+Meldet die Verwaltung, wo Displays hängen, bevor Daten vorliegen, stehen diese Standorte in `belege/ohne-daten.json`. `ohne_daten.py` berechnet ihre Lage wie bei
+jeder Messung (`adresse` mit Hausnummer, sonst `strasse`; `punkt` geht vor) und ordnet sie einer Straßenseite zu: Überlappt der Lagekreis mit dem einer vorhandenen
+Seite derselben Straße, gehört der Eintrag dorthin, sonst zur nächstgelegenen Seite der Straße, und gibt es keine, bekommt die Straße eine neue. Vorhandene Adressen
+ändern sich dadurch nicht. Suche, Karte, Liste und Straßenseiten zeigen die Einträge als „Messung läuft“; in `start.json`, unter `/daten/` und in allen Zahlen fehlen sie.
+Ein Startdatum steht nicht da, nur das Datum des Fotos: Den genauen Beginn liefern erst die Daten.
+
+1. **Das Display hängt, es gibt noch keine Daten:** Eintrag in `ohne-daten.json` mit `id` (`o-<strasse>-<datum>`), `strasse`, `hausnummer`, `aufnahme`, `beschriftung`
+   (wörtlich wie im Bild), `kopie` (Dateiname in `site/foto/`), `geraet`, `fahrtrichtung`, `tempolimit` und `abgehaengt`; was nicht bekannt ist, bleibt `null`. Steht im
+   Bild ein falscher Name, bleibt `beschriftung` unverändert, und `korrektur` nennt den richtigen mit Quelle; der Hinweis steht dann am Foto.
+2. **Das Display ist weg, die Daten fehlen noch:** `abgehaengt` auf den Tag setzen, an dem das bekannt wurde. Der Eintrag bleibt sichtbar, überall steht dann „Daten stehen
+   aus“, und er zählt nicht mehr als laufende Messung.
+3. **Die Daten treffen ein:** Ordner mit der DSD-Datei anlegen, das Foto nach `belege/fotos.json` übernehmen (Gerät aus der DSD-Datei, `korrektur` mitnehmen, `kopie` mit dem
+   bisherigen Dateinamen, damit die Bildadresse gleich bleibt, `rechte` mit dem Text aus `ohne-daten.json`), einen `punkt` nach `belege/standort-hinweise.json` übernehmen und
+   den Eintrag in `ohne-daten.json` löschen. Die Straßenseite behält ihre Adresse.
+4. **Die Verwaltung meldet, dass es keine Daten geben wird:** Eintrag und Foto löschen.
 
 ## Orte ohne Hausnummer
 

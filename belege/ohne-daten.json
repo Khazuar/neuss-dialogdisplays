@@ -1,0 +1,208 @@
+{
+ "beschreibung": "Displaystandorte, die die Verwaltung gemeldet hat und für die noch keine DSD-Datei vorliegt (ohne_daten.py). Auf der Seite stehen sie als „Messung läuft“, in den Zahlen und unter /daten/ zählen sie nicht. beschriftung: wörtlich wie im Bild, nie korrigiert; korrektur: Schreibfehler im Bild mit Quelle. kopie: verkleinertes Foto in site/foto/. punkt: Koordinaten des Masts, von Hand angegeben, geht der Lage aus Straße und Hausnummer vor (anschluss_m: das nächste Haus der Straße ist hier weiter weg als üblich). geraet, fahrtrichtung und tempolimit bleiben null, solange sie nicht bekannt sind. abgehaengt: Tag, an dem bekannt wurde, dass das Display weg ist; dann steht überall „Daten stehen aus“. Ablauf bis zum Eintreffen der Daten: docs/standorte.md, Abschnitt „Laufende Messungen“.",
+ "rechte": "Von der Stadt Neuss zur Verfügung gestellt, alle Rechte vorbehalten (nicht CC0). Verkleinert; Kennzeichen und Personen sind unkenntlich gemacht.",
+ "eintraege": [
+  {
+   "id": "o-weimarer-strasse-2026-12-21",
+   "strasse": "Weimarer Straße",
+   "hausnummer": "12",
+   "aufnahme": "2026-12-21T17:00:00",
+   "beschriftung": "Weimarer Str. 12 / 21.12.2026 / 17:00Uhr",
+   "kopie": "weimarer-strasse-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.160694,
+    "laenge": 6.671194,
+    "blick_zu": "Poststraße",
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°09'38.5\"N 6°40'16.3\"E, Blickrichtung Poststraße)"
+    }
+   }
+  },
+  {
+   "id": "o-buschstrasse-2026-12-21",
+   "strasse": "Buschstraße",
+   "hausnummer": "14",
+   "aufnahme": "2026-12-21T16:20:00",
+   "beschriftung": "Buschstraße 14 / 21.12.2026 / 16:20Uhr",
+   "kopie": "buschstrasse-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.202667,
+    "laenge": 6.674361,
+    "blick_himmelsrichtung": "S",
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°12'09.6\"N 6°40'27.7\"E, Blickrichtung Süden)"
+    }
+   }
+  },
+  {
+   "id": "o-weingartstrasse-2026-12-21",
+   "strasse": "Weingartstraße",
+   "hausnummer": "94",
+   "aufnahme": "2026-12-21T15:30:00",
+   "beschriftung": "Weberstraße 94 / 21.12.2026 / 15:30Uhr",
+   "kopie": "weingartstrasse-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.189,
+    "laenge": 6.694972,
+    "blick_zu": "Schillerstraße",
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°11'20.4\"N 6°41'41.9\"E, Blickrichtung Schillerstraße). Ein Schild „Tempo 30“ steht direkt gegenüber, weitere stehen schon davor"
+    }
+   },
+   "korrektur": {
+    "im_bild": "Weberstraße",
+    "richtig": "Weingartstraße",
+    "quelle": {
+     "typ": "lieferung",
+     "datum": "2026-12-29",
+     "angabe": "E-Mail der Verwaltung zu den Fotos (nicht im Repository)"
+    },
+    "gegenprobe": "belege/neuss-adressen.csv enthält Weingartstraße 94, aber keine Weberstraße 94"
+   }
+  },
+  {
+   "id": "o-weckhovener-strasse-2026-12-21",
+   "strasse": "Weckhovener Straße",
+   "hausnummer": null,
+   "aufnahme": "2026-12-21T14:45:00",
+   "beschriftung": "Weckhovener Straße / 21.12.2026 / 14:45Uhr",
+   "kopie": "weckhovener-strasse-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.158722,
+    "laenge": 6.703667,
+    "blick_himmelsrichtung": "N",
+    "anschluss_m": 80,
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°09'31.4\"N 6°42'13.2\"E, Blickrichtung Norden)"
+    }
+   }
+  },
+  {
+   "id": "o-horremer-strasse-2026-12-21",
+   "strasse": "Horremer Straße",
+   "hausnummer": null,
+   "aufnahme": "2026-12-21T14:00:00",
+   "beschriftung": "Horremer Straße / 21.12.2026 / 14:00Uhr",
+   "kopie": "horremer-strasse-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.137639,
+    "laenge": 6.748556,
+    "blick_himmelsrichtung": "NW",
+    "anschluss_m": 140,
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°08'15.5\"N 6°44'54.8\"E, Blickrichtung Nordwesten)"
+    }
+   }
+  },
+  {
+   "id": "o-elisabeth-kadow-strasse-2026-12-21",
+   "strasse": "Elisabeth-Kadow-Straße",
+   "hausnummer": null,
+   "aufnahme": "2026-12-21T13:15:00",
+   "beschriftung": "Elisabeth-Kadow-Str. / 21.12.2026 / 13:15Uhr",
+   "kopie": "elisabeth-kadow-strasse-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.139917,
+    "laenge": 6.755111,
+    "blick_zu": "Am Henselsgraben",
+    "blick_himmelsrichtung": "SW",
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°08'23.7\"N 6°45'18.4\"E, Blick zur Straße Am Henselsgraben); Himmelsrichtung aus der Lage der Einmündung, 33 m entfernt"
+    }
+   }
+  },
+  {
+   "id": "o-eichenallee-2026-12-21",
+   "strasse": "Eichenallee",
+   "hausnummer": "40",
+   "aufnahme": "2026-12-21T12:30:00",
+   "beschriftung": "Eichenallee 40 / 21.12.2026 / 12:30Uhr",
+   "kopie": "eichenallee-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.150556,
+    "laenge": 6.728861,
+    "blick_himmelsrichtung": "W",
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°09'02.0\"N 6°43'43.9\"E, Blickrichtung Westen)"
+    }
+   }
+  },
+  {
+   "id": "o-martinusstrasse-2026-12-21",
+   "strasse": "Martinusstraße",
+   "hausnummer": null,
+   "aufnahme": "2026-12-21T11:30:00",
+   "beschriftung": "Martinusstr. / 21.12.2026 / 11:30Uhr",
+   "kopie": "martinusstrasse-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.168694,
+    "laenge": 6.789278,
+    "blick_himmelsrichtung": "SW",
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°10'07.3\"N 6°47'21.4\"E, Blickrichtung Südwesten)"
+    }
+   }
+  },
+  {
+   "id": "o-kuhweg-2026-12-21",
+   "strasse": "Kuhweg",
+   "hausnummer": "48",
+   "aufnahme": "2026-12-21T11:00:00",
+   "beschriftung": "Kuhweg 48 / 21.12.2026 / 11:00Uhr",
+   "kopie": "kuhweg-2026-12-21.jpg",
+   "geraet": null,
+   "fahrtrichtung": null,
+   "tempolimit": null,
+   "abgehaengt": null,
+   "punkt": {
+    "breite": 51.171222,
+    "laenge": 6.751861,
+    "blick_himmelsrichtung": "NO",
+    "quelle": {
+     "typ": "manuell",
+     "angabe": "Betreiber dieses Repositories, 2026-12-29: Lage und Blickrichtung (angegeben als 51°10'16.4\"N 6°45'06.7\"E, Blickrichtung Nordosten)"
+    }
+   }
+  }
+ ]
+}

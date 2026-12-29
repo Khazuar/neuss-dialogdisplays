@@ -78,14 +78,49 @@ def _namen(x0, y0, w, h, faktor=1.0):
         f'<text x="{x}" y="{y}" font-size="{g * faktor:.1f}" data-groesse="{g}">{e(n)}</text>' for n, x, y, g in angaben()["orte"] if x0 < x < x0 + w and y0 < y < y0 + h) + "</g>"
 
 
+# Zeichen der laufenden Messungen: ein kleines Display, dessen Spitze auf den Ort zeigt, in Bildpunkten (Punkte haben Radius 8). Es steht über
+# dem Ort oder, wo es dort einen Punkt verdecken würde, daneben: so bleiben alle sichtbar und anklickbar. Dieselbe Rechnung in site/start.js.
+TAFEL_PLAETZE = ((0, -13), (5, -14), (-5, -14), (13, -6), (-13, -6), (12, 0), (-12, 0), (13, 6), (-13, 6), (0, 13), (5, 14), (-5, 14), (0, -20), (8, -20),
+                 (-8, -20), (18, -9), (-18, -9), (19, 0), (-19, 0), (18, 9), (-18, 9), (0, 20), (8, 20), (-8, 20), (0, -27), (26, 0), (-26, 0), (0, 27))
+TAFEL_HALB = (6.8, 8.5)  # halbe Breite und Höhe
+
+
+def plaetze(schilder, punkte, m):
+    """Versatz der Displays gegen ihren Ort: je Zeichen der erste freie Platz, sonst der mit dem meisten Abstand. m: Bildpunkte je Einheit."""
+    b, h = TAFEL_HALB
+    belegt, out = [(p["x"], p["y"], b, h, 8) for p in punkte], []
+    for s in schilder:
+        frei = [min([math.hypot(max(abs((s["x"] - x) * m + dx) - u, 0), max(abs((s["y"] - y) * m + dy) - v, 0)) - r for x, y, u, v, r in belegt] or [1]) for dx, dy in TAFEL_PLAETZE]
+        i = next((i for i, d in enumerate(frei) if d >= 1), frei.index(max(frei)))
+        out.append(TAFEL_PLAETZE[i])
+        belegt.append((s["x"] + out[-1][0] / m, s["y"] + out[-1][1] / m, 2 * b, 2 * h, 0))
+    return out
+
+
+def display(dx, dy):
+    """Zeichen einer laufenden Messung: Display mit der Mitte bei (dx, dy), Spitze bei (0, 0)."""
+    b, h = TAFEL_HALB
+    weit = math.hypot(dx, dy)
+    u, v = -dx / weit, -dy / weit  # Richtung zum Ort
+    t = min(b / abs(u) if u else 99, h / abs(v) if v else 99) - 2  # knapp innerhalb des Rands
+    x, y = dx + t * u, dy + t * v
+    spitze = f'd="M{x - 4 * v:.1f} {y + 4 * u:.1f}L0 0L{x + 4 * v:.1f} {y - 4 * u:.1f}Z"'
+    return (f'<path class="rand" {spitze}/><rect x="{dx - b:.1f}" y="{dy - h:.1f}" width="{2 * b:.1f}" height="{2 * h:.1f}" rx="2.6"/><path {spitze}/>'
+            f'<path class="zeichen" d="M{dx - 3} {dy - 4.7:.1f}h6M{dx - 2.5:.1f} {dy + 1.7:.1f}a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/>')
+
+
 def stadtkarte(punkte, tiefe=""):
-    """Karte aller Messstellen. punkte: [{"x", "y", "stufe" oder None, "ungenau", "adresse", "text", "nr"}], die wichtigsten zuletzt (oben)."""
+    """Karte aller Messstellen. punkte: [{"x", "y", "stufe" oder None, "ungenau", "adresse", "text", "nr"}], die wichtigsten zuletzt (oben);
+    mit "schild" (laufende Messung) ein kleines Display statt des Punkts, "stufe" ist dann seine Klasse."""
     s = [f'<svg class="stadtkarte" viewBox="{" ".join(str(v) for v in SICHT)}" {_werte()} role="group" aria-label="Karte der Messstellen in Neuss">',
          _grund(tiefe), '<g class="kacheln"></g><g class="strassennamen" aria-hidden="true"></g>', _namen(0, 0, angaben()["breite"], angaben()["hoehe"]), '<circle class="ort-kreis" r="0"/><g class="orte">']
-    for p in punkte:
+    schilder, runde = ([p for p in punkte if bool(p.get("schild")) == da] for da in (True, False))
+    versatz = plaetze(schilder, runde, 8 / 12)
+    for p, v in [(p, None) for p in runde] + list(zip(schilder, versatz)):
         klasse = "ort " + (p["stufe"] or "ohne") + (" ungenau" if p["ungenau"] else "")
-        s.append(f'<a href="{e(p["adresse"])}" data-nr="{p["nr"]}" class="{klasse}"><title>{e(p["text"])}</title>'
-                 f'<circle cx="{p["x"]}" cy="{p["y"]}" r="12"/></a>')
+        bild = (f'<g class="schild" transform="translate({p["x"]} {p["y"]}) scale(1.5)">{display(*v)}</g>'
+                if v else f'<circle cx="{p["x"]}" cy="{p["y"]}" r="12"/>')
+        s.append(f'<a href="{e(p["adresse"])}" data-nr="{p["nr"]}" class="{klasse}"><title>{e(p["text"])}</title>{bild}</a>')
     return "".join(s) + "</g></svg>"
 
 

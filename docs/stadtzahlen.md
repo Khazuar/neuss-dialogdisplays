@@ -16,6 +16,8 @@ Messung, wenn eines davon zutrifft; geprüft wird in dieser Reihenfolge:
 4. Ihre Geschwindigkeiten sind nicht plausibel (V95 mindestens 60 km/h über dem Limit).
 5. Sie ist kürzer als 7 Tage, oder das Gerät hat weniger als 120 Stunden vollständig aufgezeichnet.
 
+Laufende Messungen ([standorte.md](standorte.md#laufende-messungen)) stehen nicht in `start.json` und damit in keiner dieser Zahlen.
+
 Beim Datenstand vom Dezember 2026 zählen 95 von 108 Messungen an 79 von 84 Standorten. Die übrigen bleiben in der [Tabelle](https://neuss.verkehrsmessungen.de/tabelle.html)
 und auf den Seiten der Straßen. Jede steht mit ihrem Grund auf der Seite
 [Was nicht mitzählt, und warum](https://neuss.verkehrsmessungen.de/nicht-gezaehlt.html); die Sätze dort bildet `stadtzahlen.py` (`begruendung`) aus den Daten, in

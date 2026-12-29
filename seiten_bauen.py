@@ -29,6 +29,7 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
 import einhaltung  # noqa: E402
 import limitwechsel  # noqa: E402
+import ohne_daten  # noqa: E402
 import saettigung  # noqa: E402
 import verkehrsfluss  # noqa: E402
 import einschwingen  # noqa: E402
@@ -1178,7 +1179,10 @@ def fotos_je_ordner(pfad=FOTOS):
 
 
 def foto_web(rel, f):
-    """Adresse der verkleinerten Kopie eines Fotos der Verwaltung (site/foto/), von der Straßenseite aus: Nummer des Ordners und Datum."""
+    """Adresse der verkleinerten Kopie eines Fotos der Verwaltung (site/foto/), von der Straßenseite aus: Nummer des Ordners und Datum, oder der
+    Name im Feld kopie (Fotos, die vor den Daten auf der Seite standen, behalten so ihre Adresse)."""
+    if f.get("kopie"):
+        return f'../foto/{f["kopie"]}'
     return f'../foto/{rel.split("_")[0]}-{f["aufnahme"][:10]}.jpg'
 
 
@@ -1214,6 +1218,8 @@ def fotos_html(rel, daten_ab=None, fotos=None, veroeffentlicht=None):
             else:
                 satz = (f'{link}, Uhrzeit laut Beschriftung etwa {e(f["aufnahme"][11:16])} (Richtwert): <q>{e(f["beschriftung"])}</q>'
                         + ("" if f["beschriftung"].endswith(".") else "."))
+                if f.get("korrektur"):
+                    satz += " " + e(ohne_daten.korrektur_text(f))
             if daten_ab and f["aufnahme"][:10] < daten_ab[:10]:
                 ab = iso_de(daten_ab[:10]) + (f', {daten_ab[11:16]} Uhr' if len(daten_ab) > 10 else "")
                 satz += (f' Die Aufzeichnung dieser Auswertung beginnt erst am {e(ab)}; laut Foto hing das Display schon vorher hier. '
@@ -1224,8 +1230,10 @@ def fotos_html(rel, daten_ab=None, fotos=None, veroeffentlicht=None):
         if privat:
             teile.append("<h4>Weitere Fotos</h4><ul>" + "".join(zeilen) + "</ul>")
         else:
-            hinweis = FOTO_RECHTE if veroeffentlicht else FOTO_NICHT_VEROEFFENTLICHT
-            teile.append("<h4>Fotos der Verwaltung</h4><ul>" + "".join(zeilen) + f'</ul><p class="muted">{e(hinweis)}</p>')
+            # rechte am Foto: anderer Hinweis als der gemeinsame (Fotos ohne ausdrückliche Zustimmung zur Veröffentlichung)
+            hinweise = ([h for h in collections.OrderedDict((f.get("rechte") or FOTO_RECHTE, None) for f in liste if f.get("herkunft") != "privat")]
+                        if veroeffentlicht else [FOTO_NICHT_VEROEFFENTLICHT])
+            teile.append("<h4>Fotos der Verwaltung</h4><ul>" + "".join(zeilen) + "</ul>" + "".join(f'<p class="muted">{e(h)}</p>' for h in hinweise))
     return "".join(teile)
 
 
@@ -3005,7 +3013,7 @@ def teilseite(name, slug, art, titel, m, inhalt):
                            + ('<script src="../../karte.js" defer></script>\n' if "data-lagekarte" in inhalt else "") + '<script src="../../seite.js" defer></script>'))
 
 
-def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, index=None, brueche=None, teile=None, start=None):
+def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, index=None, brueche=None, teile=None, start=None, ohne=()):
     """Seite eines Standorts mit allen Auslesungen und Auswertungen. messungen: die Auslesungen, [dict(id, rel, row, meta_messung,
     uhr_abschnitte, zellen, metadaten)], dazu optional "einsatz_eintrag" (eigene Auswertung, die nicht mit der Auslesung zusammenfaellt;
     einsaetze.py), "einsatz_info" und "stadt_eintraege" (staedtische Auswertungen, deren erste Auslesung diese ist).
@@ -3033,6 +3041,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     kontext = {"name": name, "slug": slug, "messungen": messungen, "verz": verz, "gleich": gleich or {}, "vg": vg, "index": index or {}, "brueche": brueche,
                "stadt_von": stadt_von}
     haupt = [kopf_messung(m) for m in eigene or auslesungen or stadt]
+    hier = [x for x in ohne if x["seite"] == slug]  # laufende Messungen in dieser Straße (ohne_daten.py)
     for x in haupt:
         strassenseite.begruende(x, start)
         x["vergleich"] = strassenseite.vergleich(x, start)
@@ -3046,8 +3055,9 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
                   'nicht je Auslesung">\n<script src="../labor.js"></script>\n' + rahmen.krumen(("Karte und Liste", "karte.html"), (name, f"standorte/{slug}.html"))),
         f'<p class="pfad"><a href="../karte.html">Karte und Liste</a></p>\n<h1>{e(name)}</h1>\n']
     for i in sorted(range(len(haupt)), key=lambda j: j != vorn):  # die Vorauswahl zuerst: ohne JavaScript stehen alle untereinander
-        z.append(strassenseite.ansicht(haupt[i], len(haupt)))
-    z.append(strassenseite.liste(haupt, vorn))
+        z.append(strassenseite.ansicht(haupt[i], len(haupt), hier))
+    z.append(strassenseite.liste(haupt, vorn, hier))
+    z += [strassenseite.laufend(x) for x in hier]
     z.append('<section class="genauer"><h2>Genauer hinsehen</h2>')
     for m in messungen:
         if m.get("ausblenden"):
@@ -3091,7 +3101,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
             z.append(f'<details class="tiefer{" labor" if art in LABOR_ABSCHNITTE else ""}" id="r-{art}" data-reiter="{art}"><summary>{e(titel)}</summary>'
                      f'<ul class="links teil-verweise">{"".join(verweise)}</ul><div class="teil-inhalt"></div></details>')
     z.append("</section>")
-    z.append(strassenseite.nachbarn_html(slug, start))
+    z.append(strassenseite.nachbarn_html(slug, start, ohne))
     mit_filter = any("data-filter" in t for t in teile.values())
     z.append(rahmen.ende("../", (("Herkunft der Metadaten", f"{REPO}/blob/main/docs/metadaten.md"),),
                          ('<script src="../filter.js" defer></script>\n' if mit_filter else "") + '<script src="../karte.js" defer></script>\n<script src="../seite.js" defer></script>'))
@@ -3184,11 +3194,11 @@ def abschnitte_uebersicht(auswertung, uebersicht):
     return out
 
 
-def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, verhalten=None, einsaetze=None):
+def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, verhalten=None, einsaetze=None, ohne=None):
     """Eine Seite je Standort, Weiterleitungen von den alten Seiten je Ordner und uebersicht.json für die Übersichtsseite.
 
     einsaetze: Pfad zu einsaetze.json (einsaetze.py); dann gibt es eigene und staedtische Auswertungen auf den Seiten, eigen-uebersicht.json,
-    stadt-uebersicht.json und brueche.html."""
+    stadt-uebersicht.json und brueche.html. ohne: laufende Messungen (Standard: ohne_daten.eintraege, wenn Messungen in start.json zählen)."""
     einhaltung.streiche_auslesungen(auswertung)
     ein, ein_zellen = einsaetze_laden(einsaetze)
     stadt_von = collections.defaultdict(list)  # erste Auslesung -> staedtische Auswertungen
@@ -3223,6 +3233,8 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
     if os.path.exists(os.path.join(ziel, "start.json")):
         with open(os.path.join(ziel, "start.json"), encoding="utf-8") as fh:
             start = json.load(fh)
+    if ohne is None:
+        ohne = ohne_daten.eintraege(start) if start and start.get("messungen_gezaehlt") else []  # sonst Probelauf ohne Karte
     slug_von, index = {}, {}
     for slug, name, rels in gruppen_:
         neue.add(slug)
@@ -3237,6 +3249,12 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
                     index[x["id"]] = {"slug": slug, "name": name, "datei": r["datei"], "ziel": eigen or mid}
                 for s in stadt_von.get(mid, []):
                     index[s["id"]] = {"slug": slug, "name": name, "datei": r["datei"]}
+    dazu = sorted({x["seite"] for x in ohne} - neue)  # Straßen, in denen erst eine Messung läuft
+    neue.update(dazu)
+    for slug in dazu:
+        with open(os.path.join(ziel, "standorte", slug + ".html"), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(strassenseite.neue_seite(slug, start, ohne))
+        seiten[slug] = []
     for slug, name, rels in gruppen_:
         messungen = []
         for rel in rels:
@@ -3273,7 +3291,7 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
                     m["zellen"] = mit_ampelscheiben(m["zellen"], ein_zellen.get(x["id"]) or {})
         teile = {}
         with open(os.path.join(ziel, "standorte", slug + ".html"), "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(standortseite(name, messungen, verz, gleich, vg, slug, index, brueche, teile, start))
+            fh.write(standortseite(name, messungen, verz, gleich, vg, slug, index, brueche, teile, start, ohne))
         for datei, inhalt in teile.items():
             geschrieben.add(datei)
             with open(os.path.join(ziel, "standorte", "teile", datei), "w", encoding="utf-8", newline="\n") as fh:

@@ -7,7 +7,8 @@ Aufruf (nach stadtzahlen.py und seiten_bauen.py):
   python3 -I startseite_bauen.py --start _site/start.json --ziel _site
 
 Die Seiten sind fertiges HTML und ohne JavaScript vollständig lesbar; site/start.js macht Regler, Suche, Karte und Liste bedienbar. Alle Zahlen
-kommen aus start.json (docs/stadtzahlen.md), keine steht von Hand im Text.
+kommen aus start.json (docs/stadtzahlen.md), keine steht von Hand im Text. Laufende Messungen (ohne_daten.py) stehen in Suche, Karte und Liste
+dabei, in keiner Zahl.
 """
 import argparse
 import html
@@ -18,6 +19,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
 import karten  # noqa: E402
+import ohne_daten  # noqa: E402
 import ortsverzeichnis  # noqa: E402
 import rahmen  # noqa: E402
 from rahmen import BASIS, NAME, REPO  # noqa: E402
@@ -116,8 +118,9 @@ def titel(m):
     return m["name"] + (f' (Richtung {richtung_text(m["richtung"])})' if m["richtung"] else "")
 
 
-def punkte(start, tiefe=""):
-    """Je Straßenseite ein Punkt: die jüngste Messung, die mitzählt, sonst die jüngste überhaupt (grau)."""
+def punkte(start, tiefe="", ohne=()):
+    """Je Straßenseite ein Punkt: die jüngste Messung, die mitzählt, sonst die jüngste überhaupt (grau). Dazu jede laufende Messung (ohne) als
+    eigenes Zeichen, auch wenn ihre Straße schon einen Punkt hat."""
     nr = {m["id"]: i for i, m in enumerate(start["messungen"])}
     je = {}
     for m in start["messungen"]:
@@ -132,7 +135,17 @@ def punkte(start, tiefe=""):
         out.append({"x": x, "y": y, "stufe": stufe_von(m), "ungenau": (m["unsicherheit_m"] or 0) > karten.UNGENAU_M, "adresse": adresse(m, tiefe), "text": text,
                     "nr": nr[m["id"]]})
     rang = [None, "gruen", "gelb", "orange", "rot", "dunkelrot"]
-    return sorted(out, key=lambda p: (rang.index(p["stufe"]), p["nr"]))
+    out.sort(key=lambda p: (rang.index(p["stufe"]), p["nr"]))
+    for i, x in enumerate(ohne, len(start["messungen"])):
+        px, py = karten.punkt(x["breite"], x["laenge"])
+        out.append({"x": px, "y": py, "stufe": klasse_ohne(x), "schild": True, "ungenau": x["unsicherheit_m"] > karten.UNGENAU_M, "adresse": ohne_daten.adresse(x, tiefe),
+                    "text": f'{x["name"]}, {x["status"]}', "nr": i})
+    return out
+
+
+def klasse_ohne(x):
+    """CSS-Klasse des Zeichens einer Messung ohne Daten."""
+    return "laeuft" if x["laeuft"] else "steht-aus"
 
 
 def kurzangabe(m):
@@ -141,8 +154,9 @@ def kurzangabe(m):
                      + (["ohne Anzeige"] if m["verdeckt"] else []))
 
 
-def daten_js(start, verz):
-    """Kurzfassung für site/start.js: je Messung Name, Limit, Zeitraum, Lage, Orte (ortsverzeichnis.py) und je Zeitraum [V85, Einhaltung, Fahrzeuge je Stunde]."""
+def daten_js(start, verz, ohne=()):
+    """Kurzfassung für site/start.js: je Messung Name, Limit, Zeitraum, Lage, Orte (ortsverzeichnis.py) und je Zeitraum [V85, Einhaltung, Fahrzeuge je Stunde].
+    Laufende Messungen (ohne) stehen dahinter, mit „e“ (Status), „c“ (Klasse), „h“ (Adresse) und ohne Werte und Enddatum."""
     ms = []
     for m in start["messungen"]:
         x, y = karten.punkt(m["breite"], m["laenge"]) if m["breite"] else (None, None)
@@ -151,6 +165,11 @@ def daten_js(start, verz):
                    "x": x, "y": y, "u": m["unsicherheit_m"], "g": m["ausschluss"], "a": m["zeiten"]["alle"]["fahrzeuge"] if "alle" in m["zeiten"] else 0,
                    "q": int(m.get("einhaltung_unbekannt") or 0), "o": ortsverzeichnis.suchorte(verz, m),
                    "z": {z: [k["v85"], k["einhaltung"], round(k["je_stunde"], 1) if k["je_stunde"] is not None else None] for z, k in m["zeiten"].items()}})
+    for x in ohne:
+        px, py = karten.punkt(x["breite"], x["laenge"])
+        ms.append({"i": x["id"], "s": x["seite"], "n": x["name"], "r": richtung_text(x["richtung"]), "l": x["limit"], "v": None, "b": None, "d": "", "w": ohne_daten.foto_vom(x),
+                   "k": x["status"], "x": px, "y": py, "u": x["unsicherheit_m"], "g": None, "a": 0, "q": 0, "o": ortsverzeichnis.suchorte(verz, x), "z": {},
+                   "e": x["status"], "c": klasse_ohne(x), "h": ohne_daten.adresse(x)})
     return {"m": ms, "std": [s["einhaltung_median"] for s in start["stunden"]], "led": LED}
 
 
@@ -205,18 +224,20 @@ def zeitknoepfe(namen):
 def legende(anzahl, tiefe=""):
     zeilen = [f'<li><span class="punkt {k}"></span>{e(text)}<span class="anzahl" data-anzahl="{k}">{anzahl.get(k, 0)}</span></li>' for _, k, _, text in reversed(STUFEN)]
     zeilen.append(f'<li><span class="punkt ohne"></span><span>zählt nicht mit (<a href="{tiefe}nicht-gezaehlt.html">warum?</a>)</span><span class="anzahl" data-anzahl="ohne">{anzahl.get("ohne", 0)}</span></li>')
+    zeilen += [f'<li><span class="punkt {k}"></span>{text}<span class="anzahl" data-anzahl="{k}">{anzahl[k]}</span></li>'
+               for k, text in (("laeuft", ohne_daten.LAEUFT), ("steht-aus", ohne_daten.STEHT_AUS)) if anzahl.get(k)]
     zeilen.append(f'<li><span class="punkt ungenau"></span>offener Punkt: Lage ungenau (über {karten.UNGENAU_M}&nbsp;m)</li>')
     return ('<div class="legende-karte"><h3>V85 gegenüber dem Limit</h3><ul>' + "".join(zeilen) + "</ul>"
             '<details class="frage"><summary>Was ist die V85?</summary><p>85 von 100 Fahrzeugen fahren höchstens so schnell, 15 fahren schneller. Liegt die V85 am '
             f'Limit oder darunter, halten mindestens 85 von 100 das Limit ein. <a href="{DOKU}stufen.md">Mehr zu den Stufen</a></p></details></div>')
 
 
-def tafel(m, tiefe=""):
-    """Seitenfeld der Karte mit der gewählten Messung; site/start.js füllt es neu."""
+def tafel(m, tiefe="", ohne=()):
+    """Seitenfeld der Karte mit der gewählten Messung; site/start.js füllt es neu. Die Zeile für den Status gibt es nur, wenn es laufende Messungen gibt."""
     k = m["zeiten"]["alle"]
     return f"""<div class="tafel" aria-live="polite" data-tafel>
 <p class="muted" data-feld="zeitraum">{zeitraum_tage(m)}</p>
-<h3 data-feld="name">{e(titel(m))}</h3>
+<h3 data-feld="name">{e(titel(m))}</h3>{'<p class="status" data-feld="status" hidden></p>' if ohne else ""}
 <dl><dt>Tempolimit</dt><dd data-feld="limit">{m["limit"]} km/h</dd>
 <dt>85 von 100 fahren höchstens</dt><dd data-feld="v85">{k["v85"]} km/h</dd>
 <dt>Halten das Limit ein</dt><dd data-feld="quote">{prozent(k["einhaltung"])}{"&nbsp;%" if k["einhaltung"] is not None else ""}</dd></dl>
@@ -225,8 +246,8 @@ def tafel(m, tiefe=""):
 </div>"""
 
 
-def karte(start, namen, tiefe=""):
-    pk = punkte(start, tiefe)
+def karte(start, namen, tiefe="", ohne=()):
+    pk = punkte(start, tiefe, ohne)
     anzahl = {}
     for p in pk:
         anzahl[p["stufe"] or "ohne"] = anzahl.get(p["stufe"] or "ohne", 0) + 1
@@ -235,7 +256,7 @@ def karte(start, namen, tiefe=""):
 <div class="kartenbild">{karten.stadtkarte(pk, tiefe)}
 {karten.KNOEPFE}
 {karten.QUELLE}</div>
-<div class="kartenseite">{tafel(je[start["neueste"][0]], tiefe)}{legende(anzahl, tiefe)}</div>
+<div class="kartenseite">{tafel(je[start["neueste"][0]], tiefe, ohne)}{legende(anzahl, tiefe)}</div>
 </div>"""
 
 
@@ -243,6 +264,13 @@ def zeile_messung(m, tiefe=""):
     k = m["zeiten"]["alle"]
     return (f'<li><a href="{e(adresse(m, tiefe))}"><span class="punkt {stufe_von(m) or "ohne"}"></span><span><strong>{e(titel(m))}</strong>'
             f'<small>bis {tag_de(m["bis"])} · Tempo {m["limit"]}</small></span><span class="wert">V85 <strong>{k["v85"]}</strong></span></a></li>')
+
+
+def laufende(ohne):
+    """Kurzer Block für die Startseite mit den laufenden Messungen; leer, wenn keine läuft."""
+    xs = [x for x in ohne if x["laeuft"]]
+    return "" if not xs else ('<div class="laufende"><h3>Laufende Messungen</h3><ul>' + "".join(
+        f'<li><a href="{e(ohne_daten.adresse(x))}"><span class="punkt laeuft"></span>{e(x["name"])}</a></li>' for x in xs) + "</ul></div>")
 
 
 def rekord_wert(r):
@@ -351,7 +379,7 @@ else if (h === "#verhaltensgruppen" || h === "#statisch") { location.replace("ta
 </script>"""
 
 
-def startseite(start, verz):
+def startseite(start, verz, ohne=()):
     beschreibung = ("Wie schnell wird in Neuss gefahren? Messungen der Dialogdisplays auf einer Karte, mit Tempo, Einhaltung des Limits nach Uhrzeit, neuesten "
                     "Messungen und Daten zum Herunterladen.")
     je = {m["id"]: m for m in start["messungen"]}
@@ -381,7 +409,7 @@ def startseite(start, verz):
 <section id="karte"><div class="innen">
 <div class="titelzeile"><h2>Alle Messstellen auf der Karte</h2>{zeitknoepfe(ZEITEN_START)}</div>
 <a class="sprung" href="#nach-karte">Karte überspringen</a>
-{karte(start, ZEITEN_START)}
+{karte(start, ZEITEN_START, ohne=ohne)}
 <p id="nach-karte" class="weiter"><a href="karte.html">Karte groß öffnen, filtern und sortieren</a></p>
 </div></section>
 
@@ -391,7 +419,7 @@ def startseite(start, verz):
 </div></section>
 
 <section><div class="innen zweispaltig">
-<div><h2>Neueste Messungen</h2><ul class="liste">{"".join(zeile_messung(je[i]) for i in start["neueste"][:7])}</ul>
+<div><h2>Neueste Messungen</h2><ul class="liste">{"".join(zeile_messung(je[i]) for i in start["neueste"][:7])}</ul>{laufende(ohne)}
 <p class="weiter"><a href="karte.html?sort=bis">Alle Messungen nach Datum</a></p></div>
 <div><h2>Höchst- und Tiefstwerte</h2>{rekordliste(start)}</div>
 </div></section>
@@ -403,7 +431,7 @@ def startseite(start, verz):
 <p><a href="daten.html">CSV-Dateien und Methode</a>, <a href="{REPO}">Rohdaten und Skripte auf GitHub</a>. Die Daten sind gemeinfrei (CC0).</p></div>
 <div><h2>Für Fachleute</h2><p>Die <a href="tabelle.html">großen Tabellen</a> zeigen alle Kennzahlen, auch nach den Zeiträumen der Verwaltung und je ausgelesener Datei.</p></div>
 </div></section>
-{json_script(daten_js(start, verz), "start-daten")}
+{json_script(daten_js(start, verz, ohne), "start-daten")}
 """ + rahmen.ende(skripte='<script src="karte.js"></script>\n<script src="start.js"></script>')
 
 
@@ -421,7 +449,22 @@ def listenzeile(m, nr):
             f'<td class="num">{tag_de(m["bis"])}</td></tr>')
 
 
-def kartenseite(start, verz):
+def listenzeile_ohne(x, nr):
+    """Zeile einer laufenden Messung: Status und Foto beim Namen, keine Werte."""
+    return (f'<tr data-nr="{nr}"><th scope="row"><a href="{e(ohne_daten.adresse(x))}">{e(x["name"])}</a><small>{e(x["status"])}, {ohne_daten.foto_vom(x)}</small></th>'
+            f'<td class="num">{x["limit"] or "–"}</td>' + '<td class="num">–</td>' * 5 + "</tr>")
+
+
+def listenzeilen(ms, ohne):
+    """Alle Zeilen der Liste; laufende Messungen stehen nach dem Namen einsortiert, hinter den Messungen derselben Straße."""
+    zeilen = [(ortsverzeichnis.norm(m["name"]), listenzeile(m, i)) for i, m in enumerate(ms)]
+    for nr, x in enumerate(ohne, len(ms)):
+        name = ortsverzeichnis.norm(x["name"])
+        zeilen.insert(max([i for i, z in enumerate(zeilen, 1) if z[0] <= name or z[0].startswith(name)] or [0]), (name, listenzeile_ohne(x, nr)))
+    return "".join(z for _, z in zeilen)
+
+
+def kartenseite(start, verz, ohne=()):
     limits = sorted({m["limit"] for m in start["messungen"] if m["limit"]})
     ms = start["messungen"]
     spalten = (("name", "Messstelle", ""), ("limit", "Limit", " num"), ("v85", "V85", " num"), ("abstand", "Abstand", " num"), ("quote", "Einhaltung", " num"),
@@ -429,7 +472,7 @@ def kartenseite(start, verz):
     kopf = "".join(f'<th scope="col" class="{k.strip()}" data-spalte="{s}"{" aria-sort=ascending" if s == "name" else ""}>{e(t)}</th>' for s, t, k in spalten)
     beschreibung = "Alle Messstellen der Dialogdisplays in Neuss auf einer Karte und als Liste: Tempolimit, V85, Einhaltung und Verkehr, nach Tageszeit und Tempolimit gefiltert."
     return rahmen.anfang("Karte und Liste aller Messstellen", "karte.html", beschreibung, aktiv="karte.html", klasse="weit") + f"""<h1>Karte und Liste</h1>
-<p>{len(ms)} Messungen an {start["standorte_gesamt"]} Messstellen. Auf der Karte steht je Messstelle die jüngste, in der Liste jede.</p>
+<p>{len(ms)} Messungen an {start["standorte_gesamt"]} Messstellen{ohne_daten.zusatz(ohne)}. Auf der Karte steht je Messstelle die jüngste, in der Liste jede.</p>
 <form class="filterleiste" data-filterleiste hidden>
 <div><label for="f-q">Straße oder Ortsteil</label><input id="f-q" name="q" type="search" autocomplete="off"></div>
 <div><label for="f-limit">Tempolimit</label><select id="f-limit" name="limit"><option value="">alle</option>{"".join(f'<option value="{x}">Tempo {x}</option>' for x in limits)}</select></div>
@@ -438,14 +481,14 @@ def kartenseite(start, verz):
 </form>
 <div class="ungemessen" data-ungemessen aria-live="polite" hidden></div>
 <a class="sprung" href="#liste">Zur Liste springen</a>
-{karte(start, ())}
+{karte(start, (), ohne=ohne)}
 <h2 id="liste">Liste</h2>
-<div class="tablewrap"><table class="messliste" data-liste><thead><tr>{kopf}</tr></thead><tbody>{"".join(listenzeile(m, i) for i, m in enumerate(ms))}</tbody></table></div>
+<div class="tablewrap"><table class="messliste" data-liste><thead><tr>{kopf}</tr></thead><tbody>{listenzeilen(ms, ohne)}</tbody></table></div>
 <p class="muted">V85: 85 von 100 Fahrzeugen fahren höchstens so schnell, in km/h. Abstand: V85 minus Limit. Einhaltung: Anteil der Fahrzeuge, die höchstens das Limit fahren.
 Graue Zeilen zählen in den Zahlen der Startseite nicht mit; der Grund steht dabei (<a href="nicht-gezaehlt.html">alle Ausnahmen</a>).</p>
 <p>Eine Straße fehlt? <a href="messung-vorschlagen.html">So lässt sich eine Messung vorschlagen</a>.</p>
 <p>Mehr Spalten, die Zeiträume der Verwaltung und die einzelnen Dateien stehen in den <a href="tabelle.html">großen Tabellen</a>.</p>
-{json_script(daten_js(start, verz), "start-daten")}
+{json_script(daten_js(start, verz, ohne), "start-daten")}
 """ + rahmen.ende(skripte='<script src="karte.js"></script>\n<script src="start.js"></script>')
 
 
@@ -827,14 +870,15 @@ def ohne_zahlen():
     return rahmen.anfang("Wie schnell fährt Neuss?", "") + '<h1>Wie schnell fährt Neuss?</h1><p>Noch keine Messung, die mitzählt. <a href="tabelle.html">Alle Tabellen</a></p>' + rahmen.ende()
 
 
-def bauen(start, ziel):
-    """Schreibt die Seiten; gibt die Dateinamen zurück."""
+def bauen(start, ziel, ohne=None):
+    """Schreibt die Seiten; gibt die Dateinamen zurück. ohne: laufende Messungen (Standard: belege/ohne-daten.json)."""
     if not start["messungen_gezaehlt"]:
         seiten = {"index.html": ohne_zahlen()}
     else:
         verz = ortsverzeichnis.Verzeichnis()
-        ortsverzeichnis.schreibe(ortsverzeichnis.bauen(start, verz), os.path.join(ziel, "suche.json"))
-        seiten = {"index.html": startseite(start, verz), "karte.html": kartenseite(start, verz), "nicht-gezaehlt.html": nicht_gezaehlt(start), "messung-vorschlagen.html": vorschlagen(verz), "daten.html": datenseite(start, ziel), "befunde/index.html": befunde_index(start),
+        ohne = ohne_daten.eintraege(start) if ohne is None else ohne
+        ortsverzeichnis.schreibe(ortsverzeichnis.bauen(start, verz, ohne), os.path.join(ziel, "suche.json"))
+        seiten = {"index.html": startseite(start, verz, ohne), "karte.html": kartenseite(start, verz, ohne), "nicht-gezaehlt.html": nicht_gezaehlt(start), "messung-vorschlagen.html": vorschlagen(verz), "daten.html": datenseite(start, ziel), "befunde/index.html": befunde_index(start),
                   "befunde/nacht.html": befund_nacht(start), "befunde/abstand.html": befund_abstand(start)}
         if "Norf" in start["verdeckt"]:
             seiten["befunde/villestrasse.html"] = befund_villestrasse(start)

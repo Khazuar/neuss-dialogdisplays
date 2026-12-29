@@ -8,6 +8,7 @@ import unittest
 
 import dsd2csv
 import gruppen
+import ohne_daten
 import seiten_bauen as s
 
 s.ampeltakt_eintraege = lambda *a: {}  # Tests unabhaengig von einer ampeltakt.json (Verkehrstaktung: test_taktung)
@@ -94,6 +95,7 @@ class FotosDerVerwaltung(unittest.TestCase):
         fotos, frei = s.fotos_je_ordner()
         self.assertTrue(frei)
         da = {os.path.basename(s.foto_web(rel, f)) for rel, liste in fotos.items() for f in liste if f.get("herkunft") != "privat"}
+        da |= {x["kopie"] for x in ohne_daten.laden()[0]}  # laufende Messungen, noch ohne DSD-Datei
         self.assertEqual(da, set(os.listdir(os.path.join(os.path.dirname(os.path.abspath(s.__file__)), "site", "foto"))))
 
     def test_nicht_veroeffentlicht_ohne_verweis(self):
