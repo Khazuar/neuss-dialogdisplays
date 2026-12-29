@@ -89,11 +89,25 @@ def stadtkarte(punkte, tiefe=""):
     return "".join(s) + "</g></svg>"
 
 
-def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72, weite=110.0, bild=400, strasse=None, haeuser=(), richtung=None):
+def pfeile(x, y, richtung, massstab, gehend=False):
+    """Erfasster Verkehr vor dem Display, dort wo das Radar misst: Pfeil zum Punkt hin in Fahrtrichtung (Grad, Kompass), dazu links davon
+    (Rechtsverkehr) ein kleinerer vom Punkt weg, wenn das Gerät auch den Gegenverkehr aufzeichnet."""
+    weg = '<path class="gehend" d="M-17 24V47M-22 41.5L-17 48L-12 41.5"/>' if gehend else ""
+    return f'<g class="pfeil" {_schild(x, y, round(richtung), massstab)}>{weg}<path d="M0 52V20M-8 28L0 18L8 28"/></g>'
+
+
+def pfeil_legende(gehend=False):
+    bild = '<svg viewBox="0 0 12 16" aria-hidden="true" class="pfeil"><path{} d="M6 14V3M2 7L6 2L10 7"/></svg>'
+    return ('<p class="pfeil-legende"><span>' + bild.format("") + "Verkehr zum Display</span>"
+            + ("<span>" + bild.format(' class="gehend"') + "Gegenverkehr</span>" if gehend else "") + "</p>")
+
+
+def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72, weite=110.0, bild=400, strasse=None, haeuser=(), richtung=None,
+               gehend=False):
     """Karte um eine Messstelle: Straßen mit Namen, Punkt und Kreis der Unsicherheit; None außerhalb des Kartengrunds. hoch: Höhe je Breite;
     weite: Breite des Ausschnitts in Einheiten (bei ungenauer Lage mehr); bild: ungefähre Breite in Bildpunkten, für die Schriftgrößen ohne
     JavaScript; strasse: hervorgehobener Straßenname; haeuser: [(x, y, Hausnummer oder None)], mit Nummer an der eigenen Straße;
-    richtung: Fahrtrichtung in Grad (Kompass) als Pfeil."""
+    richtung: Fahrtrichtung des Verkehrs zum Display in Grad (Kompass), gehend: Gegenverkehr ist auch erfasst (pfeile)."""
     k = angaben()
     x, y = punkt(breite, laenge)
     if not (0 < x < k["breite"] and 0 < y < k["hoehe"]):
@@ -113,7 +127,7 @@ def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72, we
     haus = "".join(f'<path class="haeuser{" eigene" if eigen else ""}" d="{d}"/>' for eigen, d in punkte.items() if d)
     nummern = "".join(f'<text {_schild(f"{u:g}", f"{v:g}", 0, m)} style="display:none">{e(nr)}</text>' for u, v, nr in haeuser if nr is not None)
     kreis = f'<circle class="ort-kreis" cx="{x}" cy="{y}" r="{r}"/>' if (unsicherheit_m or 0) > 30 else ""
-    pfeil = f'<g class="pfeil" {_schild(x, y, round(richtung), m)}><path d="M0 -15V-42M-8 -33L0 -43L8 -33"/></g>' if richtung is not None else ""
+    pfeil = pfeile(x, y, richtung, m, gehend) if richtung is not None else ""
     ungenau = (unsicherheit_m or 0) > UNGENAU_M
     eigene = f' data-strasse="{e(strasse)}"' if strasse else ""
     return (f'<svg class="stadtkarte klein" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" {_werte()}{eigene} role="group" '
@@ -123,6 +137,7 @@ def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72, we
 
 
 def lagekarte(breite, laenge, unsicherheit_m, stufe, klasse="", **mehr):
-    """ausschnitt mit Knöpfen, Maßstab und Quelle; leer außerhalb des Kartengrunds."""
+    """ausschnitt mit Knöpfen, Maßstab, Erklärung der Pfeile und Quelle; leer außerhalb des Kartengrunds."""
     svg = ausschnitt(breite, laenge, unsicherheit_m, stufe, **mehr)
-    return f'<div class="lagekarte{klasse}" data-lagekarte>{svg}{KNOEPFE}<span class="massstab" aria-hidden="true"></span>{QUELLE}</div>' if svg else ""
+    legende = pfeil_legende(mehr.get("gehend")) if mehr.get("richtung") is not None else ""
+    return f'<div class="lagekarte{klasse}" data-lagekarte>{svg}{legende}{KNOEPFE}<span class="massstab" aria-hidden="true"></span>{QUELLE}</div>' if svg else ""

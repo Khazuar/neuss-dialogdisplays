@@ -1416,9 +1416,9 @@ LAGE_METHODE_TEXT = {"punkt": "Koordinaten des Masts", "adresse": "Hausnummer", 
                 "zwischen_strassen": "Abschnitt zwischen zwei Querstraßen", "strasse": "nur die Straße"}
 
 
-def lage_karte(st, verz, halb=450):
+def lage_karte(st, verz, halb=450, gehend=False):
     """Karte zum Vergrößern um die geschätzte Lage (karten.py) mit den Häusern im Umkreis von halb Metern, Nummern nur an der eigenen Straße,
-    und der Fahrtrichtung, wenn es genau eine gibt; "" außerhalb des Kartengrunds."""
+    und der Fahrtrichtung, wenn es genau eine gibt (gehend: das Gerät zeichnet auch den Gegenverkehr auf); "" außerhalb des Kartengrunds."""
     haeuser, strasse = [], standorte.schluessel(st.get("strasse") or "")
     for a in (a for lst in verz.je_name.values() for a in lst) if verz is not None else ():
         if abs(a.ost - st["utm32_ost"]) <= halb and abs(a.nord - st["utm32_nord"]) <= halb:
@@ -1427,18 +1427,19 @@ def lage_karte(st, verz, halb=450):
     if richtung is None and isinstance(fr, dict):
         richtung = fr["peilung_grad"]
     bild = karten.lagekarte(st["breite"], st["laenge"], st["unsicherheit_m"], None, " gross", hoch=0.62, weite=66.0, bild=860, strasse=st.get("strasse"),
-                            haeuser=sorted(haeuser, key=lambda h: (h[0], h[1], h[2] or "")), richtung=richtung)
+                            haeuser=sorted(haeuser, key=lambda h: (h[0], h[1], h[2] or "")), richtung=richtung, gehend=gehend)
     if not bild:
         return ""
     zeichen = [f'gestrichelter Kreis: Unsicherheit der Lage (±{ganz(st["unsicherheit_m"])} m)'] if st["unsicherheit_m"] > 30 else []
     if richtung is not None:
-        zeichen.append("Pfeil: Fahrtrichtung des erfassten Verkehrs")
+        zeichen.append("Pfeil zum Punkt: erfasster Verkehr, der auf das Display zufährt" + (", kleiner Pfeil: erfasster Gegenverkehr" if gehend else "")
+                       + "; die Länge der Pfeile sagt nichts über die Reichweite des Radars")
     if haeuser:
         zeichen.append("kleine Punkte: Häuser, an der Straße der Messstelle kräftiger und beim Vergrößern mit Hausnummer")
     return bild + (f'<p class="muted">{e("; ".join(zeichen)[:1].upper() + "; ".join(zeichen)[1:])}.</p>' if zeichen else "")
 
 
-def standort_abschnitt(st, verz, rel=None, daten_ab=None):
+def standort_abschnitt(st, verz, rel=None, daten_ab=None, gehend=False):
     """Geschätzte Lage der Messstelle (metadaten.json, standorte.py) mit Karte, Unsicherheit und Belegen."""
     art = {"benannt": "ok", "manuell korrigiert": "ok", "berichtet": "mid", "vermutet": "mid", "widersprüchlich": "bad"}.get(st["sicherheit"], "mid")
     lat, lon = st["breite"], st["laenge"]
@@ -1446,7 +1447,7 @@ def standort_abschnitt(st, verz, rel=None, daten_ab=None):
     t = [f'<h3>Geschätzte Lage</h3><p>{dez(lat, 5)}° N, {dez(lon, 5)}° O, Unsicherheit ±{ganz(st["unsicherheit_m"])} m '
          f'{badge(st["sicherheit"], art)}<br><span class="muted">{e(LAGE_METHODE_TEXT.get(st["methode"], st["methode"]))}: {e(st["beschreibung"])}'
          f' · <a href="{e(osm)}">auf OpenStreetMap ansehen</a> (öffnet eine fremde Seite)</span></p>']
-    t.append(lage_karte(st, verz))
+    t.append(lage_karte(st, verz, gehend=gehend))
     if st.get("mehrdeutig"):
         t.append(f'<p class="muted">{e(st["mehrdeutig"])}.</p>')
     if st.get("widerspruch"):
@@ -1927,7 +1928,8 @@ def allgemein_teil(name, messungen, verz, ordner=None):
             continue
         beginne = [m["einsatz_daten"].get("von_zeit") or m["einsatz_daten"]["von"] for m in messungen
                    if m["rel"] in b["rels"] and m.get("einsatz_daten")]
-        inhalt = standort_abschnitt(b["st"], verz, b["rels"][0], min(beginne) if beginne else None)
+        inhalt = standort_abschnitt(b["st"], verz, b["rels"][0], min(beginne) if beginne else None,
+                                    any(richtung_gehend(m) for m in messungen if m["rel"] in b["rels"]))
         if len(rels) > 1:
             inhalt = f'<p class="muted">Ordner {e(", ".join(b["rels"]))}:</p>' + inhalt
         z.append(inhalt)

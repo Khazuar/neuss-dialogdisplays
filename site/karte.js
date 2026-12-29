@@ -26,11 +26,13 @@
     return out;
   }
 
-  // Name der eigenen Straße, der unter dem Punkt p läge: entlang der Straße daneben rücken, bei einem Pfeil (Grad, Kompass) auf die andere Seite
+  // Name der eigenen Straße, der unter dem Punkt p läge: entlang der Straße daneben rücken, liegt in Richtung pfeil (Grad, Kompass) einer, auf die andere Seite
   function ausweichen(q, halb, p, pfeil, m) {
     var w = q[3] * Math.PI / 180, ex = Math.cos(w), ey = Math.sin(w), dx = q[1] - p.x, dy = q[2] - p.y, laengs = dx * ex + dy * ey, weit = (halb + 16) / m;
-    if (Math.abs(laengs) >= weit || Math.abs(dy * ex - dx * ey) * m > 16) { return [q[1], q[2]]; }
-    var seite = pfeil === null ? laengs : -(Math.sin(pfeil * Math.PI / 180) * ex - Math.cos(pfeil * Math.PI / 180) * ey), um = (seite < 0 ? -weit : weit) - laengs;
+    var seite = pfeil === null ? laengs : -(Math.sin(pfeil * Math.PI / 180) * ex - Math.cos(pfeil * Math.PI / 180) * ey);
+    var frei = pfeil !== null && laengs * seite < 0 ? (halb + 56) / m : weit;  // auf der Seite des Pfeils braucht auch er Platz (karten.pfeile)
+    if (Math.abs(laengs) >= frei || Math.abs(dy * ex - dx * ey) * m > 16) { return [q[1], q[2]]; }
+    var um = (seite < 0 ? -weit : weit) - laengs;
     return [q[1] + um * ex, q[2] + um * ey];
   }
 
@@ -48,7 +50,7 @@
   }
 
   // o.leiste: Kasten mit den Knöpfen; o.gezeichnet(m): nach jeder Änderung; o.klick(x, y, m), o.zeiger(ereignis oder null), o.ziel(): Ort zum Vergrößern,
-  // o.punkt und o.pfeil: Messstelle und Fahrtrichtung, denen der Name der eigenen Straße ausweicht
+  // o.punkt und o.pfeil: Messstelle und Seite der Pfeile (Grad, Kompass), denen der Name der eigenen Straße ausweicht
   function starten(svg, o) {
     var kacheln = svg.querySelector(".kacheln"), strassen = svg.querySelector(".hauptstrassen"), schilder = svg.querySelector(".strassennamen");
     var orte = Array.prototype.slice.call(svg.querySelectorAll(".namen text")), nummern = Array.prototype.slice.call(svg.querySelectorAll(".hausnummern text"));
@@ -213,7 +215,7 @@
     return { neu: neu, setze: setze, massstab: massstab, nachEinheiten: nachEinheiten, gezogen: function () { return gezogen; } };
   }
 
-  // Lagekarte einer Messstelle: ein Punkt, Pfeil der Fahrtrichtung und Maßstab, die beim Vergrößern gleich groß bleiben
+  // Lagekarte einer Messstelle: ein Punkt, Pfeile des erfassten Verkehrs vor dem Display und Maßstab, die beim Vergrößern gleich groß bleiben
   function lagekarte(kasten) {
     var svg = kasten.querySelector(".stadtkarte"), punkt = svg.querySelector(".ort circle"), pfeil = svg.querySelector(".pfeil"), leiste = kasten.querySelector(".massstab");
     var meter = +svg.getAttribute("data-meter");
@@ -221,7 +223,7 @@
     var grad = pfeil ? /rotate\(([-\d.]+)\)/.exec(pfeil.getAttribute("transform")) : null;
     starten(svg, {
       punkt: { x: +punkt.getAttribute("cx"), y: +punkt.getAttribute("cy") },
-      pfeil: grad ? +grad[1] : null,
+      pfeil: grad ? +grad[1] + 180 : null,  // der Verkehr kommt von dort
       leiste: kasten.querySelector(".zoom"),
       ziel: function () { return [+punkt.getAttribute("cx"), +punkt.getAttribute("cy")]; },
       gezeichnet: function (m) {

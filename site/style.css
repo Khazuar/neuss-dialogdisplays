@@ -312,7 +312,8 @@ details.frage p { margin: 0 0 8px; }
 .stadtkarte .haeuser { fill: none; stroke: var(--muted); stroke-opacity: 0.5; stroke-width: 4px; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .stadtkarte .haeuser.eigene { stroke: var(--fg); stroke-opacity: 0.8; stroke-width: 5px; }
 .stadtkarte.fern .haeuser, .stadtkarte.mit-nummern .haeuser.eigene { display: none; }
-.stadtkarte .pfeil path { fill: none; stroke: var(--fg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.pfeil path { fill: none; stroke: var(--fg); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.pfeil .gehend { stroke: var(--muted); stroke-width: 3; }
 :root { --karte-strasse: #fff; } @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --karte-strasse: #1b232a; } }
 .stadtkarte .ort { cursor: pointer; outline: none; }
 .lagekarte .stadtkarte .ort { cursor: inherit; }
@@ -428,6 +429,8 @@ main.strasse h2 { font-size: 1.9rem; margin: 48px 0 12px; }
 .lagekarte .zoom { right: 8px; top: 8px; }
 .massstab { position: absolute; left: 10px; bottom: 8px; font-size: 0.75rem; line-height: 1.3; text-align: center; color: var(--fg); border: solid var(--fg); border-width: 0 2px 2px; background: var(--karte-saum); pointer-events: none; }
 .massstab:empty { display: none; }
+.pfeil-legende { position: absolute; left: 0; top: 0; margin: 0; padding: 3px 9px; display: flex; flex-wrap: wrap; gap: 0 12px; max-width: calc(100% - 64px); font-size: 0.75rem; background: var(--flaeche); color: var(--fg); pointer-events: none; }
+.pfeil-legende span { display: flex; align-items: center; gap: 5px; } .pfeil-legende svg { width: 9px; height: 12px; } .pfeil-legende path { stroke-width: 2.4; } .pfeil-legende .gehend { stroke-width: 1.8; }
 .wertekarte, .tafelbild { background: var(--flaeche); border: 1px solid var(--line); border-radius: 10px; }
 .tafel { margin-top: 28px; }
 .leiste { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 0; background: var(--bg); }

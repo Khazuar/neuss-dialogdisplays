@@ -78,6 +78,12 @@ class Karte(unittest.TestCase):
         self.assertIn(">12a</text>", s)
         self.assertEqual(s.count('class="haeuser'), 2)
         self.assertRegex(s, r'class="pfeil" transform="translate\([^)]*\) rotate\(223\)')
+        self.assertIn("Verkehr zum Display", s)
+        self.assertNotIn("gehend", s)
+        beide = karten.lagekarte(51.16225, 6.67031, 10, None, richtung=223, gehend=True)
+        self.assertEqual(beide.count('class="gehend"'), 2)  # Karte und Erklärung
+        self.assertIn("Gegenverkehr", beide)
+        self.assertNotIn("pfeil", karten.lagekarte(51.16225, 6.67031, 10, None, gehend=True))  # Ausrichtung nicht bekannt: keine Pfeile
         self.assertNotIn('class="ort-kreis"', s)  # auf 10 m genau: kein Kreis
         self.assertIn('class="zoom" hidden', s)  # Knöpfe erst mit JavaScript
         self.assertIn("openstreetmap.org/copyright", s)
@@ -244,6 +250,8 @@ class Kartenskript(unittest.TestCase):
         self.assertEqual(self.js("k.ausweichen([0, 0, 0, 0, 2], 40, {x: 0, y: 0}, null, 10)"), [5.6, 0])
         self.assertAlmostEqual(self.js("k.ausweichen([0, 0, 0, 0, 2], 40, {x: 0, y: 0}, 90, 10)")[0], -5.6)  # Pfeil nach Osten: Name nach Westen
         self.assertEqual(self.js("k.ausweichen([0, 20, 0, 0, 2], 40, {x: 0, y: 0}, null, 10)"), [20, 0])
+        self.assertAlmostEqual(self.js("k.ausweichen([0, 8, 0, 0, 2], 40, {x: 0, y: 0}, 90, 10)")[0], -5.6)  # läge weiter vorn unter dem Pfeil
+        self.assertEqual(self.js("k.ausweichen([0, -8, 0, 0, 2], 40, {x: 0, y: 0}, 90, 10)"), [-8, 0])  # hinter dem Display ist Platz
 
 
 if __name__ == "__main__":
