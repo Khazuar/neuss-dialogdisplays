@@ -78,10 +78,11 @@ class Kopf(unittest.TestCase):
         y = dict(st.messung(eintrag()), eigen_id="e-2")
         self.assertNotIn("nicht-gezaehlt", st.ansicht(st.begruende(y, None)))
 
-    def test_vorauswahl_ist_die_juengste_ohne_bedenken(self):
+    def test_vorauswahl_ist_die_juengste_belastbare(self):
         xs = [st.messung(eintrag("a-1")), st.messung(eintrag("a-2", von="2024-03-01T00:00:00", bis="2024-04-01T00:00:00")),
               st.messung(eintrag("a-3", von="2024-05-01T00:00:00", bis="2024-06-01T00:00:00", status="unsicher"))]
         self.assertEqual(st.vorauswahl(xs), 1)
+        self.assertEqual(st.vorauswahl(xs[:2] + [dict(xs[2], belastbar=True)]), 2)  # etwa an einer Limitgrenze: ordentlich gemessen, nur ohne Vergleich mit dem Limit
         h = st.liste(xs, 1)
         self.assertLess(h.index("#a-3"), h.index("#a-1"))  # neueste zuerst
         self.assertEqual(re.search(r'data-messung-link="([^"]+)" aria-current', h).group(1), "a-2")

@@ -80,6 +80,12 @@ def monat_de(s):
     return f"{MONATE[int(s[5:7]) - 1]} {s[:4]}"
 
 
+def zeitraum_monate(von, bis):
+    if von[:7] == bis[:7]:
+        return monat_de(von)
+    return (f"{MONATE[int(von[5:7]) - 1]} bis " if von[:4] == bis[:4] else f"{monat_de(von)} bis ") + monat_de(bis)
+
+
 def millionen(n):
     return dez(n / 1e6) + "&nbsp;Mio." if n >= 1e6 else ganz(n)
 
@@ -129,12 +135,19 @@ def punkte(start, tiefe=""):
     return sorted(out, key=lambda p: (rang.index(p["stufe"]), p["nr"]))
 
 
+def kurzangabe(m):
+    """Angabe zu einer Messung in den Suchtreffern der Startseite: Tempolimit, Richtung, abgeschaltete Anzeige."""
+    return ", ".join(["Grenze zweier Limits" if m.get("limitwechsel") == "belegt" else f'Tempo {m["limit"]}'] + ([f'Richtung {richtung_text(m["richtung"])}'] if m["richtung"] else [])
+                     + (["ohne Anzeige"] if m["verdeckt"] else []))
+
+
 def daten_js(start, verz):
     """Kurzfassung für site/start.js: je Messung Name, Limit, Zeitraum, Lage, Orte (ortsverzeichnis.py) und je Zeitraum [V85, Einhaltung, Fahrzeuge je Stunde]."""
     ms = []
     for m in start["messungen"]:
         x, y = karten.punkt(m["breite"], m["laenge"]) if m["breite"] else (None, None)
         ms.append({"i": m["id"], "s": m["seite"], "n": m["name"], "r": richtung_text(m["richtung"]), "l": m["limit"], "v": tag_de(m["von"]), "b": tag_de(m["bis"]), "d": m["bis"][:10],
+                   "w": zeitraum_monate(m["von"], m["bis"]), "k": kurzangabe(m),
                    "x": x, "y": y, "u": m["unsicherheit_m"], "g": m["ausschluss"], "a": m["zeiten"]["alle"]["fahrzeuge"] if "alle" in m["zeiten"] else 0,
                    "q": int(m.get("einhaltung_unbekannt") or 0), "o": ortsverzeichnis.suchorte(verz, m),
                    "z": {z: [k["v85"], k["einhaltung"], round(k["je_stunde"], 1) if k["je_stunde"] is not None else None] for z, k in m["zeiten"].items()}})

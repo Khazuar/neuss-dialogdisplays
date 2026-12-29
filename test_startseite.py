@@ -203,7 +203,8 @@ class Skript(unittest.TestCase):
         self.assertEqual(namen("Mühlenstr"), ["Mühlenstraße"])
         self.assertEqual(namen("antonius"), ["St.Antoniusstraße"])
         self.assertEqual(namen("b"), [])
-        self.assertEqual(self.js("a.suche(d.ms, 'bonner strasse', 6)[0]", ms=ms), {"s": "bonner-strasse", "n": "Bonner Straße", "limits": [40, 30], "zahl": 2})
+        self.assertEqual(self.js("a.suche(d.ms, 'bonner strasse', 6)[0]", ms=ms), {"s": "bonner-strasse", "n": "Bonner Straße", "limits": [40, 30], "nr": [0, 1]})
+        self.assertEqual(self.js("a.suche(d.ms, 'bonner', 6)[0].nr", ms=[dict(ms[0], d="2024-01-01"), dict(ms[1], d="2025-01-01")]), [1, 0])  # neueste zuerst
 
     def test_suche_ueber_alles(self):
         ms = [{"s": "dreikoenigenstrasse", "n": "Dreikönigenstraße", "l": 30, "o": ["Dreikönigenviertel"]}, {"s": "norfer-kirchstrasse", "n": "Norfer Kirchstraße", "l": 30, "o": ["Norf"]}]
@@ -219,11 +220,19 @@ class Skript(unittest.TestCase):
         self.assertEqual(finde("Xyzabc"), ([], True))
         self.assertEqual(finde("Norf", None), ([("messung", "Norfer Kirchstraße")], False))  # Verzeichnis noch nicht geladen
         self.assertEqual(self.js("d.ms.map(m => a.passtMessung(m, 'Norf'))", ms=ms), [False, True])
+        treffer = [{"art": "messung", "x": {"nr": [1] * n}} for n in (1, 6, 3)] + [{"art": "ort", "x": []}]
+        self.assertEqual(self.js("a.einzeln(d.t, 12)", t=treffer), [False, True, False, False])  # 4 Zeilen und 6 Messungen, für 3 weitere kein Platz
+        self.assertEqual(self.js("a.einzeln(d.t, 13)", t=treffer), [False, True, True, False])
         self.assertEqual(self.js("[a.abstandText(3), a.abstandText(12)]"), ["etwa 300\u00a0m", "etwa 1,2\u00a0km"])
 
     def test_namen_wie_im_verzeichnis(self):
         namen = ["St.Antoniusstraße", "Sankt-Antonius-Str.", "Am Südpark", "Böhmerstr. 5", "Speck / Wehl / Helpenstein"]
         self.assertEqual(self.js("d.n.map(n => a.norm(n).replace(/ /g, \"\"))", n=namen), [ortsverzeichnis.norm(n) for n in namen])
+
+    def test_kurzangabe_zu_einer_messung(self):
+        m = {"limit": 50, "richtung": "GV", "verdeckt": True, "limitwechsel": None}
+        self.assertEqual(sb.kurzangabe(m), "Tempo 50, Richtung Grevenbroich, ohne Anzeige")
+        self.assertEqual(sb.kurzangabe({"limit": 30, "richtung": None, "verdeckt": False, "limitwechsel": "belegt"}), "Grenze zweier Limits")
 
     def test_dieselben_kartenpunkte_wie_im_html(self):
         start = beispiel()

@@ -35,17 +35,18 @@
     return norm(frage).split(" ").every(function (w) { return n.indexOf(w) >= 0 || kompakt.indexOf(w) >= 0; }) || kompakt.indexOf(norm(frage).replace(/ /g, "")) >= 0;
   }
 
-  // Straßen (je Seite eine) zur Suchfrage; Namen, die so beginnen, zuerst
+  // Straßen (je Seite eine) zur Suchfrage, mit den Nummern ihrer Messungen, die neueste zuerst; Namen, die so beginnen, zuerst
   function suche(messungen, frage, hoechstens) {
     var f = norm(frage), da = {}, out = [];
     if (f.length < 2) { return out; }
-    messungen.forEach(function (m) {
+    messungen.forEach(function (m, i) {
       if (passt(m.n, frage)) {
-        if (!da[m.s]) { da[m.s] = { s: m.s, n: m.n, limits: [], zahl: 0 }; out.push(da[m.s]); }
-        da[m.s].zahl++;
+        if (!da[m.s]) { da[m.s] = { s: m.s, n: m.n, limits: [], nr: [] }; out.push(da[m.s]); }
+        da[m.s].nr.push(i);
         if (m.l && da[m.s].limits.indexOf(m.l) < 0) { da[m.s].limits.push(m.l); }
       }
     });
+    out.forEach(function (x) { x.nr.sort(function (a, b) { return messungen[a].d < messungen[b].d ? 1 : messungen[a].d > messungen[b].d ? -1 : a - b; }); });
     out.sort(function (a, b) { return (norm(a.n).indexOf(f) !== 0) - (norm(b.n).indexOf(f) !== 0) || a.n.localeCompare(b.n, "de"); });
     return out.slice(0, hoechstens);
   }
@@ -93,6 +94,18 @@
     return { treffer: alle.slice(0, hoechstens), ungefaehr: false };
   }
 
+  // Bei welchen Treffern stehen die Messungen einzeln darunter: bei Straßen mit mehreren, von oben an, solange die Liste höchstens platz Zeilen hat
+  function einzeln(treffer, platz) {
+    var frei = platz - treffer.length, voll = false;
+    return treffer.map(function (t) {
+      var n = t.art === "messung" ? t.x.nr.length : 0;
+      if (n < 2) { return false; }
+      if (n > frei) { voll = true; }
+      if (!voll) { frei -= n; }
+      return !voll;
+    });
+  }
+
   // Passt eine Messung zur Frage: unter ihrer Straße oder unter ihrem Stadtteil oder Ort
   function passtMessung(m, frage) {
     return passt(m.n, frage) || (m.o || []).some(function (o) { return passt(o, frage); });
@@ -128,7 +141,7 @@
 
   function vorzeichen(d) { return d > 0 ? "+" + d : d < 0 ? "\u2212" + (-d) : "0"; }
 
-  var api = { stufe: stufe, ledPfade: ledPfade, norm: norm, passt: passt, suche: suche, sucheAlles: sucheAlles, passtMessung: passtMessung, abstandText: abstandText, kartenpunkte: kartenpunkte, naechster: naechster, prozent: prozent, vorzeichen: vorzeichen };
+  var api = { stufe: stufe, ledPfade: ledPfade, norm: norm, passt: passt, suche: suche, sucheAlles: sucheAlles, einzeln: einzeln, passtMessung: passtMessung, abstandText: abstandText, kartenpunkte: kartenpunkte, naechster: naechster, prozent: prozent, vorzeichen: vorzeichen };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   var doc = wurzel.document;
   if (!doc) { return; }
@@ -242,6 +255,7 @@
     var ergebnis = { treffer: [] };
     var ziel = function (t) { return t.art === "messung" ? "standorte/" + t.x.s + ".html" : t.art === "ort" && t.x[3] ? "karte.html?q=" + encodeURIComponent(t.n) : null; };
     var angabe = function (t) {
+      if (t.art === "messung" && t.x.nr.length > 1) { return t.x.nr.length + " Messungen"; }
       if (t.art === "messung") { return t.x.limits.length ? "Tempo " + t.x.limits.sort(function (p, q) { return p - q; }).join(" und ") : ""; }
       if (t.art === "ort") { return t.x[1] + (t.x[3] ? ", " + t.x[3] + (t.x[3] === 1 ? " Messstelle" : " Messstellen") : ", keine Messung"); }
       return t.x[1].join(" und ") + ", keine Messung";
@@ -250,7 +264,8 @@
       ergebnis = sucheAlles(M, verzeichnis, feld.value, 7);
       zeigeUngemessen(null);
       treffer.textContent = "";
-      ergebnis.treffer.forEach(function (t) {
+      var offen = einzeln(ergebnis.treffer, 12);
+      ergebnis.treffer.forEach(function (t, k) {
         var li = el("li"), weiter = ziel(t), a = el(weiter ? "a" : "button");
         if (weiter) { a.href = weiter; } else {
           a.type = "button";
@@ -259,6 +274,19 @@
         a.appendChild(el("strong", t.n));
         a.appendChild(el("span", angabe(t)));
         li.appendChild(a);
+        if (offen[k]) {
+          var unter = el("ul");
+          unter.setAttribute("aria-label", "Messungen: " + t.n);
+          t.x.nr.forEach(function (i) {
+            var zeile = el("li"), b = el("a");
+            b.href = "standorte/" + M[i].s + ".html#" + M[i].i;
+            b.appendChild(el("span", M[i].w, "wann"));
+            b.appendChild(el("span", M[i].k));
+            zeile.appendChild(b);
+            unter.appendChild(zeile);
+          });
+          li.appendChild(unter);
+        }
         treffer.appendChild(li);
       });
       var n = ergebnis.treffer.length;

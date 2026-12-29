@@ -41,7 +41,8 @@ viel. Zählt man stattdessen alle Fahrzeuge zusammen, kommt ein Viertel allein v
 **Je Tagesstunde** gilt dasselbe, aber nur für Messungen mit mindestens 20 Fahrzeugen in dieser Stunde (nachts um 3 sind es darum weniger). Gezählt werden wie in
 `kennzahlen.csv` nur Fahrzeuge in Zeiten ohne Regen; das Skript prüft, dass Stundendatei und Kennzahlen dieselbe Zahl ergeben.
 
-**Je Straße auf der Karte** steht die jüngste Messung, die mitzählt. Die Farben sind die [Stufen der V85](stufen.md).
+**Je Straße auf der Karte** steht die jüngste Messung, die mitzählt. Die Straßenseite selbst beginnt mit der jüngsten Messung, deren Ort, Zeitraum und Dauer gesichert
+sind; das kann auch eine an der Grenze zweier Tempolimits sein, die hier nicht mitzählt. Die Farben sind die [Stufen der V85](stufen.md).
 
 **„Jedes n-te Fahrzeug bei Tempo 30 schneller als 50 km/h“** zählt alle Fahrzeuge der mitzählenden Messungen mit Tempo 30 zusammen. Verkehrsreiche Straßen haben hier
 mehr Gewicht.

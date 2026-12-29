@@ -262,6 +262,8 @@ main.start .dreispaltig h2 { font-size: 1.25rem; margin-bottom: 8px; }
 .treffer button { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; min-height: 44px; padding: 8px 16px; font: inherit; text-align: left; color: var(--fg); background: none; border: 0; cursor: pointer; }
 .treffer button:hover, .treffer button:focus-visible { background: var(--head); outline-offset: -2px; }
 .treffer li + li { border-top: 1px solid var(--line); }
+.treffer ul { list-style: none; margin: 0; padding: 0; } .treffer ul a { padding-left: 32px; } .treffer .wann { color: var(--fg); }
+.treffer ul li, .treffer ul li + li { border-top: 1px solid var(--line); }
 .treffer .name { display: flex; align-items: center; gap: 10px; color: var(--fg); }
 .ungemessen { margin: 4px 0 0; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 .ungemessen[hidden] { display: none; }

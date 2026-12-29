@@ -28,7 +28,8 @@ nach `suche.json`; der Browser lädt es erst, wenn jemand sucht.
 ## Suche
 
 Groß- und Kleinschreibung, Umlaute (auch ae, oe, ue), ß, „Str.“ und „Sankt“ spielen keine Rolle. Passt nichts genau, lässt die Suche je nach Länge ein bis zwei
-Tippfehler zu und sagt das dazu (`site/start.js`: `sucheAlles`).
+Tippfehler zu und sagt das dazu (`site/start.js`: `sucheAlles`). Bei Straßen mit mehreren Messungen stehen diese einzeln darunter, die neueste zuerst; passen zu viele
+Straßen zur Eingabe, nennt die Liste bei den unteren nur die Zahl der Messungen.
 
 ## Grenzen
 

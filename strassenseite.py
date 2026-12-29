@@ -15,7 +15,7 @@ import saettigung
 import verkehrsfluss
 from einhaltung import erfasst_ab, unbekannt
 from stadtzahlen import MIN_STUNDEN, MIN_TAGE, V95_ABSTAND, aufgezeichnet, tage
-from startseite_bauen import MONATE, e, ganz, json_script, prozent, richtung_text
+from startseite_bauen import MONATE, e, ganz, json_script, prozent, richtung_text, zeitraum_monate
 from stufen import stufe
 
 ZEITEN = (("alle", "Ganzer Tag", "Alle Tage, rund um die Uhr", range(24)), ("nacht", "Nachts", "22 bis 6 Uhr", (22, 23, 0, 1, 2, 3, 4, 5)),
@@ -29,10 +29,6 @@ GEGENVERKEHR = "Gegenverkehr, sieht die Anzeige nicht"
 FLUSS_DOKU = "https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/verkehrsfluss.md"
 
 
-def monat_lang(s):
-    return f"{MONATE[int(s[5:7]) - 1]} {s[:4]}"
-
-
 def tag_lang(s, mit_jahr=True):
     return f"{int(s[8:10])}. {MONATE[int(s[5:7]) - 1]}" + (f" {s[:4]}" if mit_jahr else "")
 
@@ -40,12 +36,6 @@ def tag_lang(s, mit_jahr=True):
 def zeitraum_lang(von, bis):
     """12. August bis 19. November 2026; das Jahr steht zweimal da, wenn es wechselt."""
     return f"{tag_lang(von, von[:4] != bis[:4])} bis {tag_lang(bis)}"
-
-
-def zeitraum_monate(von, bis):
-    if von[:7] == bis[:7]:
-        return monat_lang(von)
-    return (f"{MONATE[int(von[5:7]) - 1]} bis " if von[:4] == bis[:4] else f"{monat_lang(von)} bis ") + monat_lang(bis)
 
 
 def kennwerte(d):
@@ -103,7 +93,9 @@ def messung(m):
         for wer, g in (("", verkehrsfluss.gruenphase(z, out["limit"])), (" im Gegenverkehr", verkehrsfluss.gruenphase(z.get("gehend"), out["limit"]))) if g])
     paare = bedenken(out)
     out["bedenken_titel"], out["bedenken"] = [t for t, _ in paare], [b for _, b in paare]
-    if (out["limitwechsel"] or {}).get("stufe") == "belegt":
+    grenze = (out["limitwechsel"] or {}).get("stufe") == "belegt"
+    out["belastbar"] = len(paare) == int(grenze)  # an einer Limitgrenze fehlt nur der Vergleich mit dem Limit, gemessen ist ordentlich
+    if grenze:
         out["limit"] = None  # kein Limit gilt für die ganze Messung: kein Abstand, keine Einhaltung, keine Farben
         out["einhaltung_unbekannt"] = False
     return out
@@ -136,8 +128,9 @@ def begruende(x, start):
 
 
 def vorauswahl(liste):
-    """Index der Messung, mit der die Seite beginnt: die jüngste ohne Bedenken (wie auf der Karte), sonst die jüngste mit Fahrzeugen."""
-    return max(range(len(liste)), key=lambda i: (bool(liste[i]["zeiten"].get("alle")), not liste[i]["bedenken"], liste[i]["bis"], liste[i]["id"]))
+    """Index der Messung, mit der die Seite beginnt: die jüngste, deren Ort, Zeitraum und Dauer gesichert sind (auch an der Grenze
+    zweier Tempolimits), sonst die jüngste mit Fahrzeugen."""
+    return max(range(len(liste)), key=lambda i: (bool(liste[i]["zeiten"].get("alle")), liste[i]["belastbar"], liste[i]["bis"], liste[i]["id"]))
 
 
 def vergleich(x, start):
