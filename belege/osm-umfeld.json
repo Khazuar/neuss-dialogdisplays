@@ -5599,10 +5599,10 @@
      "arme": [
       {
        "name": "Kuhweg",
-       "art": "service",
+       "art": "residential",
        "weg": 43284485,
-       "version": 15,
-       "zeitstempel": "2026-11-06T08:38:42Z",
+       "version": 16,
+       "zeitstempel": "2026-12-30T10:21:48Z",
        "zufluss": false,
        "abfluss": true,
        "maxspeed": "30"
@@ -5669,10 +5669,10 @@
       },
       {
        "name": "Kuhweg",
-       "art": "service",
+       "art": "residential",
        "weg": 43284485,
-       "version": 15,
-       "zeitstempel": "2026-11-06T08:38:42Z",
+       "version": 16,
+       "zeitstempel": "2026-12-30T10:21:48Z",
        "zufluss": true,
        "abfluss": false,
        "maxspeed": "30",
