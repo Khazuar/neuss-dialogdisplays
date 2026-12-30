@@ -447,10 +447,10 @@
    "sicherheit": "benannt"
   },
   "57_Kuhweg": {
-   "breite": 51.172126,
-   "laenge": 6.75094,
-   "unsicherheit_m": 281,
-   "sicherheit": "benannt"
+   "breite": 51.174361,
+   "laenge": 6.748444,
+   "unsicherheit_m": 10,
+   "sicherheit": "manuell korrigiert"
   },
   "59_Nierenhofstraße": {
    "breite": 51.166769,

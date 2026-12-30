@@ -1,7 +1,7 @@
 {
  "lizenz": "© OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright). Diese Datei ist eine aus OpenStreetMap abgeleitete Datenbank und steht unter der ODbL, nicht unter der Lizenz der übrigen Daten.",
  "erzeugt_von": "tools/osm_umfeld.py",
- "erzeugt": "2026-12-13",
+ "erzeugt": "2026-12-30",
  "hinweis": "Kreuzungen und Einmündungen der Messstraße bis 150 m vom geschätzten Standort, Stand von OpenStreetMap je Ordner unter stand_osm; nur Ordner mit Lage bis ±100 m. Angaben aus OpenStreetMap, keine Beobachtung vor Ort.",
  "standorte": [
   {
@@ -5568,11 +5568,144 @@
    "standort": "57_Kuhweg",
    "strasse": "Kuhweg",
    "punkt": [
-    51.172126,
-    6.75094
+    51.174361,
+    6.748444
    ],
-   "unsicherheit_m": 281,
-   "lage_zu_ungenau": true
+   "unsicherheit_m": 10,
+   "radius_m": 150,
+   "messzeit": [
+    "2023-10-19",
+    "2023-11-16"
+   ],
+   "stand_osm": "2026-12-30",
+   "messstrasse_gefunden": true,
+   "kreuzungen": [
+    {
+     "quer": [
+      "(ohne Namen, service)",
+      "Bonner Straße"
+     ],
+     "form": "X",
+     "entfernung_m": 55,
+     "peilung_grad": 338,
+     "winkel_grad": 0,
+     "knoten": [
+      2455477594
+     ],
+     "ampel": [],
+     "ampel_quer": [],
+     "wartepflicht": [],
+     "fortsetzung": "Bonner Straße",
+     "arme": [
+      {
+       "name": "Kuhweg",
+       "art": "service",
+       "weg": 43284485,
+       "version": 15,
+       "zeitstempel": "2026-11-06T08:38:42Z",
+       "zufluss": false,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "(ohne Namen, service)",
+       "art": "service",
+       "weg": 237668934,
+       "version": 5,
+       "zeitstempel": "2025-11-20T13:22:10Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 1383744916,
+       "version": 4,
+       "zeitstempel": "2026-07-04T23:33:50Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      },
+      {
+       "name": "Bonner Straße",
+       "art": "secondary",
+       "weg": 1383744916,
+       "version": 4,
+       "zeitstempel": "2026-07-04T23:33:50Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "50"
+      }
+     ]
+    },
+    {
+     "quer": [
+      "Volmerswerther Straße"
+     ],
+     "form": "X",
+     "entfernung_m": 58,
+     "peilung_grad": 145,
+     "winkel_grad": 76,
+     "knoten": [
+      371159006
+     ],
+     "ampel": [],
+     "ampel_quer": [
+      1708220286,
+      11577581944
+     ],
+     "wartepflicht": [
+      "Kuhweg"
+     ],
+     "arme": [
+      {
+       "name": "Kuhweg",
+       "art": "living_street",
+       "weg": 32955076,
+       "version": 23,
+       "zeitstempel": "2026-01-18T08:48:52Z",
+       "zufluss": true,
+       "abfluss": true
+      },
+      {
+       "name": "Kuhweg",
+       "art": "service",
+       "weg": 43284485,
+       "version": 15,
+       "zeitstempel": "2026-11-06T08:38:42Z",
+       "zufluss": true,
+       "abfluss": false,
+       "maxspeed": "30",
+       "wartet": "give_way"
+      },
+      {
+       "name": "Volmerswerther Straße",
+       "art": "residential",
+       "weg": 158665698,
+       "version": 8,
+       "zeitstempel": "2024-10-12T12:45:47Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30"
+      },
+      {
+       "name": "Volmerswerther Straße",
+       "art": "residential",
+       "weg": 1245381656,
+       "version": 3,
+       "zeitstempel": "2026-08-22T11:28:44Z",
+       "zufluss": true,
+       "abfluss": true,
+       "maxspeed": "30",
+       "ampel": [
+        1708220286,
+        11577581944
+       ]
+      }
+     ]
+    }
+   ],
+   "ampeln_ohne_kreuzung": []
   },
   {
    "standort": "59_Nierenhofstraße",

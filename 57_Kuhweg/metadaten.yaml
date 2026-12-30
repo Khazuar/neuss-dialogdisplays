@@ -8,15 +8,21 @@
 # der Unsicherheit in Metern, abgeleitet aus Straße, Hausnummer und Ortsangaben; die DSD enthält keine Position.
 ordner: "57_Kuhweg"
 standort:
-  breite: 51.172126
-  laenge: 6.75094
-  utm32_ost: 342778
-  utm32_nord: 5671371
-  unsicherheit_m: 281
-  methode: "strasse"
-  sicherheit: "benannt"
+  breite: 51.174361
+  laenge: 6.748444
+  utm32_ost: 342611
+  utm32_nord: 5671625
+  unsicherheit_m: 10
+  methode: "punkt"
+  sicherheit: "manuell korrigiert"
   strasse: "Kuhweg"
-  beschreibung: "Mitte der Straße (73 Hausnummern)"
+  beschreibung: "Laterne, nach einem Foto des Displays im Betrieb"
+  ausrichtung:
+    blick_zu: "Bonner Straße"
+    blick_grad: 333
+    verkehr_grad: 153
+    unsicherheit_grad: 15
+    seite: "rechts"
   belege:
     - art: "strasse"
       text: "Kuhweg"
@@ -26,6 +32,18 @@ standort:
         name: "57_Kuhweg"
       ort: "Mitte der Straße (73 Hausnummern)"
       radius_m: 281
+      abstand_zum_ergebnis_m: 304
+      verwendet: false
+      widerspricht: false
+    - art: "punkt"
+      text: "Laterne bei 51,174361, 6,748444 vor dem Haus mit dem roten Erker, Blick entlang des Kuhwegs zur Bonner Straße"
+      stufe: "manuell"
+      quelle:
+        typ: "manuell"
+        dokument: "https://spd-neuss-sued.de/e-ladesaeule-wurde-errichtet/"
+        angabe: "Betreiber dieses Repositories, 2026-12-30, nach dem Foto im Beitrag „E-Ladesäule wurde errichtet“ (Abschnitt „Dialogdisplays“) der SPD Neuss Süd vom 18.09.2023 (das Foto ist hier nicht wiedergegeben); „Seit vergangenem Freitag“ im Beitrag heißt: Spätestens am 15.09.2023 hing das Display dort, der Tag der Montage steht dort nicht"
+      ort: "Laterne, nach einem Foto des Displays im Betrieb"
+      radius_m: 10
       abstand_zum_ergebnis_m: 0
       verwendet: true
       widerspricht: false

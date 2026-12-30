@@ -73,7 +73,7 @@ mit Grund unter `nicht_verwendet`. Weil der Anfang einer Datei oft noch zum vori
 ist die Messzeit aus den Dateitagen eher zu lang; ein Hinweis wird also eher behalten als verworfen. Beim Kuhweg gehören die gültigen Tage
 der Datei (Juli bis September 2023) zur vorigen Messstelle, gemessen wurde am Kuhweg im Oktober und November 2023 (`e-57-kuhweg-8`). Darum
 steht dort ein Hinweis `messzeit`; die Angabe „bereits auf Höhe der Hausnummer 42 eingesetzt“ aus einem Antrag vom Juli 2023 bezieht sich auf
-die Zeit davor und bestimmt die Lage nicht.
+die Zeit davor und bestimmt die Lage nicht. Die Lage kommt von Hand aus einem Foto des Displays im Betrieb, in einem Beitrag vom 18.09.2023 (Hinweis `punkt`).
 
 **Abstand.** Eine Angabe wie „gut 200 Meter von der Grundschule entfernt“ nennt einen Bezugspunkt, aber keine Richtung. Sie steht als Hinweis
 auf den Bezugspunkt mit `abstand_m: 200`; der Kreis wird um diesen Abstand größer. Er enthält dann auch den Bezugspunkt selbst, der laut
@@ -86,8 +86,9 @@ eine Abweichung um einen Buchstaben („Eichendorfstraße“ statt „Eichendorf
 
 - `benannt` – die Verwaltung (Ordnername, Mitteilung, Bericht der Messsoftware) nennt den Ort.
 - `manuell korrigiert` – der Betreiber dieses Repositories hat die Lage von Hand angegeben (Stufe `manuell` in `belege/standort-hinweise.json`); sie geht
-  allen anderen Angaben vor. Bisher zwei Ordner: `38_Konrad-Adenauer-Ring (Görresschule)`, Konrad-Adenauer-Ring 67 (die Anschrift der Schule; die
-  Unterlagen der Verwaltung nennen sie nicht), und `116_Martinstraße`, Koordinaten der Laterne mit Blickrichtung (Hinweis `punkt`, siehe unten).
+  allen anderen Angaben vor. Bisher zwölf Ordner, alle mit Koordinaten des Masts und Blickrichtung (Hinweis `punkt`, siehe unten): acht nach Fotos der
+  Verwaltung, `38_Konrad-Adenauer-Ring (Görresschule)` und `57_Kuhweg` nach verlinkten Fotos aus Beiträgen im Netz, dazu `116_Martinstraße` und die
+  Villestraße (FR Norf).
 - `berichtet` – eine Aussage, wo das Gerät tatsächlich hing, ist die genaueste feste Angabe.
 - `vermutet` – nur ein Standortvorschlag oder Beschluss nennt den Ort (Hausnummer, Querstraße, Abschnitt), und er liegt auf der Straße des
   Ordners. Der Radius ist dann mindestens 60 m; ob der Vorschlag so umgesetzt wurde, steht nirgends.
@@ -111,27 +112,27 @@ nur bei der Feldstraße, bei den anderen beiden ist die ganze Straße genauer.
 
 ## Ergebnis
 
-102 Standortordner, alle mit Standort. Der Radius liegt zwischen 10 und 1.104 m, im Median bei 108 m.
+102 Standortordner, alle mit Standort. Der Radius liegt zwischen 10 und 1.104 m, im Median bei 97 m.
 
 | Hinweis | Ordner | `sicherheit` |
 |---------|--------|--------------|
-| `punkt` | 9 | manuell korrigiert (8 davon aus den Fotos der Verwaltung) |
-| `adresse` | 21 | 6 benannt (Hausnummer im Ordnernamen oder Bericht), 1 manuell korrigiert, 14 vermutet (Vorschlag) |
+| `punkt` | 12 | manuell korrigiert (8 davon aus den Fotos der Verwaltung) |
+| `adresse` | 20 | 6 benannt (Hausnummer im Ordnernamen oder Bericht), 14 vermutet (Vorschlag) |
 | `zwischen_nr` | 4 | vermutet |
 | `kreuzung` | 12 | 3 benannt, 1 berichtet, 8 vermutet |
 | `zwischen_strassen` | 4 | 2 benannt, 2 vermutet |
-| `strasse` | 52 | 51 benannt, 1 widersprüchlich |
+| `strasse` | 50 | 49 benannt, 1 widersprüchlich |
 
 | Radius bis | Ordner |
 |------------|--------|
-| 50 m | 18 |
-| 100 m | 50 |
-| 200 m | 69 |
-| 300 m | 85 |
-| 500 m | 94 |
+| 50 m | 20 |
+| 100 m | 52 |
+| 200 m | 71 |
+| 300 m | 86 |
+| 500 m | 95 |
 | 1.000 m | 101 |
 
-Bei 52 von 102 Ordnern steht nur die Straße fest. Das ist der Kern der Unsicherheit: Der Radius ist dann die Ausdehnung der Straße,
+Bei 50 von 102 Ordnern steht nur die Straße fest. Das ist der Kern der Unsicherheit: Der Radius ist dann die Ausdehnung der Straße,
 nicht ein Messfehler. Eine Hausnummer, „Ecke“, „Höhe“ oder „zwischen“ im Namen verkleinert ihn auf 30 bis 110 m.
 
 ## Format
