@@ -427,6 +427,15 @@ svg.hist .b-zeit { fill: var(--fg); fill-opacity: 0.07; }
 .verlauf .punkt-offen { fill: var(--bg); stroke-width: 2; }
 @media (max-width: 600px) { main.start > section { padding-top: 40px; } main.start > section.hell { padding: 32px 0; } .kartenbild { min-height: 420px; } .kartenseite { padding: 16px; } }
 @media (prefers-reduced-motion: no-preference) { .stunden span { transition: background-color 0.15s; } }
+/* Auf dem Handy bleibt die Auswahl am unteren Bildschirmrand stehen, solange die Karte zu sehen ist; danach steht sie unter der Karte. */
+@media (max-width: 860px) {
+  .kartenfeld { overflow: clip; } .kartenbild { flex-basis: 100%; }
+  .kartenseite { display: contents; }
+  .kartenseite .tafel { margin: 0; position: sticky; bottom: 0; z-index: 2; flex: 1 1 100%; box-sizing: border-box; padding: 12px 16px; background: var(--flaeche); border-top: 1px solid var(--line); }
+  .kartenseite .tafel h3 { font-size: 1.35rem; margin: 0 0 4px; } .kartenseite .tafel dl { gap: 2px 16px; }
+  .kartenseite .tafel [data-feld="hinweis"] { margin-top: 4px; } .kartenseite .tafel .knopf { margin-top: 8px; width: 100%; box-sizing: border-box; justify-content: center; }
+  .kartenseite .legende-karte { flex: 1 1 100%; margin: 0; padding: 16px; }
+}
 
 /* Straßenseiten (strassenseite.py, seiten_bauen.py) */
 main.strasse > * { max-width: 1200px; }
@@ -464,10 +473,14 @@ main.strasse h2 { font-size: 1.9rem; margin: 48px 0 12px; }
 .werte strong { display: block; font: 700 3rem/1.05 var(--schrift-titel); }
 .werte p { margin: 6px 0 0; } .werte details.frage { margin: 2px 0 0; }
 .stufentext { display: inline-flex; align-items: center; gap: 8px; }
-.bilder { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; margin-top: 20px; }
+.bilder { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
 .tafelbild { padding: 24px; min-width: 0; }
 main.strasse .tafelbild h2 { font-size: 1.55rem; margin: 0; }
 .ablesen { margin: 4px 0 8px; min-height: 1.5em; }
+.achsentitel { margin: 0 0 2px; font-size: 0.95rem; font-weight: 600; } .achsentitel.unten { margin: 0; text-align: right; }
+svg.bild .gewaehlt { stroke: var(--fg); stroke-width: 2; }
+.tafelbild.leer .achsentitel { visibility: hidden; }
+.bilder + .wertekarte { margin-top: 20px; }
 svg.bild { touch-action: pan-y; cursor: crosshair; }
 svg.bild .hist-text { font-size: 14px; } svg.bild .marke-limit, svg.bild .marke-v85 { fill: var(--fg); font-weight: 600; }
 svg.bild .hist-grund { stroke: var(--muted); }
@@ -502,4 +515,8 @@ details.tiefer > summary { padding: 14px 0; font-size: 1.12rem; color: var(--fg)
 details.tiefer > summary:hover { text-decoration: underline; }
 .teil-inhalt { padding: 0 0 28px; } .teil-inhalt[aria-busy] { opacity: 0.6; }
 @media (max-width: 600px) { svg.bild .hist-text { font-size: 18px; } .werte, .tafelbild { padding: 16px; } .weitere { padding: 0 16px 8px; } .filterfeld { padding: 12px 16px; }
-  .leiste { gap: 6px 8px; padding: 8px 0; } .leiste .knoepfe { flex-wrap: nowrap; gap: 4px; } .leiste button { min-height: 44px; padding: 0 9px; font-size: 0.95rem; white-space: nowrap; } main.strasse > h1 { margin-bottom: 10px; } }
+  .leiste { gap: 6px 8px; padding: 8px 0; } .leiste .knoepfe { flex-wrap: nowrap; gap: 4px; } .leiste button { min-height: 44px; padding: 0 9px; font-size: 0.95rem; white-space: nowrap; } main.strasse > h1 { margin-bottom: 10px; }
+  .ablesen { min-height: 3em; }
+  .ansicht:not([hidden]) { display: flex; flex-direction: column; } .ansicht > .ansicht-kopf { display: contents; }  /* Diagramme vor der Lagekarte */
+  .ansicht > .ansicht-kopf > div:first-child, .ansicht > .tafel { flex: none; min-width: 0; } .ansicht > .tafel { margin-top: 12px; }
+  .ansicht > .ansicht-kopf > .lagekarte { order: 1; flex: none; align-self: stretch; margin-top: 20px; } }

@@ -242,7 +242,7 @@ def tafel(m, tiefe="", ohne=()):
 <dt>85 von 100 fahren höchstens</dt><dd data-feld="v85">{k["v85"]} km/h</dd>
 <dt>Halten das Limit ein</dt><dd data-feld="quote">{prozent(k["einhaltung"])}{"&nbsp;%" if k["einhaltung"] is not None else ""}</dd></dl>
 <p class="muted" data-feld="hinweis"></p>
-<a class="knopf" data-feld="link" href="{e(adresse(m, tiefe))}">Straße ansehen</a>
+<a class="knopf" data-feld="link" href="{e(adresse(m, tiefe))}">Diagramme und Werte</a>
 </div>"""
 
 
@@ -335,14 +335,13 @@ def punktwolke(start, gross=False, tiefe=""):
 def befundkarten(start, tiefe="", ebene="h3"):
     z, v = start["zeitraeume"], start["nacht_gegen_vormittag"]
     gut = [m for m in start["messungen"] if not m["ausschluss"]]
-    tief, hoch = min(abstand(m) for m in gut), max(abstand(m) for m in gut)
     out = [f"""<article class="befund"><{ebene}>Nachts halten weniger das Limit ein</{ebene}>
 {balken((("6–12 Uhr", z["vormittag"]["einhaltung_median"], "hell"), ("22–6 Uhr", z["nacht"]["einhaltung_median"], "dunkel")))}
 <p>An {v["einhaltung_niedriger"]} von {v["messungen"]} Messungen war die Einhaltung nachts niedriger als am Vormittag.</p>
 <a href="{tiefe}befunde/nacht.html">Tag und Nacht im Vergleich</a></article>""",
-           f"""<article class="befund"><{ebene}>{"Von " + str(-tief) + " unter bis " + str(hoch) + " über dem Limit" if tief < 0 < hoch else "Abstand zum Limit"}</{ebene}>
+           f"""<article class="befund"><{ebene}>Wie weit über dem Limit wird gefahren?</{ebene}>
 {punktwolke(start)}
-<p>Jeder Punkt ist eine Messung: So weit lag die V85 vom Tempolimit entfernt, in km/h.</p>
+<p>Jeder Punkt ist eine Messung. Er zeigt, wie viele km/h unter oder über dem Limit 85 von 100 Fahrzeugen höchstens fuhren. Bei {sum(abstand(m) > 0 for m in gut)} von {len(gut)} Messungen lag dieser Wert über dem Limit.</p>
 <a href="{tiefe}befunde/abstand.html">Alle {len(gut)} Messungen im Vergleich</a></article>"""]
     n = start["verdeckt"].get("Norf")
     if n:

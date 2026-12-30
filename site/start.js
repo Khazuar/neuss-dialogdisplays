@@ -450,6 +450,7 @@
     if (andere) { hinweise.push(andere === 1 ? "In dieser Straße gibt es eine weitere Messung." : "In dieser Straße gibt es " + andere + " weitere Messungen."); }
     if (weitere.some(function (x) { return x.c === "laeuft"; })) { hinweise.push("In dieser Straße läuft eine weitere Messung."); }
     feldText("hinweis", hinweise.join(" "));
+    feldText("link", m.e ? "Zur Straßenseite" : "Diagramme und Werte");
     tafel.querySelector('[data-feld="link"]').setAttribute("href", adresse(m));
   }
   function waehle(nr, leise) {

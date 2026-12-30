@@ -225,7 +225,6 @@ def hist_bild(x):
     schritt = 10 if bis <= 80 else 20
     for v in range(von + schritt, bis, schritt):
         z.append(f'<text class="hist-text" x="{_x(v + 0.5, von, bis):.1f}" y="229" text-anchor="middle">{v}</text>')
-    z.append(f'<text class="hist-text" x="{B}" y="229" text-anchor="end">km/h</text>')
     links = not limit or k["v85"] <= limit  # Beschriftung der V85 links der Linie, die des Limits rechts; sonst umgekehrt
     if limit:
         px = _x(limit + 1, von, bis)
@@ -265,9 +264,14 @@ def verlauf_bild(x):
         z.append(f'<g data-std="{h}">' + (f'<rect class="hist-ueber" x="{px:.1f}" y="{UNTEN - hg:.1f}" width="{sp - 3:.1f}" height="{max(0, hg - hu - luecke):.1f}"/>' if geteilt else "")
                  + f'<rect class="hist-ok" x="{px:.1f}" y="{UNTEN - hu:.1f}" width="{sp - 3:.1f}" height="{hu:.1f}"/></g>')
     z.append(f'<line class="hist-grund" x1="{links}" y1="{UNTEN}" x2="{B}" y2="{UNTEN}"/>')
-    for h in (0, 6, 12, 18, 23):
-        z.append(f'<text class="hist-text" x="{links + (h + 0.5) * sp:.1f}" y="229" text-anchor="middle">{h}</text>')
+    for h in (0, 6, 12, 18):
+        z.append(f'<text class="hist-text" x="{links + (h + 0.5) * sp:.1f}" y="229" text-anchor="middle">{h} Uhr</text>')
     return "".join(z) + "</svg>"
+
+
+def mit_achsen(bild, y, x):
+    """Diagramm mit Namen beider Achsen; als Text daneben, damit sie auf schmalen Bildschirmen lesbar bleiben."""
+    return f'<p class="achsentitel"><span aria-hidden="true">↑</span> {y}</p>{bild}<p class="achsentitel unten">{x} <span aria-hidden="true">→</span></p>'
 
 
 def bilder(x):
@@ -277,12 +281,13 @@ def bilder(x):
         return ""
     farben = (f'<p class="farblegende"><span><i class="farbe ok"></i>im Limit</span><span><i class="farbe ueber"></i>schneller als {limit}</span></p>' if limit else "")
     linie = '<p class="farblegende" data-vergleichslinie hidden><span><i class="farbe linie"></i>zum Vergleich: <span data-wert="bezug"></span></span></p>'
-    z = ['<div class="bilder"><section class="tafelbild"><h2>So schnell wurde gefahren</h2><p class="ablesen muted" aria-live="polite" data-text="Jeder Balken steht für 1 km/h.">'
-         f"Jeder Balken steht für 1 km/h.</p>{hist_bild(x)}{farben}{linie}{langsam(x)}</section>"]
+    text = "Ein Balken je km/h. Antippen zeigt den Wert."
+    z = [f'<div class="bilder"><section class="tafelbild"><h2>So schnell wurde gefahren</h2><p class="ablesen muted" aria-live="polite" data-text="{text}">'
+         f'{text}</p>{mit_achsen(hist_bild(x), "Anteil der Fahrzeuge", "Geschwindigkeit in km/h")}{farben}{linie}{langsam(x)}</section>']
     if x["verlauf"]:
-        text = "Fahrzeuge je Stunde im Mittel aller Tage."
-        z.append(f'<section class="tafelbild"><h2>Verkehr im Tagesverlauf</h2><p class="ablesen muted" aria-live="polite" data-text="{text}">{text}</p>{verlauf_bild(x)}'
-                 + ('<p class="farblegende muted">Uhrzeit (Beginn der Stunde)</p>' if x["einhaltung_unbekannt"] or not limit else farben) + "</section>")
+        text = "Ein Balken je Stunde, im Mittel aller Tage. Antippen zeigt den Wert."
+        z.append(f'<section class="tafelbild"><h2>So viel Verkehr war zu welcher Uhrzeit</h2><p class="ablesen muted" aria-live="polite" data-text="{text}">{text}</p>{mit_achsen(verlauf_bild(x), "Fahrzeuge je Stunde", "Uhrzeit")}'
+                 + ("" if x["einhaltung_unbekannt"] else farben) + "</section>")
     return "".join(z) + "</div>"
 
 
@@ -425,7 +430,7 @@ def ansicht(x, anzahl=1, ohne=()):
              + (klapphinweis(GEGENVERKEHR, x["gehend_text"], " data-gegenverkehr hidden") if x.get("gehend") else "")
              + (klapphinweis(saettigung.TITEL + " (Gegenverkehr)", saettigung_html(x["saettigung"]["gehend"]), " data-gegenverkehr hidden")
                 if x.get("gehend") and saettigung.gesaettigt((x.get("saettigung") or {}).get("gehend")) else "")
-             + f'<div class="wertekarte">{werte(x)}</div>{bilder(x)}</div>')
+             + f'{bilder(x)}<div class="wertekarte">{werte(x)}</div></div>')
     z.append(json_script(daten_js(x), "d-" + x["id"]).replace("<script ", '<script class="ansicht-daten" ', 1))
     return "".join(z) + "</article>"
 

@@ -79,7 +79,7 @@
              Math.max(0, hg - hu - luecke).toFixed(1) + '"/>' : '') + '<rect class="hist-ok" x="' + x + '" y="' + (210 - hu).toFixed(1) + '" width="' + b + '" height="' + hu.toFixed(1) + '"/></g>');
     });
     z.push('<line class="hist-grund" x1="34" y1="210" x2="480" y2="210"/>');
-    [0, 6, 12, 18, 23].forEach(function (h) { z.push('<text class="hist-text" x="' + (34 + (h + 0.5) * sp).toFixed(1) + '" y="229" text-anchor="middle">' + h + '</text>'); });
+    [0, 6, 12, 18].forEach(function (h) { z.push('<text class="hist-text" x="' + (34 + (h + 0.5) * sp).toFixed(1) + '" y="229" text-anchor="middle">' + h + ' Uhr</text>'); });
     return z.join("");
   }
 
@@ -385,7 +385,7 @@
     if (svg) { zeigeHist(svg, z, bezug && bezug.h, D.limit); }
     if (t && stand.verlauf) {
       var pt = t.closest(".tafelbild").querySelector(".ablesen");
-      pt.setAttribute("data-text", "Fahrzeuge je Stunde " + (filter.ampel ? "dieser Ampelphase, im Mittel " : "im Mittel ") + (fertig ? "aller" : "der gewählten") + " Tage.");
+      pt.setAttribute("data-text", "Ein Balken je Stunde" + (filter.ampel ? " dieser Ampelphase" : "") + ", im Mittel " + (fertig ? "aller" : "der gewählten") + " Tage. Antippen zeigt den Wert.");
       ablesenAus(t.closest(".tafelbild"));
       var m = 0;
       [stand.verlauf, D.verlauf].forEach(function (v) { (v || []).forEach(function (x) { if (x) { m = Math.max(m, x[0]); } }); });
@@ -421,6 +421,11 @@
   function ablesenAus(kasten, text) {
     var p = kasten.querySelector(".ablesen");
     p.textContent = text || p.getAttribute("data-text");
+    markiere(kasten, null);
+  }
+  function markiere(kasten, balken) {  // der Balken, dessen Wert über dem Bild steht
+    alle(".gewaehlt", kasten).forEach(function (b) { if (b !== balken) { b.classList.remove("gewaehlt"); } });
+    if (balken) { balken.classList.add("gewaehlt"); }
   }
 
   ansichten.forEach(function (a) {
@@ -449,23 +454,26 @@
     alle("svg.bild", a).forEach(function (svg) {
       var kasten = svg.closest(".tafelbild"), p = kasten.querySelector(".ablesen"), hist = svg.hasAttribute("data-hist");
       function lies(ev) {
-        var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 480, text = null, z = stand && stand.z;
+        var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 480, text = null, balken = null, z = stand && stand.z;
         function anteil(v) { return komma(v / 10, v < 10 ? 2 : 1) + " %"; }
         if (!z) { return; }
         if (hist && z.h) {
           var i = Math.floor(x / (480 / z.h.length));
           if (i >= 0 && i < z.h.length) {
+            balken = svg.querySelectorAll("rect")[i];
             text = (i + +svg.getAttribute("data-von")) + " km/h: " + anteil(z.h[i]) + " der Fahrzeuge" + (stand.bezug && stand.bezug.h ? " (" + stand.bezugName + " " + anteil(stand.bezug.h[i]) + ")" : "");
           }
         } else if (!hist) {
           var h = Math.floor((x - 34) / (446 / 24)), w = stand.verlauf && stand.verlauf[h];
-          if (w) { text = h + " bis " + (h + 1) + " Uhr: " + komma(w[0], w[0] < 10 ? 1 : 0) + " Fahrzeuge je Stunde" + (stand.geteilt ? ", " + Math.round(w[1]) + " % im Limit" : ""); }
+          if (w) { balken = svg.querySelector('[data-std="' + h + '"]'); text = h + " bis " + (h + 1) + " Uhr: " + komma(w[0], w[0] < 10 ? 1 : 0) + " Fahrzeuge je Stunde" + (stand.geteilt ? ", " + Math.round(w[1]) + " % im Limit" : ""); }
         }
-        if (text) { p.textContent = text; } else if (!hist || z.h) { ablesenAus(kasten); }
+        if (text) { p.textContent = text; markiere(kasten, balken); } else if (!hist || z.h) { ablesenAus(kasten); }
       }
       svg.addEventListener("pointermove", lies);
       svg.addEventListener("pointerdown", lies);
-      svg.addEventListener("pointerleave", function () { if (!hist || (stand && stand.z.h)) { ablesenAus(kasten); } });
+      svg.addEventListener("pointerleave", function (ev) {  // nach dem Antippen bleibt der Wert stehen
+        if (ev.pointerType !== "touch" && (!hist || (stand && stand.z.h))) { ablesenAus(kasten); }
+      });
     });
     var wz = a.querySelector("[data-werkzeug]"), adr = werkzeug(a.getAttribute("data-ansicht"));
     if (wz && adr) { wz.href = adr; }
