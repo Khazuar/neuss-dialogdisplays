@@ -291,6 +291,18 @@ class Rekonstruktion(unittest.TestCase):
         self.assertIn("Ende an nächster Aufzeichnung", e["anker"])
         self.assertLessEqual(abs(e["delta_s"] - delta.total_seconds()), 3 * 3600)
 
+    def test_feiertag_legt_die_lage_fest(self):
+        """Genau die schwachen Werktage sind Feiertage: nur beim richtigen Tag, nicht um Tage oder Wochen verschoben."""
+        def tag(t):
+            return 60 if t.weekday() == 6 or t == dt.date(2023, 10, 3) else 100
+        beginn = dt.date(2023, 9, 13)
+        zeiten = [dt.datetime.combine(beginn + i * TAG, dt.time(12)) for i in range(33) for _ in range(tag(beginn + i * TAG))]
+        self.assertEqual(U.feiertage_passen(zeiten), [dt.date(2023, 10, 3)])
+        for versatz in (-7, -5, -1, 1, 2, 7):
+            self.assertEqual(U.feiertage_passen([t + versatz * TAG for t in zeiten]), [], versatz)
+        ohne = [t for t in zeiten if t.date() < dt.date(2023, 10, 2)]
+        self.assertEqual(U.feiertage_passen(ohne), [])  # kein Feiertag im Abschnitt: kein Anker
+
     def test_kurze_abschnitte_bleiben_draussen(self):
         werk = {"rel": "r", "datei": "d.dsd", "nr": 0, "erster_index": 0, "n": 50, "bewertung": "werksdatum",
                 "geraet_von": dsd2csv.WERKSDATUM, "geraet_bis": dsd2csv.WERKSDATUM + dt.timedelta(hours=20), "zeiten": []}

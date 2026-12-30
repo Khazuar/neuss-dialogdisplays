@@ -144,6 +144,7 @@ Sommerzeit. Echte Zeit = Gerätezeit + Delta. Gesucht ist Delta.
 | Ende am Exportdatum | Das Ende fällt auf das Datum im Dateinamen (±1 Tag). |
 | Ende an nächster Aufzeichnung | Die nächste gültige Aufzeichnung desselben Geräts beginnt direkt nach dem letzten Fahrzeug (±3 Stunden). |
 | Zeitumstellung | Der Tagesgang springt in Gerätezeit am amtlichen Umstellungstag (±1 Tag) um eine Stunde. |
+| Feiertag | Die Werktage mit auffällig wenig Verkehr (unter 80 % des Medians der Werktage) sind genau die gesetzlichen Feiertage im Segment; mindestens 10 volle Werktage. |
 
 **Proben** dürfen nicht widersprechen: Das Wochenmuster (ohne Ferien und Feiertage) muss auf den richtigen Wochentagen liegen. Der
 Werktags-Tagesgang darf höchstens 60 Minuten neben dem typischen Verlauf liegen.
@@ -325,15 +326,17 @@ wir nicht als Auslesung auf: Zeitraum und Zuordnung der Verwaltung sind dort nac
 Auswertungen ein, soweit die Zuordnung sie trägt. Auf der Detailseite steht dann nur die eigene Auswertung, mit einem Hinweis. (Die PDFs liegen
 nicht im Repository; ohne sie greift diese Regel nicht.)
 
-## Ergebnis (Stand November 2026)
+## Ergebnis (Stand November 2026, Uhr-Rekonstruktion Dezember 2026)
 
 **Gesamtstrom:** 11,4 Millionen Fahrzeuge an 12 Geräten.
 
-- **Uhr-Rekonstruktion:** Von den Segmenten mit zurückgesetzter Uhr sind 7 belegt und 1 wahrscheinlich, zusammen rund 217.000 Fahrzeuge aus
+- **Uhr-Rekonstruktion:** Von den Segmenten mit zurückgesetzter Uhr sind 9 belegt, zusammen rund 294.000 Fahrzeuge aus
   2023. Davon betroffen sind Cyriakusstraße, Lanzerather Dorfstraße, Rosellener Schulstraße, Buscherhofstraße, Weinstockstraße,
   Holzheimer Weg 109 und Kuhweg.
-- **Nicht rekonstruiert:** Ein Segment bleibt offen (Kuhweg, 08.09. oder 13.09.2023). 57 sehr kurze Segmente werden nicht rekonstruiert;
-  das sind Uhren, die täglich neu gestartet sind.
+- **Nicht rekonstruiert:** 57 sehr kurze Segmente; das sind meist Uhren, die täglich neu gestartet sind.
+- **Kuhweg:** Das erste Segment (77.317 Fahrzeuge) beginnt am 13.09.2023 gegen 20:30 Uhr. Das ist ein Montagetag, und der einzige schwache Werktag
+  fällt auf den 3. Oktober. Zwei Proben gehen nicht in die Entscheidung ein und passen dazu: Ein Beitrag vom 18.09.2023 zeigt das Display dort
+  „seit vergangenem Freitag“ (also spätestens am 15.09.), und vor und nach der Pause vom 15. bis 19.10.2023 ist der Verkehr gleich (z = 1,0).
 
 **Bewegungen:**
 

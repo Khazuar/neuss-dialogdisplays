@@ -71,7 +71,7 @@ mit Messwerten und glaubwürdiger Uhr aller Dateien des Ordners. Ein Hinweis mit
 zählt nur, wenn er die Messzeit berührt; ein Vorschlag, der erst nach dem Ende der Messung beschlossen wurde, zählt nicht. Beide stehen dann
 mit Grund unter `nicht_verwendet`. Weil der Anfang einer Datei oft noch zum vorigen Standort gehört ([auswertungen.md](auswertungen.md)),
 ist die Messzeit aus den Dateitagen eher zu lang; ein Hinweis wird also eher behalten als verworfen. Beim Kuhweg gehören die gültigen Tage
-der Datei (Juli bis September 2023) zur vorigen Messstelle, gemessen wurde am Kuhweg im Oktober und November 2023 (`e-57-kuhweg-8`). Darum
+der Datei (Juli bis September 2023) zur vorigen Messstelle, gemessen wurde am Kuhweg vom 13.09. bis 16.11.2023 (`e-57-kuhweg-8`). Darum
 steht dort ein Hinweis `messzeit`; die Angabe „bereits auf Höhe der Hausnummer 42 eingesetzt“ aus einem Antrag vom Juli 2023 bezieht sich auf
 die Zeit davor und bestimmt die Lage nicht. Die Lage kommt von Hand aus einem Foto des Displays im Betrieb, in einem Beitrag vom 18.09.2023 (Hinweis `punkt`).
 

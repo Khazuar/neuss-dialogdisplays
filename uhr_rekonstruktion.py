@@ -13,6 +13,7 @@ zur naechsten gueltigen Aufzeichnung; dazu immer der Endanker. Je Kandidat:
     Ende am Exportdatum            das Ende faellt auf das Datum im Dateinamen (+-1 Tag)
     Ende an naechster Aufzeichnung die naechste gueltige Aufzeichnung desselben Geraets beginnt direkt nach dem letzten Fahrzeug (+-3 h)
     Zeitumstellung                 der Tagesgang springt in Geraetezeit am amtlichen Umstellungstag (+-1 Tag) um eine Stunde
+    Feiertag                       die Werktage mit auffaellig wenig Verkehr sind genau die gesetzlichen Feiertage (feiertage_passen)
   Proben (duerfen nicht widersprechen): Wochenmuster (ohne Ferien und Feiertage) auf den richtigen Wochentagen, Werktags-Tagesgang hoechstens
   TAGESGANG_OK Minuten neben dem typischen Verlauf.
 Entscheidung: belegt (mindestens zwei Anker, kein anderer Kandidat ebenso viele), wahrscheinlich (ein Anker, Wochenmuster und Tagesgang
@@ -23,6 +24,7 @@ Reines Python; die Segmente liefert bewegungen.py."""
 import collections
 import datetime as dt
 import re
+import statistics
 
 import dsd2csv as d
 import kalender
@@ -35,6 +37,8 @@ TAGESGANG_OK = 60
 UMSTELLUNG_SUCHE = 10   # Tage um die amtliche Umstellung, in denen der Sprung gesucht wird
 AUSLESE_MIN_GERAETE = 3
 ENDE_TOLERANZ = dt.timedelta(hours=3)
+FEIERTAG_SCHWACH = 0.8      # Werktag mit weniger als diesem Anteil des Medians der Werktage: auffaellig wenig Verkehr
+FEIERTAG_MIN_WERKTAGE = 10
 TAG = dt.timedelta(days=1)
 
 
@@ -136,6 +140,20 @@ def proben(seg, delta, vorlage, referenz, abbau):
     return out
 
 
+def feiertage_passen(lok):
+    """Feiertage (Montag bis Freitag), wenn sie genau die Werktage mit auffaellig wenig Verkehr sind, sonst []. lok: Ortszeiten der Fahrzeuge;
+    der erste und letzte Tag (angebrochen) zaehlen nicht. Bei falschem Wochentag liegen Sonntage auf Werktagen, bei falscher Woche ist der
+    schwache Werktag kein Feiertag: Beides ergibt []."""
+    zaehler = collections.Counter(t.date() for t in lok)
+    erster, letzter = min(zaehler), max(zaehler)
+    werktage = [t for t in (erster + i * TAG for i in range(1, (letzter - erster).days)) if t.weekday() < 5]
+    feiertage = [t for t in werktage if kalender.feiertag(t)]
+    if not feiertage or len(werktage) < FEIERTAG_MIN_WERKTAGE:
+        return []
+    grenze = FEIERTAG_SCHWACH * statistics.median(zaehler[t] for t in werktage)
+    return feiertage if [t for t in werktage if zaehler[t] < grenze] == feiertage else []
+
+
 def auslese_runden(je):
     """Tage, an denen mindestens AUSLESE_MIN_GERAETE Geraete eine Grenze gueltiger Daten einer Datei haben (Beginn oder Ende)."""
     schnitte = collections.defaultdict(set)
@@ -197,6 +215,8 @@ def kandidaten(seg, abbau, naechste, vorlage, referenz, runden, montagetage):
             anker.append("Ende an nächster Aufzeichnung")
         if (p.get("umstellung") or {}).get("status") == "bestaetigt":
             anker.append("Zeitumstellung")
+        if feiertage_passen([lokal(t + delta) for t in seg["zeiten"]]):
+            anker.append("Feiertag")
         out.append({"delta": delta, "beginn": p["beginn"], "ende": p["ende"], "anker": anker, "proben": p})
     return out
 
