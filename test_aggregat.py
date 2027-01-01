@@ -56,8 +56,8 @@ class Bauen(unittest.TestCase):
         tag = [f for f in fahrzeuge() if f[0].date() == dt.date(2025, 3, 3)]
         s = d.stats(tag, 30)
         erwartet = [1, "2025-03-03", s["anzahl_fahrzeuge"], s["geschwindigkeit_kmh"]["mittel"], s["geschwindigkeit_kmh"]["v85"],
-                    s["geschwindigkeit_kmh"]["v95"], s["geschwindigkeit_kmh"]["v99"], s["einhaltung"]["einhaltungsquote_prozent"],
-                    s["einhaltung"]["qualifizierte_einhaltungsquote_prozent"]]
+                    s["geschwindigkeit_kmh"]["v95"], s["geschwindigkeit_kmh"]["v99"], s["einhaltung"]["qualifizierte_einhaltungsquote_prozent"],
+                    s["einhaltung"]["einhaltungsquote_ohne_toleranz_prozent"]]
         self.assertEqual(self.agg["tage"][0], erwartet)
         self.assertEqual([t[:2] for t in self.agg["tage"]], [[1, "2025-03-03"], [2, "2025-03-04"]])
 
@@ -176,7 +176,9 @@ class Gesamt(unittest.TestCase):
             self.assertEqual(round(sum(v) / len(v), 2), yaml["geschwindigkeit_kmh"]["mittel"], name)
             if limit:
                 ok = sum(1 for x in v if x <= limit)
-                self.assertEqual(round(100 * ok / len(v), 2), yaml["einhaltung"]["einhaltungsquote_prozent"], name)
+                self.assertEqual(round(100 * ok / len(v), 2), yaml["einhaltung"]["einhaltungsquote_ohne_toleranz_prozent"], name)
+                ok = sum(1 for x in v if x <= d.eingehalten_bis(limit))
+                self.assertEqual(round(100 * ok / len(v), 2), yaml["einhaltung"]["qualifizierte_einhaltungsquote_prozent"], name)
         schulweg = sum(int(r["anzahl"]) for r in z if r["stunde"] == "7" and int(r["wochentag"]) <= 5)
         self.assertEqual(schulweg, self.res["teilzeitraeume"]["schulweg"]["anzahl_fahrzeuge"])
 

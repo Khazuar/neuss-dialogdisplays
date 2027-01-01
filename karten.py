@@ -11,6 +11,7 @@ import json
 import math
 import os
 
+import farbskala
 from uhr_belege import schluessel
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -110,17 +111,17 @@ def display(dx, dy):
 
 
 def stadtkarte(punkte, tiefe=""):
-    """Karte aller Messstellen. punkte: [{"x", "y", "stufe" oder None, "ungenau", "adresse", "text", "nr"}], die wichtigsten zuletzt (oben);
-    mit "schild" (laufende Messung) ein kleines Display statt des Punkts, "stufe" ist dann seine Klasse."""
+    """Karte aller Messstellen. punkte: [{"x", "y", "quote" (qualifizierte Einhaltung) oder None, "ungenau", "adresse", "text", "nr"}], die wichtigsten
+    zuletzt (oben); mit "schild" (laufende Messung) ein kleines Display statt des Punkts, "klasse" ist dann seine Klasse."""
     s = [f'<svg class="stadtkarte" viewBox="{" ".join(str(v) for v in SICHT)}" {_werte()} role="group" aria-label="Karte der Messstellen in Neuss">',
          _grund(tiefe), '<g class="kacheln"></g><g class="strassennamen" aria-hidden="true"></g>', _namen(0, 0, angaben()["breite"], angaben()["hoehe"]), '<circle class="ort-kreis" r="0"/><g class="orte">']
     schilder, runde = ([p for p in punkte if bool(p.get("schild")) == da] for da in (True, False))
     versatz = plaetze(schilder, runde, 8 / 12)
     for p, v in [(p, None) for p in runde] + list(zip(schilder, versatz)):
-        klasse = "ort " + (p["stufe"] or "ohne") + (" ungenau" if p["ungenau"] else "")
+        klasse = "ort " + (p.get("klasse") or ("ohne" if p["quote"] is None else "mit")) + (" ungenau" if p["ungenau"] else "")
         bild = (f'<g class="schild" transform="translate({p["x"]} {p["y"]}) scale(1.5)">{display(*v)}</g>'
                 if v else f'<circle cx="{p["x"]}" cy="{p["y"]}" r="12"/>')
-        s.append(f'<a href="{e(p["adresse"])}" data-nr="{p["nr"]}" class="{klasse}"><title>{e(p["text"])}</title>{bild}</a>')
+        s.append(f'<a href="{e(p["adresse"])}" data-nr="{p["nr"]}" class="{klasse}"{farbskala.stil(p["quote"])}><title>{e(p["text"])}</title>{bild}</a>')
     return "".join(s) + "</g></svg>"
 
 
@@ -137,9 +138,10 @@ def pfeil_legende(gehend=False):
             + ("<span>" + bild.format(' class="gehend"') + "Gegenverkehr</span>" if gehend else "") + "</p>")
 
 
-def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72, weite=110.0, bild=400, strasse=None, haeuser=(), richtung=None,
-               gehend=False):
-    """Karte um eine Messstelle: Straßen mit Namen, Punkt und Kreis der Unsicherheit; None außerhalb des Kartengrunds. hoch: Höhe je Breite;
+def ausschnitt(breite, laenge, unsicherheit_m, quote, tiefe="../", hoch=0.72, weite=110.0, bild=400, strasse=None, haeuser=(), richtung=None,
+               gehend=False, art=None):
+    """Karte um eine Messstelle: Straßen mit Namen, Punkt und Kreis der Unsicherheit; None außerhalb des Kartengrunds. quote: qualifizierte Einhaltung in
+    Prozent für die Farbe (None: grau); art: CSS-Klasse einer laufenden Messung statt einer Farbe; hoch: Höhe je Breite;
     weite: Breite des Ausschnitts in Einheiten (bei ungenauer Lage mehr); bild: ungefähre Breite in Bildpunkten, für die Schriftgrößen ohne
     JavaScript; strasse: hervorgehobener Straßenname; haeuser: [(x, y, Hausnummer oder None)], mit Nummer an der eigenen Straße;
     richtung: Fahrtrichtung des Verkehrs zum Display in Grad (Kompass), gehend: Gegenverkehr ist auch erfasst (pfeile)."""
@@ -168,11 +170,11 @@ def ausschnitt(breite, laenge, unsicherheit_m, stufe, tiefe="../", hoch=0.72, we
     return (f'<svg class="stadtkarte klein" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" {_werte()}{eigene} role="group" '
             f'aria-label="Karte: Lage der Messstelle, auf etwa {int(unsicherheit_m or 0)} m genau">{_grund(tiefe, not nah)}<g class="kacheln">{bilder}</g>{haus}'
             f'<g class="strassennamen" aria-hidden="true">{schilder}</g><g class="hausnummern" aria-hidden="true">{nummern}</g>{_namen(0, 0, k["breite"], k["hoehe"], w / 560)}{kreis}{pfeil}'
-            f'<g class="ort {stufe or "ohne"}{" ungenau" if ungenau else ""}"><circle cx="{x}" cy="{y}" r="{9 / m:.2f}" style="stroke-width:{(4.5 if ungenau else 3) / m:.2f}"/></g></svg>')
+            f'<g class="ort {art or ("ohne" if quote is None else "mit")}{" ungenau" if ungenau else ""}"{farbskala.stil(quote)}><circle cx="{x}" cy="{y}" r="{9 / m:.2f}" style="stroke-width:{(4.5 if ungenau else 3) / m:.2f}"/></g></svg>')
 
 
-def lagekarte(breite, laenge, unsicherheit_m, stufe, klasse="", **mehr):
+def lagekarte(breite, laenge, unsicherheit_m, quote, klasse="", **mehr):
     """ausschnitt mit Knöpfen, Maßstab, Erklärung der Pfeile und Quelle; leer außerhalb des Kartengrunds."""
-    svg = ausschnitt(breite, laenge, unsicherheit_m, stufe, **mehr)
+    svg = ausschnitt(breite, laenge, unsicherheit_m, quote, **mehr)
     legende = pfeil_legende(mehr.get("gehend")) if mehr.get("richtung") is not None else ""
     return f'<div class="lagekarte{klasse}" data-lagekarte>{svg}{legende}{KNOEPFE}<span class="massstab" aria-hidden="true"></span>{QUELLE}</div>' if svg else ""

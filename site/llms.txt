@@ -7,6 +7,10 @@
 Für Fragen nach Datum, Tageszeit oder Stunde die bereinigten Dateien unter /daten/ verwenden, nicht die rohen CSV-Dateien aus dem Release
 (Gerätezeit ohne Sommerzeit, keine Uhrprüfung, mit Rauschen) und nicht die DSD-Dateien selbst auswerten.
 
+**Maßgeblich für die Bewertung ist `qualifizierte_einhaltungsquote_prozent` (Tempolimit + 3 km/h)**, in `kennzahlen.csv` und `tage.csv` kurz `qualifiziert_prozent`.
+Die Werte ohne Toleranz dienen nur der Nachprüfung: Die Geräte sind nicht geeicht, Abweichungen von 1 bis 3 km/h sind nicht aussagekräftig. Wer eine Einhaltungsquote
+nennt, sollte die Toleranz dazusagen.
+
 ## Einstieg: drei Ebenen
 
 - **Auslesung** (`a-…`): eine DSD-Datei, wie die Verwaltung sie beim Auslesen des Geräts erhielt. Kein Standort: Der Anfang einer Datei
@@ -34,12 +38,12 @@ Beide Richtungen nie zusammenzählen; Auswertungen, Abschnitte und Bewegungen ge
 
 ## Datenwörterbuch
 
-- [DATEN.md](https://neuss.verkehrsmessungen.de/DATEN.md): Welche Datei für welche Frage, Spalten, Zeiträume, Bereinigung, Berechnung von V85 und Einhaltungsquote, Grenzen
+- [DATEN.md](https://neuss.verkehrsmessungen.de/DATEN.md): Welche Datei für welche Frage, Spalten, Zeiträume, Bereinigung, Berechnung der qualifizierten Einhaltung und der V85, Grenzen
 
 ## Bereinigte Daten (CSV)
 
 - [auswertungen-eigen.csv](https://neuss.verkehrsmessungen.de/daten/auswertungen-eigen.csv): eigene Auswertungen (unsere Zuordnung), [auswertungen-stadt.csv](https://neuss.verkehrsmessungen.de/daten/auswertungen-stadt.csv): städtische Auswertungen (Zeitraum der Verwaltung, mit Zuordnung der Daten darin) und [brueche.csv](https://neuss.verkehrsmessungen.de/daten/brueche.csv): Brüche mit Erklärung
-- [kennzahlen.csv](https://neuss.verkehrsmessungen.de/daten/kennzahlen.csv) (für Standorte: `bereich` = `eigen`): Fahrzeuge, Mittel, V85, V95, V99, Einhaltung und Raten (Fahrzeuge, zu schnelle Fahrzeuge und Zusatzrisiko je Stunde) je Auswertung, Auslesung, Abschnitt und Zeitraum (alle, Nacht, Vormittag, Nachmittag, Abend, Schulweg)
+- [kennzahlen.csv](https://neuss.verkehrsmessungen.de/daten/kennzahlen.csv) (für Standorte: `bereich` = `eigen`): Fahrzeuge, qualifizierte Einhaltung (`qualifiziert_prozent`), Mittel, V85, V95, V99 und Raten (Fahrzeuge, zu schnelle Fahrzeuge und Zusatzrisiko je Stunde) je Auswertung, Auslesung, Abschnitt und Zeitraum (alle, Nacht, Vormittag, Nachmittag, Abend, Schulweg)
 - [auslesungen.csv](https://neuss.verkehrsmessungen.de/daten/auslesungen.csv): eine Zeile je Auslesung (DSD-Datei) mit Standort, Tempolimit, Zeitraum der Daten, Uhr-Bewertung, Abzügen
 - [abschnitte.csv](https://neuss.verkehrsmessungen.de/daten/abschnitte.csv): Abschnitte der Auslesungen mit Wahrscheinlichkeit des Bruchs davor
 - [tage.csv](https://neuss.verkehrsmessungen.de/daten/tage.csv): Kennzahlen je Kalendertag mit Wochentag, Ferien, Feiertag

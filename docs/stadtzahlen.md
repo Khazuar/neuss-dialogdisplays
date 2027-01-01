@@ -26,25 +26,24 @@ und auf den Seiten der Straßen. Jede steht mit ihrem Grund auf der Seite
 **Einhaltung nur, wo das Gerät langsam genug misst.** Drei der 95 Messungen (Mühlenstraße zweimal, Lanzerather Buschweg, jeweils Tempo 10) haben erst ab
 9 bis 11 km/h aufgezeichnet. Wer dort das Limit einhielt, steht fast nie in den Daten, und die Einhaltung käme auf 0 bis 5 %. Beginnt die Aufzeichnung
 erst bei Limit − 1 km/h oder darüber, zählt die Messung deshalb bei der Einhaltung nicht mit (92 statt 95), und die Quoten bleiben auch in `kennzahlen.csv`, in der Tabelle und auf den
-Straßenseiten leer (`einhaltung.py`). Die V85 (24 km/h) ist dort eher zu hoch, die Stufe
-aber robust: Sie bliebe erst dann unter +10 km/h, wenn etwa doppelt so viele Fahrzeuge fehlten, wie aufgezeichnet sind.
+Straßenseiten leer (`einhaltung.py`); auf der Karte sind diese Messungen grau.
 
 ## Wie zusammengefasst wird
 
 **Median der Messungen.** „X % halten das Limit ein“ ist die mittlere Messung: Die Hälfte liegt darüber, die Hälfte darunter. So zählt jede Messung gleich
 viel. Zählt man stattdessen alle Fahrzeuge zusammen, kommt ein Viertel allein von der Villestraße, und die Zahl ist eine andere:
 
-| Einhaltung | Median der Messungen | alle Fahrzeuge zusammen |
+| Einhaltung (bis Limit + 3 km/h) | Median der Messungen | alle Fahrzeuge zusammen |
 |---|---|---|
-| ganzer Tag | 74,7 % | 63,1 % |
-| 22–6 Uhr | 61,1 % | 51,8 % |
-| 6–12 Uhr | 78,1 % | 65,5 % |
+| ganzer Tag | 86,0 % | 77,6 % |
+| 22–6 Uhr | 74,0 % | 66,1 % |
+| 6–12 Uhr | 88,5 % | 80,0 % |
 
 **Je Tagesstunde** gilt dasselbe, aber nur für Messungen mit mindestens 20 Fahrzeugen in dieser Stunde (nachts um 3 sind es darum weniger). Gezählt werden wie in
 `kennzahlen.csv` nur Fahrzeuge in Zeiten ohne Regen; das Skript prüft, dass Stundendatei und Kennzahlen dieselbe Zahl ergeben.
 
 **Je Straße auf der Karte** steht die jüngste Messung, die mitzählt. Die Straßenseite selbst beginnt mit der jüngsten Messung, deren Ort, Zeitraum und Dauer gesichert
-sind; das kann auch eine an der Grenze zweier Tempolimits sein, die hier nicht mitzählt. Die Farben sind die [Stufen der V85](stufen.md).
+sind; das kann auch eine an der Grenze zweier Tempolimits sein, die hier nicht mitzählt. Die Farben folgen der [Farbskala der Einhaltung](stufen.md).
 
 **„Jedes n-te Fahrzeug bei Tempo 30 schneller als 50 km/h“** zählt alle Fahrzeuge der mitzählenden Messungen mit Tempo 30 zusammen. Verkehrsreiche Straßen haben hier
 mehr Gewicht.

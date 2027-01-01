@@ -5,14 +5,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Große Tabellen – Verkehrsmessungen in Neuss</title>
-<meta name="description" content="Private Auswertung: Geschwindigkeitsmessungen der Dialogdisplays in Neuss mit V85, Einhaltung des Tempolimits, Fahrzeugen je Tag und bereinigten Daten als CSV (CC0).">
+<meta name="description" content="Private Auswertung: Geschwindigkeitsmessungen der Dialogdisplays in Neuss mit Einhaltung des Tempolimits (3 km/h Toleranz), Fahrzeugen je Tag und bereinigten Daten als CSV (CC0).">
 <link rel="canonical" href="https://neuss.verkehrsmessungen.de/tabelle.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Große Tabellen – Verkehrsmessungen in Neuss">
-<meta property="og:description" content="Private Auswertung: Geschwindigkeitsmessungen der Dialogdisplays in Neuss mit V85, Einhaltung und bereinigten Daten als CSV (CC0).">
+<meta property="og:description" content="Private Auswertung: Geschwindigkeitsmessungen der Dialogdisplays in Neuss mit Einhaltung des Tempolimits (3 km/h Toleranz) und bereinigten Daten als CSV (CC0).">
 <meta property="og:url" content="https://neuss.verkehrsmessungen.de/tabelle.html">
 <meta property="og:locale" content="de_DE">
 <!--RAHMEN:HEAD-->
+<script src="farbskala.js"></script>
 <script src="labor.js"></script>
 </head>
 <body>
@@ -43,18 +44,17 @@
       <input id="filter" type="search" autocomplete="off">
     </div>
     <div class="check">
-      <label><input id="alle-spalten" type="checkbox"> Alle Spalten (V99, qualifizierte Einhaltung, Datei, YAML)</label>
+      <label><input id="alle-spalten" type="checkbox"> Alle Spalten (Durchschnitt, V85, V95, V99, Zusatzrisiko, Datei, YAML)</label>
     </div>
   </div>
 
+  <div class="legende-zeile"><strong>Einhaltung des Tempolimits</strong><!--FARBBALKEN--></div>
   <p class="legende muted">
-    V85 gegenüber dem Tempolimit: <span class="v85-gruen">höchstens am Limit</span> <span class="v85-gelb">bis +3&nbsp;km/h</span>
-    <span class="v85-orange">+4 bis +6</span> <span class="v85-rot">+7 bis +9</span> <span class="v85-dunkelrot">ab +10</span>
-    (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stufen.md">eigene Stufen, ohne Zuschlag</a>).
-    Einhaltung <span class="ok">ab 85&nbsp;%</span> <span class="mid">50 bis 85&nbsp;%</span> <span class="bad">unter 50&nbsp;%</span>,
+    Einhaltung: Anteil der Fahrzeuge, die höchstens 3&nbsp;km/h über dem Tempolimit fahren. Die 3&nbsp;km/h sind die einzige Toleranz, weil die Displays nicht geeicht sind
+    (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stufen.md">Begründung</a>);
     „–“: nicht bestimmbar, etwa weil das Gerät erst ab dem Tempolimit aufzeichnete.
     <span class="warn" aria-hidden="true">⚠</span> nur eingeschränkt aussagekräftig, etwa wegen der Zeitstempel oder einer Ampel in der Nähe (Tooltip).
-    „Zu schnell pro Stunde“: Fahrzeuge über Limit plus Toleranz je Stunde, aus vollständig aufgezeichneten Stunden (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/raten.md">warum absolut statt als Anteil</a>).
+    „Zu schnell pro Stunde“: Fahrzeuge mehr als 3&nbsp;km/h über dem Limit je Stunde, aus vollständig aufgezeichneten Stunden (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/raten.md">warum absolut statt als Anteil</a>).
     <span class="grau">Grau am Ende</span>: nicht gewertet (keine Fahrzeuge, unplausible Geschwindigkeiten oder an der Grenze zweier Tempolimits gemessen); der Grund steht in der Zeile.
     Für die Zahlen über alle Messstellen gelten strengere Regeln: <a href="nicht-gezaehlt.html">Was nicht mitzählt, und warum</a>.
   </p>
@@ -97,7 +97,7 @@
     <span class="warn" aria-hidden="true">⚠</span> haben nur teilweise nutzbare Zeitstempel oder übersprungene
     Datensätze oder sind (möglicherweise) an der Grenze zweier Tempolimits oder nahe an einer Ampel oder Kreuzung ohne Vorfahrt gemessen, der Tooltip nennt den Grund. Als <strong>unbrauchbar</strong> gelten Dateien ohne Fahrzeuge und Dateien, deren Geschwindigkeiten
     nicht plausibel sind (V95 mindestens 60&nbsp;km/h über dem Tempolimit; bei allen anderen Dateien höchstens 25&nbsp;km/h darüber). Sie stehen grau am Ende der Tabelle und
-    sind aus den Farbstufen ausgenommen. Eine nicht nutzbare Geräteuhr allein macht die Geschwindigkeiten nicht unbrauchbar, sie betrifft nur die
+    haben keine Farbe. Eine nicht nutzbare Geräteuhr allein macht die Geschwindigkeiten nicht unbrauchbar, sie betrifft nur die
     Auswertung nach Tageszeit. Das Verfahren steht im README.
   </p>
 
@@ -139,17 +139,16 @@ function parseCSV(text) {
 }
 // </parseCSV>
 
-// Standard: Messstelle, Dauer, Fahrzeuge pro Tag, V85 über dem Limit (Kriterium der Verwaltung) und die weiteren Kennzahlen;
-// "extra" erst mit "Alle Spalten". Die absoluten Werte (V85, V95, Fahrzeuge insgesamt, Zeitraum) stehen als zweite Zeile in der Zelle.
+// Standard: Messstelle, Dauer, Verkehr, zu Schnelle je Stunde, Limit und qualifizierte Einhaltung (bis Limit + 3 km/h); "extra" (Durchschnitt, V85,
+// V95, V99, Zusatzrisiko) erst mit "Alle Spalten". Fahrzeuge insgesamt und Zeitraum stehen als zweite Zeile in der Zelle.
 const KENNZAHLEN = [
   { key: "limit", label: "Limit", num: true },
-  { key: "v85d", label: "V85 über Limit", num: true, absteigend: true },
-  { key: "v95d", label: "V95 über Limit", num: true, absteigend: true },
-  { key: "mittel", label: "Ø km/h", num: true },
-  { key: "quote", label: "Einhaltung", num: true },
-  { key: "qual", label: "Qualifiziert", num: true, extra: true },
-  { key: "risiko", label: "Zusatzrisiko je Stunde", num: true, extra: true, absteigend: true },
+  { key: "qual", label: "Einhaltung", num: true },
+  { key: "mittel", label: "Ø km/h", num: true, extra: true },
+  { key: "v85", label: "V85", num: true, extra: true },
+  { key: "v95", label: "V95", num: true, extra: true },
   { key: "v99", label: "V99", num: true, extra: true },
+  { key: "risiko", label: "Zusatzrisiko je Stunde", num: true, extra: true, absteigend: true },
 ];
 const COLUMNS_MESSUNGEN = [
   { key: "standort", label: "Messstelle", wrap: true },
@@ -209,7 +208,7 @@ const ZEITRAEUME = [
 ];
 let data = [];
 let zeitraum = ZEITRAEUME[0];
-let sort = { key: "v85d", dir: -1 };  // zuerst die größte Überschreitung der V85
+let sort = { key: "qual", dir: 1 };  // zuerst die niedrigste Einhaltung
 
 const num = (v) => (v === "" || v === undefined ? null : Number(v));
 const fmt = new Intl.NumberFormat("de-DE");
@@ -255,7 +254,6 @@ function zeile(r, idx) {
       n: num(k("anzahl_fahrzeuge")),
       mittel: num(k("geschwindigkeit_kmh.mittel")),
       v85: num(k("geschwindigkeit_kmh.v85")), v95: num(k("geschwindigkeit_kmh.v95")), v99: num(k("geschwindigkeit_kmh.v99")),
-      quote: num(k("einhaltung.einhaltungsquote_prozent")),
       qual: num(k("einhaltung.qualifizierte_einhaltungsquote_prozent")),
       // Raten (docs/raten.md) gibt es nur mit vollstaendig aufgezeichneten Stunden: auch die Rohdaten zeigen die der nutzbaren Zeit
       proStunde: num(k2("raten.fahrzeuge_je_stunde")), ueber: num(k2("raten.ueber_limit_plus_toleranz_je_stunde")),
@@ -295,15 +293,13 @@ function unbrauchbar(r) {
   return "";
 }
 
-// Fahrzeuge pro Kalendertag und Abstand von V85 und V95 zum Tempolimit (hängen vom gewählten Zeitraum ab)
+// Fahrzeuge je Stunde und Einhaltung (hängen vom gewählten Zeitraum ab)
 function ableiten(r) {
   r.kaputt = unbrauchbar(r);
   // Rate aus den vollständig aufgezeichneten Stunden, sonst Fahrzeuge je Kalendertag geteilt durch 24
   if (r.proStunde === null || r.proStunde === undefined) r.proStunde = r.n !== null && r.tage ? r.n / r.tage / 24 : null;
-  r.v85d = r.v85 !== null && r.limit ? r.v85 - r.limit : null;
-  r.v95d = r.v95 !== null && r.limit ? r.v95 - r.limit : null;
+  if (r.ohneWertung) r.qual = null;  // an der Grenze zweier Tempolimits gilt kein Limit für die ganze Messung
 }
-const vorzeichen = (d) => (d > 0 ? "+" + fmt.format(d) : d < 0 ? "−" + fmt.format(-d) : "±0");
 
 function unterzeile(td, text) {
   const s = document.createElement("small");
@@ -315,15 +311,9 @@ function cell(tr, col, row) {
   const td = document.createElement("td");
   if (col.num) td.className = "num";
   if (col.wrap) td.className = "wrap";
-  if ((col.key === "quote" || col.key === "qual") && row[col.key] !== null && !row.kaputt) {
-    td.className += row[col.key] < 50 ? " bad" : row[col.key] < 85 ? " mid" : " ok";
-  }
-  if (col.key === "v85d") {
+  if (col.key === "qual") {
     td.className += " stark";
-    const d = row.v85d;  // eigene Stufen ohne Zuschlag, docs/stufen.md
-    if (d !== null && !row.kaputt) {
-      td.className += d >= 10 ? " v85-dunkelrot" : d >= 7 ? " v85-rot" : d >= 4 ? " v85-orange" : d >= 1 ? " v85-gelb" : " v85-gruen";
-    }
+    if (row.qual !== null && row.qual !== undefined && !row.kaputt) { td.className += " quote"; Farbskala.setze(td, row.qual); }  // farbskala.js
   }
   if (col.key === "standort") {
     if (row.seite) {
@@ -357,17 +347,13 @@ function cell(tr, col, row) {
   } else if (col.key === "proStunde") {
     td.append(row.proStunde === null ? "–" : fmt1.format(row.proStunde));
     if (row.n !== null) unterzeile(td, fmt.format(row.n) + " insgesamt");
-  } else if (col.key === "v85d" || col.key === "v95d") {
-    const abs = col.key === "v85d" ? row.v85 : row.v95, d = row[col.key];
-    td.append(d !== null ? vorzeichen(d) : abs === null ? "–" : fmt.format(abs));
-    if (d !== null) unterzeile(td, (col.key === "v85d" ? "V85 " : "V95 ") + fmt.format(abs) + " km/h");
   } else if (col.key === "links") {
     const a = document.createElement("a");
     a.href = row.yaml; a.textContent = "YAML";
     td.append(a);
   } else {
     const v = row[col.key];
-    td.textContent = v === null || v === "" ? "–" : col.key === "quote" || col.key === "qual" ? fmt2.format(v) + " %" : col.key === "mittel" ? fmt1.format(v) : col.key === "ueber" ? fmt1.format(v) : col.key === "risiko" ? fmt2.format(v) : col.num ? fmt.format(v) : v;
+    td.textContent = v === null || v === undefined || v === "" ? "–" : col.key === "qual" ? fmt2.format(v) + " %" : col.key === "mittel" ? fmt1.format(v) : col.key === "ueber" ? fmt1.format(v) : col.key === "risiko" ? fmt2.format(v) : col.num ? fmt.format(v) : v;
   }
   tr.append(td);
 }
@@ -439,7 +425,7 @@ async function start() {
     for (const r of rows) {
       const z = zeile(r, idx), s = seiten[z.datei];
       if (s && s.defekt) continue;  // von der Verwaltung selbst als defekt bezeichnet: nur als eigene Auswertung (seiten_bauen.py)
-      if (s && s.ohne_einhaltung) for (const m of [z, ...Object.values(z.metriken)]) m.quote = m.qual = null;  // Gerät zeichnete erst ab dem Limit auf (einhaltung.py)
+      if (s && s.ohne_einhaltung) for (const m of [z, ...Object.values(z.metriken)]) m.qual = null;  // Gerät zeichnete erst ab dem Limit auf (einhaltung.py)
       if (s) { z.seite = s.seite; z.ort = s.standort; z.verdeckt = !!s.verdeckt; z.ohneWertung = !!s.ohne_wertung; z.hinweis = [z.hinweis, s.limitwechsel, s.verkehrsfluss].filter(Boolean).join(" | "); }
       const verw = s && s.verwaltung && s.verwaltung.length ? s.verwaltung : [""];
       for (const v of verw) data.push(Object.assign({}, z, { verwaltung: v }));

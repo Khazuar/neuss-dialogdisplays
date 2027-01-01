@@ -234,8 +234,19 @@ class Gefaehrdung(unittest.TestCase):
     def test_alle_fahren_das_limit(self):
         g = d.gefaehrdung([(None, 30)] * 100, 30)
         self.assertEqual(g["aufprall_p99_kmh"], 0.0)
-        self.assertNotIn("aufprall_ueber_30_kmh_je_stunde", g)  # ohne vollstaendig aufgezeichnete Stunden keine Raten
-        self.assertNotIn("aufprall_mittel_der_aufprallenden_kmh", g)  # niemand trifft auf
+        self.assertNotIn("aufprall_ab_30_kmh_je_stunde", g)  # ohne vollstaendig aufgezeichnete Stunden keine Raten
+
+    def test_marke_aufprall_30(self):
+        self.assertEqual([d.aufprall_marke(x) for x in (20, 30, 40, 50, 70)], [30, 38, 47, 56, 75])
+        for limit in range(10, 131, 10):
+            m = d.aufprall_marke(limit)
+            self.assertTrue(d.aufprall_kmh(m, limit) >= 30 > d.aufprall_kmh(m - 1, limit), limit)
+
+    def test_eingehalten_bis_wie_die_toleranz(self):
+        self.assertEqual([d.eingehalten_bis(x) for x in (10, 20, 30, 40, 50, 70, 100)], [13, 23, 33, 43, 53, 73, 104])
+        for limit in range(5, 131):
+            b = d.eingehalten_bis(limit)
+            self.assertTrue(b - d.toleranz(b) <= limit < b + 1 - d.toleranz(b + 1), limit)
 
     def test_anhaltestrecke(self):
         g = d.gefaehrdung([(None, 30)], 30)
@@ -246,7 +257,6 @@ class Gefaehrdung(unittest.TestCase):
         g = d.gefaehrdung([(None, 30)] * 90 + [(None, 40)] * 10, 30)
         auf40 = d.aufprall_kmh(40, 30)
         self.assertAlmostEqual(auf40, 34.7, delta=0.1)
-        self.assertAlmostEqual(g["aufprall_mittel_der_aufprallenden_kmh"], auf40, delta=0.1)
         self.assertEqual(g["aufprall_p95_kmh"], round(auf40, 1))  # das schnellste Zehntel liegt ueber dem P95
         self.assertEqual(g["aufprall_p99_kmh"], round(auf40, 1))
 
@@ -256,7 +266,6 @@ class Gefaehrdung(unittest.TestCase):
     def test_aufprall_perzentile_sind_geordnet(self):
         v = [(None, x) for x in range(20, 90) for _ in range(5)]
         g = d.gefaehrdung(v, 50)
-        self.assertLessEqual(g["aufprall_mittel_der_aufprallenden_kmh"], g["aufprall_p99_kmh"])
         self.assertLessEqual(g["aufprall_p95_kmh"], g["aufprall_p99_kmh"])
         self.assertLessEqual(g["aufprall_p99_kmh"], d.aufprall_kmh(89, 50) + 0.1)
 
@@ -267,9 +276,9 @@ class Gefaehrdung(unittest.TestCase):
         raser = [(t0, 40)] * 10
         wenig = raten_von(raser + [(t0, 30)] * 90, 30, abged)
         viel = raten_von(raser + [(t0, 30)] * 990 + [(t0, 20)] * 500, 30, abged)
-        self.assertEqual(wenig["ueber_limit_je_stunde"], viel["ueber_limit_je_stunde"])
+        self.assertEqual(wenig["ueber_limit_ohne_toleranz_je_stunde"], viel["ueber_limit_ohne_toleranz_je_stunde"])
         self.assertEqual(wenig["zusatzrisiko_je_stunde"], viel["zusatzrisiko_je_stunde"])
-        self.assertEqual(wenig["ueber_limit_je_stunde"], 5.0)  # 10 Fahrzeuge in 2 Stunden
+        self.assertEqual(wenig["ueber_limit_ohne_toleranz_je_stunde"], 5.0)  # 10 Fahrzeuge in 2 Stunden
         self.assertEqual(wenig["stunden"], 2)
         self.assertEqual(wenig["fahrzeuge_je_stunde"], 50.0)
         self.assertEqual(viel["fahrzeuge_je_stunde"], 750.0)  # die langsamen zaehlen als Verkehr, aber nicht als Ueberschreitung
@@ -277,17 +286,17 @@ class Gefaehrdung(unittest.TestCase):
     def test_zusatzrisiko_waechst_mit_der_vierten_potenz(self):
         t0 = dt.datetime(2025, 3, 3, 10, 5)
         abged = {(t0.date(), 10)}
-        # ein Fahrzeug mit dem doppelten Tempolimit zaehlt 2^4 - 1 = 15, eines mit dem Limit 0
-        self.assertEqual(raten_von([(t0, 60)], 30, abged)["zusatzrisiko_je_stunde"], 15.0)
-        self.assertEqual(raten_von([(t0, 30), (t0, 60)], 30, abged)["zusatzrisiko_je_stunde"], 15.0)
-        self.assertEqual(raten_von([(t0, 30)], 30, abged)["zusatzrisiko_je_stunde"], 0.0)
+        # Bezug ist das schnellste Fahrzeug, das noch als eingehalten zaehlt (Limit + 3 km/h)
+        for limit, v, soll in ((50, 53, 0), (50, 60, 0.642), (50, 100, 11.674), (30, 33, 0), (30, 40, 1.159), (30, 60, 9.928)):
+            self.assertAlmostEqual(raten_von([(t0, v)], limit, abged)["zusatzrisiko_je_stunde"], soll, places=2)
+        self.assertEqual(raten_von([(t0, 30), (t0, 60)], 30, abged), dict(raten_von([(t0, 60)], 30, abged), fahrzeuge_je_stunde=2.0))  # Langsame gleichen nichts aus
 
     def test_raten_nur_aus_vollstaendigen_stunden_und_mit_toleranz(self):
         t0 = dt.datetime(2025, 3, 3, 10, 5)
         abged = {(t0.date(), 10)}
         fz = [(t0, 33), (t0, 34), (t0 + dt.timedelta(hours=3), 80)]  # 33 ist ueber dem Limit, aber nicht ueber Limit + 3 km/h Toleranz
         r = raten_von(fz, 30, abged)  # die Fahrt von 13 Uhr liegt in keiner aufgezeichneten Stunde
-        self.assertEqual((r["ueber_limit_je_stunde"], r["ueber_limit_plus_toleranz_je_stunde"], r["fahrzeuge_je_stunde"]), (2.0, 1.0, 2.0))
+        self.assertEqual((r["ueber_limit_ohne_toleranz_je_stunde"], r["ueber_limit_plus_toleranz_je_stunde"], r["fahrzeuge_je_stunde"]), (2.0, 1.0, 2.0))
         self.assertIsNone(raten_von(fz, None, abged))
         self.assertIsNone(raten_von(fz, 30, set()))
 
@@ -296,7 +305,7 @@ class Gefaehrdung(unittest.TestCase):
         abged = {(t0.date(), 10), (t0.date(), 11)}
         fz = [(t0, 30)] * 90 + [(t0, 40)] * 10
         g = d.gefaehrdung(fz, 30, abged)
-        self.assertEqual(g["aufprall_ueber_30_kmh_je_stunde"], 5.0)  # 10 Fahrzeuge in 2 Stunden
+        self.assertEqual(g["aufprall_ab_30_kmh_je_stunde"], 5.0)  # 10 Fahrzeuge in 2 Stunden
         self.assertEqual(g["aufprall_ueber_50_kmh_je_stunde"], 0.0)
         l = d.laerm([(t0, 50)] * 90 + [(t0, 100)] * 10, 50, abged)
         self.assertEqual((l["mind_3_db_lauter_je_stunde"], l["mind_6_db_lauter_je_stunde"]), (5.0, 5.0))

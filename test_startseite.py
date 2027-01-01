@@ -18,7 +18,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 
 
 def k(v85, q, n=1000, rate=5.0):
-    return {"fahrzeuge": n, "mittel": 25.0, "v85": v85, "v95": v85 + 5, "einhaltung": q, "qualifiziert": q, "je_stunde": rate, "zu_schnell_je_stunde": 1.0}
+    return {"fahrzeuge": n, "mittel": 25.0, "v85": v85, "v95": v85 + 5, "qualifiziert": q, "je_stunde": rate, "zu_schnell_je_stunde": 1.0}
 
 
 def beispiel():
@@ -42,9 +42,8 @@ def beispiel():
 
 
 class Formate(unittest.TestCase):
-    def test_prozent_und_vorzeichen(self):
+    def test_prozent(self):
         self.assertEqual([sb.prozent(x) for x in (99.7, 100.0, 0.3, 0.0, 73.5, None)], ["99,7", "100", "0,3", "0", "74", "–"])
-        self.assertEqual([sb.vorzeichen(x) for x in (3, 0, -3)], ["+3", "0", "−3"])
         self.assertEqual((sb.millionen(8975147), sb.millionen(950000)), ("9,0&nbsp;Mio.", "950.000"))
 
     def test_led_hat_alle_punkte(self):
@@ -62,14 +61,15 @@ class Karte(unittest.TestCase):
     def test_je_strasse_die_juengste_die_zaehlt(self):
         p = {q["adresse"].split("#")[1]: q for q in sb.punkte(beispiel())}
         self.assertEqual(set(p), {"e-2", "e-3", "e-5"})
-        self.assertEqual((p["e-2"]["stufe"], p["e-3"]["stufe"], p["e-3"]["ungenau"]), ("gruen", None, True))
+        self.assertEqual((p["e-2"]["quote"], p["e-3"]["quote"], p["e-3"]["ungenau"]), (99.7, None, True))
 
     def test_ausschnitt_nennt_die_genauigkeit(self):
-        s = karten.ausschnitt(51.18, 6.70, 250, "rot")
+        s = karten.ausschnitt(51.18, 6.70, 250, 50.0)
         self.assertIn("auf etwa 250 m genau", s)
-        self.assertIn('class="ort rot ungenau"', s)
+        self.assertIn('class="ort mit ungenau" style="--q:#c9302c;', s)
+        self.assertIn('class="ort ohne"', karten.ausschnitt(51.18, 6.70, 20, None))
         self.assertIn("../karte/k-", s)
-        self.assertIsNone(karten.ausschnitt(50.0, 6.7, 10, "rot"))
+        self.assertIsNone(karten.ausschnitt(50.0, 6.7, 10, 50.0))
 
     def test_lagekarte(self):
         s = karten.lagekarte(51.16225, 6.67031, 10, None, " gross", strasse="Martinstrasse", haeuser=[(551.0, 452.0, None), (551.5, 452.5, "12a")], richtung=223, weite=66.0, bild=860)
@@ -88,7 +88,7 @@ class Karte(unittest.TestCase):
         self.assertIn('class="zoom" hidden', s)  # Knöpfe erst mit JavaScript
         self.assertIn("openstreetmap.org/copyright", s)
         self.assertNotIn("strassen.svg", s)  # die Kacheln zeigen alle Straßen
-        self.assertIn("strassen.svg", karten.lagekarte(51.18, 6.70, 2000, "rot"))  # weit weg: nur Hauptstraßen
+        self.assertIn("strassen.svg", karten.lagekarte(51.18, 6.70, 2000, 50.0))  # weit weg: nur Hauptstraßen
         self.assertEqual(karten.lagekarte(50.0, 6.7, 10, None), "")
 
 
@@ -109,7 +109,7 @@ class Seiten(unittest.TestCase):
         cls.ordner.cleanup()
 
     def test_alle_seiten(self):
-        self.assertEqual(set(self.seiten), {"index.html", "karte.html", "nicht-gezaehlt.html", "messung-vorschlagen.html", "daten.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html"})
+        self.assertEqual(set(self.seiten), {"index.html", "karte.html", "nicht-gezaehlt.html", "messung-vorschlagen.html", "daten.html", "befunde/index.html", "befunde/nacht.html", "befunde/einhaltung.html", "befunde/villestrasse.html"})
         for name, h in self.seiten.items():
             for tag in ("html", "main", "h1", "header", "footer"):
                 self.assertEqual((len(re.findall(rf"<{tag}[\s>]", h)), h.count(f"</{tag}>")), (1, 1), f"{name}: {tag}")
@@ -186,10 +186,10 @@ class Skript(unittest.TestCase):
         code = f'const a = require({json.dumps(os.path.join(HIER, "site", "start.js"))}); const d = {json.dumps(daten)}; console.log(JSON.stringify({ausdruck}));'
         return json.loads(subprocess.run(["node", "-e", code], check=True, stdout=subprocess.PIPE).stdout.decode("utf-8"))
 
-    def test_gleiche_anzeige_und_stufen_wie_im_html(self):
+    def test_gleiche_anzeige_wie_im_html(self):
         an, aus = sb.led_pfade("8%")
         self.assertEqual(self.js("a.ledPfade('8%', d.led)", led=sb.LED), {"an": an, "aus": aus})
-        self.assertEqual(self.js("[-3,0,1,3,4,6,7,9,10,20].map(x => a.stufe(30 + x, 30))"), [sb.stufe(30 + x, 30) for x in (-3, 0, 1, 3, 4, 6, 7, 9, 10, 20)])
+        self.assertEqual(self.js("[a.farbquote({}, [82, 5]), a.farbquote({g: 'x'}, [82, 5]), a.farbquote({}, null)]"), [82, None, None])  # grau, was nicht mitzählt
         self.assertEqual(self.js("[99.7,0.3,73.5].map(a.prozent)"), ["99,7\u00a0%", "0,3\u00a0%", "74\u00a0%"])
 
     def test_suche(self):

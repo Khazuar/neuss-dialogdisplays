@@ -44,7 +44,7 @@ SPALTEN_EIGEN_STUNDEN = ["eigen_id", "eigen_abschnitt_nr", "datum", "wochentag",
                          "voll", "regenklasse", "minuten_ohne_regen", "kmh", "anzahl", "anzahl_ohne_regen"]
 SPALTEN_STADT_STUNDEN = ["stadt_id", "stadt_abschnitt_nr"] + SPALTEN_EIGEN_STUNDEN[2:]
 KOPF_KENNZAHLEN = ["id", "bereich", "abschnitt_nr", "zeitraum"]
-KENNZAHLEN = ["fahrzeuge", "mittel_kmh", "v85_kmh", "v95_kmh", "v99_kmh", "einhaltung_prozent", "qualifiziert_prozent",
+KENNZAHLEN = ["fahrzeuge", "mittel_kmh", "v85_kmh", "v95_kmh", "v99_kmh", "qualifiziert_prozent", "einhaltungsquote_ohne_toleranz_prozent",
               "fahrzeuge_je_stunde", "ueber_limit_plus_toleranz_je_stunde", "zusatzrisiko_je_stunde"]
 
 
@@ -54,8 +54,8 @@ def kennzahlen(d):
     if not n:
         return [0] + [""] * (len(KENNZAHLEN) - 1)
     g, h, r = d.get("geschwindigkeit_kmh") or {}, d.get("einhaltung") or {}, d.get("raten") or {}
-    return [n, g.get("mittel"), g.get("v85"), g.get("v95"), g.get("v99"), h.get("einhaltungsquote_prozent"),
-            h.get("qualifizierte_einhaltungsquote_prozent"), r.get("fahrzeuge_je_stunde"), r.get("ueber_limit_plus_toleranz_je_stunde"),
+    return [n, g.get("mittel"), g.get("v85"), g.get("v95"), g.get("v99"), h.get("qualifizierte_einhaltungsquote_prozent"),
+            h.get("einhaltungsquote_ohne_toleranz_prozent"), r.get("fahrzeuge_je_stunde"), r.get("ueber_limit_plus_toleranz_je_stunde"),
             r.get("zusatzrisiko_je_stunde")]
 
 

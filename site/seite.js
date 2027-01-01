@@ -45,19 +45,16 @@
   var MIN_FAHRZEUGE = 30, WENIGE = 300;  // darunter kein Bild; darunter der Hinweis, dass die Werte unsicher sind
   function rechne(A, quelle, f, limit, bis) {
     var x = A.datenFuer(quelle, f.abschnitt, f.wetter, f.ampel, f.ferien), tage = f.zeit === "schulweg" && f.tage === "alle" ? "werktag" : f.tage;
-    var w = A.waehle(x, f.zeit, tage, false), k = A.kennzahlen(w.hist, limit), n = k ? k.n : 0, z = { std: A.ZEIT[f.zeit], n: zahl(Math.round(n)), wenige: n < WENIGE, vergleich: "" }, i;
+    var w = A.waehle(x, f.zeit, tage, false), k = A.kennzahlen(w.hist, limit, x.aufprall), n = k ? k.n : 0, z = { std: A.ZEIT[f.zeit], n: zahl(Math.round(n)), wenige: n < WENIGE, vergleich: "" }, i;
     var out = { z: z, verlauf: A.verlauf(x, tage, limit), geteilt: !!limit && !x.erstAb,
                 unbekannt: x.erstAb ? "Nicht bestimmbar: Das Gerät zeichnete erst ab " + x.erstAb + " km/h auf, langsamere Fahrzeuge fehlen." : "" };
     if (n < MIN_FAHRZEUGE) {
-      z.v85 = z.quote = z.rate = z.je_stunde = z.mittel = z.v95 = z.v99 = "–";
-      z.abstand = "Zu wenige Fahrzeuge";
+      z.v85 = z.quote = z.aufprall = z.rate = z.je_stunde = z.mittel = z.v95 = z.v99 = "–";
       return out;
     }
-    var ab = k.v85 - limit;
     z.v85 = k.v85; z.v95 = k.v95; z.v99 = k.v99; z.mittel = zahl(k.mittel, 1);
-    z.abstand = !limit ? "V85" : ab ? "V85, " + Math.abs(ab) + " km/h " + (ab > 0 ? "über" : "unter") + " dem Limit" : "V85, genau am Limit";
-    z.stufe = A.klasseV85(k.v85, limit).replace(" v85-", "");
-    z.quote = limit && !x.erstAb ? prozent(k.einhaltung) + " %" : "–";
+    z.quote = limit && !x.erstAb ? prozent(k.qualifiziert) + " %" : "–";
+    z.aufprall = z.quote !== "–" && k.aufprall !== null ? prozent(k.aufprall) + " %" : "–";
     z.rate = limit && w.stunden ? rate(n * (100 - k.qualifiziert) / 100 / w.stunden) : "–";
     z.je_stunde = w.stunden ? rate(n / w.stunden) : "–";
     z.h = [];
@@ -371,18 +368,18 @@
     }
 
     // Werte
-    var w = { bezug: stand.bezugName, unbekannt: stand.unbekannt, bezug_v85: "", bezug_quote: "", bezug_rate: "" };
+    var w = { bezug: stand.bezugName, unbekannt: stand.unbekannt, bezug_quote: "", bezug_aufprall: "", bezug_rate: "", aufprall_auswahl: ganz ? "" : " (gewählte Auswahl)" };
     if (bezug && bezug.v85 !== "–") {
-      w.bezug_v85 = vor + bezug.v85 + " km/h";
       w.bezug_quote = stand.unbekannt ? "" : vor + bezug.quote;
+      w.bezug_aufprall = stand.unbekannt ? "" : vor + bezug.aufprall;
       w.bezug_rate = vor + bezug.rate;
     }
     alle("[data-wert]", a).forEach(function (x) { var n = x.getAttribute("data-wert"); x.textContent = n in w ? w[n] : z[n]; });
-    var p = a.querySelector("[data-stufe]"), median = a.querySelector("[data-median]"), t = a.querySelector("svg[data-verlauf]");
-    if (p) { p.className = "punkt " + (z.stufe || "ohne"); }
+    var median = a.querySelector("[data-median]"), t = a.querySelector("svg[data-verlauf]");
+    alle("[data-aufprall-satz]", a).forEach(function (x) { x.hidden = z.aufprall === "–"; });
     if (median) { median.hidden = !z.vergleich; }
 
-    if (svg) { zeigeHist(svg, z, bezug && bezug.h, D.limit); }
+    if (svg) { zeigeHist(svg, z, bezug && bezug.h); }
     if (t && stand.verlauf) {
       var pt = t.closest(".tafelbild").querySelector(".ablesen");
       pt.setAttribute("data-text", "Ein Balken je Stunde" + (filter.ampel ? " dieser Ampelphase" : "") + ", im Mittel " + (fertig ? "aller" : "der gewählten") + " Tage. Antippen zeigt den Wert.");
@@ -393,27 +390,18 @@
     }
   }
 
-  function zeigeHist(h, z, vergleich, limit) {
+  function zeigeHist(h, z, vergleich) {
     var kasten = h.closest(".tafelbild"), linie = kasten.querySelector("[data-vergleichslinie]");
     kasten.classList.toggle("leer", !z.h);
     linie.hidden = !z.h || !vergleich;
     if (z.h) {
       var hoechster = Math.max(Math.max.apply(null, z.h), vergleich ? Math.max.apply(null, vergleich) : 0) || 1;
-      var hoch = hoehen(z.h, 176, hoechster), von = +h.getAttribute("data-von"), breite = 480 / z.h.length;
+      var hoch = hoehen(z.h, 176, hoechster), breite = 480 / z.h.length;
       alle("rect", h).forEach(function (r, i) { r.setAttribute("y", (210 - hoch[i]).toFixed(1)); r.setAttribute("height", hoch[i]); });
       h.querySelector(".hist-vergleich").setAttribute("d", vergleich ? "M0 210" + hoehen(vergleich, 176, hoechster).map(function (y, i) {
         return "V" + (210 - y).toFixed(1) + "H" + ((i + 1) * breite).toFixed(1);
       }).join("") : "");
-      var x = (z.v85 + 0.5 - von) * breite, l = h.querySelector(".hist-v85"), m = h.querySelector(".marke-v85"), lm = h.querySelector(".marke-limit");
-      var links = !limit || z.v85 <= limit;
-      l.setAttribute("x1", x.toFixed(1)); l.setAttribute("x2", x.toFixed(1));
-      m.textContent = "V85 " + z.v85;
-      m.setAttribute("x", (x + (links ? -6 : 6)).toFixed(1)); m.setAttribute("text-anchor", links ? "end" : "start");
-      if (lm) {
-        var lx = (limit + 1 - von) * breite;
-        lm.setAttribute("x", (lx + (links ? 6 : -6)).toFixed(1)); lm.setAttribute("text-anchor", links ? "start" : "end");
-      }
-      h.setAttribute("aria-label", "Balken je km/h. V85: " + z.v85 + " km/h.");
+      h.setAttribute("aria-label", "Balken je km/h" + (z.quote === "–" ? "." : ", " + z.quote + " der Fahrzeuge halten das Limit mit 3 km/h Toleranz ein."));
     }
     ablesenAus(kasten, z.h ? null : "Zu wenige Fahrzeuge in dieser Auswahl für ein Bild.");
   }
@@ -465,7 +453,7 @@
           }
         } else if (!hist) {
           var h = Math.floor((x - 34) / (446 / 24)), w = stand.verlauf && stand.verlauf[h];
-          if (w) { balken = svg.querySelector('[data-std="' + h + '"]'); text = h + " bis " + (h + 1) + " Uhr: " + komma(w[0], w[0] < 10 ? 1 : 0) + " Fahrzeuge je Stunde" + (stand.geteilt ? ", " + Math.round(w[1]) + " % im Limit" : ""); }
+          if (w) { balken = svg.querySelector('[data-std="' + h + '"]'); text = h + " bis " + (h + 1) + " Uhr: " + komma(w[0], w[0] < 10 ? 1 : 0) + " Fahrzeuge je Stunde" + (stand.geteilt ? ", " + Math.round(w[1]) + " % eingehalten" : ""); }
         }
         if (text) { p.textContent = text; markiere(kasten, balken); } else if (!hist || z.h) { ablesenAus(kasten); }
       }

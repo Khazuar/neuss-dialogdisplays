@@ -9,6 +9,7 @@ import unittest
 import dsd2csv
 import gruppen
 import ohne_daten
+import farbskala
 import seiten_bauen as s
 
 s.ampeltakt_eintraege = lambda *a: {}  # Tests unabhaengig von einer ampeltakt.json (Verkehrstaktung: test_taktung)
@@ -21,11 +22,11 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 
 def zeile(rel="07_2024_ Einsteinstraße", datei="_15.dsd", n=1000):
     k = {"mittel": 21.4, "maximal": 90, "v85": 28, "v95": 32, "v99": 40}
-    h = {"einhaltungsquote_prozent": 88.5, "qualifizierte_einhaltungsquote_prozent": 40.0}
-    g = {"aufprall_mittel_der_aufprallenden_kmh": 33.6, "aufprall_p95_kmh": 51.6, "aufprall_p99_kmh": 69.2,
-         "aufprall_ueber_30_kmh_je_stunde": 9.0, "aufprall_ueber_50_kmh_je_stunde": 2.2, "anhaltestrecke_bei_limit_m": 27.7}
+    h = {"qualifizierte_einhaltungsquote_prozent": 88.5, "einhaltungsquote_ohne_toleranz_prozent": 40.0}
+    g = {"aufprall_p95_kmh": 51.6, "aufprall_p99_kmh": 69.2,
+         "aufprall_ab_30_kmh_je_stunde": 9.0, "aufprall_ueber_50_kmh_je_stunde": 2.2, "anhaltestrecke_bei_limit_m": 27.7}
     l = {"spitzenpegel_p99_gegenueber_limit_db": 3.7, "mind_3_db_lauter_je_stunde": 0.8, "mind_6_db_lauter_je_stunde": 0.1}
-    r = {"stunden": 2400, "fahrzeuge_je_stunde": 41.7, "ueber_limit_je_stunde": 4.8,
+    r = {"stunden": 2400, "fahrzeuge_je_stunde": 41.7, "ueber_limit_ohne_toleranz_je_stunde": 4.8,
          "ueber_limit_plus_toleranz_je_stunde": 2.5, "zusatzrisiko_je_stunde": 1.07}
     teil = {"anzahl_fahrzeuge": n, "geschwindigkeit_kmh": k, "einhaltung": h, "raten": r, "gefaehrdung": g, "laerm": l}
     return {"standort": rel, "datei": datei, "seite": f"standorte/{dsd2csv.standort_slug(rel)}.html", "tempolimit_kmh": 30,
@@ -231,20 +232,7 @@ class Verhaltensgruppen(unittest.TestCase):
         self.assertEqual(kurz[0], {"id": "S-R1", "anzeige": "Regen<phantome> (S-R1)", "stufe": "tragfähig", "standorte": 1, "gefunden": True})
 
 
-class V85Farben(unittest.TestCase):
-    def test_abstand_zum_limit(self):
-        # Tempolimit 30, ohne Zuschlag (docs/stufen.md): höchstens am Limit grün, bis +3 gelb, bis +6 orange, bis +9 rot, ab +10 dunkelrot
-        erwartet = {20: " v85-gruen", 30: " v85-gruen", 31: " v85-gelb", 33: " v85-gelb", 34: " v85-orange", 36: " v85-orange", 37: " v85-rot",
-                    39: " v85-rot", 40: " v85-dunkelrot", 60: " v85-dunkelrot"}
-        for v, k in erwartet.items():
-            self.assertEqual(s.klasse_v85(v, 30), k, v)
-        self.assertEqual(s.klasse_v85(None, 30), "")
-        self.assertEqual(s.klasse_v85(50, None), "")  # ohne Tempolimit keine Färbung
-
-    def test_einhaltung_hat_dieselbe_grenze(self):
-        # V85 höchstens am Limit heißt: mindestens 85 % halten es ein
-        self.assertEqual([s.klasse_quote(x) for x in (100, 85, 84.99, 50, 49.9, None)], [" ok", " ok", " mid", " mid", " bad", ""])
-
+class Einhaltung(unittest.TestCase):
     def test_abstand_in_worten(self):
         self.assertEqual(s.abstand_text(34, 30), "4&nbsp;km/h über dem Limit")
         self.assertEqual(s.abstand_text(28, 30), "2&nbsp;km/h unter dem Limit")
@@ -256,14 +244,12 @@ class V85Farben(unittest.TestCase):
         self.assertIn("Einstufung der Verwaltung: ", h)
         self.assertIn("34&nbsp;km/h, 4&nbsp;km/h über dem Limit", h)
 
-    def test_kennwerttabelle_faerbt_den_v85(self):
-        z = zeile()
-        z["geschwindigkeit_kmh"] = dict(z["geschwindigkeit_kmh"], v85=41)
-        z["teilzeitraeume"]["vormittag"]["geschwindigkeit_kmh"] = dict(z["teilzeitraeume"]["vormittag"]["geschwindigkeit_kmh"], v85=36)
-        t = s.kennzahlen_tabelle(z)
-        self.assertIn('<td class="num v85-dunkelrot">41</td>', t)
-        self.assertIn('<td class="num v85-orange">36</td>', t)
-        self.assertIn("ab +10 km/h dunkelrot", t)  # Legende
+    def test_kennwerttabelle_faerbt_nur_die_einhaltung(self):
+        t = s.kennzahlen_tabelle(zeile())
+        self.assertIn(farbskala.zelle(88.5, "88,50&nbsp;%"), t)
+        self.assertNotIn("40,00", t)  # die Quote ohne Toleranz steht nur in den Dateien
+        self.assertIn('<td class="num">28</td>', t)  # V85 ohne Farbe
+        self.assertEqual(t.count('<th class="num">Einhaltung</th>'), 1)
 
     def test_abschnitte_einzeln_stehen_mit_auswahl_im_noscript(self):
         a = {"nr": 1, "von": "2024-07-24", "bis": "2024-09-03", "tage": 30, "anzahl_fahrzeuge": 0}
@@ -282,7 +268,7 @@ class AbschnitteUebersicht(unittest.TestCase):
     def test_eine_zeile_je_abschnitt_und_je_messung_ohne_bruch(self):
         z = zeile()
         k = {"mittel": 18.0, "maximal": 70, "v85": 25, "v95": 30, "v99": 38}
-        h = {"einhaltungsquote_prozent": 91.0, "qualifizierte_einhaltungsquote_prozent": 50.0}
+        h = {"qualifizierte_einhaltungsquote_prozent": 91.0, "einhaltungsquote_ohne_toleranz_prozent": 50.0}
 
         def abschnitt(nr, von, bis, beginn):
             return {"nr": nr, "von": von, "bis": bis, "tage": 40, "anzahl_fahrzeuge": 3000, "beginn": beginn, "geschwindigkeit_kmh": k,
@@ -296,7 +282,7 @@ class AbschnitteUebersicht(unittest.TestCase):
         self.assertEqual([(x["datei"], x["nr"], x["anzahl"]) for x in a], [("_15.dsd", 1, 2), ("_15.dsd", 2, 2), ("x.dsd", 1, 1), ("y.dsd", 1, 1)])
         self.assertEqual(a[1]["bruch"], 0.97)
         self.assertEqual(a[1]["seite"], "standorte/einstein.html#m-x/daten")
-        self.assertEqual(a[1]["metriken"]["roh"]["quote"], 91.0)
+        self.assertEqual(a[1]["metriken"]["roh"]["qual"], 91.0)
         self.assertEqual(a[1]["metriken"]["nacht"]["n"], 10)
         self.assertEqual(a[2]["hinweis"], "kein Bruch erkannt")
         self.assertEqual(a[3]["hinweis"], "")  # nicht prüfbar: kein Hinweis auf „kein Bruch“
@@ -449,8 +435,8 @@ class Seite(unittest.TestCase):
         h = self.html([eintrag()])
         self.assertIn("Schulweg (Mo–Fr, 7–8 Uhr)", h)
         self.assertIn("keine Fahrzeuge", h)  # Nachts ohne Daten
-        self.assertIn('class="num bad">40,00&nbsp;%', h)  # Quote unter 50 %
-        self.assertIn('class="num ok">88,50&nbsp;%', h)  # ab 85 % grün
+        self.assertIn(farbskala.zelle(88.5, "88,50&nbsp;%"), h)
+        self.assertNotIn("40,00&nbsp;%", h)  # keine zweite Quote
         self.assertIn("1.000", h)
 
     def test_abgleich_und_zuordnung(self):
@@ -464,9 +450,9 @@ class Seite(unittest.TestCase):
         h = self.html([])
         self.assertIn("nicht mit ihrem Anteil am Verkehr", h)
         self.assertIn("Anhaltestrecke 27,7 m", h)
-        self.assertIn('<td class="num">33,6</td>', h)  # Ø Aufprall der Fahrzeuge, die auftreffen
+        self.assertIn("Limit&nbsp;+&nbsp;3&nbsp;km/h", h)  # Bezug des Zusatzrisikos
         self.assertIn('<td class="num">69,2</td>', h)  # Aufprall am schnellsten Prozent
-        self.assertIn('<td class="num">4,8</td><td class="num">2,5</td></tr>', h)  # über Limit und über Limit plus Toleranz je Stunde
+        self.assertIn('<td class="num">41,7</td><td class="num">2,5</td></tr>', h)  # alle und mehr als 3 km/h über dem Limit, je Stunde
         self.assertIn('<td class="num">1,07</td><td class="num">9,0</td><td class="num">2,2</td>', h)  # Modell: je Stunde
         self.assertLess(h.index("Zu schnelle Fahrzeuge je Stunde"), h.index("Was höheres Tempo bei einem Unfall bedeutet"))
         self.assertNotIn("Risikoindex", h)  # Anteile und Mittelwerte ueber alle Fahrzeuge gibt es nicht mehr
@@ -566,7 +552,7 @@ class Seite(unittest.TestCase):
         h = stadt_seite(row, meta, {})
         self.assertIn("Widersprüche zwischen Datei und Mitteilung", h)
         self.assertIn("Die Mitteilung nennt 30&nbsp;km/h, die Anzeige-Schwelle in der DSD-Konfiguration steht auf 10&nbsp;km/h", h)
-        self.assertIn("Für die Einhaltungsquoten gilt 30&nbsp;km/h", h)
+        self.assertIn("Für die Einhaltung gilt 30&nbsp;km/h", h)
         self.assertIn("laut Mitteilung der Verwaltung; DSD-Konfiguration 10 km/h", h)
         self.assertIn("19.198 Fahrzeuge davor dem Erfassungszeitraum", h)
         self.assertIn("Diese Datei enthält dieselben Fahrzeugdaten wie 48_Lanzerather Dorfstraße/_7.dsd", h)
@@ -689,35 +675,47 @@ class Histogramme(unittest.TestCase):
         self.assertGreaterEqual(breiten[-1], 3)
         self.assertLessEqual(max(breiten), s.HIST_BREITE_MAX)
 
-    def test_klassen_beginnen_bei_limit_plus_eins(self):
+    def test_klassen_beginnen_nach_der_toleranz(self):
         h = hist(5000)
         for breite in (1, 2, 3, 5):
             kl = s.hist_klassen(h["anzahl"], 0, breite, 30, 0, 60)
             starts = [a for a, _, _ in kl]
-            self.assertIn(31, starts)
+            self.assertIn(34, starts)
             self.assertTrue(all(b - a == breite - 1 for a, b, _ in kl))
-            self.assertTrue(all(not (a <= 30 < b) for a, b, _ in kl))  # keine Klasse ueber dem Limit
+            self.assertTrue(all(not (a <= 33 < b) for a, b, _ in kl))  # keine Klasse mit eingehaltenen und zu schnellen
             self.assertEqual(sum(c for _, _, c in kl), sum(h["anzahl"][:61]))  # nichts geht verloren
 
-    def test_svg_enthaelt_saeulen_limit_und_v85(self):
-        svg, text = s.hist_svg([("alle", "", hist(20000))], 30, 33)
+    def test_farbgrenzen_fallen_auf_klassengrenzen(self):
+        for limit in (10, 20, 30, 40, 50, 60, 70, 100):
+            bis, marke = dsd2csv.eingehalten_bis(limit), dsd2csv.aufprall_marke(limit)
+            for n in (60, 300, 2000, 200000):
+                h = hist(n)
+                breite = s.klassenbreite(h["anzahl"], 0, limit)
+                starts = [a for a, _, _ in s.hist_klassen(h["anzahl"], 0, breite, limit, 0, 140)]
+                self.assertIn(bis + 1, starts, (limit, n))
+                if marke > bis:
+                    self.assertIn(marke, starts, (limit, n))
+
+    def test_svg_enthaelt_saeulen_und_limit_ohne_v85(self):
+        svg, text = s.hist_svg([("alle", "", hist(20000))], 30)
         self.assertGreater(svg.count("<rect"), 30)  # eine Saeule je km/h mit Fahrzeugen
         self.assertIn("hist-ueber", svg)
         self.assertIn("hist-ok", svg)
         self.assertIn("Limit 30", svg)
-        self.assertIn("V85 33", svg)
+        self.assertIn("hist-auf", svg)
+        self.assertNotIn("V85", svg)
         self.assertIn("Klassenbreite 1&nbsp;km/h (Auflösung der Geräte)", text)
         self.assertNotIn("xmlns", svg)  # Inline-SVG braucht keinen Namensraum, und keine fremde Adresse
 
     def test_wenige_fahrzeuge_werden_zusammengefasst_und_erklaert(self):
-        svg, text = s.hist_svg([("alle", "", hist(120))], 30, 33)
+        svg, text = s.hist_svg([("alle", "", hist(120))], 30)
         self.assertNotIn("Auflösung der Geräte", text)
         self.assertIn("zusammengefasst, weil nur 120 Fahrzeuge vorliegen", text)
 
     def test_ausreisser_werden_abgeschnitten_aber_genannt(self):
         h = hist(10000)
         h["anzahl"] += [0] * 150 + [1]  # ein Fahrzeug mit 231 km/h
-        svg, text = s.hist_svg([("alle", "", h)], 30, 30)
+        svg, text = s.hist_svg([("alle", "", h)], 30)
         self.assertIn("1 Fahrzeug über", text)
         self.assertIn("schnellstes: 231", text)
 

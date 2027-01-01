@@ -8,7 +8,7 @@ Die YAML-Dateien und summary.csv (dsd2csv.py) zeigen dagegen, was in der einzeln
 """
 GRENZE_ABSTAND = 1  # beginnt die Aufzeichnung erst bei Limit - 1 km/h oder darüber, gibt es keine Aussage zur Einhaltung
 MIN_FAHRZEUGE = 100  # mit weniger Fahrzeugen kann das Langsame auch zufällig fehlen: kein Urteil, ein Abschnitt folgt dann der ganzen Messung
-QUOTEN = ("einhaltungsquote_prozent", "qualifizierte_einhaltungsquote_prozent")
+QUOTEN = ("qualifizierte_einhaltungsquote_prozent", "einhaltungsquote_ohne_toleranz_prozent")
 
 
 def erfasst_ab(histogramm):

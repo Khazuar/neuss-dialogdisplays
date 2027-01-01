@@ -7,6 +7,27 @@ Diese Dateien sind für Auswertungen gedacht, auch durch Sprachmodelle: Sie enth
 Detailseiten, aber **in Ortszeit, mit geprüfter Uhr, ohne Rauschboden und in Abschnitte geteilt**. Die rohen CSV-Dateien aus dem Release sind
 dagegen nur ein exaktes Parsing der DSD-Dateien.
 
+**Maßgeblich für die Bewertung ist `qualifizierte_einhaltungsquote_prozent` (Tempolimit + 3 km/h)**, in `kennzahlen.csv` und `tage.csv` kurz `qualifiziert_prozent`.
+Die Werte ohne Toleranz dienen nur der Nachprüfung: Die Geräte sind nicht geeicht, Abweichungen von 1 bis 3 km/h sind nicht aussagekräftig. Wer eine Einhaltungsquote
+nennt, sollte die Toleranz dazusagen.
+
+## Änderungen an Spalten und Feldern
+
+Januar 2027 (wer Skripte hat, muss sie anpassen):
+
+| früher | jetzt | Dateien |
+| --- | --- | --- |
+| `einhaltungsquote_prozent` | `einhaltungsquote_ohne_toleranz_prozent` | `summary.csv`, YAML |
+| `einhaltung_prozent` | `einhaltungsquote_ohne_toleranz_prozent` | `kennzahlen.csv`, `tage.csv` |
+| `anzahl_ueber_limit` | `anzahl_ueber_limit_ohne_toleranz` | `summary.csv`, YAML |
+| `ueber_limit_je_stunde` | `ueber_limit_ohne_toleranz_je_stunde` | `summary.csv`, YAML |
+| `aufprall_ueber_30_kmh_je_stunde` (mehr als 30) | `aufprall_ab_30_kmh_je_stunde` (mindestens 30) | `summary.csv`, YAML |
+| `aufprall_mittel_der_aufprallenden_kmh` | entfallen | `summary.csv`, YAML |
+| `zusatzrisiko_je_stunde` mit Bezug Tempolimit | gleicher Name, Bezug Tempolimit + 3 km/h | überall; **alte und neue Werte sind nicht vergleichbar** |
+| `einhaltung_…`, `stufen` und Abstand der V85 | nur noch `qualifiziert_…` und `unter_haelfte` | `start.json` |
+
+Die Spalten der qualifizierten Einhaltung heißen wie bisher und stehen jetzt vor denen ohne Toleranz.
+
 ## Wo liegt was
 
 | Ort | Inhalt |
@@ -31,12 +52,12 @@ Detailseite (`#e-…`). `bereich` = `stadt` ist die Sicht der Verwaltung, `ausle
 
 | Frage | Datei |
 | --- | --- |
-| Wie schnell wird an einem Standort gefahren (V85, Einhaltung, Raten, nach Tageszeit)? | `kennzahlen.csv` mit `bereich` = `eigen` |
+| Wie schnell wird an einem Standort gefahren (Einhaltung, Raten, V85, nach Tageszeit)? | `kennzahlen.csv` mit `bereich` = `eigen` |
 | Eigene Zeitfenster und Verteilungen für einen Standort | `auswertungen-eigen-stunden.csv.gz` |
 | Wann hat ein Gerät tatsächlich wo gemessen (unsere Zuordnung)? | `auswertungen-eigen.csv` |
 | Welchen Zeitraum nennt die Verwaltung, und was liegt darin? | `auswertungen-stadt.csv`, Kennzahlen mit `bereich` = `stadt` |
 | Welche Auslesungen gibt es, wo, mit welchem Tempolimit und wie verlässlich ist die Uhr? | `auslesungen.csv` |
-| V85, Mittel, Einhaltung je Auslesung oder Abschnitt, auch nach Tageszeit | `kennzahlen.csv` mit `bereich` = `auslesung` oder `abschnitt` |
+| Einhaltung, Mittel, V85 je Auslesung oder Abschnitt, auch nach Tageszeit | `kennzahlen.csv` mit `bereich` = `auslesung` oder `abschnitt` |
 | Wurde ein Gerät umgehängt (Brüche), wann beginnt ein Abschnitt? | `abschnitte.csv` |
 | Warum gibt es einen Bruch (Umhängen, Ferien, unerklärt)? | `brueche.csv` |
 | Wann wurde ein Gerät umgehängt oder in Betrieb genommen (minutengenau)? | `bewegungen.csv` |
@@ -94,7 +115,7 @@ Richtungen, leer = unbekannt), `messzeitraum_von`/`_bis`
 (Station, deren Niederschlag für den Regenanteil gilt; leer ohne Regenanteil), `fahrzeuge_im_aggregat` (Summe aller
 Stundenzeilen der Auslesung), `uhr_nutzbarkeit` (formale Prüfung: `nutzbar`, `teilweise_nutzbar`, `nicht_nutzbar`), `uhr_bewertung`,
 `abschnitte` (Zahl), `bezeichnung_verwaltung` (Name der Messstelle in den Mitteilungen der Verwaltung, mehrere mit ` | ` getrennt),
-`limitwechsel` (`belegt` = das Display hing nachweislich an der Grenze zweier Tempolimits, V85 und Einhaltung sagen dort wenig aus; `moeglich` = Anhaltspunkt
+`limitwechsel` (`belegt` = das Display hing nachweislich an der Grenze zweier Tempolimits, die Einhaltung sagt dort wenig aus; `moeglich` = Anhaltspunkt
 aus OpenStreetMap oder einer Mitteilung; leer = nichts bekannt, siehe [docs/limitwechsel.md](docs/limitwechsel.md)),
 `verkehrsfluss` (mögliche Störungen des freien Verkehrsflusses im Umfeld: `gering`, `mehrere` Kreuzungen und Einmündungen, `stark` = Ampel oder keine
 Vorfahrt nahe am Display, `unbekannt` = Lage zu ungenau, siehe [docs/verkehrsfluss.md](docs/verkehrsfluss.md)).
@@ -109,10 +130,10 @@ Vorfahrt nahe am Display, `unbekannt` = Lage zu ungenau, siehe [docs/verkehrsflu
 
 `id` (`auslesung_id`, `eigen_id` oder `stadt_id`, je nach Bereich), `bereich` (`auslesung` = ganze Datei, `abschnitt` = Abschnitt einer Auslesung,
 `eigen` = eigene Auswertung, `stadt` = städtische Auswertung), `abschnitt_nr` (nur bei `abschnitt`), `zeitraum`, `fahrzeuge`, `mittel_kmh`, `v85_kmh`,
-`v95_kmh`, `v99_kmh`, `einhaltung_prozent`, `qualifiziert_prozent` (Einhaltung nur mit Tempolimit; leer auch, wenn das Gerät erst ab dem
+`v95_kmh`, `v99_kmh`, `qualifiziert_prozent` (qualifizierte Einhaltung bis Tempolimit + 3 km/h, **maßgeblich**), `einhaltungsquote_ohne_toleranz_prozent` (nur zur Nachprüfung; beide nur mit Tempolimit, leer auch, wenn das Gerät erst ab dem
 Tempolimit aufzeichnete, siehe [Definitionen](#kennzahlen-aus-den-stundenzeilen-berechnen)), dazu die **Raten**
 `fahrzeuge_je_stunde`, `ueber_limit_plus_toleranz_je_stunde` (Fahrzeuge über Limit plus Messtoleranz je Stunde) und `zusatzrisiko_je_stunde`
-(Summe von max(0, (v / Tempolimit)⁴ − 1) je Stunde, Potenzmodell nach Nilsson). Die Raten zählen absolut statt anteilig und nur aus
+(Summe von max(0, (v / (Tempolimit + 3))⁴ − 1) je Stunde, Potenzmodell nach Nilsson). Die Raten zählen absolut statt anteilig und nur aus
 vollständig aufgezeichneten Stunden; alle Raten gelten je Stunde der Auswahl und sind für Teilzeiträume vergleichbar (ganztägig mal 24 ergibt je Tag),
 ohne Tempolimit leer (Begründung und Grenzen: [docs/raten.md](docs/raten.md)).
 
@@ -282,8 +303,9 @@ Auslesung, die **nicht vollständig** aufgezeichnet sind (Anfang und Ende, Lück
 ## Kennzahlen aus den Stundenzeilen berechnen
 
 Definitionen (wie in `dsd2csv.py`): **V85** (ebenso V95, V99) ist die kleinste Geschwindigkeit, bei der mindestens 85 % der Fahrzeuge
-höchstens so schnell fahren. **Einhaltungsquote** = Anteil der Fahrzeuge mit v ≤ Tempolimit. **Qualifizierte Einhaltungsquote** = Anteil mit
-v − Toleranz ≤ Tempolimit; die Toleranz beträgt 3 km/h unter 100 km/h und ab 100 km/h 3 % (aufgerundet).
+höchstens so schnell fahren. **Qualifizierte Einhaltungsquote** = Anteil der Fahrzeuge mit
+v − Toleranz ≤ Tempolimit; die Toleranz beträgt 3 km/h unter 100 km/h und ab 100 km/h 3 % (aufgerundet). **Einhaltungsquote ohne Toleranz** = Anteil mit
+v ≤ Tempolimit, nur zur Nachprüfung.
 
 Beide Quoten bleiben in `kennzahlen.csv` und `tage.csv` **leer, wenn die kleinste aufgezeichnete Geschwindigkeit bei Tempolimit − 1 km/h oder darüber liegt**, ab 100 Fahrzeugen
 (bei Tempo 10 in der Mühlenstraße und am Lanzerather Buschweg): Die langsameren Fahrzeuge fehlen dann in den Daten, die Quote käme auf wenige Prozent und
@@ -309,8 +331,8 @@ def kennzahlen(g):
     return pd.Series({
         "fahrzeuge": n,
         "v85": h["kmh"][kum >= math.ceil(0.85 * n)].iloc[0],
-        "einhaltung_prozent": round(100 * h["anzahl"][h["kmh"] <= limit].sum() / n, 2),
         "qualifiziert_prozent": round(100 * h["anzahl"][h["kmh"] - tol <= limit].sum() / n, 2),
+        "einhaltungsquote_ohne_toleranz_prozent": round(100 * h["anzahl"][h["kmh"] <= limit].sum() / n, 2),
     })
 
 # Beispiel: Werktage, 7 bis 8 Uhr, ohne Ferien, je eigener Auswertung und Abschnitt

@@ -103,7 +103,7 @@ def eine(a):
                 "verpasst": len(alle_v) - len(v_beh), "verpasst_minus_behalten_kmh": diff / gew if gew else None,
                 "v85": [s_alle["geschwindigkeit_kmh"]["v85"], s_beh["geschwindigkeit_kmh"]["v85"]],
                 "mittel": [s_alle["geschwindigkeit_kmh"]["mittel"], s_beh["geschwindigkeit_kmh"]["mittel"]],
-                "einhaltung": [(s_alle.get("einhaltung") or {}).get("einhaltungsquote_prozent"), (s_beh.get("einhaltung") or {}).get("einhaltungsquote_prozent")]}
+                "einhaltung": [(s_alle.get("einhaltung") or {}).get("qualifizierte_einhaltungsquote_prozent"), (s_beh.get("einhaltung") or {}).get("qualifizierte_einhaltungsquote_prozent")]}
     return aus
 
 

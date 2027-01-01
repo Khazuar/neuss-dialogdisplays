@@ -66,15 +66,15 @@ class Stufen(unittest.TestCase):
         self.assertEqual(vf.pruefe("121_Erprather Straße")["stufe"], "stark")
 
 
-ZELLEN = {"ampel": {"kern": {"z": {"1|8": [30, 170, 40, 30]}}, "takt": {"z": {"1|8": [20, 300, 30, 100], "2|8": [40, 10]}}}}
+ZELLEN = {"ampel": {"kern": {"z": {"1|8": [30, 150, 33, 20, 40, 30]}}, "takt": {"z": {"1|8": [20, 300, 30, 100], "2|8": [40, 10]}}}}
 
 
 class Folgen(unittest.TestCase):
     def test_gruenphase(self):
         g = vf.gruenphase(ZELLEN, 30)
-        self.assertEqual((g["n"], g["v85"], g["v85_alle"], g["einhaltung"]), (200, 30, 30, 85.0))
+        self.assertEqual((g["n"], g["einhaltung"]), (200, 85.0))
         self.assertIn("85,0 % (alle Phasen: 97,6 %)", vf.gruenphase_text(g))
-        self.assertNotIn("%", vf.gruenphase_text(g, mit_einhaltung=False))
+        self.assertNotIn("V85", vf.gruenphase_text(g))
         self.assertIsNone(vf.gruenphase(None, 30))
         self.assertIsNone(vf.gruenphase({"ampel": {"kern": {"z": {"1|8": [30, 199]}}, "takt": ZELLEN["ampel"]["takt"]}}, 30))
 

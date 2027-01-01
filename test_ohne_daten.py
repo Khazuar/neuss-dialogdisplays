@@ -163,7 +163,7 @@ class AufDenSeiten(unittest.TestCase):
         zeilen = re.findall(r"<tr data-nr.*?</tr>", h)
         self.assertEqual(len(zeilen), 7)
         self.assertEqual([i for i, z in enumerate(zeilen) if "Messung läuft" in z], [5, 6])  # nach dem Namen, hinter den Messungen derselben Straße
-        self.assertEqual(zeilen[6].count("–"), 6)
+        self.assertEqual(zeilen[6].count("–"), 4)
         self.assertIn(f'<h3 data-feld="name">{sb.e(sb.titel(next(m for m in self.start["messungen"] if m["id"] == self.start["neueste"][0])))}</h3>', h)
 
     def test_startseite(self):

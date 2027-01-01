@@ -16,8 +16,12 @@ Aufruf: python3 -I verkehrsfluss.py  (Stufe und Gründe je Ordner, zum Prüfen v
 import functools
 import json
 import os
+import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)  # python -I nimmt das Skriptverzeichnis nicht auf
+from dsd2csv import eingehalten_bis  # noqa: E402
+
 REICHWEITE_M = 100  # wie limitwechsel.py: typische Reichweite des Radars
 NAH_M = 50  # bis hier zählt eine Kreuzung doppelt
 PUNKTE_MEHRERE = 3
@@ -136,35 +140,28 @@ def pruefe(ordner, umfeld=None):
 # ------------------------------------------------------------------ Vergleich mit der Grünphase
 
 def _werte(scheibe, limit):
-    """(Fahrzeuge, V85, Einhaltung in %) einer Zeitscheibe, gerechnet wie in site/filter.js."""
+    """(Fahrzeuge, qualifizierte Einhaltung in %) einer Zeitscheibe, gerechnet wie in site/filter.js."""
     hist = {}
     for z in ((scheibe or {}).get("z") or {}).values():
         for v, n in zip(z[::2], z[1::2]):
             hist[v] = hist.get(v, 0) + n
-    summe, kum, v85 = sum(hist.values()), 0, None
-    for v in sorted(hist):
-        kum += hist[v]
-        if kum >= 0.85 * summe - 1e-9:
-            v85 = v
-            break
-    return summe, v85, 100 * sum(n for v, n in hist.items() if v <= limit) / summe if summe and limit else None
+    summe = sum(hist.values())
+    return summe, 100 * sum(n for v, n in hist.items() if v <= eingehalten_bis(limit)) / summe if summe and limit else None
 
 
 def gruenphase(zellen, limit):
     """Vergleich „Grünphase ohne Anfang und Ende“ gegen alle Phasen derselben Stunden (ampelphasen.py) für eine Richtung; None, wo er fehlt."""
     a = (zellen or {}).get("ampel") or {}
-    (nk, vk, ek), (nt, vt, et) = _werte(a.get("kern"), limit), _werte(a.get("takt"), limit)
-    if nk < MIN_FAHRZEUGE or not nt:
+    (nk, ek), (nt, et) = _werte(a.get("kern"), limit), _werte(a.get("takt"), limit)
+    if nk < MIN_FAHRZEUGE or not nt or ek is None:
         return None
-    return {"n": nk, "v85": vk, "v85_alle": vt, "einhaltung": ek, "einhaltung_alle": et}
+    return {"n": nk, "einhaltung": ek, "einhaltung_alle": et}
 
 
-def gruenphase_text(g, wer="", mit_einhaltung=True):
+def gruenphase_text(g, wer=""):
     p = lambda q: f"{q:.1f}".replace(".", ",")  # noqa: E731
-    z = f'In der geschätzten Grünphase, ohne ihren Anfang und ihr Ende, liegt die V85{wer} bei {g["v85"]} km/h (alle Phasen: {g["v85_alle"]})'
-    if mit_einhaltung and g["einhaltung"] is not None:
-        z += f' und die Einhaltung bei {p(g["einhaltung"])} % (alle Phasen: {p(g["einhaltung_alle"])} %)'
-    return z + "."
+    return (f'In der geschätzten Grünphase, ohne ihren Anfang und ihr Ende, liegt die Einhaltung{wer} bei {p(g["einhaltung"])} % '
+            f'(alle Phasen: {p(g["einhaltung_alle"])} %).')
 
 
 def main():

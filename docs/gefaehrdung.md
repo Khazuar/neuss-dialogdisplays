@@ -14,14 +14,15 @@ sie. Berechnet wird in `dsd2csv.py`, die Annahmen stehen dort als Konstanten (`G
 
 Nach dem Potenzmodell (Nilsson, Universität Lund; später von Elvik u. a. aktualisiert) wächst die Unfallschwere mit
 einer Potenz der Geschwindigkeit: mit der 2. Potenz bei Unfällen mit Personenschaden, mit der 3. bei Schwerverletzten
-und mit der 4. bei Getöteten. Verwendet wird die 4. Potenz, und zwar nur für den Teil über dem Tempolimit:
+und mit der 4. bei Getöteten. Verwendet wird die 4. Potenz, und zwar nur für Fahrzeuge, die mehr als 3 km/h über dem Tempolimit fahren:
 
 ```
-zusatzrisiko_je_stunde = Summe über alle Fahrzeuge von max(0, (v / Tempolimit)^4 − 1)  ÷  Stunden
+zusatzrisiko_je_stunde = Summe über alle Fahrzeuge von max(0, (v / (Tempolimit + 3))^4 − 1)  ÷  Stunden
 ```
 
-Das ist eine **Rate**, kein Mittelwert (Begründung und Grenzen in [raten.md](raten.md)): Fahrzeuge bis zum Tempolimit zählen 0,
-und langsame Fahrzeuge gleichen die schnellen nicht aus. Ein Fahrzeug mit dem doppelten Tempolimit zählt 15. Es ist kein
+Das ist eine **Rate**, kein Mittelwert (Begründung und Grenzen in [raten.md](raten.md)): Jedes Fahrzeug wird
+verglichen mit einem Fahrzeug, das gerade noch als eingehalten zählt (Limit + 3 km/h). Bis dahin zählt es 0, und langsame Fahrzeuge gleichen die schnellen
+nicht aus. Werte von vor Januar 2027 bezogen sich auf das Tempolimit selbst und sind nicht vergleichbar. Es ist kein
 Absolutrisiko und sagt nichts über Unfallzahlen. Streng genommen beschreibt das Potenzmodell, wie sich die *mittlere*
 Geschwindigkeit auf die Unfallschwere auswirkt; hier wird es auf einzelne Fahrzeuge angewendet, eine Vereinfachung. Der frühere
 Risikoindex (Mittel über alle Fahrzeuge) ist weggefallen.
@@ -42,14 +43,13 @@ Aufprallgeschwindigkeit        v_auf = sqrt(v² − 2·a·r)   (0, wenn das Fahr
 Angenommen werden eine Reaktionszeit von **t = 1,0 s** und eine Verzögerung von **a = 7,0 m/s²** (trockene Fahrbahn).
 Ausgegeben wird, **mit wie viel km/h die gemessenen Fahrzeuge auftreffen**:
 
-- `aufprall_mittel_der_aufprallenden_kmh`: mittlere Aufprallgeschwindigkeit nur der Fahrzeuge, die auftreffen.
 - `aufprall_p95_kmh`, `aufprall_p99_kmh`: Aufprallgeschwindigkeit des Fahrzeugs an der V95 bzw. V99, also was die
   schnellsten 5 % bzw. 1 % mindestens erreichten.
 - `anhaltestrecke_bei_limit_m`: die Strecke, bei der das Auto mit dem Tempolimit gerade noch hält.
-- zusätzlich `aufprall_ueber_30_kmh_je_stunde` und `aufprall_ueber_50_kmh_je_stunde`: Fahrzeuge je Stunde, die mit mehr als 30
-  bzw. 50 km/h auftreffen (Orientierungswerte ohne Aussage über bestimmte Verletzungen; Raten aus vollständig aufgezeichneten Stunden,
+- zusätzlich `aufprall_ab_30_kmh_je_stunde` und `aufprall_ueber_50_kmh_je_stunde`: Fahrzeuge je Stunde, die mit mindestens 30
+  bzw. mit mehr als 50 km/h auftreffen (Orientierungswerte ohne Aussage über bestimmte Verletzungen; Raten aus vollständig aufgezeichneten Stunden,
   [raten.md](raten.md)). Wie viele Fahrzeuge überhaupt noch auftreffen, steht nicht gesondert da: Im Szenario trifft auf, wer über dem
-  Limit fährt, das ist `ueber_limit_je_stunde` im Block `raten`.
+  Limit fährt, das ist `ueber_limit_ohne_toleranz_je_stunde` im Block `raten`.
 
 So rechnet das Modell, gerundet (gemessenes Tempo: Tempolimit plus ... km/h):
 
@@ -123,8 +123,8 @@ Grenzen: Die Uhrzeit ist nur auf etwa eine Stunde belegt ([uhr-bewertung.md](uhr
 
 ## Beispiel: Düsseldorfer Straße (Tempo 50, 26.10.2025 bis 29.03.2026)
 
-Aus `106_Düsseldorfer Straße/DSD17400 Tempo50_2.yaml` (ganze Messung): Zusatzrisiko 32,2 je Stunde. Im beschriebenen Szenario kämen
-21,4 Fahrzeuge je Stunde (über Limit plus Toleranz) nicht mehr rechtzeitig zum Stehen; sie träfen im Mittel mit 34 km/h auf.
+Aus `106_Düsseldorfer Straße/DSD17400 Tempo50_2.yaml` (ganze Messung): Zusatzrisiko 19,9 je Stunde. Im beschriebenen Szenario träfen
+16,6 Fahrzeuge je Stunde mit mindestens 30 km/h auf, davon 4,0 mit mehr als 50 km/h.
 Das Fahrzeug an der V95 träfe mit 52 km/h auf, das an der V99 mit 69 km/h. Das schnellste Prozent fährt
 etwa 3,7 dB lauter als ein Fahrzeug mit 50 km/h vorbei. In 71 von 154 Nächten (46 %) fuhr mindestens ein Fahrzeug mit
 100 km/h oder mehr, in 23 Nächten (15 %) eines mit 120 km/h oder mehr; im Schnitt sind es 0,84 Fahrten ab 100 km/h je

@@ -24,7 +24,7 @@ def hist(ab, *anzahl):
 def eintrag(mid="a-1", limit=30, v85=36, quote=70.0, ab=5, status="identisch", von="2024-01-01T00:00:00", bis="2024-02-01T00:00:00", stunden=700.0, **mehr):
     h = hist(ab, *([10] * 40))
     block = {"anzahl_fahrzeuge": 400, "geschwindigkeit_kmh": {"mittel": 25, "v85": v85, "v95": v85 + 4, "v99": v85 + 8},
-             "einhaltung": {"einhaltungsquote_prozent": quote}, "raten": {"fahrzeuge_je_stunde": 400 / stunden, "ueber_limit_plus_toleranz_je_stunde": 1.25},
+             "einhaltung": {"qualifizierte_einhaltungsquote_prozent": quote}, "raten": {"fahrzeuge_je_stunde": 400 / stunden, "ueber_limit_plus_toleranz_je_stunde": 1.25},
              "histogramm": h}
     nacht = copy.deepcopy(dict(block, anzahl_fahrzeuge=50, geschwindigkeit_kmh=dict(block["geschwindigkeit_kmh"], v85=v85 + 5)))
     row = dict(copy.deepcopy(block), tempolimit_kmh=limit, bereinigt=copy.deepcopy(block), teilzeitraeume={"nacht": nacht}, standort="X", datei="x.dsd")
@@ -35,12 +35,11 @@ def eintrag(mid="a-1", limit=30, v85=36, quote=70.0, ab=5, status="identisch", v
 class Kopf(unittest.TestCase):
     def test_satz_und_zeitraum(self):
         x = st.messung(eintrag())
-        self.assertEqual(re.sub("<[^>]+>", "", st.satz(x)), "85 von 100 Fahrzeugen fuhren höchstens 36 km/h. Erlaubt sind 30. Das Limit hielten 70 von 100 ein.")
+        self.assertEqual(re.sub("<[^>]+>", "", st.satz(x)), "70 von 100 Fahrzeugen hielten Tempo 30 ein (mit 3 km/h Toleranz).")
         self.assertEqual(x["richtung"], "Grevenbroich")  # Kürzel der Dateien ausgeschrieben
         self.assertEqual(st.zeitraum_lang("2026-08-12", "2026-11-19"), "12. August bis 19. November 2026")
         self.assertEqual(st.zeitraum_lang("2025-12-02", "2026-03-01"), "2. Dezember 2025 bis 1. März 2026")
         self.assertEqual(st.zeitraum_monate("2026-08-12", "2026-08-19"), "August 2026")
-        self.assertEqual([st.abstand_text(v, 30) for v in (28, 30, 33)], ["V85, 2 km/h unter dem Limit", "V85, genau am Limit", "V85, 3 km/h über dem Limit"])
 
     def test_einhaltung_unbekannt(self):
         x = st.messung(eintrag(limit=10, ab=9))
@@ -91,7 +90,7 @@ class Kopf(unittest.TestCase):
     def test_daten_je_tageszeit(self):
         d = st.daten_js(st.messung(eintrag()))
         self.assertEqual(sorted(d["zeiten"]), ["alle", "nacht"])  # nur Zeiten mit Fahrzeugen
-        self.assertEqual((d["zeiten"]["nacht"]["v85"], d["zeiten"]["nacht"]["stufe"]), (41, "dunkelrot"))
+        self.assertEqual((d["zeiten"]["nacht"]["v85"], d["zeiten"]["nacht"]["quote"]), (41, "70 %"))
         self.assertEqual(len(d["zeiten"]["alle"]["h"]), len(d["zeiten"]["nacht"]["h"]))
         self.assertAlmostEqual(sum(d["zeiten"]["alle"]["h"]), 1000, delta=1)
 
@@ -121,7 +120,7 @@ class Nachbarn(unittest.TestCase):
     def start():
         def m(seite, name, laenge, limit=30, **mehr):
             return dict({"id": "e-" + seite, "seite": seite, "name": name, "limit": limit, "von": "2025-01-01T00:00:00", "bis": "2025-02-01T00:00:00", "breite": 51.18, "laenge": laenge,
-                         "einhaltung_unbekannt": False, "zeiten": {"alle": {"v85": 35, "einhaltung": 70.0}}}, **mehr)
+                         "einhaltung_unbekannt": False, "zeiten": {"alle": {"v85": 35, "qualifiziert": 70.0}}}, **mehr)
         ms = [m("a", "A-Weg", 6.70), m("b", "B & Co", 6.71), m("c", "C-Weg", 6.72, None), m("a-2", "A-Weg (östliche Stelle)", 6.90), m("d", "D-Weg", None, breite=None),
               m("unsicher", "U-Weg", 6.701)]
         return {"messungen": ms, "karte": {x["seite"]: x["id"] for x in ms if x["seite"] != "unsicher"}}
@@ -133,14 +132,14 @@ class Nachbarn(unittest.TestCase):
 
     def test_html(self):
         h = st.nachbarn_html("a", self.start())
-        self.assertIn('<strong>B &amp; Co</strong></span><span>Tempo 30, V85 35</span>', h)
+        self.assertIn('<strong>B &amp; Co</strong></span><span>Tempo 30, 70 % halten es ein</span>', h)
         self.assertNotIn("None", h)
         self.assertEqual([st.nachbarn_html(*x) for x in (("d", self.start()), ("a", None), ("a", {"messungen": []}))], [""] * 3)
 
 
 class Einordnung(unittest.TestCase):
     def test_median_aller_messungen_neben_der_quote(self):
-        start = {"zeitraeume": {"alle": {"einhaltung_median": 74.68}, "nacht": {"einhaltung_median": 60.7}}}
+        start = {"zeitraeume": {"alle": {"qualifiziert_median": 74.68}, "nacht": {"qualifiziert_median": 60.7}}}
         x = {"limit": 30, "bedenken": [], "einhaltung_unbekannt": False, "zeiten": {"alle": {}, "nacht": {}, "abend": {}}}
         x["vergleich"] = st.vergleich(x, start)
         self.assertEqual(st.vergleich_text(x, "alle"), "Median aller Messungen: 75 %")
@@ -233,7 +232,7 @@ class Adressen(unittest.TestCase):
 @unittest.skipUnless(NODE, "node fehlt")
 class Auswahl(unittest.TestCase):
     """Was site/seite.js für weitere Filter selbst rechnet, passt zu den fertigen Werten aus strassenseite.py."""
-    ZELLEN = {"v": 1, "limit": 30, "tage": {"0|7": 10, "5|7": 10, "0|23": 5}, "z": {"0|7": [20, 60, 30, 20, 40, 20], "5|7": [32, 400], "0|23": [28, 10]}, "r": {},
+    ZELLEN = {"v": 1, "limit": 30, "aufprall": 38, "tage": {"0|7": 10, "5|7": 10, "0|23": 5}, "z": {"0|7": [20, 60, 30, 20, 40, 20], "5|7": [32, 400], "0|23": [28, 10]}, "r": {},
               "ampel": {"gruen": {"tage": {"0|7": 4}, "z": {"0|7": [30, 20, 40, 20]}, "r": {}}, "takt": {"tage": {"0|7": 10}, "z": {"0|7": [20, 60, 30, 20, 40, 20]}, "r": {}}}}
 
     def rechne(self, zellen=None, **f):
@@ -246,7 +245,7 @@ class Auswahl(unittest.TestCase):
         x = self.rechne(zeit="schulweg")
         z = x["z"]
         self.assertEqual((z["n"], z["v85"], z["quote"], z["rate"], z["std"]), ("100", 40, "80 %", "2,0", [7]))  # 20 von 100 über 33 km/h in 10 Stunden
-        self.assertEqual((z["abstand"], z["stufe"], z["wenige"]), ("V85, 10 km/h über dem Limit", "dunkelrot", True))
+        self.assertEqual((z["aufprall"], z["wenige"]), ("20 %", True))
         self.assertEqual((len(z["h"]), z["h"][20], round(sum(z["h"]))), (51, 600, 1000))
         self.assertEqual(self.rechne(zeit="schulweg", tage="samstag")["z"]["v85"], 32)
 
@@ -265,7 +264,7 @@ class Auswahl(unittest.TestCase):
         z = self.rechne(ampel="gruen")["z"]
         self.assertEqual((z["n"], z["v85"], z["quote"], z["je_stunde"], z["rate"]), ("40", 40, "50 %", "10", "5,0"))  # je Stunde dieser Phase
         self.assertEqual(self.rechne(ampel="takt")["z"]["quote"], "80 %")
-        self.assertEqual(self.rechne(ampel="rot")["z"]["abstand"], "Zu wenige Fahrzeuge")
+        self.assertEqual(self.rechne(ampel="rot")["z"]["quote"], "–")
 
     def test_hinweise_im_filterfeld_nur_wo_es_die_auswahl_gibt(self):
         h = st.leiste(st.messung(eintrag(zellen={"z": {}, "tage": {}})))
@@ -279,7 +278,7 @@ class Auswahl(unittest.TestCase):
 
     def test_zu_wenige_fahrzeuge(self):
         x = self.rechne(zeit="nacht")["z"]
-        self.assertEqual((x["n"], x["v85"], x["abstand"]), ("10", "–", "Zu wenige Fahrzeuge"))
+        self.assertEqual((x["n"], x["v85"], x["quote"]), ("10", "–", "–"))
         self.assertNotIn("h", x)
 
 

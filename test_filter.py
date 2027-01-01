@@ -15,6 +15,7 @@ import datetime as dt  # noqa: E402
 import dsd2csv  # noqa: E402
 import gruppen  # noqa: E402
 import seiten_bauen  # noqa: E402
+import strassenseite  # noqa: E402
 import test_gruppen as tg  # noqa: E402
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -26,7 +27,7 @@ const daten = JSON.parse(require("fs").readFileSync(process.argv[3], "utf8"));
 const auswahlen = JSON.parse(process.argv[4]);
 const aus = auswahlen.map(a => {
   const r = f.waehle(daten, a.zeit, a.tage, a.gruppe === "rausch");
-  const kz = f.kennzahlen(r.hist, daten.limit);
+  const kz = f.kennzahlen(r.hist, daten.limit, daten.aufprall);
   const vg = /^v\d+$/.test(a.gruppe) ? f.verhaltensgruppe(daten, a.zeit, a.tage, parseInt(a.gruppe.slice(1), 10)) : null;
   return { hist: r.hist, stunden: r.stunden, kz: kz, html: f.ergebnisHtml(daten, a), vg: vg };
 });
@@ -94,7 +95,7 @@ class FilterJs(unittest.TestCase):
         self.assertIn('class="hist-bereich"', mit["html"])
         self.assertNotIn('class="hist-bereich"', alle["html"])
         self.assertEqual(re.findall(r'data-sc="[^"]+"', mit["html"]), re.findall(r'data-sc="[^"]+"', alle["html"]))  # dieselbe Achse
-        self.assertEqual(re.findall(r'<rect class="hist-(?:ok|ueber)"', mit["html"]), re.findall(r'<rect class="hist-(?:ok|ueber)"', alle["html"]))
+        self.assertEqual(re.findall(r'<rect class="hist-(?:ok|ueber|auf)"', mit["html"]), re.findall(r'<rect class="hist-(?:ok|ueber|auf)"', alle["html"]))
         (leer,) = laufe(self.daten, [{"zeit": "alle", "tage": "alle", "gruppe": "alle", "bereich": {"von": 200, "bis": 210}}])
         self.assertIn("Im gewählten Bereich (200 bis 210 km/h) liegen keine Fahrzeuge", leer["html"])
         self.assertIn("<svg", leer["html"])  # das Histogramm bleibt, um neu zu waehlen
@@ -116,21 +117,32 @@ class FilterJs(unittest.TestCase):
         self.assertEqual(round(kz["n"]), erwartet["anzahl_fahrzeuge"])
         self.assertAlmostEqual(kz["mittel"], g["mittel"], places=2)
         self.assertEqual((kz["v85"], kz["v95"], kz["v99"]), (g["v85"], g["v95"], g["v99"]))
-        self.assertAlmostEqual(kz["einhaltung"], e["einhaltungsquote_prozent"], places=1)
+        self.assertNotIn("einhaltung", kz)  # nur eine Quote: mit 3 km/h Toleranz
         self.assertAlmostEqual(kz["qualifiziert"], e["qualifizierte_einhaltungsquote_prozent"], places=1)
         self.assertEqual(round(kz["n"]), self.fahrzeuge)
 
-    def test_v85_wird_nach_dem_abstand_zum_limit_gefaerbt(self):
-        skript = ("const f=require(process.argv[1]); const o={}; for (const v of [25,30,31,33,34,36,37,39,40,55]) { o[v]=f.klasseV85(v, 30); }"
-                  " o.ohne=f.klasseV85(50, 0); console.log(JSON.stringify(o));")
-        out = subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js")], stdout=subprocess.PIPE, check=True, timeout=60)
-        self.assertEqual(json.loads(out.stdout.decode("utf-8")), {"25": " v85-gruen", "30": " v85-gruen", "31": " v85-gelb", "33": " v85-gelb", "34": " v85-orange",
-                                                                  "36": " v85-orange", "37": " v85-rot", "39": " v85-rot", "40": " v85-dunkelrot",
-                                                                  "55": " v85-dunkelrot", "ohne": ""})
-        (alle,) = laufe(self.daten, [{"zeit": "alle", "tage": "alle", "gruppe": "alle"}])
-        kz = alle["kz"]
-        klasse = seiten_bauen.klasse_v85(kz["v85"], 30)  # dieselben Grenzen wie in Python
-        self.assertIn('<td class="num%s">%d</td>' % (klasse, kz["v85"]), alle["html"])
+    def test_einhaltung_und_aufprall(self):
+        (alle,) = laufe(seiten_bauen.filter_daten(self.daten), [{"zeit": "alle", "tage": "alle", "gruppe": "alle"}])
+        h, _ = zelle_hist(self.daten, "z", range(8), range(24))
+        n = sum(h.values())
+        self.assertAlmostEqual(alle["kz"]["aufprall"], 100 * sum(c for v, c in h.items() if v >= 38) / n, places=6)
+        quote = f'{alle["kz"]["qualifiziert"]:.2f}'.replace(".", ",")
+        self.assertIn(f'<td class="num quote">{quote} %</td>', alle["html"])  # ohne farbskala.js nur die Zahl
+        self.assertIn('<td class="num">%d</td>' % alle["kz"]["v85"], alle["html"])  # V85 ohne Farbe
+        self.assertIn("rot Aufprall 30 (ab 38 km/h)", alle["html"])
+        self.assertNotIn("V85 %d" % alle["kz"]["v85"], alle["html"])  # keine Linie V85
+
+    def test_grenzen_und_klassen_wie_in_python(self):
+        hists = [{str(v): 1 + 400 // (1 + abs(v - mitte)) // teiler for v in range(8, 110)} for mitte in (20, 32, 55) for teiler in (1, 20, 100)]
+        skript = ("const f=require(process.argv[1]),[ls,hs]=JSON.parse(process.argv[2]),n=h=>Object.values(h).reduce((a,b)=>a+b,0);console.log(JSON.stringify(ls.map(([l,m])=>"
+                  "[f.eingehaltenBis(l),[...Array(130).keys()].map(v=>f.tempoArt(v,l,m)),hs.map(h=>f.klassenbreite(h,n(h),l,m))])));")
+        limits = [(l, dsd2csv.aufprall_marke(l)) for l in (10, 20, 30, 40, 50, 60, 70, 100)]
+        out = json.loads(subprocess.run([NODE, "-e", skript, os.path.join(HIER, "site", "filter.js"), json.dumps([limits, hists])], stdout=subprocess.PIPE, check=True,
+                                        timeout=60).stdout.decode("utf-8"))
+        for (limit, marke), (bis, arten, breiten) in zip(limits, out):
+            self.assertEqual(bis, dsd2csv.eingehalten_bis(limit))
+            self.assertEqual(arten, [strassenseite.tempo_art(v, limit) for v in range(130)], limit)
+            self.assertEqual(breiten, [seiten_bauen.klassenbreite([h.get(str(v), 0) for v in range(110)], 0, limit) for h in hists], limit)
 
     def test_zeit_und_tage(self):
         auswahl = [{"zeit": "nacht", "tage": "werktag", "gruppe": "alle"}, {"zeit": "vormittag", "tage": "samstag", "gruppe": "alle"},
@@ -311,8 +323,8 @@ class FilterJs(unittest.TestCase):
 
         def hoehen(html, klasse):
             return [float(m.group(1)) for m in re.finditer(r'class="%s" x="[\d.]+" y="[\d.]+" width="[\d.]+" height="([\d.]+)"' % klasse, html)]
-        farbig = hoehen(out["std"], "hist-(?:ok|ueber)")
-        farbig_iso = hoehen(out["iso"], "hist-(?:ok|ueber)")
+        farbig = hoehen(out["std"], "hist-(?:ok|ueber|auf)")
+        farbig_iso = hoehen(out["iso"], "hist-(?:ok|ueber|auf)")
         self.assertTrue(farbig and farbig_iso)
         self.assertLess(max(farbig), max(farbig_iso))  # die Nacht ist klein gegen alle Fahrzeuge; isoliert wird sie auf die eigene Hoehe gedehnt
         self.assertLessEqual(max(farbig), max(hoehen(out["std"], "hist-grau")) + 0.11)
@@ -320,7 +332,7 @@ class FilterJs(unittest.TestCase):
     def test_farbige_saeule_ist_nie_hoeher_als_die_graue(self):
         (g,) = laufe(mit_verhalten(self.daten), [{"zeit": "alle", "tage": "alle", "gruppe": "v2"}])
         grau = [float(m.group(1)) for m in re.finditer(r'class="hist-grau" x="[\d.]+" y="[\d.]+" width="[\d.]+" height="([\d.]+)"', g["html"])]
-        farbig = [float(m.group(1)) for m in re.finditer(r'class="hist-(?:ok|ueber)" x="[\d.]+" y="[\d.]+" width="[\d.]+" height="([\d.]+)"', g["html"])]
+        farbig = [float(m.group(1)) for m in re.finditer(r'class="hist-(?:ok|ueber|auf)" x="[\d.]+" y="[\d.]+" width="[\d.]+" height="([\d.]+)"', g["html"])]
         self.assertTrue(grau)
         self.assertTrue(farbig)
         self.assertLessEqual(max(farbig), max(grau) + 0.11)  # gerundet auf eine Nachkommastelle

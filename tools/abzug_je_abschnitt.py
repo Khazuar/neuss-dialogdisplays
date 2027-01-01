@@ -71,7 +71,7 @@ def main():
             je += abzug([f for d in sorted(fz) if von <= d <= bis for f in fz[d]], [x for x in voll if von <= x[0] <= bis], m["limit"], regen)
         a, b = dsd2csv.stats(ganz, m["limit"]), dsd2csv.stats(je, m["limit"])
         zeilen.append((m["id"], b["geschwindigkeit_kmh"]["v85"] - a["geschwindigkeit_kmh"]["v85"],
-                       b["einhaltung"]["einhaltungsquote_prozent"] - a["einhaltung"]["einhaltungsquote_prozent"], len(je) - len(ganz)))
+                       b["einhaltung"]["qualifizierte_einhaltungsquote_prozent"] - a["einhaltung"]["qualifizierte_einhaltungsquote_prozent"], len(je) - len(ganz)))
     print("%d Messungen mit mehreren Abschnitten" % len(zeilen))
     print("V85 je Abschnitt minus je Datei: verschieden in %d, Werte %s" % (sum(1 for z in zeilen if z[1]), sorted(z[1] for z in zeilen if z[1])))
     print("Einhaltung (Prozentpunkte): Median %+.2f, groesster Betrag %.2f" % (statistics.median(z[2] for z in zeilen), max(abs(z[2]) for z in zeilen)))

@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Fabian Grewing
 """
 dsd2csv.py - wandelt .dsd-Dateien (Dialogdisplay/DataCollect "DSD") in CSV um und wertet sie
-je Standort aus (V85/V95/V99, Einhaltungsquote, qualifizierte Einhaltungsquote) als YAML.
+je Standort aus (V85/V95/V99, qualifizierte Einhaltungsquote, Einhaltungsquote ohne Toleranz) als YAML.
 
 Dateiformat (durch Analyse ermittelt, nicht offiziell dokumentiert):
 
@@ -36,9 +36,9 @@ Auswertung je Datei, also je Auslesung (als <name>.yaml neben der CSV). Eine DSD
 dem letzten erfolgreichen Loeschen aufgezeichnet hat. Ausgewertet wird immer die ganze Datei, unabhaengig von Zeitraeumen der Verwaltung
 (die staedtischen Auswertungen und die eigenen Auswertungen rechnet einsaetze.py aus dem Gesamtstrom je Geraet, docs/auswertungen.md):
   V85/V95/V99   kleinste Geschwindigkeit, bei der mind. 85/95/99 % der Fahrzeuge <= v
-  Einhaltungsquote               Anteil mit v <= Limit
-  qualifizierte Einhaltungsquote Anteil mit v - Toleranz <= Limit
+  qualifizierte Einhaltungsquote Anteil mit v - Toleranz <= Limit, massgeblich fuer jede Bewertung (docs/stufen.md)
                                  (Toleranz: 3 km/h unter 100 km/h, ab 100 km/h 3 % aufgerundet)
+  Einhaltungsquote ohne Toleranz Anteil mit v <= Limit, nur zur Nachpruefung
 
 Aufruf:
   python3 -I dsd2csv.py datei.dsd                  -> datei.csv + datei.yaml (Kurzstatistik auf stderr)
@@ -218,6 +218,14 @@ def toleranz(v):
     return 3 if v < 100 else math.ceil(0.03 * v)
 
 
+def eingehalten_bis(limit):
+    """Groesste ganze Geschwindigkeit, die noch als eingehalten zaehlt: Tempolimit + 3 km/h, erst ab Limit 97 etwas mehr (3 %)."""
+    v = limit
+    while v + 1 - toleranz(v + 1) <= limit:
+        v += 1
+    return v
+
+
 def stats(veh, limit=None, min_kmh=0):
     veh = [x for x in veh if x[1] >= min_kmh]
     v = sorted(x[1] for x in veh)
@@ -237,10 +245,10 @@ def stats(veh, limit=None, min_kmh=0):
         ueber = sum(1 for x in v if x > limit)
         ueber_tol = sum(1 for x in v if x - toleranz(x) > limit)
         s["einhaltung"] = {
-            "einhaltungsquote_prozent": round(100 * (n - ueber) / n, 2),
             "qualifizierte_einhaltungsquote_prozent": round(100 * (n - ueber_tol) / n, 2),
-            "anzahl_ueber_limit": ueber,
             "anzahl_ueber_limit_plus_toleranz": ueber_tol,
+            "einhaltungsquote_ohne_toleranz_prozent": round(100 * (n - ueber) / n, 2),
+            "anzahl_ueber_limit_ohne_toleranz": ueber,
         }
     return s
 
@@ -728,7 +736,8 @@ GEFAEHRDUNG = {
     "exponent": 4,  # Potenzmodell nach Nilsson: Unfallschwere (Tote) waechst mit der 4. Potenz der Geschwindigkeit
     "reaktionszeit_s": 1.0,  # Zeit, bis die Bremsung beginnt
     "verzoegerung_m_s2": 7.0,  # Bremsverzoegerung auf trockener Fahrbahn
-    "aufprall_schwellen_kmh": (30, 50),  # Anteil der Fahrzeuge, die mit mehr als so viel auftreffen wuerden
+    "aufprall_ab_kmh": 30,  # „Aufprall 30“: gezaehlt wird, wer mit mindestens so viel auftraefe
+    "aufprall_ueber_kmh": 50,  # dazu, wer mit mehr als so viel auftraefe
 }
 NACHT = (22, 6)  # Nacht: 22:00 bis 06:00 Uhr Ortszeit
 NACHT_SCHWELLEN_KMH = (100, 120)  # zusaetzlich zum doppelten Tempolimit
@@ -753,6 +762,15 @@ def aufprall_kmh(v_kmh, limit):
     if rest <= 0:
         return float(v_kmh)
     return 3.6 * math.sqrt(max(0.0, v * v - 2 * a * rest))
+
+
+def aufprall_marke(limit, schwelle=None):
+    """Kleinstes ganzes Tempo, mit dem ein Fahrzeug im Szenario mit mindestens schwelle km/h auftrifft (Standard: Aufprall 30)."""
+    schwelle = GEFAEHRDUNG["aufprall_ab_kmh"] if schwelle is None else schwelle
+    v = int(limit)
+    while aufprall_kmh(v, limit) < schwelle:
+        v += 1
+    return v
 
 
 def histogramm(vehs):
@@ -784,20 +802,20 @@ def raten(vehs, limit, abgedeckt):
 
     Es zaehlen nur Fahrzeuge aus vollstaendig aufgezeichneten Stunden (abgedeckt: Menge von (Datum, Stunde) der Auswahl); die Rate
     gilt je Stunde dieser Auswahl, also auch fuer Nacht oder Schulweg unmittelbar vergleichbar. Zusatzrisiko: Summe von
-    max(0, (v/Limit)^4 - 1) je Stunde; Fahrzeuge bis zum Tempolimit zaehlen 0, schnellere die Mehrgefahr gegenueber dem Limit
-    (Potenzmodell nach Nilsson). None ohne Tempolimit oder vollstaendige Stunden."""
+    max(0, (v/(Limit + 3))^4 - 1) je Stunde; Fahrzeuge bis Limit + 3 zaehlen 0, schnellere die Mehrgefahr gegenueber einem Fahrzeug, das
+    gerade noch als eingehalten zaehlt (Potenzmodell nach Nilsson). None ohne Tempolimit oder vollstaendige Stunden."""
     stunden = stundenzahl(abgedeckt)
     if not limit or not stunden:
         return None
     zaehler = collections.Counter(v for t, v in vehs if v > 0 and (t.date(), t.hour) in abgedeckt)
     ueber = sum(c for v, c in zaehler.items() if v > limit)
     ueber_tol = sum(c for v, c in zaehler.items() if v - toleranz(v) > limit)
-    zusatz = sum(c * max(0.0, (v / limit) ** GEFAEHRDUNG["exponent"] - 1) for v, c in zaehler.items())
+    zusatz = sum(c * max(0.0, (v / eingehalten_bis(limit)) ** GEFAEHRDUNG["exponent"] - 1) for v, c in zaehler.items())
     return {"stunden": stunden if isinstance(stunden, int) else round(stunden, 2),
             "fahrzeuge_je_stunde": round(sum(zaehler.values()) / stunden, 2),
-            "ueber_limit_je_stunde": round(ueber / stunden, 2),
             "ueber_limit_plus_toleranz_je_stunde": round(ueber_tol / stunden, 2),
-            "zusatzrisiko_je_stunde": round(zusatz / stunden, 3)}
+            "zusatzrisiko_je_stunde": round(zusatz / stunden, 3),
+            "ueber_limit_ohne_toleranz_je_stunde": round(ueber / stunden, 2)}
 
 
 def gefaehrdung(vehs, limit, abgedeckt=None):
@@ -816,13 +834,11 @@ def gefaehrdung(vehs, limit, abgedeckt=None):
     if not n:
         return None
     auf = {v: aufprall_kmh(v, limit) for v in zaehler}
-    treffer = sum(c for v, c in zaehler.items() if auf[v] > 0.05)
     erg = {}
-    if abgedeckt:  # wer ueberhaupt auftrifft, faehrt ueber dem Limit: raten()["ueber_limit_je_stunde"]
-        for schwelle in GEFAEHRDUNG["aufprall_schwellen_kmh"]:
-            erg[f"aufprall_ueber_{schwelle}_kmh_je_stunde"] = round(sum(c for v, c in zaehler.items() if auf[v] > schwelle) / stundenzahl(abgedeckt), 2)
-    if treffer:
-        erg["aufprall_mittel_der_aufprallenden_kmh"] = round(sum(c * auf[v] for v, c in zaehler.items() if auf[v] > 0.05) / treffer, 1)
+    if abgedeckt:
+        ab, ueber = GEFAEHRDUNG["aufprall_ab_kmh"], GEFAEHRDUNG["aufprall_ueber_kmh"]
+        erg[f"aufprall_ab_{ab}_kmh_je_stunde"] = round(sum(c for v, c in zaehler.items() if auf[v] >= ab) / stundenzahl(abgedeckt), 2)
+        erg[f"aufprall_ueber_{ueber}_kmh_je_stunde"] = round(sum(c for v, c in zaehler.items() if auf[v] > ueber) / stundenzahl(abgedeckt), 2)
     kumul, perz = 0, {}
     for v, c in sorted(zaehler.items()):
         kumul += c
@@ -1529,7 +1545,7 @@ def main():
         g, e = s.get("geschwindigkeit_kmh", {}), s.get("einhaltung", {})
         print(f"{s['standort']} / {s['datei']}: limit={s['tempolimit_kmh']} n={s['anzahl_fahrzeuge']} "
               f"v85={g.get('v85')} v95={g.get('v95')} v99={g.get('v99')} "
-              f"quote={e.get('einhaltungsquote_prozent')} qual={e.get('qualifizierte_einhaltungsquote_prozent')} "
+              f"qual={e.get('qualifizierte_einhaltungsquote_prozent')} ohne_toleranz={e.get('einhaltungsquote_ohne_toleranz_prozent')} "
               f"warnungen={s['warnungen']}", file=sys.stderr)
     if a.cache and os.path.isdir(a.eingabe) and not any(isinstance(s, str) for _, s, _ in ergebnisse):
         # ohne numpy bleiben die Ergebnisse mit numpy stehen (ein spaeterer Lauf mit numpy braucht sie wieder)

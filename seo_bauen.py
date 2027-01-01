@@ -67,7 +67,7 @@ def statische_tabelle(ziel):
             name = s.get("standort") or r["standort"]
             ort = f'<a href="{e(s["seite"])}">{e(name)}</a>' if s.get("seite") else e(name)
             hinweis = "" if r.get("uhr.nutzbarkeit") == "nutzbar" else "Uhr nur teilweise oder nicht nutzbar, wenige Fahrzeuge"
-            quote = zahl(r[p + "einhaltung.einhaltungsquote_prozent"], 1)
+            quote = zahl(r[p + "einhaltung.qualifizierte_einhaltungsquote_prozent"], 1)
             if s.get("ohne_einhaltung"):  # einhaltung.py
                 quote, hinweis = "–", "; ".join(x for x in (hinweis, "Gerät zeichnete erst ab dem Tempolimit auf") if x)
             if s.get("limitwechsel"):  # limitwechsel.py
@@ -77,17 +77,16 @@ def statische_tabelle(ziel):
             zeilen.append((name.lower(), r[p + "messzeitraum.start"],
                            f'<tr><td>{ort}</td><td>{e(r["tempolimit_kmh"] or "–")}</td>'
                            f'<td>{datum(r[p + "messzeitraum.start"])} bis {datum(r[p + "messzeitraum.ende"])}</td><td>{n}</td>'
-                           f'<td>{zahl(r[p + "geschwindigkeit_kmh.v85"])}</td>'
                            f'<td>{quote}</td><td>{e(hinweis)}</td></tr>'))
     zeilen.sort(key=lambda z: (z[0], z[1]))
     return ('<section id="statisch"><h2>Auslesungen im Überblick</h2>'
             '<p class="muted">Feste Fassung der Übersicht ohne JavaScript: eine Zeile je Auslesung (DSD-Datei), '
             f'{len(zeilen)} Auslesungen mit Fahrzeugen. Die Werte sind bereinigt wie in den CSV-Dateien unter /daten/: Ortszeit, nur Fahrzeuge '
-            'mit nutzbarer Uhrzeit, Rauschboden und Regenanteil abgezogen (<a href="DATEN.md">Datenwörterbuch</a>). V85 in km/h, Einhaltung '
-            'in Prozent der Fahrzeuge bis zum Tempolimit. Die interaktive Tabelle zeigt zusätzlich die eigenen und städtischen Auswertungen, teilt an erkannten Brüchen, zeigt Tageszeiten und '
-            'färbt nach dem Abstand zum Tempolimit; Auslesungen mit unplausiblen Geschwindigkeiten sind hier nicht ausgesondert.</p>'
+            'mit nutzbarer Uhrzeit, Rauschboden und Regenanteil abgezogen (<a href="DATEN.md">Datenwörterbuch</a>). Einhaltung: '
+            'Anteil der Fahrzeuge bis 3 km/h über dem Tempolimit in Prozent. Die interaktive Tabelle zeigt zusätzlich die eigenen und städtischen Auswertungen, teilt an erkannten Brüchen, zeigt Tageszeiten und '
+            'färbt nach der Einhaltung; Auslesungen mit unplausiblen Geschwindigkeiten sind hier nicht ausgesondert.</p>'
             '<div class="statisch-wrap" style="overflow-x:auto"><table><thead><tr><th>Messstelle</th><th>Tempolimit km/h</th><th>Zeitraum</th>'
-            '<th>Fahrzeuge</th><th>V85 km/h</th><th>Einhaltung %</th><th>Hinweis</th></tr></thead><tbody>' +
+            '<th>Fahrzeuge</th><th>Einhaltung % (mit 3 km/h Toleranz)</th><th>Hinweis</th></tr></thead><tbody>' +
             "".join(z[2] for z in zeilen) + '</tbody></table></div></section>')
 
 
@@ -129,7 +128,7 @@ def nicht_gefunden():
 def sitemap(ziel):
     """Ohne <lastmod>: Wann sich der Inhalt einer Seite zuletzt geaendert hat, weiss der Build nicht, und ein falsches Datum ist schlechter als keins."""
     urls = [""]
-    for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/abstand.html", "befunde/villestrasse.html", "daten.html", "tabelle.html", "nicht-gezaehlt.html", "messung-vorschlagen.html", "lizenzen.html"):
+    for name in ("karte.html", "befunde/index.html", "befunde/nacht.html", "befunde/einhaltung.html", "befunde/villestrasse.html", "daten.html", "tabelle.html", "nicht-gezaehlt.html", "messung-vorschlagen.html", "lizenzen.html"):
         if os.path.exists(os.path.join(ziel, name)):
             urls.append(re.sub(r"(^|/)index\.html$", r"\1", name))
     sdir = os.path.join(ziel, "standorte")

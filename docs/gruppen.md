@@ -59,7 +59,7 @@ Die Seite „Auswertung mit allen Filtern“ (`standorte/teile/<id>-analyse.html
 Geschwindigkeitsbereiche; für sie gilt der Rest dieses Abschnitts. Sie trägt die Zellen der Messung als Datentabelle (JSON in einem `script`-Element). Eine Zelle ist ein
 Histogramm (Anzahl Fahrzeuge je km/h) für einen Tagschlüssel (0 bis 6 Montag bis Sonntag, 7 Feiertag; an Tagen in den Schulferien plus 10) und eine Stunde. Das
 kleine Skript `site/filter.js` liest nur diese Tabelle der eigenen Seite und rechnet daraus Kennzahlen (Fahrzeuge, je Stunde,
-Mittel, V85/V95/V99, Einhaltung, qualifizierte Einhaltung) und das Histogramm. Es lädt nichts nach und speichert nichts. Ohne
+Einhaltung mit 3 km/h Toleranz, Anteil ab Aufprall 30, Mittel, V85/V95/V99) und das Histogramm. Es lädt nichts nach und speichert nichts. Ohne
 JavaScript bleibt der Abschnitt verborgen, und die Seite zeigt die Tabelle der Kennzahlen je Zeitraum und das Histogramm aller
 Fahrzeuge, bei vorhandenem Rauschboden auch dessen Bild (alles entfällt mit JavaScript, weil die Auswahl es ersetzt).
 

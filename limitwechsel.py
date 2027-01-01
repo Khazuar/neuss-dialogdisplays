@@ -20,7 +20,7 @@ import os
 HIER = os.path.dirname(os.path.abspath(__file__))
 REICHWEITE_M = 100  # typische Reichweite des Radars laut Hersteller
 GRUND = "an der Grenze zweier Tempolimits gemessen"  # stadtzahlen.ausschluss
-FOLGE = ("Die Fahrzeuge bremsen oder beschleunigen dort gerade, und das Gerät speichert je Fahrzeug nur ein Tempo. V85 und Einhaltung sagen deshalb wenig "
+FOLGE = ("Die Fahrzeuge bremsen oder beschleunigen dort gerade, und das Gerät speichert je Fahrzeug nur ein Tempo. Die Einhaltung sagt deshalb wenig "
          "über das Tempo in einem der beiden Bereiche.")
 
 

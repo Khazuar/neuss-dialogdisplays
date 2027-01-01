@@ -97,10 +97,10 @@ def main():
         zeilen.append({
             "id": mid, "n": n, "stunden": stunden, "limit": lim,
             "einhaltung": 100 * sum(c for v, c in h.items() if v <= lim) / n, "v85": v85 - lim,
-            "risiko": sum(c * (v / lim) ** 4 for v, c in h.items() if v > 0) / n,
+            "risiko": sum(c * (v / (lim + 3)) ** 4 for v, c in h.items() if v > 0) / n,
             "pegel": 10 * math.log10(e / n),
             "ueber_tag": ueber / (stunden / 24),
-            "zusatzrisiko_h": sum(c * max(0.0, (v / lim) ** 4 - 1) for v, c in h.items()) / stunden,
+            "zusatzrisiko_h": sum(c * max(0.0, (v / (lim + 3)) ** 4 - 1) for v, c in h.items()) / stunden,
             "zusatzpegel": 10 * math.log10(e / e_gekappt),
         })
     print("%d Messungen (mindestens 14 Tage und 2.000 Fahrzeuge in vollstaendig aufgezeichneten Stunden)" % len(zeilen))

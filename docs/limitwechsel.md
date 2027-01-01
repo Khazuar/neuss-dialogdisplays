@@ -4,14 +4,14 @@
 
 Hängt ein Display nahe an einem Limitwechsel, misst es im Übergang: Die Fahrzeuge bremsen oder beschleunigen gerade. Als Hinweis an die Fahrenden kann
 der Platz gut gewählt sein, für die Messung ist er ungünstig. Das Radar reicht typisch 100 m weit nach vorn ([dsd-format.md](dsd-format.md)), und je
-Fahrzeug steht nur ein Tempo in der Datei. Eintritts- und Austrittsgeschwindigkeit sind in keiner Datei dieses Bestands getrennt gespeichert. V85 und
-Einhaltung beschreiben deshalb weder den Bereich vor noch den hinter der Grenze.
+Fahrzeug steht nur ein Tempo in der Datei. Eintritts- und Austrittsgeschwindigkeit sind in keiner Datei dieses Bestands getrennt gespeichert. Die
+Einhaltung beschreibt deshalb weder den Bereich vor noch den hinter der Grenze.
 
 ## Zwei Stufen
 
 | Stufe | Grundlage | Folge |
 | --- | --- | --- |
-| `belegt` | von Hand in `belege/limitwechsel.json`, mit Quelle (Foto, Ortskenntnis) | zählt nicht in den [Stadtzahlen](stadtzahlen.md) (Median, Stufen, Höchstwerte, Rangliste), auf der Straßenseite Hinweis statt Abstand zum Limit und Einhaltung, in der Tabelle grau am Ende |
+| `belegt` | von Hand in `belege/limitwechsel.json`, mit Quelle (Foto, Ortskenntnis) | zählt nicht in den [Stadtzahlen](stadtzahlen.md) (Median, Höchstwerte, Rangliste), auf der Karte grau, auf der Straßenseite Hinweis statt Einhaltung, in der Tabelle grau am Ende |
 | `moeglich` | ebenda, oder OpenStreetMap (`belege/osm-limitwechsel.json`) | nur Hinweis und Warnzeichen |
 
 Aus OpenStreetMap folgt `moeglich`, wenn die Messstraße ihr `maxspeed` wechselt (oder in einen verkehrsberuhigten Bereich übergeht) und die Stelle, abzüglich

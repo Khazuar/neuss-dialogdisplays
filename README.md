@@ -85,7 +85,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `docs/auswertungen.md` – Auslesungen, städtische und eigene Auswertungen: Verfahren der Verwaltung, Bewegungen der Geräte, Brüche erklären (Umhängen, Ereignisse), Zuordnung zum tatsächlichen Standort
 - `docs/einschwingen.md` – Einschwingen nach Montage und Brüchen (spielt sich der Verkehr erst ein?) und Art der Änderung an jeder Grenze
 - `docs/verdeckt.md` – Villestraße: offene gegen verdeckte Messung (Display ohne Anzeige), Befund und Grenzen
-- `docs/stufen.md` – Einstufung der V85 gegen das Tempolimit: eigene Stufen ohne Zuschlag, Vergleich mit RASt 06 und Verwaltung
+- `docs/stufen.md` – Maßstab der Seite: qualifizierte Einhaltung (Limit + 3 km/h), Farbskala, Farben der Diagramme, Stufen der Verwaltung
 - `ortsverzeichnis.py`, `tools/ortsteile_holen.py`, [docs/ortsverzeichnis.md](docs/ortsverzeichnis.md) – alle Straßen, Stadtteile, Stadtbezirke und Ortslagen für die Suche (`suche.json`), aus
   `belege/neuss-adressen.csv`, `belege/neuss-stadtteile.json` (Rhein-Kreis Neuss, dl-de/zero-2-0), `belege/neuss-stadtbezirke.json` und `belege/osm-orte.json` (ODbL)
 - `limitwechsel.py`, `belege/limitwechsel.json`, `docs/limitwechsel.md` – Messungen an der Grenze zweier Tempolimits: belegte Fälle, Hinweise aus OpenStreetMap und was daraus folgt
@@ -99,7 +99,7 @@ werden aus den DSDs erzeugt und separat veröffentlicht, siehe [Abgeleitete Date
 - `seiten_bauen.py` – baut je Standort (gleiche Straße, sich überlappende Lage; alle Auslesungen, Auswertungen und Fahrtrichtungen zusammen) eine Detailseite für die GitHub Pages (`standorte/<name>.html`) und den Abschnitten unter „Genauer hinsehen“ (Einspielen, Verkehrstaktung, Angaben der Verwaltung, Gefährdung und Lärm, Datenqualität) als kleine Dateien unter `standorte/teile/`, die erst beim Aufklappen geladen werden (dazu die Auswertung mit allen Filtern und der Gegenverkehr, die oben in der Leiste über den Diagrammen stecken), dazu Weiterleitungen von den alten Seiten je Ordner, `uebersicht.json` für die Übersicht und die Übersicht der Verhaltensgruppen (`verhaltensgruppen.html`);
   Geschwindigkeits-Histogrammen als Inline-SVG
 - `strassenseite.py` – oberer Teil der Detailseiten: Satz, Lage, Verteilung und Tagesverlauf, drei Werte je Tageszeit (auf dem Handy die Lagekarte zuletzt), Liste der Messungen in der Straße
-- `stadtzahlen.py` – Zahlen über alle Messstellen (`start.json`, [docs/stadtzahlen.md](docs/stadtzahlen.md)); `startseite_bauen.py` – baut daraus Startseite, Karte mit Liste, Befunde, Datenseite, die Liste der nicht mitgezählten Messungen und die Seite zum Vorschlagen einer Messung; `stufen.py` – Einstufung der V85 gegen das Tempolimit; `einhaltung.py` – lässt die Einhaltung leer, wo ein Gerät erst ab dem Tempolimit aufzeichnete; `karten.py` – Stadtkarte und Lagekarten der Straßenseiten aus dem eigenen Kartengrund
+- `stadtzahlen.py` – Zahlen über alle Messstellen (`start.json`, [docs/stadtzahlen.md](docs/stadtzahlen.md)); `startseite_bauen.py` – baut daraus Startseite, Karte mit Liste, Befunde, Datenseite, die Liste der nicht mitgezählten Messungen und die Seite zum Vorschlagen einer Messung; `farbskala.py` – Farbskala der Einhaltung für Karte, Listen und Tabellen; `einhaltung.py` – lässt die Einhaltung leer, wo ein Gerät erst ab dem Tempolimit aufzeichnete; `karten.py` – Stadtkarte und Lagekarten der Straßenseiten aus dem eigenen Kartengrund
 - `DATEN.md` – Datenwörterbuch der bereinigten Daten (welche Datei für welche Frage, Spalten, Bereinigung, Berechnung von V85 und Einhaltung, Grenzen); `site/llms.txt` verweist darauf
 - `aggregat.py` – fasst die Fahrzeuge einer Datei je Tag, Stunde und km/h zusammen (Ortszeit, nutzbare Zeit, Rauschboden abgezogen, Abschnitte); `daten_bauen.py` schreibt daraus und aus der Auswertung die CSV-Dateien unter `daten/` (`auslesungen.csv`, `auswertungen-eigen.csv`, `auswertungen-stadt.csv`, `abschnitte.csv`, `kennzahlen.csv`, `tage.csv`, `luecken.csv`, `stunden/<standort>.csv.gz`, `stunden.csv.gz`)
 - `kalender.py` – Schulferien und Feiertage in NRW
@@ -161,8 +161,8 @@ sinnvoll.
   (`kommend` = auf das Display zu; `gehend` = vom Display weg, Gegenverkehr, nur bei Geräten mit zwei Richtungen; beide Richtungen
   werden getrennt ausgewertet, siehe `docs/dsd-format.md`)
 - `<name>.yaml` – Auswertung je Auslesung (ganze Datei): Standort (relativer Ordnerpfad), Tempolimit samt Quelle,
-  Anzahl Fahrzeuge, Messzeitraum, mittlere/maximale Geschwindigkeit, V85/V95/V99, Einhaltungsquote und
-  qualifizierte Einhaltungsquote, außerdem
+  Anzahl Fahrzeuge, Messzeitraum, mittlere/maximale Geschwindigkeit, V85/V95/V99, qualifizierte
+  Einhaltungsquote (Limit + 3 km/h) und zur Nachprüfung die Quote ohne Toleranz, außerdem
   - `uhr` – formale Prüfung der Zeitstempel (`nutzbarkeit`: `nutzbar`, `teilweise_nutzbar`, `nicht_nutzbar`) mit
     Hinweisen und den Uhr-Segmenten. Sie sagt nicht, ob die Uhrzeit stimmt; das belegt `uhr_belege.py`
     (`plausibel`, `eingeschraenkt`, `unbrauchbar`, `belege/uhr-bewertung.json`),
@@ -179,8 +179,8 @@ sinnvoll.
     (Effekte mit Standardfehler) und Tagesgang, dazu der Placebo-Durchgang und die geprüften Stadt-Vorlagen (`docs/verhalten.md`),
   - `raten` – absolute Kennzahlen je Stunde statt Anteile: Fahrzeuge, Überschreitungen und Zusatzrisiko
     (`docs/raten.md`; gelten für vollständig aufgezeichnete Stunden),
-  - `gefaehrdung` und `laerm` – Schätzungen je Zeitraum: Aufprallgeschwindigkeit und Fahrzeuge je Stunde, die mit mehr als 30 bzw.
-    50 km/h aufträfen, lautere Vorbeifahrten je Stunde gegenüber dem Tempolimit (`docs/gefaehrdung.md`),
+  - `gefaehrdung` und `laerm` – Schätzungen je Zeitraum: Aufprallgeschwindigkeit und Fahrzeuge je Stunde, die mit mindestens 30 bzw.
+    mehr als 50 km/h aufträfen, lautere Vorbeifahrten je Stunde gegenüber dem Tempolimit (`docs/gefaehrdung.md`),
   - `nacht_ereignisse` – Nächte (22–6 Uhr) mit Fahrten ab doppeltem Tempolimit, 100 und 120 km/h,
   - `histogramm` – Anzahl Fahrzeuge je ganzem km/h (`ab_kmh`, `anzahl`), auch je Zeitraum; steht nur in der YAML, nicht
     in `summary.csv`. Die Detailseiten zeichnen daraus die Verteilung: eine Klasse je km/h (Auflösung der Geräte), bei
@@ -204,8 +204,9 @@ optional. Die CSV-Dateien bleiben vollständig.
 Das **Tempolimit** wird aus der DSD gelesen (`safety_speed`, eine Anzeige-Schwelle des Geräts), siehe `docs/dsd-format.md`.
 Nennt die Mitteilung der Verwaltung ein deutlich anderes Limit, gilt dieses (`belege/korrekturen.json`, vier Auslesungen,
 siehe `docs/metadaten.md`).
-**Einhaltungsquote** = Anteil der Fahrzeuge mit v ≤ Limit. **Qualifizierte Einhaltungsquote** = Anteil mit
-v − Toleranz ≤ Limit; die Toleranz beträgt 3 km/h unter 100 km/h und ab 100 km/h 3 % (aufgerundet).
+**Qualifizierte Einhaltungsquote** = Anteil der Fahrzeuge mit v − Toleranz ≤ Limit; die Toleranz beträgt 3 km/h unter 100 km/h und
+ab 100 km/h 3 % (aufgerundet). Nur damit bewertet die Seite ([docs/stufen.md](docs/stufen.md)). Der Anteil mit v ≤ Limit
+(`einhaltungsquote_ohne_toleranz_prozent`) dient der Nachprüfung.
 
 ## Bekannte Einschränkungen
 

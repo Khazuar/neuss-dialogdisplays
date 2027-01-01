@@ -24,10 +24,10 @@ Die Hauptauswertung folgt den **eigenen Auswertungen** (`e-…`: wann ein Gerät
 | Frage | Datei unter /daten/ |
 | --- | --- |
 | Zeitraum, Gerät, Status einer eigenen Auswertung; welche Teile anderer Dateien dazugehören | `auswertungen-eigen.csv` |
-| V85, Mittel, Einhaltung, Raten eines Standorts, auch nach Tageszeit (nur Zeiten ohne Regen am Standort, in 10-Minuten-Schritten) | `kennzahlen.csv` mit `bereich` = `eigen` und `id` = `eigen_id` |
+| Einhaltung, Raten, Mittel, V85 eines Standorts, auch nach Tageszeit (nur Zeiten ohne Regen am Standort, in 10-Minuten-Schritten) | `kennzahlen.csv` mit `bereich` = `eigen` und `id` = `eigen_id` |
 | eigene Zeitfenster, Verteilungen | `auswertungen-eigen-stunden.csv.gz` |
 | Zeitraum und Zahlen der Verwaltung | `auswertungen-stadt.csv`, `kennzahlen.csv` mit `bereich` = `stadt` |
-| Zahlen über alle Messstellen (Median, Stufen, Höchstwerte) und Regel, was mitzählt | `../start.json`, [docs/stadtzahlen.md](docs/stadtzahlen.md) |
+| Zahlen über alle Messstellen (Median, Höchstwerte) und Regel, was mitzählt | `../start.json`, [docs/stadtzahlen.md](docs/stadtzahlen.md) |
 | Umhängen, Inbetriebnahme (minutengenau) | `bewegungen.csv` |
 | Gegenverkehr (sieht die Anzeige nicht) | dieselben Dateien unter `gehend/`; nie mit der Richtung kommend zusammenzählen |
 
@@ -43,7 +43,7 @@ danach `python3 -I metadaten.py .` und die erzeugten Dateien (`*/metadaten.yaml`
 mit committen.
 
 **Grenze zweier Tempolimits:** Hängt ein Display nahe an einem Limitwechsel, sagt die Messung über keinen der beiden Bereiche viel aus
-([docs/limitwechsel.md](docs/limitwechsel.md), Spalte `limitwechsel` in `auslesungen.csv`). V85 und Einhaltung dort nicht gegen das Limit deuten. Fällt ein
+([docs/limitwechsel.md](docs/limitwechsel.md), Spalte `limitwechsel` in `auslesungen.csv`). Die Einhaltung dort nicht deuten. Fällt ein
 solcher Fall auf (Foto, Mitteilung, Ortskenntnis), gehört er mit Quelle nach `belege/limitwechsel.json`.
 
 **Freier Verkehrsfluss:** Nahe an Ampeln und Kreuzungen ohne Vorfahrt bremsen Fahrzeuge oder fahren an ([docs/verkehrsfluss.md](docs/verkehrsfluss.md), Spalte
@@ -51,7 +51,7 @@ solcher Fall auf (Foto, Mitteilung, Ortskenntnis), gehört er mit Quelle nach `b
 beschreibt das Umfeld, nicht die Größe des Fehlers. Bekannte Vorfahrtregelungen gehören nach `belege/vorfahrt.json`.
 
 **Nicht erfasste Fahrzeuge:** Nach jeder Messung sind die Geräte einige Sekunden fast blind. Auf einigen verkehrsreichen Straßen fehlen geschätzt mindestens 30 % der Fahrzeuge
-([docs/totzeit.md](docs/totzeit.md#sättigung), `saettigung.csv`). Fahrzeugzahlen und Raten sind Untergrenzen. In Versuchen mit großem Verlust lag die V85 etwa 1 km/h zu hoch, die Einhaltung bis zu 5 Punkte zu niedrig.
+([docs/totzeit.md](docs/totzeit.md#sättigung), `saettigung.csv`). Fahrzeugzahlen und Raten sind Untergrenzen. In Versuchen mit großem Verlust lag die V85 etwa 1 km/h zu hoch, die Einhaltung (ohne Toleranz gerechnet) bis zu 5 Punkte zu niedrig.
 
 ## 4. Nüchtern auswerten, nicht Partei ergreifen
 
@@ -60,8 +60,9 @@ Die Seite soll sichtbar machen, was in den Daten steckt: Analysen, Vergleiche, Z
 
 - **Belegt:** Eine Aussage nennt Zahl der Messungen, Zeitraum und Rechenweg und reicht nur so weit wie die Daten. „Alle“, „überall“ und
   „immer“ nur, wenn es ohne Ausnahme stimmt; „stadtweit“ heißt: an den Messstellen, nicht in ganz Neuss.
-- **Eigener Maßstab:** Die V85 wird direkt mit dem Tempolimit verglichen, ohne Zuschlag ([docs/stufen.md](docs/stufen.md)). Beim einzelnen Fahrzeug
-  zählt die qualifizierte Überschreitung (Limit plus Messtoleranz) als mögliches Problem. Einstufungen der Verwaltung („noch akzeptabel“) nur dort,
+- **Eigener Maßstab:** Bewertet wird nur mit der qualifizierten Einhaltung: Anteil der Fahrzeuge bis Tempolimit + 3 km/h ([docs/stufen.md](docs/stufen.md)).
+  Die 3 km/h sind die einzige Toleranz und stehen dabei, wo eine Quote genannt wird. Die Quote ohne Toleranz steht nur in den Dateien. Die V85 ist eine Kennzahl
+  ohne Farbe und wird nicht mit dem Limit verrechnet. Einstufungen der Verwaltung („noch akzeptabel“) nur dort,
   wo ihre Mitteilung wiedergegeben wird, und als ihre gekennzeichnet.
 - **Vorsichtige Deutung ist erlaubt,** wenn sie als solche erkennbar ist („könnte“, „passt zu“) und einen Grund nennt, zum Beispiel:
   Langsame Messwerte könnten im unteren Bereich von Menschen zu Fuß stammen, im mittleren von Fahrrädern und abbiegenden Fahrzeugen.

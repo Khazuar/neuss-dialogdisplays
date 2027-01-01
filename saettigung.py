@@ -160,5 +160,5 @@ def text(x):
             f'unserer Schätzung {_mindestens(x["verpasst_spitzenstunde_prozent"])} der Fahrzeuge, im Ganzen {_mindestens(x["verpasst_prozent"])}.')
 
 
-FOLGE = ("Es fuhren also vermutlich mehr Fahrzeuge, auch mehr zu schnelle, als hier stehen. Wo viele fehlten, lag die V85 in unseren Versuchen "
-         "um etwa 1 km/h zu hoch und die Einhaltung um bis zu 5 Prozentpunkte zu niedrig.")
+FOLGE = ("Es fuhren also vermutlich mehr Fahrzeuge, auch mehr zu schnelle, als hier stehen. Wo viele fehlten, fiel die Einhaltung in "
+         "unseren Versuchen eher etwas zu niedrig aus.")

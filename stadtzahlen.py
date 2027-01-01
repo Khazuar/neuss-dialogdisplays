@@ -20,9 +20,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
+from dsd2csv import eingehalten_bis  # noqa: E402
 from einhaltung import GRENZE_ABSTAND, unbekannt  # noqa: E402
 from limitwechsel import GRUND as GRUND_LIMITWECHSEL  # noqa: E402
-from stufen import STUFEN, stufe  # noqa: E402
 
 MIN_TAGE = 7  # kürzere Messungen zählen nicht mit
 MIN_STUNDEN = 120  # so viele vollständig aufgezeichnete Stunden gehören dazu; ein Gerät kann in Monaten nur wenige Tage aufzeichnen
@@ -141,7 +141,7 @@ def messungen(auswertungen, kennzahlen, auslesungen):
         if r["bereich"] == "eigen" and int(float(r["fahrzeuge"] or 0)):
             kz[r["id"]][r["zeitraum"]] = {
                 "fahrzeuge": _zahl(r["fahrzeuge"], int), "mittel": _zahl(r["mittel_kmh"]), "v85": _zahl(r["v85_kmh"], int),
-                "v95": _zahl(r["v95_kmh"], int), "einhaltung": _zahl(r["einhaltung_prozent"]), "qualifiziert": _zahl(r["qualifiziert_prozent"]),
+                "v95": _zahl(r["v95_kmh"], int), "qualifiziert": _zahl(r["qualifiziert_prozent"]),
                 "je_stunde": _zahl(r["fahrzeuge_je_stunde"]), "zu_schnell_je_stunde": _zahl(r["ueber_limit_plus_toleranz_je_stunde"])}
     lage = {r["auslesung_id"]: r for r in auslesungen}
     out = []
@@ -163,13 +163,14 @@ def messungen(auswertungen, kennzahlen, auslesungen):
 
 
 def stunden_summen(zeilen, limits, tage_von=()):
-    """Aus der Stundendatei: {id: [[Fahrzeuge, davon bis zum Limit] je Tagesstunde]}, {id: Fahrzeuge schneller als SCHNELL[1]} und
+    """Aus der Stundendatei: {id: [[Fahrzeuge, davon bis Limit + 3 km/h] je Tagesstunde]}, {id: Fahrzeuge schneller als SCHNELL[1]} und
     {id: kleinste aufgezeichnete Geschwindigkeit}. Für die Auswertungen in tage_von dazu {(id, Datum): {km/h: Fahrzeuge}} der Schultage.
 
     zeilen: Iterator über Listen, die erste mit den Spaltennamen. Gezählt wird wie in kennzahlen.csv: ohne Regen, wo es Wetterwerte gibt."""
     kopf = next(zeilen)
     i_id, i_std, i_kmh, i_n, i_ohne = (kopf.index(s) for s in ("eigen_id", "stunde", "kmh", "anzahl", "anzahl_ohne_regen"))
     i_tag, i_wt, i_ferien, i_feiertag, i_voll = (kopf.index(s) for s in ("datum", "wochentag", "ferien", "feiertag", "voll")) if tage_von else [None] * 5
+    bis = {mid: eingehalten_bis(limit) for mid, limit in limits.items() if limit}
     summen, schnell, kleinste, je_tag = {}, collections.Counter(), {}, {}
     for z in zeilen:
         mid = z[i_id]
@@ -185,7 +186,7 @@ def stunden_summen(zeilen, limits, tage_von=()):
         paar[0] += n
         if v < kleinste[mid]:
             kleinste[mid] = v
-        if v <= limit:
+        if v <= bis[mid]:
             paar[1] += n
         if v > SCHNELL[1]:
             schnell[mid] += n
@@ -196,17 +197,12 @@ def stunden_summen(zeilen, limits, tage_von=()):
 
 
 def _gruppe(tage_, limit):
-    """Kennzahlen mehrerer Tage zusammen: Fahrzeuge, V85, Anteil über Limit plus Toleranz (hier: unter 100 km/h immer 3 km/h)."""
+    """Kennzahlen mehrerer Tage zusammen: Fahrzeuge, Anteil über Limit plus Toleranz (hier: unter 100 km/h immer 3 km/h)."""
     h = collections.Counter()
     for t in tage_:
         h.update(t)
-    n, kum, v85 = sum(h.values()), 0, None
-    for v in sorted(h):
-        kum += h[v]
-        if kum >= 0.85 * n:
-            v85 = v
-            break
-    return {"tage": len(tage_), "fahrzeuge": n, "v85": v85, "zu_schnell_prozent": round(100 * sum(c for v, c in h.items() if v > limit + 3) / n, 1) if n else None}
+    n = sum(h.values())
+    return {"tage": len(tage_), "fahrzeuge": n, "zu_schnell_prozent": round(100 * sum(c for v, c in h.items() if v > limit + 3) / n, 1) if n else None}
 
 
 def verdeckt_vergleich(liste, je_tag):
@@ -246,34 +242,31 @@ def grenze_eintragen(liste, kleinste):
         m["einhaltung_unbekannt"] = unbekannt(m["erfasst_ab"], m["limit"])
         if m["einhaltung_unbekannt"]:
             for k in m["zeiten"].values():
-                k["einhaltung"] = k["qualifiziert"] = None
+                k["qualifiziert"] = None
 
 
 def zeitraum_zahlen(gut, z):
-    """Median der Einhaltung und Zahl der Messungen je Stufe für einen Zeitraum."""
+    """Qualifizierte Einhaltung eines Zeitraums: Median, alle Fahrzeuge zusammen und Messungen, bei denen weniger als die Hälfte das Limit mit Toleranz einhält."""
     da = [m for m in gut if z in m["zeiten"]]
-    quoten = [(m["zeiten"][z]["einhaltung"], m["zeiten"][z]["fahrzeuge"]) for m in da if m["zeiten"][z]["einhaltung"] is not None]
+    quoten = [(m["zeiten"][z]["qualifiziert"], m["zeiten"][z]["fahrzeuge"]) for m in da if m["zeiten"][z]["qualifiziert"] is not None]
     n = sum(f for _, f in quoten)
-    zaehl = collections.Counter(stufe(m["zeiten"][z]["v85"], m["limit"]) for m in da)
-    return {"messungen": len(da), "einhaltung_messungen": len(quoten),
-            "einhaltung_median": round(median(q for q, _ in quoten), 2) if quoten else None,
-            "einhaltung_alle_fahrzeuge": round(sum(q * f for q, f in quoten) / n, 2) if n else None,
-            "v85_ueber_limit": sum(m["zeiten"][z]["v85"] > m["limit"] for m in da), "stufen": {k: zaehl.get(k, 0) for _, k, _, _ in STUFEN}}
+    return {"messungen": len(da), "qualifiziert_messungen": len(quoten),
+            "qualifiziert_median": round(median(q for q, _ in quoten), 2) if quoten else None,
+            "qualifiziert_alle_fahrzeuge": round(sum(q * f for q, f in quoten) / n, 2) if n else None,
+            "unter_haelfte": sum(q < 50 for q, _ in quoten)}
 
 
 def vergleich(gut, a, b):
     """Zeitraum a gegen b an denselben Messungen: wo ist die Einhaltung niedriger, wo sind je Stunde mehr zu schnell."""
     da = [m for m in gut if a in m["zeiten"] and b in m["zeiten"] and not m["einhaltung_unbekannt"]]
-    return {"messungen": len(da), "einhaltung_niedriger": sum(m["zeiten"][a]["einhaltung"] < m["zeiten"][b]["einhaltung"] for m in da),
+    return {"messungen": len(da), "qualifiziert_niedriger": sum(m["zeiten"][a]["qualifiziert"] < m["zeiten"][b]["qualifiziert"] for m in da),
             "mehr_zu_schnell_je_stunde": sum((m["zeiten"][a]["zu_schnell_je_stunde"] or 0) > (m["zeiten"][b]["zu_schnell_je_stunde"] or 0) for m in da)}
 
 
 def rekorde(gut):
     """Höchst- und Tiefstwerte; bei Gleichstand stehen alle Messungen da (nach Namen)."""
-    regeln = (("einhaltung_hoch", "Höchste Einhaltung", "%", 1, max, lambda m: m["zeiten"]["alle"]["einhaltung"]),
-              ("einhaltung_tief", "Niedrigste Einhaltung", "%", 1, min, lambda m: m["zeiten"]["alle"]["einhaltung"]),
-              ("abstand_hoch", "V85 am weitesten über dem Limit", "km/h", 0, max, lambda m: m["zeiten"]["alle"]["v85"] - m["limit"]),
-              ("abstand_tief", "V85 am weitesten unter dem Limit", "km/h", 0, min, lambda m: m["zeiten"]["alle"]["v85"] - m["limit"]),
+    regeln = (("einhaltung_hoch", "Höchste Einhaltung (mit 3 km/h Toleranz)", "%", 1, max, lambda m: m["zeiten"]["alle"]["qualifiziert"]),
+              ("einhaltung_tief", "Niedrigste Einhaltung (mit 3 km/h Toleranz)", "%", 1, min, lambda m: m["zeiten"]["alle"]["qualifiziert"]),
               ("verkehr_hoch", "Meister Verkehr", "Fahrzeuge je Stunde", 0, max, lambda m: m["zeiten"]["alle"]["je_stunde"]),
               ("verkehr_tief", "Wenigster Verkehr", "Fahrzeuge je Stunde", 0, min, lambda m: m["zeiten"]["alle"]["je_stunde"]),
               ("dauer", "Längste Messung", "Tage", 0, max, lambda m: m["tage"]))
@@ -292,7 +285,7 @@ def rechnen(liste, summen, schnell, je_tag=None):
     stunden = []
     for h in range(24):
         q = [100 * summen[m["id"]][h][1] / summen[m["id"]][h][0] for m in gut if m["id"] in summen and not m["einhaltung_unbekannt"] and summen[m["id"]][h][0] >= MIN_FAHRZEUGE_STUNDE]
-        stunden.append({"stunde": h, "einhaltung_median": round(median(q), 1) if q else None, "messungen": len(q)})
+        stunden.append({"stunde": h, "qualifiziert_median": round(median(q), 1) if q else None, "messungen": len(q)})
     jung = {}
     for m in gut:  # je Standortseite die jüngste Messung: Punkt auf der Karte
         if m["seite"] not in jung or (m["bis"], m["id"]) > (jung[m["seite"]]["bis"], jung[m["seite"]]["id"]):

@@ -84,24 +84,38 @@
 
   function toleranz(v) { return v < 100 ? 3 : Math.ceil(0.03 * v); }
 
-  function kennzahlen(hist, limit) {
-    var vs = sortiert(hist), n = 0, summeV = 0, ok = 0, okq = 0, i, v;
+  // groesste ganze Geschwindigkeit, die noch als eingehalten zaehlt (dsd2csv.eingehalten_bis): Limit + 3 km/h
+  function eingehaltenBis(limit) {
+    var v = limit;
+    while (v + 1 - toleranz(v + 1) <= limit) { v++; }
+    return v;
+  }
+
+  // Farbklasse eines Tempos (strassenseite.tempo_art); marke: kleinstes Tempo mit Aufprall 30, aus der Datentabelle (dsd2csv.aufprall_marke)
+  function tempoArt(v, limit, marke) { return !limit || v <= eingehaltenBis(limit) ? "ok" : marke && v >= marke ? "auf" : "ueber"; }
+
+  // qualifiziert: Anteil bis Limit + 3 km/h; aufprall: Anteil ab marke
+  function kennzahlen(hist, limit, marke) {
+    var vs = sortiert(hist), n = 0, summeV = 0, auf = 0, okq = 0, i, v;
     for (i = 0; i < vs.length; i++) {
       v = vs[i]; n += hist[v]; summeV += v * hist[v];
-      if (limit && v <= limit) { ok += hist[v]; }
+      if (limit && marke && v >= marke) { auf += hist[v]; }
       if (limit && v - toleranz(v) <= limit) { okq += hist[v]; }
     }
     if (n <= 0) { return null; }
     return {
       n: n, mittel: summeV / n, v85: quantilWert(hist, vs, n, 0.85), v95: quantilWert(hist, vs, n, 0.95), v99: quantilWert(hist, vs, n, 0.99),
-      einhaltung: limit ? 100 * ok / n : null, qualifiziert: limit ? 100 * okq / n : null
+      qualifiziert: limit ? 100 * okq / n : null, aufprall: limit && marke ? 100 * auf / n : null
     };
   }
 
-  function klassenbreite(hist, n) {
+  // wie seiten_bauen.klassenbreite: mit Limit nur Breiten, bei denen Limit + 3 und Aufprall 30 auf Klassengrenzen fallen
+  function klassenbreite(hist, n, limit, marke) {
     var vs = sortiert(hist), q1 = quantilWert(hist, vs, n, 0.25), q3 = quantilWert(hist, vs, n, 0.75), iqr = q3 - q1;
     if (n < 2 || iqr <= 0) { return 1; }
-    return Math.max(1, Math.min(HIST.BREITE_MAX, Math.round(2 * iqr * Math.pow(n, -1 / 3))));
+    var b = Math.max(1, Math.min(HIST.BREITE_MAX, Math.round(2 * iqr * Math.pow(n, -1 / 3)))), spanne = limit && marke ? marke - eingehaltenBis(limit) - 1 : 0;
+    while (spanne > 0 && spanne % b) { b--; }
+    return b;
   }
 
   function de(x, stellen) {
@@ -117,15 +131,15 @@
   // Histogramm als SVG-Text (gleiche Klassen wie auf den uebrigen Seiten); Hoehe = Fahrzeuge je Stunde in der Klasse,
   // bezogen auf opt.stunden; ohne Stunden Anteil der Fahrzeuge je km/h in %.
   // hist: alle Fahrzeuge der Auswahl; opt.vorder: Teil davon (Gruppe oder Rest), farbig bis zur Hoehe seiner Werte, der Rest grau;
-  // opt.linie: Kurve der Gruppe als Linie; opt.v85: Marke (Standard: V85 der Fahrzeuge).
+  // opt.linie: Kurve der Gruppe als Linie; opt.aufprall: kleinstes Tempo mit Aufprall 30 (Grenze der Farben).
   function histogrammSvg(hist, kz, limit, opt) {
     opt = opt || {};
-    var vs = sortiert(hist), n = kz.n, breite = klassenbreite(hist, n), stunden = opt.stunden > 0 ? opt.stunden : 0;
+    var vs = sortiert(hist), n = kz.n, breite = klassenbreite(hist, n, limit, opt.aufprall), stunden = opt.stunden > 0 ? opt.stunden : 0;
     function hoehe(c) { return stunden ? c / stunden : 100 * c / n / breite; }
     var oben = quantilWert(hist, vs, n, 0.9999) + 3;
     oben = Math.min(Math.max(oben, limit ? limit + 15 : 0), vs[vs.length - 1]);
     var von = Math.floor(vs[0] / 10) * 10, bis = Math.max(Math.ceil(oben / 10) * 10, von + 10);
-    var versatz = limit ? (limit + 1) % breite : 0, i, v, start, a;
+    var versatz = limit ? (eingehaltenBis(limit) + 1) % breite : 0, i, v, start, a;
     function nachKlassen(h) {
       var k = {}, s;
       for (var w in h) {
@@ -173,7 +187,7 @@
     for (i = 0; i < liste.length; i++) {
       if (!liste[i][1]) { continue; }
       var bisw = liste[i][0] + breite - 1, bereich = breite === 1 ? liste[i][0] : liste[i][0] + "–" + bisw;
-      var breiteX = Math.max(0.5, breite * sc - 0.6).toFixed(1), farbe = limit && liste[i][0] > limit ? "hist-ueber" : "hist-ok";
+      var breiteX = Math.max(0.5, breite * sc - 0.6).toFixed(1), farbe = "hist-" + tempoArt(liste[i][0], limit, opt.aufprall);
       var titel = bereich + ' km/h: ' + de(liste[i][1], 0) + ' Fahrzeuge (' + (stunden ? de(liste[i][2], 2) + ' je Stunde' : de(100 * liste[i][1] / n, 2) + ' %') + ')';
       if (vorder) {  // alle Fahrzeuge grau, der Teil der Auswahl farbig bis zur Hoehe seiner Werte
         var teil = Math.min(vorder[liste[i][0]] || 0, liste[i][1]), at = hoehe(teil);
@@ -195,11 +209,10 @@
       }
       s.push('<polyline class="hist-modell" points="' + punkte.join(" ") + '"/>');
     }
-    var v85 = opt.v85 === undefined ? kz.v85 : opt.v85, marken = [];
+    var marken = [];
     if (limit && limit >= von && limit <= bis) { marken.push([x(limit + 1), "Limit " + limit, "hist-limit"]); }
-    if (v85 !== null && v85 >= von && v85 <= bis) { marken.push([x(v85) + sc / 2, "V85 " + v85, "hist-v85"]); }
     for (i = 0; i < marken.length; i++) {
-      var ty = [14, 33][i], ende = marken[i][0] > HIST.B - 90;
+      var ty = 14, ende = marken[i][0] > HIST.B - 90;
       s.push('<line class="' + marken[i][2] + '" x1="' + marken[i][0].toFixed(1) + '" x2="' + marken[i][0].toFixed(1) + '" y1="' + (ty - 12) + '" y2="' + (HIST.T + ph) + '"/>' +
              '<text class="hist-text ' + marken[i][2] + '-text" x="' + (marken[i][0] + (ende ? -4 : 4)).toFixed(1) + '" y="' + ty + '" text-anchor="' + (ende ? "end" : "start") + '">' + marken[i][1] + '</text>');
     }
@@ -207,20 +220,17 @@
     return { svg: s.join(""), breite: breite };
   }
 
-  function klasseQuote(x) { return x === null ? "" : (x < 50 ? " bad" : x < 85 ? " mid" : " ok"); }
-
-  // V85 nach dem Abstand zum Tempolimit, eigene Stufen ohne Zuschlag (docs/stufen.md; seiten_bauen.py: klasse_v85)
-  function klasseV85(v85, limit) {
-    if (typeof v85 !== "number" || !limit) { return ""; }
-    var d = v85 - limit;
-    return d >= 10 ? " v85-dunkelrot" : d >= 7 ? " v85-rot" : d >= 4 ? " v85-orange" : d >= 1 ? " v85-gelb" : " v85-gruen";
+  // Zelle mit der Quote auf ihrer Farbe (farbskala.js, erzeugt aus farbskala.py)
+  function quoteZelle(q) {
+    var F = wurzel.Farbskala || (typeof globalThis !== "undefined" ? globalThis.Farbskala : null);
+    return '<td class="num quote"' + (F ? F.stil(q) : "") + '>' + de(q, 2) + ' %</td>';
   }
 
   // optionen.gesamt: Daten des ganzen Zeitraums (alle Abschnitte, Zeiten, Tage, Wetter), Bezug der grauen Gesamtkurve (Standard: daten);
   // optionen.isoliert: die Auswahl allein darstellen, Hoehe bezogen auf die Auswahl (frueheres Verhalten) statt auf alle Fahrzeuge.
   function ergebnisHtml(daten, auswahl, optionen) {
     optionen = optionen || {};
-    var limit = daten.limit, gruppe = auswahl.gruppe || "alle", rausch = gruppe === "rausch", vg = /^v\d+$/.test(gruppe);
+    var limit = daten.limit, marke = daten.aufprall, gruppe = auswahl.gruppe || "alle", rausch = gruppe === "rausch", vg = /^v\d+$/.test(gruppe);
     var basis = waehle(daten, auswahl.zeit, auswahl.tage, false), rauschHist = null, nBasis;
     if (rausch || vg) {  // alle aufgezeichneten Fahrten (Fahrzeuge und Rauschboden) grau: das Verhaltensmodell enthaelt auch den Rauschboden
       rauschHist = waehle(daten, auswahl.zeit, auswahl.tage, true).hist;
@@ -250,14 +260,14 @@
       for (var w in h) { if (Number(w) >= bereich.von && Number(w) <= bereich.bis) { out[w] = h[w]; } }
       return out;
     }
-    var histVoll = basis.hist, vorderVoll = vorder, kzVoll = kennzahlen(histVoll, limit);
+    var histVoll = basis.hist, vorderVoll = vorder, kzVoll = kennzahlen(histVoll, limit, marke);
     if (bereich) {
       basis = { hist: imBereich(basis.hist), stunden: basis.stunden };
       vorder = imBereich(vorder);
       nBasis = summe(basis.hist);
       titel += " im Bereich " + bereich.von + " bis " + bereich.bis + " km/h";
     }
-    var kzAlle = kennzahlen(basis.hist, limit), kz = vorder ? kennzahlen(vorder, limit) : kzAlle;
+    var kzAlle = kennzahlen(basis.hist, limit, marke), kz = vorder ? kennzahlen(vorder, limit, marke) : kzAlle;
     var bild = histogrammTeil(daten, auswahl, optionen, histVoll, kzVoll, vorderVoll, linie, kz, nOhneBereich, rausch, vg, limit, basis.stunden, bereich);
     if (!kz || kz.n < 0.5) {
       return (bereich ? "<p>Im gewählten Bereich (" + bereich.von + " bis " + bereich.bis + " km/h) liegen keine Fahrzeuge dieser Auswahl.</p>" :
@@ -267,16 +277,16 @@
     if (bereich && !anteil) { anteil = true; nBasis = nOhneBereich; }
     var html = '<div class="tablewrap"><table><caption class="muted">' + titel + '</caption><thead><tr><th class="num">Fahrzeuge</th>' +
       (anteil ? '<th class="num">Anteil an allen</th>' : "") + '<th class="num">je Stunde</th>' +
-      '<th class="num">Ø km/h</th><th class="num">V85</th><th class="num">V95</th><th class="num">V99</th>' + (limit ? '<th class="num">Einhaltung</th><th class="num">Qualifiziert</th>' : "") +
+      (limit ? '<th class="num">Einhaltung</th>' + (marke ? '<th class="num">ab ' + marke + ' km/h (Aufprall 30)</th>' : "") : "") +
+      '<th class="num">Ø km/h</th><th class="num">V85</th><th class="num">V95</th><th class="num">V99</th>' +
       '</tr></thead><tbody><tr><td class="num">' + de(Math.round(kz.n), 0) + '</td>' + (anteil ? '<td class="num">' + de(100 * kz.n / nBasis, 1) + ' %</td>' : "") +
       '<td class="num">' + je + '</td>';
-    html += '<td class="num">' + de(kz.mittel, 1) + '</td><td class="num' + klasseV85(kz.v85, limit) + '">' + kz.v85 + '</td><td class="num">' + kz.v95 +
-      '</td><td class="num">' + kz.v99 + '</td>';
     if (limit && daten.erstAb) {
-      html += '<td class="num">–</td><td class="num">–</td>';
+      html += '<td class="num">–</td>' + (marke ? '<td class="num">–</td>' : "");
     } else if (limit) {
-      html += '<td class="num' + klasseQuote(kz.einhaltung) + '">' + de(kz.einhaltung, 2) + ' %</td><td class="num' + klasseQuote(kz.qualifiziert) + '">' + de(kz.qualifiziert, 2) + ' %</td>';
+      html += quoteZelle(kz.qualifiziert) + (marke ? '<td class="num">' + de(kz.aufprall, 2) + ' %</td>' : "");
     }
+    html += '<td class="num">' + de(kz.mittel, 1) + '</td><td class="num">' + kz.v85 + '</td><td class="num">' + kz.v95 + '</td><td class="num">' + kz.v99 + '</td>';
     html += '</tr></tbody></table></div>';
     if (limit && daten.erstAb) {
       html += '<p class="muted">Einhaltung nicht bestimmbar: Das Gerät zeichnete erst ab ' + daten.erstAb + ' km/h auf, langsamere Fahrzeuge fehlen.</p>';
@@ -294,8 +304,7 @@
         'gelten je Stunde dieser Phase und sind zwischen den Scheiben vergleichbar. Vom Rauschboden verliert jede Scheibe ebenso ihren Anteil.</p>';
     }
     if (limit) {
-      html += '<p class="muted">V85 gefärbt nach dem Abstand zum Tempolimit (eigene Stufen): höchstens am Limit grün, bis +3 km/h gelb, +4 bis +6 orange, ' +
-        '+7 bis +9 rot, ab +10 dunkelrot.</p>';
+      html += '<p class="muted">Einhaltung: Anteil der Fahrzeuge bis ' + eingehaltenBis(limit) + ' km/h (Tempolimit und 3 km/h Toleranz). V85: 85 von 100 Fahrzeugen fahren höchstens so schnell.</p>';
     }
     if (vg) {
       html += '<p class="muted">Die Gruppe ist eine Schätzung: Ihre Form ist fest (2-km/h-Klassen, die V-Werte sind deshalb nur auf etwa 2 km/h genau), ' +
@@ -306,6 +315,13 @@
       html += '<p class="muted">Wenige Fahrzeuge in dieser Auswahl: Die Anteile der Gruppen sind unsicher.</p>';
     }
     return html + bild;
+  }
+
+  // Was die Farben der Saeulen heissen, mit den Grenzen dieses Limits
+  function farbtext(limit, marke) {
+    if (!limit) { return ""; }
+    var bis = eingehaltenBis(limit);
+    return ": blau eingehalten (bis " + bis + " km/h, mit 3 km/h Toleranz), orange zu schnell" + (marke ? ", rot Aufprall 30 (ab " + marke + " km/h)" : "");
   }
 
   // Histogramm der Auswahl (immer ueber alle Geschwindigkeiten; ein gewaehlter Bereich ist hinterlegt) mit Unterschrift.
@@ -326,16 +342,16 @@
     }
     var bezug = gesamt ? waehle(gesamtQuelle, "alle", "alle", false).stunden : basis.stunden, h;
     if (gesamt) {
-      h = histogrammSvg(gesamt, kennzahlen(gesamt, limit), limit, { vorder: vorder || basis.hist, linie: linie, v85: kz ? kz.v85 : null, stunden: bezug, bereich: bereich });
+      h = histogrammSvg(gesamt, kennzahlen(gesamt, limit), limit, { vorder: vorder || basis.hist, linie: linie, aufprall: daten.aufprall, stunden: bezug, bereich: bereich });
     } else {
-      h = histogrammSvg(basis.hist, kzAlle, limit, { vorder: vorder, linie: linie, v85: (vorder || bereich) && kz ? kz.v85 : undefined, stunden: bezug, bereich: bereich });
+      h = histogrammSvg(basis.hist, kzAlle, limit, { vorder: vorder, linie: linie, aufprall: daten.aufprall, stunden: bezug, bereich: bereich });
     }
     var hoeheText = bezug > 0 ?
       'Höhe der Säulen: Fahrzeuge je Stunde in der Klasse, bezogen auf ' + (gesamt ? 'alle' : 'die') + ' ' + de(bezug, 0) + ' vollständig aufgezeichneten Stunden ' +
         (gesamt ? 'des ganzen Zeitraums' : 'der Auswahl') :
       (gesamt ? 'Anteil an allen Fahrzeugen des ganzen Zeitraums je km/h' : 'Anteil der Fahrzeuge der Auswahl je km/h');
     // sichtbar bleibt, was man zum Lesen braucht; Bezug und Klassenbreite stehen im Aufklapper
-    var kurz = 'Jede Säule zeigt, wie viele Fahrzeuge mit diesem Tempo fuhren' + (limit ? ', blau im Limit, orange darüber' : '') + '.';
+    var kurz = 'Jede Säule zeigt, wie viele Fahrzeuge mit diesem Tempo fuhren' + farbtext(limit, daten.aufprall) + '.';
     if (gesamt && !vorder) { kurz += ' Farbig: die Auswahl, grau dahinter: alle Fahrzeuge des ganzen Zeitraums.'; }
     var unterschrift = hoeheText + ' (Klassenbreite ' + h.breite +
       ' km/h). "je Stunde" in der Tabelle: Fahrzeuge je vollständig aufgezeichneter Stunde der Auswahl.';
@@ -406,6 +422,7 @@
     }
     for (k in quelle) { if (quelle.hasOwnProperty(k)) { d[k] = quelle[k]; } }
     d.limit = daten.limit;
+    d.aufprall = daten.aufprall;
     d.erstAb = erstAb(quelle, daten, daten.limit);
     d.v = daten.v;
     var mitWetter = wetter && wetter !== "alle";
@@ -557,21 +574,21 @@
     zeichnen();
   }
 
-  // Stundenwerte des Tagesverlaufs für eine Auswahl von Tagen: je Stunde [Fahrzeuge je Stunde, Anteil bis zum Limit in %] oder null
+  // Stundenwerte des Tagesverlaufs für eine Auswahl von Tagen: je Stunde [Fahrzeuge je Stunde, Anteil bis Limit + 3 km/h in %] oder null
   function verlauf(daten, tage, limit) {
-    var ts = TAGE[tage] || [];
+    var ts = TAGE[tage] || [], bis = limit ? eingehaltenBis(limit) : 0;
     return ZEIT.alle.map(function (h) {
       var stunden = 0, n = 0, ok = 0;
       ts.forEach(function (t) {
         var z = (daten.z || {})[t + "|" + h] || [];
         stunden += (daten.tage && daten.tage[t + "|" + h]) || 0;
-        for (var j = 0; j < z.length; j += 2) { n += z[j + 1]; if (limit && z[j] <= limit) { ok += z[j + 1]; } }
+        for (var j = 0; j < z.length; j += 2) { n += z[j + 1]; if (limit && z[j] <= bis) { ok += z[j + 1]; } }
       });
       return stunden >= 1 ? [n / stunden, n ? 100 * ok / n : 0] : null;
     });
   }
 
-  var api = { ZEIT: ZEIT, verlauf: verlauf, waehle: waehle, datenFuer: datenFuer, bereichAus: bereichAus, verhaltensgruppe: verhaltensgruppe, kennzahlen: kennzahlen, klasseV85: klasseV85, klassenbreite: klassenbreite,
+  var api = { ZEIT: ZEIT, verlauf: verlauf, waehle: waehle, datenFuer: datenFuer, bereichAus: bereichAus, verhaltensgruppe: verhaltensgruppe, kennzahlen: kennzahlen, eingehaltenBis: eingehaltenBis, tempoArt: tempoArt, klassenbreite: klassenbreite,
               histogrammSvg: histogrammSvg, ergebnisHtml: ergebnisHtml };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   if (wurzel.document) {

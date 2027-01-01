@@ -5,13 +5,10 @@
 (function (wurzel) {
   "use strict";
   var LED_B = 17, LED_H = 7;
-  var STUFEN = [[10, "dunkelrot"], [7, "rot"], [4, "orange"], [1, "gelb"]];  // stufen.py, docs/stufen.md
 
-  function stufe(v85, limit) {
-    if (typeof v85 !== "number" || !limit) { return null; }
-    for (var i = 0; i < STUFEN.length; i++) { if (v85 - limit >= STUFEN[i][0]) { return STUFEN[i][1]; } }
-    return "gruen";
-  }
+  // Werte einer Messung je Tageszeit: [qualifizierte Einhaltung in % oder null, Fahrzeuge je Stunde]. Die Farbe dazu kommt aus farbskala.js (farbskala.py);
+  // grau ist, was nicht mitzählt oder keine Quote hat.
+  function farbquote(m, w) { return m.g || !w ? null : w[0]; }
 
   function ledPfade(text, muster) {
     var an = {}, start = Math.floor((LED_B - (text.length * 6 - 1)) / 2), pfade = ["", ""];
@@ -185,9 +182,7 @@
     return ((r === 100 && x < 100) || (r === 0 && x > 0) ? x.toFixed(1).replace(".", ",") : String(r)) + "\u00a0%";
   }
 
-  function vorzeichen(d) { return d > 0 ? "+" + d : d < 0 ? "\u2212" + (-d) : "0"; }
-
-  var api = { stufe: stufe, ledPfade: ledPfade, norm: norm, passt: passt, suche: suche, sucheAlles: sucheAlles, einzeln: einzeln, passtMessung: passtMessung, abstandText: abstandText, strassenAngabe: strassenAngabe, ortAngabe: ortAngabe, zaehltext: zaehltext, plaetze: plaetze, display: display, kartenpunkte: kartenpunkte, naechster: naechster, prozent: prozent, vorzeichen: vorzeichen };
+  var api = { farbquote: farbquote, ledPfade: ledPfade, norm: norm, passt: passt, suche: suche, sucheAlles: sucheAlles, einzeln: einzeln, passtMessung: passtMessung, abstandText: abstandText, strassenAngabe: strassenAngabe, ortAngabe: ortAngabe, zaehltext: zaehltext, plaetze: plaetze, display: display, kartenpunkte: kartenpunkte, naechster: naechster, prozent: prozent };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; }
   var doc = wurzel.document;
   if (!doc) { return; }
@@ -220,7 +215,7 @@
 
   var quelle = doc.getElementById("start-daten");
   if (!quelle) { return; }
-  var D = JSON.parse(quelle.textContent), M = D.m;
+  var D = JSON.parse(quelle.textContent), M = D.m, Farbe = wurzel.Farbskala;
   function adresse(m) { return m.h || "standorte/" + m.s + ".html#" + m.i; }
 
   // ---------------------------------------------------------------- Display mit Uhrzeit
@@ -277,9 +272,10 @@
       var seite = verzeichnis.seiten[p[0]], alle = M.map(function (_, k) { return k; });  // Straßenseite oder ID einer laufenden Messung
       var i = kartenpunkte(M, alle.filter(function (k) { return M[k].e ? M[k].i === seite : M[k].s === seite; }))[0], m = M[i];
       if (!m) { return; }
-      var w = m.z.alle, li = el("li"), a = el("a"), links = el("span", "", "name"), s = m.g || !w ? null : stufe(w[0], m.l);
+      var w = m.z.alle, li = el("li"), a = el("a"), links = el("span", "", "name"), q = farbquote(m, w), p_ = el("span", "", "punkt " + (m.c || (q === null ? "ohne" : "")));
       a.href = m.h || "standorte/" + m.s + ".html";
-      links.appendChild(el("span", "", "punkt " + (m.c || s || "ohne")));
+      if (!m.c) { Farbe.setze(p_, q); }
+      links.appendChild(p_);
       links.appendChild(el("strong", m.n));
       a.appendChild(links);
       a.appendChild(el("span", abstandText(p[1]) + (m.e ? ", " + m.e : "")));
@@ -406,17 +402,18 @@
     var zahl = { ohne: 0 };
     orte.textContent = "";
     punkte = kartenpunkte(M, nummern).map(function (i) {
-      var m = M[i], w = werte(m), s = m.c || (m.g || !w ? null : stufe(w[0], m.l));
-      zahl[s || "ohne"] = (zahl[s || "ohne"] || 0) + 1;
-      return { nr: i, x: m.x, y: m.y, s: s, schild: !!m.e };
+      var m = M[i], q = farbquote(m, werte(m)), s = m.c || (q === null ? "ohne" : "mit");
+      zahl[s] = (zahl[s] || 0) + 1;
+      return { nr: i, x: m.x, y: m.y, s: s, q: q, schild: !!m.e };
     });
-    var rang = [null, "gruen", "gelb", "orange", "rot", "dunkelrot"];
-    punkte.sort(function (a, b) { return (a.nr === gewaehlt) - (b.nr === gewaehlt) || a.schild - b.schild || rang.indexOf(a.s) - rang.indexOf(b.s) || a.nr - b.nr; });
+    var rang = function (p) { return p.q === null ? -1 : 100 - p.q; };  // grau zuunterst, die niedrigste Quote zuoberst
+    punkte.sort(function (a, b) { return (a.nr === gewaehlt) - (b.nr === gewaehlt) || a.schild - b.schild || rang(a) - rang(b) || a.nr - b.nr; });
     punkte.forEach(function (p) {
       var m = M[p.nr], w = werte(m), a = doc.createElementNS(SVGNS, "a");
       a.setAttribute("href", adresse(m));
-      a.setAttribute("class", "ort " + (p.s || "ohne") + (m.u > 100 ? " ungenau" : "") + (p.nr === gewaehlt ? " an" : ""));
-      p.text = m.e ? m.n + ", " + m.e : m.n + ", Tempo " + m.l + (w ? ", V85 " + w[0] + " km/h" : "");
+      a.setAttribute("class", "ort " + p.s + (m.u > 100 ? " ungenau" : "") + (p.nr === gewaehlt ? " an" : ""));
+      p.text = m.e ? m.n + ", " + m.e : m.n + ", Tempo " + m.l + (w && w[0] !== null ? ", " + prozent(w[0]) + " halten das Limit ein" : "");
+      if (p.q !== null) { Farbe.setze(a, p.q); }
       a.setAttribute("aria-label", p.text);
       a.addEventListener("click", function (ev) {
         if (ev.ctrlKey || ev.metaKey || ev.shiftKey) { return; }
@@ -442,8 +439,8 @@
     feldText("zeitraum", m.e ? m.w : m.v + " bis " + m.b);
     feldText("name", m.n + (m.r ? " (Richtung " + m.r + ")" : ""));
     feldText("limit", m.l ? m.l + "\u00a0km/h" : "–");
-    feldText("v85", w ? w[0] + "\u00a0km/h" : "–");
-    feldText("quote", w && w[1] !== null ? prozent(w[1]) : "–");
+    feldText("quote", w && w[0] !== null ? prozent(w[0]) : "–");
+    Farbe.setze(tafel.querySelector('[data-feld="quote"]'), farbquote(m, w));
     if (m.g) { hinweise.push("Zählt in der Übersicht nicht mit: " + m.g + "."); }
     if (m.q) { hinweise.push("Das Gerät zeichnete erst ab dem Tempolimit auf. Wie viele es einhielten, ist nicht bekannt."); }
     if (m.u > 100) { hinweise.push("Lage geschätzt, auf etwa " + m.u + "\u00a0m genau."); }
@@ -496,7 +493,7 @@
       if (spalte === "limit") { return m.l; }
       if (spalte === "bis") { return m.d; }
       if (!w) { return null; }
-      return spalte === "v85" ? w[0] : spalte === "abstand" ? w[0] - m.l : spalte === "quote" ? w[1] : w[2];
+      return spalte === "quote" ? w[0] : w[1];
     };
     var sortiere = function () {
       zeilen.sort(function (a, b) {
@@ -513,12 +510,11 @@
     };
     var fuelleZeilen = function () {
       zeilen.forEach(function (z) {
-        var m = M[z.nr], w = werte(m), c = z.tr.cells, s = m.g || !w ? null : stufe(w[0], m.l);
-        c[2].textContent = w ? w[0] : "–";
-        c[2].className = "num" + (s ? " v85-" + s : "");
-        c[3].textContent = w && m.l ? vorzeichen(w[0] - m.l) : "–";
-        c[4].textContent = w && w[1] !== null ? prozent(w[1]) : "–";
-        c[5].textContent = w && w[2] !== null ? zahl(w[2]) : "–";
+        var m = M[z.nr], w = werte(m), c = z.tr.cells, q = farbquote(m, w);
+        c[2].textContent = w && w[0] !== null ? prozent(w[0]) : "–";
+        c[2].className = "num" + (q === null ? "" : " quote");
+        Farbe.setze(c[2], q);
+        c[3].textContent = w && w[1] !== null ? zahl(w[1]) : "–";
       });
     };
     var merkeAdresse = function () {
@@ -557,7 +553,7 @@
       th.appendChild(b);
       b.addEventListener("click", function () {
         var s = th.getAttribute("data-spalte");
-        ordnung = ordnung[0] === s ? [s, -ordnung[1]] : [s, s === "name" || s === "limit" ? 1 : -1];
+        ordnung = ordnung[0] === s ? [s, -ordnung[1]] : [s, s === "name" || s === "limit" || s === "quote" ? 1 : -1];
         sortiere();
         merkeAdresse();
       });

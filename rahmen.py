@@ -8,6 +8,7 @@ Kopieren ersetzt:
   <!--RAHMEN:HEAD-->   Symbole, Vorschaubild, Stylesheet
   <!--RAHMEN:KOPF-->   Sprunglink und Kopfzeile
   <!--RAHMEN:FUSS-->   Fuß
+  <!--FARBBALKEN-->    Legende der Farbskala (nur wo sie gebraucht wird)
 
 Aufruf (pages.yml; lokal_bauen.py ruft statisch() direkt auf):
   python3 -I rahmen.py --ziel _site
@@ -17,6 +18,10 @@ import html
 import json
 import os
 import shutil
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I nimmt das Skriptverzeichnis nicht auf
+import farbskala  # noqa: E402
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 BASIS = "https://neuss.verkehrsmessungen.de/"
@@ -127,16 +132,18 @@ def fuelle(text, seite):
 
 
 def statisch(ziel):
-    """Schreibt die festen Seiten und Dateien aus site/ (und das Datenwörterbuch DATEN.md) in den Seitenordner."""
+    """Schreibt die festen Seiten und Dateien aus site/, die Farbskala (farbskala.py) und das Datenwörterbuch DATEN.md in den Seitenordner."""
     quelle = os.path.join(HIER, "site")
     os.makedirs(ziel, exist_ok=True)
     for name in SEITEN:
         with open(os.path.join(quelle, name), encoding="utf-8") as fh:
-            text = fuelle(fh.read(), name)
+            text = fuelle(fh.read(), name).replace("<!--FARBBALKEN-->", farbskala.balken())
         with open(os.path.join(ziel, name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
     for name in DATEIEN:
         shutil.copyfile(os.path.join(quelle, name), os.path.join(ziel, name))
+    with open(os.path.join(ziel, farbskala.JS), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(farbskala.js())
     for ordner in ORDNER:
         os.makedirs(os.path.join(ziel, ordner), exist_ok=True)
         for name in sorted(os.listdir(os.path.join(quelle, ordner))):

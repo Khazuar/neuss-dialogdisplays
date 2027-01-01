@@ -16,7 +16,7 @@ Zeilen:
            in Ortszeit, voll = 1, wenn die Stunde vollstaendig in einem Zeitabschnitt mit nutzbarer Uhr aufgezeichnet ist (die Zellen der
            Detailseiten zaehlen nur solche Stunden), Regenklasse nach rauschen.regenklassen (0 trocken, 1 bis 3 Regen, 9 unklar; None ohne
            Wetterdaten)
-  tage     [Abschnitt, Datum, Fahrzeuge, Mittel, V85, V95, V99, Einhaltung %, qualifizierte Einhaltung %]  (Ortszeit-Tage)
+  tage     [Abschnitt, Datum, Fahrzeuge, Mittel, V85, V95, V99, qualifizierte Einhaltung %, Einhaltung ohne Toleranz %]  (Ortszeit-Tage)
   luecken  [erste Stunde, letzte Stunde (UTC, JJJJ-MM-TTTHH:00Z), Zahl der Stunden]: Stunden zwischen erstem und letztem Fahrzeug, die nicht
            vollstaendig aufgezeichnet sind (Anfang und Ende der Auslesung, Luecken, Uhrspruenge)
 """
@@ -84,7 +84,7 @@ def bauen(bereinigt, utc, spannen_utc, versatz, grenzen, limit, stats, min_kmh=0
             continue
         g, e = s["geschwindigkeit_kmh"], s.get("einhaltung") or {}
         tage.append([nr, d.isoformat(), s["anzahl_fahrzeuge"], g["mittel"], g["v85"], g["v95"], g["v99"],
-                     e.get("einhaltungsquote_prozent"), e.get("qualifizierte_einhaltungsquote_prozent")])
+                     e.get("qualifizierte_einhaltungsquote_prozent"), e.get("einhaltungsquote_ohne_toleranz_prozent")])
     luecken = []
     if je_stunde:
         h, ende = min(je_stunde), max(je_stunde)

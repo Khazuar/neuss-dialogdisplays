@@ -38,8 +38,8 @@ import karten  # noqa: E402
 import rahmen  # noqa: E402
 import standorte  # noqa: E402
 import strassenseite  # noqa: E402
-from dsd2csv import WETTER_VARIANTEN, aufprall_kmh, standort_slug  # noqa: E402
-from stufen import klasse_quote, klasse_v85  # noqa: E402
+from dsd2csv import WETTER_VARIANTEN, aufprall_kmh, aufprall_marke, eingehalten_bis, standort_slug  # noqa: E402
+import farbskala  # noqa: E402
 from uhr_belege import gesamturteil  # noqa: E402
 
 REPO = "https://github.com/Khazuar/neuss-dialogdisplays"
@@ -104,12 +104,12 @@ def quote_pfad(p):
     return urllib.parse.quote(p, safe="/")
 
 
-V85_TEXT = ("V85 gefärbt nach dem Abstand zum Tempolimit (eigene Stufen): höchstens am Limit grün, bis +3 km/h gelb, +4 bis +6 orange, +7 bis +9 rot, "
-            "ab +10 km/h dunkelrot. Einhaltung: ab 85 % grün, unter 50 % rot")
+VERWALTUNG_MASSSTAB = ("Die Verwaltung bewertet nach der V85. Eine qualifizierte Einhaltung von mindestens 85&nbsp;% entspricht einer V85 von höchstens "
+                       "Limit&nbsp;+&nbsp;3&nbsp;km/h.")  # die Seite selbst bewertet nur nach der Einhaltung (docs/stufen.md)
 
 
 def abstand_text(v85, limit):
-    """Abstand der V85 zum Tempolimit in Worten; leer ohne Tempolimit."""
+    """Abstand der V85 zum Tempolimit in Worten, nur neben den Angaben der Verwaltung; leer ohne Tempolimit."""
     if not isinstance(v85, (int, float)) or not limit:
         return ""
     d = v85 - limit
@@ -139,18 +139,17 @@ def kennzahlen_tabelle(row, abschnitt=False):
         n = q.get("anzahl_fahrzeuge")
         g, h = q.get("geschwindigkeit_kmh") or {}, q.get("einhaltung") or {}
         if not n:
-            zeilen.append(f'<tr><th scope="row">{e(label)}</th><td class="num">0</td><td colspan="6" class="muted">keine Fahrzeuge</td></tr>')
+            zeilen.append(f'<tr><th scope="row">{e(label)}</th><td class="num">0</td><td colspan="5" class="muted">keine Fahrzeuge</td></tr>')
             continue
-        qu, qq = h.get("einhaltungsquote_prozent"), h.get("qualifizierte_einhaltungsquote_prozent")
+        quote = h.get("qualifizierte_einhaltungsquote_prozent")
         zeilen.append(
-            f'<tr><th scope="row">{e(label)}</th><td class="num">{ganz(n)}</td><td class="num">{dez(g.get("mittel"))}</td>'
-            f'<td class="num{klasse_v85(g.get("v85"), row.get("tempolimit_kmh"))}">{ganz(g.get("v85"))}</td>'
-            f'<td class="num">{ganz(g.get("v95"))}</td><td class="num">{ganz(g.get("v99"))}</td>'
-            f'<td class="num{klasse_quote(qu)}">{quote_text(qu)}</td><td class="num{klasse_quote(qq)}">{quote_text(qq)}</td></tr>')
+            f'<tr><th scope="row">{e(label)}</th><td class="num">{ganz(n)}</td>{farbskala.zelle(quote, quote_text(quote))}'
+            f'<td class="num">{dez(g.get("mittel"))}</td><td class="num">{ganz(g.get("v85"))}</td>'
+            f'<td class="num">{ganz(g.get("v95"))}</td><td class="num">{ganz(g.get("v99"))}</td></tr>')
     return ('<div class="tablewrap"><table><caption class="muted">Kennzahlen nach Zeitraum, '
-            f'Tageszeiten in Ortszeit. {V85_TEXT}.</caption><thead><tr><th>Zeitraum</th><th class="num">Fahrzeuge</th><th class="num">Ø km/h</th>'
-            '<th class="num">V85</th><th class="num">V95</th><th class="num">V99</th><th class="num">Einhaltung</th>'
-            '<th class="num">Qualifiziert</th></tr></thead><tbody>' + "".join(zeilen) + "</tbody></table></div>"
+            'Tageszeiten in Ortszeit. Einhaltung: Anteil der Fahrzeuge bis 3&nbsp;km/h über dem Tempolimit.</caption><thead><tr><th>Zeitraum</th>'
+            '<th class="num">Fahrzeuge</th><th class="num">Einhaltung</th><th class="num">Ø km/h</th>'
+            '<th class="num">V85</th><th class="num">V95</th><th class="num">V99</th></tr></thead><tbody>' + "".join(zeilen) + "</tbody></table></div>"
             + (f'<p class="muted">Einhaltung nicht bestimmbar: Das Gerät zeichnete erst ab {row["einhaltung_erst_ab_kmh"]}&nbsp;km/h auf, langsamere '
                "Fahrzeuge fehlen.</p>" if row.get("einhaltung_erst_ab_kmh") else ""))
 
@@ -331,12 +330,11 @@ def _schaetzung(row, mit_gefaehrdung, mit_laerm):
         if not r:  # Raten brauchen vollstaendig aufgezeichnete Stunden (nicht fuer die Rohdaten ohne nutzbare Zeit)
             continue
         if g and mit_gefaehrdung:
-            uz.append(f'<tr><th scope="row">{e(label)}</th><td class="num">{dez(r["fahrzeuge_je_stunde"], 1)}</td><td class="num">{dez(r["ueber_limit_je_stunde"], 1)}</td>'
+            uz.append(f'<tr><th scope="row">{e(label)}</th><td class="num">{dez(r["fahrzeuge_je_stunde"], 1)}</td>'
                       f'<td class="num">{dez(r["ueber_limit_plus_toleranz_je_stunde"], 1)}</td></tr>')
             gz.append(f'<tr><th scope="row">{e(label)}</th><td class="num">{dez(r["zusatzrisiko_je_stunde"], 2)}</td>'
-                      f'<td class="num">{dez(g.get("aufprall_ueber_30_kmh_je_stunde"), 1)}</td>'
+                      f'<td class="num">{dez(g.get("aufprall_ab_30_kmh_je_stunde"), 1)}</td>'
                       f'<td class="num">{dez(g.get("aufprall_ueber_50_kmh_je_stunde"), 1)}</td>'
-                      f'<td class="num">{dez(g.get("aufprall_mittel_der_aufprallenden_kmh"))}</td>'
                       f'<td class="num">{dez(g.get("aufprall_p95_kmh"))}</td><td class="num">{dez(g.get("aufprall_p99_kmh"))}</td></tr>')
         if l and mit_laerm:
             lz.append(f'<tr><th scope="row">{e(label)}</th><td class="num">{dez(l.get("mind_3_db_lauter_je_stunde"), 1)}</td>'
@@ -346,24 +344,22 @@ def _schaetzung(row, mit_gefaehrdung, mit_laerm):
     if gz:
         anh = (row.get("gefaehrdung") or {}).get("anhaltestrecke_bei_limit_m")
         z.append('<h4>Zu schnelle Fahrzeuge je Stunde</h4>' + ergebnis_ueber(quellen, row.get("tempolimit_kmh"))
-                 + '<div class="tablewrap"><table><thead><tr><th>Zeitraum</th><th class="num">alle Fahrzeuge</th><th class="num">schneller als das Limit</th>'
-                 '<th class="num">schneller als Limit plus Toleranz</th></tr></thead><tbody>' + "".join(uz) + '</tbody></table></div>'
+                 + '<div class="tablewrap"><table><thead><tr><th>Zeitraum</th><th class="num">alle Fahrzeuge</th>'
+                 '<th class="num">mehr als 3&nbsp;km/h über dem Limit</th></tr></thead><tbody>' + "".join(uz) + '</tbody></table></div>'
                  '<p class="muted">Fahrzeuge je vollständig aufgezeichneter Stunde. Etwa 3&nbsp;% erfasst das Gerät nicht, bei Regen mehr; es sind also Untergrenzen '
                  f'(<a href="{REPO}/blob/main/docs/raten.md">Raten statt Anteile</a>).</p>'
                  '<details><summary>Gefährdung: Was höheres Tempo bei einem Unfall bedeutet (Modell)</summary>'
                  '<p>Wer sich an der Straße aufhält, trägt das Risiko durch die Fahrzeuge, die <em>schneller als erlaubt</em> fahren, und es '
                  'wächst mit ihrer Zahl, nicht mit ihrem Anteil am Verkehr: Zehn zu schnelle Fahrzeuge unter hundert gefährden '
-                 'nicht mehr als zehn unter tausend. Die Tabelle zählt deshalb je Stunde, und Fahrzeuge bis zum Tempolimit zählen nicht. Das Zusatzrisiko je '
-                 'Stunde summiert für jedes Fahrzeug über dem Limit, um wie viel die Unfallschwere die eines Fahrzeugs mit dem Tempolimit '
-                 'übersteigt (sie wächst grob mit der 4. Potenz der Geschwindigkeit, Potenzmodell nach Nilsson); ein Fahrzeug mit dem '
-                 'doppelten Tempolimit zählt 15. Die Aufprallspalten fragen: Ein Kind tritt genau dort auf die Fahrbahn, wo ein Auto mit dem '
+                 'nicht mehr als zehn unter tausend. Die Tabelle zählt deshalb je Stunde, und Fahrzeuge bis 3&nbsp;km/h über dem Tempolimit zählen nicht. Das Zusatzrisiko je '
+                 'Stunde summiert für jedes schnellere Fahrzeug, um wie viel die Unfallschwere höher ist, verglichen mit einem Fahrzeug, das gerade '
+                 'noch als eingehalten zählt (Limit&nbsp;+&nbsp;3&nbsp;km/h); sie wächst grob mit der 4. Potenz der Geschwindigkeit (Potenzmodell nach Nilsson). Die Aufprallspalten fragen: Ein Kind tritt genau dort auf die Fahrbahn, wo ein Auto mit dem '
                  f'Tempolimit gerade noch zum Stehen kommt{" (Anhaltestrecke " + dez(anh) + " m)" if anh else ""}; jedes Fahrzeug bremst mit '
                  'derselben Reaktionszeit und Verzögerung, ein schnelleres hat die Strecke schon fast verbraucht und trifft mit der '
                  'angegebenen Geschwindigkeit auf.</p>'
                  '<div class="tablewrap"><table><caption class="muted">Zusatzrisiko und Aufprall nach Zeitraum (Schätzung)</caption>'
                  '<thead><tr><th>Zeitraum</th><th class="num">Zusatzrisiko je Stunde</th>'
-                 '<th class="num">Aufprall über 30 km/h, je Stunde</th><th class="num">Aufprall über 50 km/h, je Stunde</th>'
-                 '<th class="num">Ø Aufprall (nur die auftreffen), km/h</th>'
+                 '<th class="num">Aufprall mit mindestens 30 km/h, je Stunde</th><th class="num">Aufprall über 50 km/h, je Stunde</th>'
                  '<th class="num">schnellste 5&nbsp;%: Aufprall, km/h</th><th class="num">schnellstes 1&nbsp;%: Aufprall, km/h</th></tr></thead>'
                  '<tbody>' + "".join(gz) + "</tbody></table></div>"
                  + umrechnung(row.get("tempolimit_kmh")) + "</details>")
@@ -419,20 +415,25 @@ def quantil(anzahl, ab, p):
     return ab + len(anzahl) - 1
 
 
-def klassenbreite(anzahl, ab):
+def klassenbreite(anzahl, ab, limit=None):
     """Klassenbreite in ganzen km/h nach Freedman-Diaconis (2 * Quartilsabstand * n^(-1/3)), mindestens 1 km/h
-    (Aufloesung der Geraete) und hoechstens HIST_BREITE_MAX. Viele Fahrzeuge ergeben 1 km/h, wenige breitere Klassen."""
+    (Aufloesung der Geraete) und hoechstens HIST_BREITE_MAX. Viele Fahrzeuge ergeben 1 km/h, wenige breitere Klassen.
+    Mit Tempolimit nur Breiten, bei denen beide Farbgrenzen (Limit + 3 und Aufprall 30) auf Klassengrenzen fallen (wie filter.js)."""
     n = sum(anzahl)
     iqr = quantil(anzahl, ab, 0.75) - quantil(anzahl, ab, 0.25)
     if n < 2 or iqr <= 0:
         return 1
-    return max(1, min(HIST_BREITE_MAX, int(round(2 * iqr * n ** (-1 / 3)))))
+    breite = max(1, min(HIST_BREITE_MAX, int(round(2 * iqr * n ** (-1 / 3)))))
+    spanne = aufprall_marke(limit) - eingehalten_bis(limit) - 1 if limit else 0
+    while spanne > 0 and spanne % breite:
+        breite -= 1
+    return breite
 
 
 def hist_klassen(anzahl, ab, breite, limit, von, bis):
-    """[(erster Wert, letzter Wert, Fahrzeuge)] von..bis. Mit Tempolimit beginnt eine Klasse bei limit+1,
-    keine Klasse enthaelt also Werte auf beiden Seiten des Limits."""
-    versatz = ((limit + 1) if limit else 0) % breite
+    """[(erster Wert, letzter Wert, Fahrzeuge)] von..bis. Mit Tempolimit beginnt eine Klasse gleich nach Limit + 3 km/h,
+    keine Klasse enthaelt also eingehaltene und zu schnelle Werte."""
+    versatz = ((eingehalten_bis(limit) + 1) if limit else 0) % breite
     summen = collections.Counter()
     for i, c in enumerate(anzahl):
         v = ab + i
@@ -449,15 +450,15 @@ def schritt_nice(maximum, ziel=5):
     return 100
 
 
-def hist_svg(serien, limit, v85=None):
+def hist_svg(serien, limit):
     """Histogramm als Inline-SVG. serien: [(Name, CSS-Klasse, {"ab_kmh", "anzahl"})].
 
-    Eine Reihe: Saeulen, gruen bis zum Tempolimit, darueber rot. Mehrere Reihen: Linien im Vergleich. Hoehe = Anteil der
+    Eine Reihe: Saeulen in den Farben von strassenseite.tempo_art (eingehalten, zu schnell, Aufprall 30). Mehrere Reihen: Linien im Vergleich. Hoehe = Anteil der
     Fahrzeuge je km/h, damit Reihen mit verschieden vielen Fahrzeugen und Klassenbreiten vergleichbar sind.
     Gibt (svg, Text zur Darstellung) zurueck.
     """
     ns = [sum(h["anzahl"]) for _, _, h in serien]
-    breite = max(klassenbreite(h["anzahl"], h["ab_kmh"]) for _, _, h in serien)
+    breite = max(klassenbreite(h["anzahl"], h["ab_kmh"], limit) for _, _, h in serien)
     kleinster = min(h["ab_kmh"] for _, _, h in serien)
     groesster = max(h["ab_kmh"] + len(h["anzahl"]) - 1 for _, _, h in serien)
     oben = max(quantil(h["anzahl"], h["ab_kmh"], 0.9999) for _, _, h in serien) + 3  # Ausreisser (Messfehler) schneiden wir ab
@@ -501,7 +502,7 @@ def hist_svg(serien, limit, v85=None):
         for (a, b, c), anteil in zip(kl, anteile):
             if not c:
                 continue
-            art = "hist-ueber" if limit and a > limit else "hist-ok"
+            art = "hist-" + strassenseite.tempo_art(a, limit)
             bereich = f"{a}" if a == b else f"{a}–{b}"
             s.append(f'<rect class="{art}" x="{x(a):.1f}" y="{y(anteil):.1f}" width="{max(0.5, breite * sc - 0.6):.1f}" '
                      f'height="{HIST_T + ph - y(anteil):.1f}"><title>{bereich} km/h: {ganz(c)} Fahrzeuge ({dez(100.0 * c / n, 2)} %)</title></rect>')
@@ -512,10 +513,8 @@ def hist_svg(serien, limit, v85=None):
     marken = []
     if limit and von <= limit <= bis:
         marken.append((x(limit + 1), f"Limit {limit}", "hist-limit"))
-    if v85 is not None and len(reihen) == 1 and von <= v85 <= bis:
-        marken.append((x(v85) + sc / 2, f"V85 {v85}", "hist-v85"))
-    zeilen_y = [14, 33] if len(reihen) == 1 else [28]  # bei zwei Reihen steht die Legende in der ersten Zeile
-    for (px, text, klasse), ty in zip(marken, zeilen_y):
+    ty = 14 if len(reihen) == 1 else 28  # bei zwei Reihen steht die Legende in der ersten Zeile
+    for px, text, klasse in marken:
         ende = px > HIST_B - 90
         s.append(f'<line class="{klasse}" x1="{px:.1f}" x2="{px:.1f}" y1="{ty - 12}" y2="{HIST_T + ph}"/>')
         s.append(f'<text class="hist-text {klasse}-text" x="{px + (-4 if ende else 4):.1f}" y="{ty}" '
@@ -652,6 +651,8 @@ def filter_daten(daten, namen=None):
             x["verhalten"] = dict(x["verhalten"], namen=namen[nr])
         return x
     out = teil(daten, 1)
+    if out.get("limit"):
+        out["aufprall"] = aufprall_marke(out["limit"])  # kleinstes Tempo mit Aufprall 30: Grenze der Farben und des zweiten Anteils
     if daten.get("abschnitte"):
         out["abschnitte"] = [teil(a, a["nr"]) for a in daten["abschnitte"]]
     return out
@@ -743,6 +744,12 @@ def filter_abschnitt(row, daten, sid, namen=None):
             f'<script type="application/json" class="filter-daten">{json_in_html(daten)}</script></section>')
 
 
+def farbtext(limit):
+    """Was die Farben der Säulen heißen, mit den Grenzen dieses Limits; leer ohne Limit (wie filter.js)."""
+    return (f": blau eingehalten (bis {eingehalten_bis(limit)}&nbsp;km/h, mit 3&nbsp;km/h Toleranz), orange zu schnell, "
+            f"rot Aufprall 30 (ab {aufprall_marke(limit)}&nbsp;km/h)") if limit else ""
+
+
 def histogramm_abschnitt(row, mit_filter=False):
     """Geschwindigkeitsverteilung: Histogramm aller Fahrzeuge der Datei.
 
@@ -752,10 +759,10 @@ def histogramm_abschnitt(row, mit_filter=False):
     if not h or sum(h["anzahl"]) < HIST_MIN_FAHRZEUGE:
         return ""
     limit = row.get("tempolimit_kmh")
-    svg, text = hist_svg([("alle", "", h)], limit, (row.get("geschwindigkeit_kmh") or {}).get("v85"))
+    svg, text = hist_svg([("alle", "", h)], limit)
     z = ['<h4>Verteilung der Geschwindigkeiten</h4><figure class="histfig">' + svg +
          '<figcaption class="muted">Höhe der Säulen: Anteil der Fahrzeuge je km/h, alle ausgewerteten Fahrzeuge'
-         f'{" (blau bis zum Tempolimit, orange darüber)" if limit else ""}. {text}</figcaption></figure>']
+         f'{farbtext(limit)}. {text}</figcaption></figure>']
     if mit_filter:
         z = ["<noscript>" + z[0] + "</noscript>"]
     return "".join(z)
@@ -796,7 +803,7 @@ def widersprueche(row, meta_messung):
         if w:
             if w["verwendet_kmh"] != w["dsd_kmh"]:
                 z.append(f'Tempolimit: Die Mitteilung nennt {w["mitteilung_kmh"]}&nbsp;km/h, die Anzeige-Schwelle in der DSD-Konfiguration '
-                         f'steht auf {w["dsd_kmh"]}&nbsp;km/h. Für die Einhaltungsquoten gilt {w["verwendet_kmh"]}&nbsp;km/h.')
+                         f'steht auf {w["dsd_kmh"]}&nbsp;km/h. Für die Einhaltung gilt {w["verwendet_kmh"]}&nbsp;km/h.')
             else:
                 z.append(f'Tempolimit: Die Mitteilung nennt {w["mitteilung_kmh"]}&nbsp;km/h, die DSD-Konfiguration {w["dsd_kmh"]}&nbsp;km/h; '
                          f'gerechnet wird mit {w["dsd_kmh"]}&nbsp;km/h ({e(w["grund"])}).')
@@ -2430,7 +2437,7 @@ def einschwingen_svg(es, limit):
                  f'<text class="hist-text hist-limit-text" x="{ES_L + pw - 4}" y="{y(limit) - 4:.1f}" text-anchor="end">Limit {limit}</text>')
     if es.get("urteil") == "einschwingen" and es.get("stabil_tage") and es["stabil_tage"] < xmax:
         xs = x(es["stabil_tage"])
-        s.append(f'<line class="hist-v85" x1="{xs:.1f}" x2="{xs:.1f}" y1="{ES_T}" y2="{ES_T + ph}"/>'
+        s.append(f'<line class="hist-stabil" x1="{xs:.1f}" x2="{xs:.1f}" y1="{ES_T}" y2="{ES_T + ph}"/>'
                  f'<text class="hist-text" x="{xs + 4:.1f}" y="{ES_T + ph - 6}">stabil nach ~{dez(es["stabil_tage"], 0)} Tagen</text>')
     letzte = []
     for g, name, klasse in ES_REIHEN:
@@ -2943,7 +2950,8 @@ def abschnitt_inhalt(art, m, kontext):
             if hat_vergleich(s):
                 z.append(f'<h3>Vergleich mit den Daten{"" if m.get("stadt") else ": " + e(stadt_label_text(s["stadt"]).split(" · ")[0])}</h3>'
                          + vergleich_teil(s["row"], {"verwaltung": [s["stadt"]["verwaltung"]], "doppelte_daten": (s["meta_messung"] or {}).get("doppelte_daten", [])}))
-        return "".join(z)
+        html = "".join(z)
+        return html + (f'<p class="muted">{VERWALTUNG_MASSSTAB}</p>' if "V85" in html or "Einstufung der Verwaltung" in html else "")
     if art == "gefaehrdung":
         return zwei_seiten(m, art, lambda x, sid: '<div>' + je_abschnitt(x["row"], gefaehrdung_teil, sid, "gefaehrdung")
                            + '</div><div data-anker="laerm">' + je_abschnitt(x["row"], laerm_tabelle, sid, "laerm") + "</div>")
@@ -3019,7 +3027,7 @@ def teilseite(name, slug, art, titel, m, inhalt):
     return (rahmen.anfang(f"{name}: {titel}", f"standorte/teile/{datei}", tiefe="../../", noindex=True, aktiv="karte.html", mehr_head='<script src="../../labor.js"></script>')
             + f'<p class="pfad"><a href="../{slug}.html#{e(m["id"])}">← {e(name)}</a></p>\n<h1>{e(name)}</h1>\n<h2>{e(titel)}</h2>\n<p class="muted">{e(eintrag_titel(m))}</p>\n'
             f'<div id="teil" data-abschnitt-art="{art}">{_tiefer(inhalt, slug)}</div>\n'
-            + rahmen.ende("../../", (), ('<script src="../../filter.js" defer></script>\n' if "data-filter" in inhalt else "")
+            + rahmen.ende("../../", (), ('<script src="../../farbskala.js" defer></script>\n<script src="../../filter.js" defer></script>\n' if "data-filter" in inhalt else "")
                            + ('<script src="../../karte.js" defer></script>\n' if "data-lagekarte" in inhalt else "") + '<script src="../../seite.js" defer></script>'))
 
 
@@ -3114,7 +3122,7 @@ def standortseite(name, messungen, verz=None, gleich=None, vg=None, slug=None, i
     z.append(strassenseite.nachbarn_html(slug, start, ohne))
     mit_filter = any("data-filter" in t for t in teile.values())
     z.append(rahmen.ende("../", (("Herkunft der Metadaten", f"{REPO}/blob/main/docs/metadaten.md"),),
-                         ('<script src="../filter.js" defer></script>\n' if mit_filter else "") + '<script src="../karte.js" defer></script>\n<script src="../seite.js" defer></script>'))
+                         ('<script src="../farbskala.js" defer></script>\n<script src="../filter.js" defer></script>\n' if mit_filter else "") + '<script src="../karte.js" defer></script>\n<script src="../seite.js" defer></script>'))
     return "".join(z)
 
 
@@ -3161,7 +3169,7 @@ def _metrik(d):
     """Kennzahlen einer Auswahl (Datei, Abschnitt oder Tageszeit) für die Übersicht, wie die Spalten von summary.csv."""
     g, h, r = d.get("geschwindigkeit_kmh") or {}, d.get("einhaltung") or {}, d.get("raten") or {}
     return {"n": d.get("anzahl_fahrzeuge"), "mittel": g.get("mittel"), "v85": g.get("v85"), "v95": g.get("v95"), "v99": g.get("v99"),
-            "quote": h.get("einhaltungsquote_prozent"), "qual": h.get("qualifizierte_einhaltungsquote_prozent"),
+            "qual": h.get("qualifizierte_einhaltungsquote_prozent"),
             "proStunde": r.get("fahrzeuge_je_stunde"), "ueber": r.get("ueber_limit_plus_toleranz_je_stunde"), "risiko": r.get("zusatzrisiko_je_stunde")}
 
 

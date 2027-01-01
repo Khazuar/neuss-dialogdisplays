@@ -77,7 +77,8 @@ Messungen, beim Gegenverkehr bei 10 von 34. Die Grenze ist gesetzt, nicht gemess
 [`saettigung.csv`](../DATEN.md). Es zählen nur vollständig aufgezeichnete Stunden ohne Regen.
 
 **Was daraus folgt:** Fahrzeugzahlen und Raten (auch „zu schnelle Fahrzeuge pro Stunde“) sind Untergrenzen, und das auf verkehrsreichen Straßen stärker als auf ruhigen. Der Abstand
-zwischen beiden ist also größer, als die Zahlen zeigen. Zur Wirkung auf V85 und Einhaltung siehe die Probe auf echtem Verkehr und Versuch 3.
+zwischen beiden ist also größer, als die Zahlen zeigen. Die Werte zur Einhaltung auf dieser Seite gelten für den Anteil ohne Toleranz
+(Stand Dezember 2026), nicht für die qualifizierte Einhaltung der Webseite. Zur Wirkung auf V85 und Einhaltung siehe die Probe auf echtem Verkehr und Versuch 3.
 Zählt man in jeder trockenen Stunde die fehlenden Fahrzeuge mit dem Tempo der erfassten hinzu, ändert sich die V85 je Messung um höchstens 0,3 km/h und die Einhaltung um höchstens
 1,2 Prozentpunkte (Median +0,1; 105 Messungen, Dezember 2026). Dass die fehlenden etwas langsamer fahren, erfasst diese Rechnung nicht. Keine Messung wird deshalb ausgeschlossen, keine Zahl hochgerechnet.
 
