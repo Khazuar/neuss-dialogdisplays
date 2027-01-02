@@ -26,7 +26,7 @@ Bewegungen (Umhaengen, Inbetriebnahme) in Aufenthalte und diese an den Bruechen 
    Messungen (Ortswechsel an einem Bruch ohne erkannte Bewegung): STRAFE_OHNE_BEWEGUNG. Je Messung, deren Datei Daten im Gesamtstrom hat, die
    aber kein Teil bekommt: STRAFE_LEER (die Verwaltung hat dort gemessen).
    Loesung: dynamische Programmierung. Sicherheit je Teil: Abstand der besten Loesung zur besten, in der das Teil woanders hingehoert
-   (sicher ab SICHER_AB).
+   (sicher ab SICHER_AB). Von Hand festgelegte Zuordnungen (belege/zuordnung.json) gehen vor.
 2. Einsaetze: je Messung einer aus ihren Teilen; jedes Teil ist ein Einsatz-Abschnitt. Grenzen: Bewegung (minutengenau; die Luecke gehoert
    zu keinem Einsatz), Bruch (bleibt im Einsatz: Ereignis oder unerklaert) oder Ortswechsel ohne Bewegung (Bruchtag und Vortag gehoeren zu
    keinem Einsatz). Teile, die keiner Messung zugeordnet sind, sind "nicht beruecksichtigt".
@@ -69,7 +69,9 @@ import seiten_bauen  # noqa: E402
 import uhr_rekonstruktion  # noqa: E402
 import zwischenspeicher  # noqa: E402
 
+ZUORDNUNG = os.path.join(HIER, "belege", "zuordnung.json")
 GEWICHT_DATEI, GEWICHT_ZEITRAUM = 3.0, 3.0
+FEST_PUNKTE = 1000.0            # von Hand festgelegte Zuordnung: staerker als alle Punkte und Strafen zusammen
 STRAFE_KEINE, STRAFE_UNAEHNLICH, STRAFE_OHNE_BEWEGUNG, STRAFE_LEER = -0.5, -3.0, -2.0, -2.0
 SICHER_AB = 1.5
 # Foto der Verwaltung, das eine Montage belegt (bewegungen.py, belege/fotos.json): ein Datum mit hohem Vertrauen. Mehr als jeder einzelne andere
@@ -274,7 +276,32 @@ def foto_belege(g, teile, reihe, punkte, gruende):
                     gruende[i][j] = gruende[i][j] + [f"liegt vor der Montage, die ein Foto der Verwaltung belegt ({beleg})"]
 
 
-def zuordnen_geraet(g, messungen, zr):
+def feste_laden(pfad=ZUORDNUNG):
+    """Von Hand festgelegte Zuordnungen (belege/zuordnung.json); [] ohne Datei."""
+    if not pfad or not os.path.exists(pfad):
+        return []
+    with open(pfad, encoding="utf-8") as fh:
+        return json.load(fh)["zuordnungen"]
+
+
+def feste_zuordnung(g, teile, reihe, punkte, feste):
+    """{Index des Teils: (Index der Messung, Eintrag)}; erhoeht die Punkte. Ein Eintrag gilt fuer Teile, deren Mitte zwischen von und bis liegt.
+    Ein Eintrag fuer dieses Geraet, der keine Auslesung oder kein Teil trifft, ist ein Fehler (Tippfehler oder geaenderte Zeiten)."""
+    out = {}
+    for f in feste:
+        if f["geraet"] != g["geraet"]:
+            continue
+        j = next((j for j, m in enumerate(reihe) if f'{m["rel"]}/{m["datei"]}' == f["auslesung"]), None)
+        treffer = [i for i, t in enumerate(teile) if _zeit(f["von"]) <= _zeit(t["von"]) + (_zeit(t["bis"]) - _zeit(t["von"])) / 2 < _zeit(f["bis"])]
+        if j is None or not treffer:
+            raise ValueError(f'belege/zuordnung.json: kein Treffer für {f["auslesung"]} ab {f["von"]}')
+        for i in treffer:
+            punkte[i][j] += FEST_PUNKTE
+            out[i] = (j, f)
+    return out
+
+
+def zuordnen_geraet(g, messungen, zr, feste=()):
     """Teile der Aufenthalte eines Geraets (g aus bewegungen.json) den Messungen zuordnen. Gibt (Teile mit 'messung', 'abstand', 'belege',
     Messungen in Reihenfolge) zurueck."""
     nach_id = {m["id"]: m for m in messungen}
@@ -294,6 +321,7 @@ def zuordnen_geraet(g, messungen, zr):
         punkte.append([p for p, _ in zeile])
         gruende.append([gz for _, gz in zeile])
     foto_belege(g, teile, reihe, punkte, gruende)
+    fest = feste_zuordnung(g, teile, reihe, punkte, feste)
     weg, total = loesen(teile, punkte)
     for i, t in enumerate(teile):
         j = weg[i]
@@ -302,6 +330,10 @@ def zuordnen_geraet(g, messungen, zr):
         t["abstand"] = round(total - alt, 2) if alt != float("-inf") else None
         t["sicher"] = t["abstand"] is None or t["abstand"] >= SICHER_AB
         t["belege"] = gruende[i][j] if j is not None else []
+        if i in fest:  # der Abstand sagt hier nichts
+            eintrag = fest[i][1]
+            t["abstand"], t["sicher"] = None, eintrag["sicher"]
+            t["belege"] = t["belege"] + [f'von Hand festgelegt: {eintrag["begruendung"]}']
     return teile, reihe
 
 
@@ -430,7 +462,7 @@ def bruch_vor(t):
     return min(liste, key=lambda x: abs((_zeit(x.get("zeit") or x["datum"]) - von).total_seconds())) if liste else {}
 
 
-def einsaetze_bilden(geraete, messungen, zr, ereignisse=(), verwaltung=None):
+def einsaetze_bilden(geraete, messungen, zr, ereignisse=(), verwaltung=None, feste=()):
     """(Einsaetze, nicht zugeordnete Teile, Messungen ohne Einsatz, Einsatz-Abschnitte je Einsatz fuer Durchgang C)."""
     verwaltung = verwaltung or {}
     nach_id = {m["id"]: m for m in messungen}
@@ -438,7 +470,7 @@ def einsaetze_bilden(geraete, messungen, zr, ereignisse=(), verwaltung=None):
     ohne = []
     for g in geraete:
         auf = {a["nr"]: a for a in g["aufenthalte"]}
-        teile, reihe = zuordnen_geraet(g, [m for m in messungen if m["geraet"] == g["geraet"]], zr)
+        teile, reihe = zuordnen_geraet(g, [m for m in messungen if m["geraet"] == g["geraet"]], zr, feste)
         for t in teile:
             t["_aufenthalt"] = auf[t["aufenthalt"]]
             t["_von"], t["_bis"] = _zeit(t["von"]), _zeit(t["bis"])
@@ -459,6 +491,8 @@ def einsaetze_bilden(geraete, messungen, zr, ereignisse=(), verwaltung=None):
                 a["schnitt_ende"] = b["schnitt_beginn"] = {"art": "messungswechsel_am_bruch" if gleich else "ortswechsel_ohne_bewegung",
                                                            "datum": tag.isoformat(), "zeit": br.get("zeit"),
                                                            "ausgenommen": [d.isoformat() for d in weg]}
+                if gleich and nach_id[a["messung"]]["limit"] != nach_id[b["messung"]]["limit"]:
+                    b["schnitt_beginn"]["limitwechsel"] = [nach_id[a["messung"]]["limit"], nach_id[b["messung"]]["limit"]]
         for t in teile:
             if t["messung"] is None:
                 nicht_zugeordnet.append({"geraet": g["geraet"], "von": t["_von"].isoformat(), "bis": t["_bis"].isoformat(), "tage": t["tage"],
@@ -956,11 +990,12 @@ def _arbeit(args):
 
 # ------------------------------------------------------------------ Ausgabe
 
-def bilden(auswertung, metadaten, bew, wurzel=HIER, ereignisse=(), verwaltung=None, zr=None, pdf=()):
+def bilden(auswertung, metadaten, bew, wurzel=HIER, ereignisse=(), verwaltung=None, zr=None, pdf=(), feste=None):
     """(einsaetze.json ohne Kennzahlen, Teile je Einsatz und je staedtischer Auswertung, Messungen) aus der Auswertung und dem Ergebnis von
-    bewegungen.py."""
+    bewegungen.py. feste: Zuordnungen von Hand (None: belege/zuordnung.json)."""
     messungen = messungen_lesen(auswertung, metadaten)
-    einsaetze, nicht, ohne, teile_von = einsaetze_bilden(bew["geraete"], messungen, zr or {}, ereignisse, verwaltung)
+    einsaetze, nicht, ohne, teile_von = einsaetze_bilden(bew["geraete"], messungen, zr or {}, ereignisse, verwaltung,
+                                                         feste_laden() if feste is None else feste)
     staedtische, stuecke_von = staedtische_bilden(messungen, bew["geraete"], einsaetze, pdf)
     teile_von = dict(teile_von, **stuecke_von)
     brueche = brueche_der_messungen(messungen, bew["geraete"], ereignisse, verwaltung or {})
@@ -986,6 +1021,8 @@ def beginn_des_abschnitts(a):
         t = _zeit(g["zeit"])
         return t, t, bool(g.get("verfeinert"))
     t = _zeit(a["von"])
+    if g["art"] in ("messungswechsel_am_bruch", "ortswechsel_ohne_bewegung") and g.get("zeit"):
+        return t, _zeit(g["zeit"]), False  # der Tag des Wechsels ist ausgenommen: davor zaehlt nur bis zum Wechsel
     return t, t, False
 
 
@@ -1035,6 +1072,9 @@ def einschwingen_und_art(einsaetze, aggregate, geraete):
             g["aenderung"] = einschwingen.klassifizieren(vor, stunden(e["geraet"], nr), davor, beginn, montage_neu=neu,
                                                        es=es, vor_von=gr_vor[-1] if gr_vor else None,
                                                        nach_bis=ende, bewegung=g["art"] == "bewegung")
+            if g.get("limitwechsel") and g["aenderung"]["klasse"] == "ort_genau":
+                # neues Tempolimit am selben Standort; der Tag des Wechsels fehlt, "sofort" trennt darum nicht zwischen Schild und neuem Mast
+                g["aenderung"]["klasse"] = "strasse"
 
 
 def einschwingen_gehend(einsaetze, aggregate_r):

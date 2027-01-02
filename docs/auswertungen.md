@@ -271,6 +271,10 @@ Es wiegt mehr als jeder einzelne andere Beleg, mehrere unabhängige Gegenbelege 
 Richtwert (siehe Foto-Beleg oben). Beispiel: Die Datei der Himmelgeister Straße (Gerät 17385, nach einer Wartung auf Werkseinstellung) enthält
 vor der Montage am 12.08.2026 vier Tage im Juli mit ganz anderem Verkehr (V85 45 statt 10–28 km/h); sie gehören zu keiner Auslesung.
 
+**Von Hand festgelegt:** Wo die Punktwertung nachweislich falsch liegt, ordnet `belege/zuordnung.json` einzelne Teile einer Auslesung zu, mit
+Begründung und Quelle. Die Festlegung geht allen Punkten vor; `sicher` steht im Eintrag und wird nicht berechnet. Trifft ein Eintrag kein Teil
+oder keine Auslesung mehr, bricht `einsaetze.py` ab. Bisher gilt das nur für die Viersener Straße (siehe offene Fälle).
+
 ## Eigene Auswertungen
 
 Je Auslesung gibt es eine eigene Auswertung aus den ihr zugeordneten Teilen. Jedes Teil ist ein **Abschnitt**. Rauschboden, Regenanteil und
@@ -284,7 +288,7 @@ vorigen oder nächsten Standorts auf.
 | Bewegung ohne Wechsel der Auslesung | gleicher Standort laut Zuordnung; ungeklärt (anderer Mast, andere Richtung, Neuausrichtung?) | die Lücke |
 | Bruch | bleibt in der Auswertung; erklärt durch Ereignis oder unerklärt | nichts |
 | Ortswechsel ohne Bewegung | Wechsel der Auslesung an einem Bruch, ohne erkennbare Transportlücke | Tag des verfeinerten Wechsels (ohne Verfeinerung: Bruchtag und Vortag) |
-| Wechsel der Auslesung am selben Standort | etwa neues Tempolimit nach dem Auslesen (Viersener Straße) | wie beim Ortswechsel ohne Bewegung |
+| Wechsel der Auslesung am selben Standort | etwa neues Tempolimit kurz vor dem Auslesen (Viersener Straße) | wie beim Ortswechsel ohne Bewegung |
 | Dateigrenze, ungeprüft | ohne Bruchsuche: die Datei der Verwaltung entscheidet | nichts |
 
 | Status | Bedeutung |
@@ -383,8 +387,31 @@ Darunter sind auch die früher nur mit den Ferien erklärten Brüche nach Ostern
   15.05.2025 zwischen 08:52 und 09:35 an die Konradstraße. Die Datei der Konradstraße beginnt am 09.05.
 - **Liedberger Straße:** Am 28.11.2025 wurde umgehängt. Davor zählte das Gerät 841 Fahrzeuge am Tag bei V85 44, danach 126 bei V85 32.
   Beides liegt im Erfassungszeitraum der Mitteilung, die V85 44 nennt. Welcher Ort ist die Liedberger Straße?
-- **Viersener Straße:** Am 14.04.2025 von 13:53 bis 14:18 wurde umgehängt, die Dateien wechseln aber erst am 15.05. (Tempo 50 auf 30). Wir
-  ordnen die Zeit ab dem 14.04. der Tempo-30-Auslesung zu. War es ein Richtungswechsel?
+- **Viersener Straße:** drei Phasen, von Hand festgelegt (`belege/zuordnung.json`):
+  1. 26.02. bis 14.04.2025, 13:53, Display auf Tempo 50: 1.736 bis 1.757 Fahrzeuge je Werktag (ab 20 km/h).
+  2. 14.04.2025, 14:18, bis 13.05.2025, Display auf Tempo 50: nach den Osterferien 2.522 je Werktag, zwischen 5 und 6 Uhr 95 statt 35 bis 38.
+  3. Ab 15.05.2025, Display auf Tempo 30: 2.353 bis 2.386 je Werktag, Tagesgang fast wie in Phase 2 (TVD 0,02; zwischen Phase 1 und 2: 0,04
+     bis 0,06). Das Tempo sinkt schon am Bruch am 14.05., 07:18; ausgelesen wurde am 15.05. Der 14.05. ist ausgenommen.
+
+  Phase 1 und 2 sind zwei Abschnitte der Tempo-50-Auswertung, Phase 3 ist die Tempo-30-Auswertung. Am 14.05. gibt es keine Lücke über gut 6
+  Minuten; Phase 2 und 3 stammen darum vermutlich vom selben Mast mit derselben Ausrichtung. Am 14.04. wurde vermutlich die Fahrtrichtung gewechselt.
+
+  **Fahrtrichtung (vermutlich):** Phase 1 nach Süden zur Autobahn, Phase 2 und 3 nach Norden zur Kaarster Straße. Das ist eine Hypothese aus dem
+  Ampeltakt (werktags, Fahrzeuge ab 20 km/h). Ein Foto oder eine Angabe der Verwaltung geht vor.
+  - Phase 1 hat denselben Tagesplan wie die Messung an der Kaarster Straße mit demselben Gerät davor (Januar und Februar 2025, FR Kaarst): 85 s von 9
+    bis 12 Uhr, schwach 95 s von 12 bis 19 Uhr, 65 s und 85 s von 19 bis 22 Uhr. Die letzte Ampel vor jenem Display ist laut OpenStreetMap die
+    Kreuzung Kaarster Straße/Viersener Straße. Der Verkehr der Phase 1 kam also vermutlich von dort.
+    Der Plan ist nicht der übliche: An zehn anderen geprüften Dateien mit diesem Takt beginnen die 95 s am Nachmittag erst gegen 15:45 Uhr. Die Pulks der
+    Phase 1 (bis 18.03.) kommen gegenüber der Kaarster Straße in beiden Programmen gleich versetzt an (72 s bei 85 s Umlauf, 73 s bei 95 s, je
+    etwa ±3 s; gleiche, nicht neu gestellte Geräteuhr, Gang herausgerechnet). Beide hängen also an aufeinander abgestimmten Ampeln.
+  - Phase 2 und 3 haben von 6 bis 22 Uhr einen Takt von 70 s. Er fehlt an der Kaarster Straße und ist an keiner anderen Messstelle der Takt. Er passt zu
+    einer Ampel außerhalb des städtischen Programms, etwa an der Autobahnauffahrt rund 800 m südwestlich; ihr Umlauf ist nicht gemessen.
+  - Entfernung aus dem Tempo: Langsame Fahrzeuge kommen nach einer Ampel später an, umso mehr, je weiter sie entfernt ist. Rechnet man
+    jede Ankunft um Entfernung/Tempo zurück, sind die Pulks in Phase 2 bei 800 m am schärfsten (95 %: 750 bis 850 m, Bootstrap über 315
+    Stunden). Das passt zur Auffahrt und nicht zur Kreuzung in rund 170 m. Mit vertauschten Tempi verschwindet der Effekt.
+  - Gegen die Hypothese oder offen: Phase 3 ergibt nur 425 m (das Tempo am Display ist dort durch Tempo 30 vermutlich niedriger als auf dem Weg
+    dahin), Phase 1 ergibt 1.000 m (790 bis 1.200 m) statt 170 m (vielleicht Pulks, die die Kreuzung ohne Halt passieren). An der Kaarster Straße
+    ergibt die Methode 500 m (250 bis 800 m) bei gut 700 m. Sie ist noch nicht an weiteren Messstellen geprüft.
 - **Villestraße (stationär):** Drei aufeinanderfolgende Dateien je Richtung (März 2023 bis März 2024) zeigen weder Bewegung noch Bruch. Sie
   bilden je eine eigene Auswertung.
 - **Brüche kurz nach der Inbetriebnahme:** Norfer Kirchstraße 2023 hat einen Bruch, verfeinert auf den 20.09.2023, eine Woche nach der

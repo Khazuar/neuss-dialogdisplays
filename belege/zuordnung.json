@@ -1,0 +1,17 @@
+{
+ "beschreibung": "Von Hand festgelegte Zuordnung einzelner Zeitabschnitte zu Auslesungen (einsaetze.py, docs/auswertungen.md), wo die Punktwertung nachweislich falsch liegt. Felder: geraet; von, bis (Ortszeit; gilt für jeden Teil des Gesamtstroms, dessen Mitte darin liegt); auslesung (Ordner/Datei); sicher (false: bleibt als unsicher gekennzeichnet); fahrtrichtung_vermutlich (Hypothese, steht auch in der Begründung; ein Foto oder eine Angabe der Verwaltung geht vor); begruendung; quelle.",
+ "zuordnungen": [
+  {"geraet": "2112F17386B 30LH003", "von": "2025-02-26T09:30:00", "bis": "2025-04-14T14:00:00", "auslesung": "89_Viersener Straße (Am Jröne Meerke)/DSD17386 Tempo50_3.dsd", "sicher": false,
+   "fahrtrichtung_vermutlich": "nach Süden zur Autobahn",
+   "begruendung": "Display auf Tempo 50; vor der Bewegung am 14.04.2025 rund 30 % weniger Fahrzeuge am Werktag und ein anderer Tagesgang, vermutlich andere Fahrtrichtung; Fahrtrichtung vermutlich nach Süden zur Autobahn (aus dem Ampeltakt erschlossen, nicht von der Verwaltung bestätigt)",
+   "quelle": "DSD-Dateien; Auswertungs-PDF der Verwaltung (19.03. bis 15.05.2025, Tempo 50)"},
+  {"geraet": "2112F17386B 30LH003", "von": "2025-04-14T14:00:00", "bis": "2025-05-14T07:30:00", "auslesung": "89_Viersener Straße (Am Jröne Meerke)/DSD17386 Tempo50_3.dsd", "sicher": true,
+   "fahrtrichtung_vermutlich": "nach Norden zur Kaarster Straße",
+   "begruendung": "Display auf Tempo 50; das Tempo sinkt erst am Bruch am 14.05.2025, am 15.05.2025 wurde ausgelesen und das Display auf Tempo 30 umgestellt; Fahrtrichtung vermutlich nach Norden zur Kaarster Straße (aus dem Ampeltakt erschlossen, nicht von der Verwaltung bestätigt)",
+   "quelle": "DSD-Dateien; Auswertungs-PDF der Verwaltung (19.03. bis 15.05.2025, Tempo 50)"},
+  {"geraet": "2112F17386B 30LH003", "von": "2025-05-14T07:30:00", "bis": "2025-07-07T00:00:00", "auslesung": "89_Viersener Straße (Am Jröne Meerke)/DSD17386 Tempo30_5.dsd", "sicher": true,
+   "fahrtrichtung_vermutlich": "nach Norden zur Kaarster Straße",
+   "begruendung": "Display auf Tempo 30; Tagesgang und Ampeltakt (70 s) wie vor dem Bruch am 14.05.2025, keine Lücke; Fahrtrichtung vermutlich nach Norden zur Kaarster Straße (aus dem Ampeltakt erschlossen, nicht von der Verwaltung bestätigt)",
+   "quelle": "DSD-Dateien; Auswertungs-PDF der Verwaltung (15.05. bis 06.07.2025, Tempo 30)"}
+ ]
+}

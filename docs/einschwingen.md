@@ -67,6 +67,7 @@ größer. Ein Display, ein Schild oder eine andere Stelle an der Straße verschi
 | andere Fahrtrichtung | Tagesgang anders (mindestens 20 %) und die Spitze kehrt sich um (Vorzeichen wechselt, Unterschied mindestens 0,5) |
 | andere Ausrichtung (Messwinkel) | Tempo um mindestens 2 km/h anders, Menge (±30 %) und Tagesgang gleich, und ein gemeinsamer Faktor passt mindestens doppelt so gut wie ein gemeinsamer Abstand |
 | Änderung an der Straße | Tempo um mindestens 2 km/h anders, aber im ersten Schritt erst weniger als 70 % davon (allmählich, etwa ein neues Schild); oder nur die Menge oder nur der Tagesgang anders (Baustelle, Umleitung) |
+| Änderung an der Straße (Limitwechsel) | wie „genauer Ort“, aber am selben Standort wechselt zugleich das eingestellte Tempolimit |
 | genauer Ort oder Ausrichtung geändert | Tempo sofort um mindestens 2 km/h anders, Menge gleich; oder Tempo und Menge zugleich anders (anderer Mast) |
 | keine deutliche Änderung | nichts davon |
 | nicht bestimmbar | weniger als drei Werktage auf einer Seite, oder Ferien nur auf einer Seite ohne große Tempoänderung |
@@ -98,8 +99,8 @@ Hermannstraße 07/2023 (+5,6 km/h), Lüttenglehner Straße 01/2025 (V85 +4,6 km/
 Cyriakusstraße 04/2024 (+1,0 km/h). Ein allgemeines Muster ergibt sich daraus nicht. Anfangs schneller kann auch heißen, dass die Montage in
 die Ferien oder kurz vor eine Baustelle fiel.
 
-**Brüche.** Von den 8 Brüchen in eigenen Auswertungen sind 6 lang genug; ein Einschwingen ist bei 3 belegt. Das deutlichste Beispiel ist die Viersener
-Straße am 14.05.2025 um 07:18 (Tempo-30-Schild zum Schutz der Gänse): Das mittlere Tempo fiel im ersten Tag von 40,8 auf 37,4 km/h und dann
+**Brüche.** Von den 8 Brüchen in eigenen Auswertungen sind 6 lang genug; ein Einschwingen ist bei 3 belegt. Das deutlichste Beispiel (seit
+Januar 2027 eine Grenze zwischen zwei eigenen Auswertungen, der 14.05. ist ausgenommen; Zahlen vom November) ist die Viersener Straße am 14.05.2025 um 07:18 (Tempo-30-Schild zum Schutz der Gänse): Das mittlere Tempo fiel im ersten Tag von 40,8 auf 37,4 km/h und dann
 allmählich um weitere 2,6 km/h auf 34,7 km/h (τ = 5 Tage). Stabil war der Verkehr nach etwa zwei Wochen.
 
 **Art der Änderung.**
@@ -115,8 +116,8 @@ allmählich um weitere 2,6 km/h auf 34,7 km/h (τ = 5 Tage). Stabil war der Verk
 Eine Fahrtrichtung hat sich an keiner Grenze erkennbar geändert. Die Brüche Hermannstraße 06.09.2023 und Rosmarinstraße 16.01.2025 (Tempo
 sofort 2,5 bis 4 km/h anders, Menge gleich) sehen nach einem Eingriff am Gerät aus, Ruhrstraße 09.07.2026 (alle Geschwindigkeiten um etwa
 10 % kleiner) nach einem anderen Messwinkel. Die Liedberger Straße am 28.11.2025 ist ein Standortwechsel innerhalb einer Auslesung (Menge danach
-ein Fünftel). Bei der Viersener Straße am 14.04.2025 wurde das Gerät 25 Minuten abgenommen und am selben Standort wieder montiert; davor
-galt die Auslesung „Tempo 50“, danach „Tempo 30“. Weil danach Osterferien waren, ist die Art der Änderung nicht bestimmbar.
+ein Fünftel). Bei der Viersener Straße am 14.04.2025 wurde das Gerät 25 Minuten abgenommen und am selben Standort wieder montiert; vermutlich
+in die andere Fahrtrichtung ([auswertungen.md](auswertungen.md), offene Fälle); das Display stand davor und danach auf Tempo 50. Weil danach Osterferien waren, ist die Art der Änderung nicht bestimmbar.
 
 **Gegenprobe.** An 160 Schein-Grenzen mitten in Abschnitten von mindestens 42 Tagen (Tag 21 und 35) ergab die Klassifikation 137-mal keine
 deutliche Änderung, 14-mal nicht bestimmbar, 7-mal eine Änderung an der Straße und 2-mal eine andere Fahrtrichtung. Rund 6 % der

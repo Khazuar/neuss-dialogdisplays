@@ -261,6 +261,30 @@ class Teile(unittest.TestCase):
         self.assertEqual(von["m-a"]["bis"], TB.tag(28).isoformat())
         self.assertEqual(von["m-b"]["von"], TB.tag(31).isoformat())
 
+    def test_von_hand_festgelegt(self):
+        """Wie Viersener Straße: zwei Aufenthalte mit verschiedenem Verkehr in Datei m-a, dann ein Bruch (neues Tempolimit), kurz danach Datei m-b.
+        Mit Festlegung bleibt das Teil vor dem Bruch bei m-a, und der Tag des Bruchs gehoert zu keinem Einsatz."""
+        g = {"geraet": "G", "aufenthalte": [aufenthalt(1, [teil(0, 29, {"m-a": 30}, HA)]),
+                                            aufenthalt(2, [teil(30, 59, {"m-a": 30}, HB), teil(60, 99, {"m-a": 1, "m-b": 39}, HC)],
+                                                       {"stufe": "umhaengen", "von": TB.tag(29).isoformat(), "bis": TB.tag(30).isoformat(), "z": 20.0})]}
+        mm = [messung("m-a"), messung("m-b")]
+        fest = {"geraet": "G", "von": TB.tag(30).isoformat(), "bis": TB.tag(60).isoformat(), "auslesung": f'{mm[0]["rel"]}/{mm[0]["datei"]}',
+                "sicher": False, "begruendung": "Test"}
+        ein = {e["messung"]: e for e in E.einsaetze_bilden([g], mm, {}, feste=[fest])[0]}
+        self.assertEqual([a["aufenthalt"] for a in ein["m-a"]["abschnitte"]], [1, 2])
+        a = ein["m-a"]["abschnitte"][1]
+        self.assertEqual((a["grenze_davor"]["art"], a["sicher"], a["abstand"]), ("bewegung", False, None))
+        self.assertIn("von Hand festgelegt: Test", a["belege"])
+        self.assertEqual(ein["m-b"]["beginn"]["art"], "ortswechsel_ohne_bewegung")
+        self.assertIn(TB.tag(60).isoformat(), ein["m-b"]["ausgenommene_tage"])
+        gleich = [dict(mm[0], seite="s", limit=50), dict(mm[1], seite="s", limit=30)]  # selber Standort, neues Limit
+        ein = {e["messung"]: e for e in E.einsaetze_bilden([g], gleich, {}, feste=[fest])[0]}
+        self.assertEqual((ein["m-b"]["beginn"]["art"], ein["m-b"]["beginn"]["limitwechsel"]), ("messungswechsel_am_bruch", [50, 30]))
+        with self.assertRaises(ValueError):
+            E.einsaetze_bilden([g], mm, {}, feste=[dict(fest, auslesung="gibt es nicht")])
+        with self.assertRaises(ValueError):
+            E.einsaetze_bilden([g], mm, {}, feste=[dict(fest, von="1999-01-01", bis="1999-02-01")])
+
     def test_bruch_im_einsatz_bleibt(self):
         """Ein Bruch, nach dem die Daten weiter zur selben Datei gehoeren: zwei Einsatz-Abschnitte, kein Schnitt."""
         g = {"geraet": "G", "aufenthalte": [aufenthalt(1, [teil(0, 29, {"m-a": 30}, HA), teil(30, 59, {"m-a": 30}, HB)])]}
