@@ -29,7 +29,7 @@ class Osm(unittest.TestCase):
         self.assertIsNotNone(lw.osm_wechsel(ort(110)))  # 110 m ±10 m
         self.assertIsNone(lw.osm_wechsel(ort(111)))
         self.assertIsNone(lw.osm_wechsel(None))
-        self.assertIsNone(lw.pruefe("A", {}, {}))
+        self.assertIsNone(lw.pruefe("A", 50, {}, {}))
 
     def test_nur_vor_dem_display(self):
         self.assertTrue(lw.osm_wechsel(ort(50, peilung=10, blick=350))["vorne"])
@@ -37,11 +37,19 @@ class Osm(unittest.TestCase):
         self.assertIsNotNone(lw.osm_wechsel(ort(8, peilung=180, blick=350)))  # innerhalb der Unsicherheit der Lage
 
     def test_nach_der_messung_bearbeitet(self):
-        self.assertNotIn("nach der Messung", lw.pruefe("A", {}, {"A": ort(23)})["text"])
-        self.assertIn("nach der Messung", lw.pruefe("A", {}, {"A": ort(23, ende="2025-01-01")})["text"])
+        self.assertNotIn("nach der Messung", lw.pruefe("A", None, {}, {"A": ort(23)})["text"])
+        self.assertIn("nach der Messung", lw.pruefe("A", None, {}, {"A": ort(23, ende="2025-01-01")})["text"])
 
     def test_osm_allein_ist_nur_moeglich(self):
-        self.assertEqual(lw.pruefe("A", {}, {"A": ort(23)})["stufe"], "moeglich")
+        self.assertEqual(lw.pruefe("A", None, {}, {"A": ort(23)})["stufe"], "moeglich")
+
+    def test_richtung(self):
+        for limit, wirkung in ((50, "zu hoch"), (30, "zu niedrig"), (40, None), (None, None)):
+            p = lw.pruefe("A", limit, {}, {"A": ort(23)})
+            self.assertEqual(p["wirkung"], wirkung)
+            self.assertEqual(wirkung is not None and wirkung in lw.titel(p), wirkung is not None)
+        self.assertEqual(lw.nebenan(["30", "verkehrsberuhigt"], 30), ("zu hoch", "verkehrsberuhigt"))
+        self.assertEqual(lw.nebenan(["30", "verkehrsberuhigt"], 10), ("zu niedrig", "30"))
 
     def test_wechsel_aus_wegen(self):
         def weg(i, knoten, **tags):

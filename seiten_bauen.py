@@ -3324,7 +3324,7 @@ def bauen(auswertung, metadaten, uhr, ziel, zellen_ordner=None, adressen=None, v
                 uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["defekt"] = m["ausblenden"]
             if ((m["meta_messung"] or {}).get("geraet") or {}).get("verdeckte_messung"):  # Display ohne Anzeige (DSD-Flag)
                 uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["verdeckt"] = True
-            grenze = limitwechsel.pruefe(m["rel"])
+            grenze = limitwechsel.pruefe(m["rel"], m["row"].get("tempolimit_kmh"))
             if grenze:  # Warnzeichen in der Tabelle
                 uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["limitwechsel"] = grenze["text"]
                 uebersicht[f'{m["rel"]}/{m["row"]["datei"]}']["ohne_wertung"] = grenze["stufe"] == "belegt"

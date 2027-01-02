@@ -19,6 +19,19 @@ der Unsicherheit der Lage, höchstens 100 m vom Display entfernt ist. Ist die Bl
 nur dort misst das Radar: An der Lüttenglehner Straße (`122_…`) liegt ein Wechsel 73 m hinter dem Display und zählt deshalb nicht.
 `tools/osm_limitwechsel.py` holt die Angaben, `python3 -I limitwechsel.py` listet alle Fälle. Die Messwerte bleiben in allen Dateien stehen.
 
+## Richtung der möglichen Verfälschung
+
+Bei der Stufe `moeglich` nennt der Hinweis, in welche Richtung der Übergang die Einhaltung verschieben kann, falls er sie verschiebt. Verglichen wird das
+Limit der Messung mit dem anderen Limit am Wechsel:
+
+| Nebenan gilt | Die Fahrzeuge fahren dort eher | Die Einhaltung erscheint eventuell | Beispiel |
+| --- | --- | --- | --- |
+| ein niedrigeres Limit | langsamer (noch nicht beschleunigt oder schon am Bremsen) | zu hoch | Lüttenglehner Straße (`82_…`): Tempo 50, nebenan Tempo 40 |
+| ein höheres Limit | schneller (noch nicht gebremst oder schon am Beschleunigen) | zu niedrig | Im Tal: Tempo 30, nebenan Tempo 50 |
+
+Nennt OpenStreetMap das Limit der Messung an der Stelle gar nicht, bleibt die Richtung offen. Das ist eine Überlegung zum Fahrverhalten, keine Messung:
+Größe und Vorhandensein des Effekts sind nicht bekannt.
+
 ## Nievenheimer Straße, August bis November 2026
 
 Das Foto der Verwaltung vom 12.08.2026 zeigt das Schild „Tempo 30“ am Mast unmittelbar vor dem Display. In OpenStreetMap wechselt das Limit an der Einmündung

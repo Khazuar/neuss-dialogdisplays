@@ -65,7 +65,31 @@ def osm_wechsel(x):
 
 def titel(p):
     """Eine Zeile für den zusammengeklappten Hinweis auf der Straßenseite."""
-    return "Am Übergang zweier Tempolimits" if p["stufe"] == "belegt" else "Möglicherweise am Übergang zweier Tempolimits"
+    if p["stufe"] == "belegt":
+        return "Am Übergang zweier Tempolimits"
+    return "Möglicherweise am Übergang zweier Tempolimits" + (f': Einhaltung eventuell {p["wirkung"]}' if p.get("wirkung") else "")
+
+
+def _kmh(s):
+    """Limit aus OpenStreetMap als Zahl; verkehrsberuhigt = Schrittgeschwindigkeit; None, wenn es keine Zahl ist."""
+    return 7 if s == "verkehrsberuhigt" else int(s) if s.isdigit() else None
+
+
+def nebenan(limits, limit):
+    """("zu hoch" | "zu niedrig", anderes Limit): wie der Übergang die Einhaltung der Messung mit Tempo `limit` verschieben kann. In der Nähe eines
+    niedrigeren Limits fahren die Fahrzeuge eher langsamer (Einhaltung zu hoch), in der Nähe eines höheren eher schneller (zu niedrig). (None, None),
+    wenn OpenStreetMap das Limit der Messung dort nicht nennt oder die Richtung nicht eindeutig ist."""
+    werte = {s: _kmh(s) for s in limits}
+    if not limit or None in werte.values():
+        return None, None
+    limit = int(limit)
+    andere = {s: v for s, v in werte.items() if v != limit and not (s == "verkehrsberuhigt" and limit <= 10)}
+    if not andere or len(andere) == len(werte):
+        return None, None
+    for wirkung, passt in (("zu hoch", lambda v: v < limit), ("zu niedrig", lambda v: v > limit)):
+        if all(passt(v) for v in andere.values()):
+            return wirkung, next(iter(andere))
+    return None, None
 
 
 def osm_text(w):
@@ -76,8 +100,9 @@ def osm_text(w):
             + (" Die Angabe wurde dort nach der Messung bearbeitet." if w["spaeter"] else ""))
 
 
-def pruefe(ordner, eintraege=None, osm=None):
-    """{"stufe": "belegt" | "moeglich", "text": Hinweis für die Seite} oder None. ordner: Standortordner."""
+def pruefe(ordner, limit=None, eintraege=None, osm=None):
+    """{"stufe": "belegt" | "moeglich", "text": Hinweis für die Seite, "wirkung": "zu hoch" | "zu niedrig" | None} oder None.
+    ordner: Standortordner; limit: Tempolimit der Messung, ohne das bleibt die Richtung offen."""
     b = (belege() if eintraege is None else eintraege).get(ordner)
     w = osm_wechsel((osm_eintraege() if osm is None else osm).get(ordner))
     if not b and not w:
@@ -85,15 +110,28 @@ def pruefe(ordner, eintraege=None, osm=None):
     saetze = ([b["text"]] if b else []) + ([osm_text(w)] if w else [])
     if b and b["stufe"] == "belegt":
         return {"stufe": "belegt", "text": " ".join(["Gemessen an der Grenze zweier Tempolimits."] + saetze + [FOLGE])}
-    return {"stufe": "moeglich", "text": " ".join(["Möglicherweise nahe an der Grenze zweier Tempolimits gemessen."] + saetze
-                                                  + ["Ob das die Messung verfälscht, ist nicht geklärt."])}
+    wirkung, anderes = nebenan(w["limits"], limit) if w else (None, None)
+    kopf = "Möglicherweise nahe an der Grenze zweier Tempolimits gemessen"
+    schluss = ["Ob das die Messung verfälscht, ist nicht geklärt."]
+    if wirkung:
+        kopf += f"; die Einhaltung kann dadurch {wirkung} erscheinen"
+        grund = "des verkehrsberuhigten Bereichs" if anderes == "verkehrsberuhigt" else f"Tempo {anderes}"
+        schluss.append(f'Falls ja, dann durch Fahrzeuge, die wegen {grund} nebenan noch oder schon {"langsamer" if wirkung == "zu hoch" else "schneller"} '
+                       f'fahren als auf einer Strecke, auf der nur Tempo {int(limit)} gilt.')
+    elif w and limit:
+        schluss.append("In welche Richtung, lässt sich aus den Angaben von OpenStreetMap nicht ableiten.")
+    return {"stufe": "moeglich", "wirkung": wirkung, "text": " ".join([kopf + "."] + saetze + schluss)}
 
 
 def main():
+    with open(os.path.join(HIER, "belege", "metadaten.json"), encoding="utf-8") as fh:
+        limits = {rel: {(m.get("geraet") or {}).get("tempolimit_anzeige_kmh") for m in s.get("messungen") or ()} - {None}
+                  for rel, s in json.load(fh)["standorte"].items()}
     for ordner in sorted(set(belege()) | set(osm_eintraege())):
-        p = pruefe(ordner)
-        if p:
-            print(f'{p["stufe"]:9} {ordner}\n          {p["text"]}')
+        for limit in sorted(limits.get(ordner) or {None}, key=str):
+            p = pruefe(ordner, limit)
+            if p:
+                print(f'{p["stufe"]:9} {ordner}{f" (Tempo {limit})" if limit else ""}\n          {p["text"]}')
 
 
 if __name__ == "__main__":

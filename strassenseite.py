@@ -115,7 +115,7 @@ def messung(m):
     alle = out["zeiten"].get("alle") or {}
     out["erfasst_ab"] = erfasst_ab(alle.get("histogramm"))
     out["einhaltung_unbekannt"] = unbekannt(out["erfasst_ab"], out["limit"])
-    out["limitwechsel"] = limitwechsel.pruefe(m["rel"])
+    out["limitwechsel"] = limitwechsel.pruefe(m["rel"], out["limit"])
     out["verkehrsfluss"] = dict(verkehrsfluss.pruefe(m["rel"]), gruen=[
         verkehrsfluss.gruenphase_text(g, wer)
         for wer, g in (("", verkehrsfluss.gruenphase(z, out["limit"])), (" im Gegenverkehr", verkehrsfluss.gruenphase(z.get("gehend"), out["limit"]))) if g and not out["einhaltung_unbekannt"]])
