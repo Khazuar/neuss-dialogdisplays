@@ -54,15 +54,15 @@ Beide Richtungen nie zusammenzählen; Auswertungen, Abschnitte und Bewegungen ge
 
 - [summary.csv](https://neuss.verkehrsmessungen.de/summary.csv): Kennzahlen aller Auslesungen (je Datei, nicht je Standort) in einer Tabelle
 - [auslesungen.yaml](https://neuss.verkehrsmessungen.de/auslesungen.yaml): alle Blöcke je Auslesung (Rauschboden, Uhr, Gefährdung, Lärm, Abschnitte)
-- [start.json](https://neuss.verkehrsmessungen.de/start.json): Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, mit Grund, wenn sie dort nicht mitzählt (als Seite: [nicht-gezaehlt.html](https://neuss.verkehrsmessungen.de/nicht-gezaehlt.html), [Regeln](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md))
+- [start.json](https://neuss.verkehrsmessungen.de/start.json): Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, mit Grund, wenn sie dort nicht mitzählt (als Seite: [nicht-gezaehlt.html](https://neuss.verkehrsmessungen.de/nicht-gezaehlt.html), [Regeln](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/stadtzahlen.md))
 - [uebersicht.json](https://neuss.verkehrsmessungen.de/uebersicht.json): Zuordnung der Auslesungen zu Standortseiten und Messstellen laut Verwaltung
 
 ## Dokumentation
 
-- [README](https://github.com/Khazuar/neuss-dialogdisplays#readme): Überblick, Benutzung, Lizenzen
-- [Auswertungen](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/auswertungen.md) (Auslesung, städtische und eigene Auswertung), [Rauschboden](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/rauschen.md), [Wetterdaten](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/wetter.md), [Abschnitte](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/abschnitte.md), [Uhr-Bewertung](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/uhr-bewertung.md), [DSD-Format](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)
+- [README](https://github.com/Khazuar/neuss-verkehrsmessungen#readme): Überblick, Benutzung, Lizenzen
+- [Auswertungen](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/auswertungen.md) (Auslesung, städtische und eigene Auswertung), [Rauschboden](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/rauschen.md), [Wetterdaten](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/wetter.md), [Abschnitte](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/abschnitte.md), [Uhr-Bewertung](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/uhr-bewertung.md), [DSD-Format](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/dsd-format.md)
 
 ## Optional
 
-- [Release mit allen Daten inklusive roher CSV als ZIP](https://github.com/Khazuar/neuss-dialogdisplays/releases/latest)
-- [Rohdaten und Skripte](https://github.com/Khazuar/neuss-dialogdisplays)
+- [Release mit allen Daten inklusive roher CSV als ZIP](https://github.com/Khazuar/neuss-verkehrsmessungen/releases/latest)
+- [Rohdaten und Skripte](https://github.com/Khazuar/neuss-verkehrsmessungen)

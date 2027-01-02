@@ -25,7 +25,7 @@ import farbskala  # noqa: E402
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 BASIS = "https://neuss.verkehrsmessungen.de/"
-REPO = "https://github.com/Khazuar/neuss-dialogdisplays"
+REPO = "https://github.com/Khazuar/neuss-verkehrsmessungen"
 NAME = "Verkehrsmessungen in Neuss"
 PRIVAT = "Private Auswertung, kein Angebot der Stadt Neuss."
 VORWEG = "Private Auswertung: "  # am Anfang jeder Beschreibung für Suchmaschinen und geteilte Links

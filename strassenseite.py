@@ -31,7 +31,7 @@ MIN_FAHRZEUGE = 30  # weniger Fahrzeuge geben kein Bild
 WENIGE = 300  # darunter sagt die Seite, dass die Werte unsicher sind (wie in site/seite.js)
 B, H, UNTEN, OBEN = 480, 236, 210, 34  # Diagramm: Breite, Höhe, Grundlinie, oberster Balken
 GEGENVERKEHR = "Gegenverkehr, sieht die Anzeige nicht"
-FLUSS_DOKU = "https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/verkehrsfluss.md"
+FLUSS_DOKU = "https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/verkehrsfluss.md"
 
 
 def tag_lang(s, mit_jahr=True):
@@ -353,7 +353,7 @@ def langsam(x):
     return ('<details class="frage"><summary>Was sind die langsamen Werte?</summary><p>Der Radar unterscheidet nicht, was an ihm vorbeikommt. Ganz unten könnten '
             'Menschen zu Fuß, Tiere und Störungen durch Regen dabei sein, darüber Fahrräder und Fahrzeuge, die abbiegen, einparken oder bremsen. '
             'Im einzelnen Messwert steht das nicht, es ist eine Deutung aus Tempo, Tageszeit und Wetter. Wo sich ein gleichmäßiges Rauschen belegen lässt, ist es '
-            'herausgerechnet (<a href="https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/rauschen.md">Verfahren</a>).</p></details>')
+            'herausgerechnet (<a href="https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/rauschen.md">Verfahren</a>).</p></details>')
 
 
 # ------------------------------------------------------------------ Block je Messung

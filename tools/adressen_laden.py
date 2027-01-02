@@ -28,7 +28,7 @@ import urllib.request
 import zipfile
 
 URL = "https://www.opengeodata.nrw.de/produkte/geobasis/lk/akt/gebref_txt/gebref_EPSG25832_ASCII.zip"
-KENNUNG = "neuss-dialogdisplays/1.0 (Recherche; fabian.grewing@proton.me)"
+KENNUNG = "neuss-verkehrsmessungen/1.0 (Recherche; fabian.grewing@proton.me)"
 GEMEINDE = "Neuss"
 KREIS = "Rhein-Kreis Neuss"
 

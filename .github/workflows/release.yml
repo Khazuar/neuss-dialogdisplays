@@ -28,14 +28,14 @@ jobs:
         run: |
           printf '%s\n' 'Eigene Berechnungen aus den Rohdaten der Stadt Neuss, nicht amtlich.' \
             'Fehler in der Auswertung (Skripte, Annahmen, Zuordnung der Angaben) koennen nicht ausgeschlossen werden;' \
-            'alle Angaben ohne Gewaehr. Siehe README und docs/ im Repository: https://github.com/Khazuar/neuss-dialogdisplays' > daten/HINWEIS.txt
+            'alle Angaben ohne Gewaehr. Siehe README und docs/ im Repository: https://github.com/Khazuar/neuss-verkehrsmessungen' > daten/HINWEIS.txt
       - name: ZIP packen
-        run: zip -r -q "neuss-dialogdisplays-daten-${GITHUB_REF_NAME}.zip" daten
+        run: zip -r -q "neuss-verkehrsmessungen-daten-${GITHUB_REF_NAME}.zip" daten
       - name: Release anlegen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "neuss-dialogdisplays-daten-${GITHUB_REF_NAME}.zip" \
+            "neuss-verkehrsmessungen-daten-${GITHUB_REF_NAME}.zip" \
             --title "$GITHUB_REF_NAME" \
             --generate-notes

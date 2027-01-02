@@ -29,7 +29,7 @@ import urllib.parse
 import urllib.request
 
 BASIS = "https://ris-neuss.itk-rheinland.de/sessionnetneubi/"
-KENNUNG = "neuss-dialogdisplays/1.0 (Recherche; fabian.grewing@proton.me)"
+KENNUNG = "neuss-verkehrsmessungen/1.0 (Recherche; fabian.grewing@proton.me)"
 SUCHBEGRIFFE = ["Dialog Displays", "Dialog-Displays", "Dialogdisplays", "Verkehrsmessungen",
                 "Geschwindigkeitsanzeige", "Geschwindigkeitsanzeigetafel"]
 TITEL_STICHWORTE = ("dialog", "display", "verkehrsmess", "verkehrsmengen", "geschwindigkeitsanzeige", "smiley")

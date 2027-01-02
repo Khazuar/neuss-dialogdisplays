@@ -34,12 +34,12 @@ Die Spalten der qualifizierten Einhaltung heißen wie bisher und stehen jetzt vo
 | --- | --- |
 | <https://neuss.verkehrsmessungen.de/daten/> | die Dateien dieses Wörterbuchs, bei jedem Push neu erzeugt |
 | Release (ZIP, Ordner `bereinigt/`) | dieselben Dateien zum Archivieren und Zitieren eines festen Stands |
-| `start.json` (Wurzel der Seite) | Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, wie Startseite, Karte und Befunde sie zeigen ([Regeln](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/stadtzahlen.md)) |
+| `start.json` (Wurzel der Seite) | Zahlen über alle Messstellen und je eigener Auswertung die Kennzahlen je Tageszeit, wie Startseite, Karte und Befunde sie zeigen ([Regeln](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/stadtzahlen.md)) |
 | `summary.csv`, `auslesungen.yaml` (Wurzel der Seite) | Kennzahlen je Auslesung und alle Blöcke der YAML (Rauschboden, Uhr, Gefährdung, Lärm …) |
 
 ## Welche Datei für welche Frage
 
-Es gibt drei Ebenen ([docs/auswertungen.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/auswertungen.md)):
+Es gibt drei Ebenen ([docs/auswertungen.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/auswertungen.md)):
 
 - **Auslesung** (`auslesung_id`, `a-…`): eine DSD-Datei, ganz ausgewertet. Ihr Anfang gehört oft noch zum vorigen Standort, weil das Gerät erst
   ausgelesen und später umgehängt wurde; ihr Ende manchmal schon zum nächsten.
@@ -74,22 +74,22 @@ Geräten zurückgesetzt oder verstellt), keine Prüfung der Uhr und enthalten Ra
 ## Was bereinigt ist
 
 1. **Ortszeit.** Die Geräte stellen nie auf Sommerzeit um. Die Zeitstempel sind auf Ortszeit (Europe/Berlin, mit Sommerzeit) umgerechnet
-   ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)).
+   ([dsd-format.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/dsd-format.md)).
 2. **Nutzbare Uhr.** Nur Fahrzeuge aus Zeitabschnitten, deren Uhr formal nutzbar ist (kein Reset auf 2020-01-01, keine Sprünge, kein Versatz um
    Stunden). Fahrzeuge ohne nutzbare Zeit fehlen. Ob die Uhrzeit wirklich stimmt, sagt nur `uhr_bewertung` in `auslesungen.csv`
-   (plausibel, eingeschränkt, unbrauchbar; [uhr-bewertung.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/uhr-bewertung.md)).
+   (plausibel, eingeschränkt, unbrauchbar; [uhr-bewertung.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/uhr-bewertung.md)).
    **Bei 13 von 109 Auslesungen ist die Uhr nur teilweise oder nicht nutzbar** (`uhr_nutzbarkeit`); ihre Datumsangaben sind nicht belastbar (einzelne
    Zeilen tragen dort Jahre wie 2020 oder 2030). Für Fragen nach Datum und Tageszeit zuerst auf `uhr_nutzbarkeit` = `nutzbar` filtern.
 3. **Rauschboden und Regenanteil.** Sehr langsame Messwerte, die kein Verkehr sind (Fußgänger, Tiere, Echos, Regen), sind herausgerechnet, wo
-   sich das belegen lässt ([rauschen.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/rauschen.md),
-   [wetter.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/wetter.md)). Das ist ein statistischer Abzug je Gruppe von Fahrten,
+   sich das belegen lässt ([rauschen.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/rauschen.md),
+   [wetter.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/wetter.md)). Das ist ein statistischer Abzug je Gruppe von Fahrten,
    keine Entscheidung über einzelne Fahrzeuge. `rauschen_abgezogen` und `regenanteil_abgezogen` in `auslesungen.csv` nennen die Zahl.
 4. **Abschnitte.** Eine Auslesung ist an statistisch erkannten Brüchen geteilt (etwa weil das Gerät umgehängt wurde;
-   [abschnitte.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/abschnitte.md)). `abschnitt_nr` ordnet jede Zeile zu; ohne
+   [abschnitte.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/abschnitte.md)). `abschnitt_nr` ordnet jede Zeile zu; ohne
    erkannten Bruch ist alles Abschnitt 1. **Brüche sind nicht von der Verwaltung bestätigt.** Ferien und Feiertage sind bei der Suche ausgenommen.
 
 Nicht enthalten: Wetterdaten und die Verhaltensgruppen (Forschungsstand). Der Niederschlag je Stunde und Station liegt in
-[`belege/wetter.json`](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/belege/wetter.json) im Repository (CC BY 4.0, Quelle: Deutscher
+[`belege/wetter.json`](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/belege/wetter.json) im Repository (CC BY 4.0, Quelle: Deutscher
 Wetterdienst); welche Station zu einer Auslesung gehört, steht in `auslesungen.csv` (`wetterstation`, `wetterstation_abstand_km`). Die Regenklasse
 je Stunde folgt daraus nach der Regel in `rauschen.regenklassen`.
 
@@ -162,7 +162,7 @@ rund 280 MB entpackt), die Dateien je Standortseite jeweils nur deren Auslesunge
 | `ferien` | 1 = Schulferien NRW (nur 2022 bis 2026 bekannt, sonst 0) |
 | `feiertag` | 1 = gesetzlicher Feiertag NRW (ein Feiertag in den Ferien zählt in beiden Spalten) |
 | `voll` | 1 = die Stunde ist vollständig in einem Zeitabschnitt mit nutzbarer Uhr aufgezeichnet; 0 = angebrochen (Anfang, Ende, Lücke) |
-| `regenklasse` | Regen am Standort in dieser Stunde ([wetter.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/wetter.md#regen-am-standort)): 0 = trocken (an den drei nächsten Wetterstationen mit Wert diese Stunde, die davor und die danach unter 0,1 mm, und keine Regenstörungen am Gerät), 1 = 0,1 bis 0,5 mm, 2 = 0,5 bis 2 mm, 3 = ab 2 mm (nächste Station: Niederschlag der Stunde plus je die Hälfte der Nachbarstunden), 9 = Vor- oder Nachlauf eines Regens, Regen nur an einer der anderen nahen Stationen, Regenstörungen am Gerät oder eine Nachbarstunde ohne Wert; leer ohne Wetterwert. Abgeleitet aus Daten des Deutschen Wetterdienstes (Quelle: Deutscher Wetterdienst, CC BY 4.0). |
+| `regenklasse` | Regen am Standort in dieser Stunde ([wetter.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/wetter.md#regen-am-standort)): 0 = trocken (an den drei nächsten Wetterstationen mit Wert diese Stunde, die davor und die danach unter 0,1 mm, und keine Regenstörungen am Gerät), 1 = 0,1 bis 0,5 mm, 2 = 0,5 bis 2 mm, 3 = ab 2 mm (nächste Station: Niederschlag der Stunde plus je die Hälfte der Nachbarstunden), 9 = Vor- oder Nachlauf eines Regens, Regen nur an einer der anderen nahen Stationen, Regenstörungen am Gerät oder eine Nachbarstunde ohne Wert; leer ohne Wetterwert. Abgeleitet aus Daten des Deutschen Wetterdienstes (Quelle: Deutscher Wetterdienst, CC BY 4.0). |
 | `kmh` | gemessene Geschwindigkeit in ganzen km/h (Auflösung der Geräte) |
 | `anzahl` | Fahrzeuge dieser Geschwindigkeit in dieser Stunde |
 | `eigen_id` | eigene Auswertung, zu der die Stunde nach unserer Zuordnung gehört (`auswertungen-eigen.csv`; liegt eine Stunde in zweien, die mit dem größeren Anteil); leer, wenn sie zu keiner gehört (ausgenommene Tage, keinem Standort zugeordnet) |
@@ -177,7 +177,7 @@ nicht Dateigrenzen), `datum`, `wochentag`, `stunde`, `utc_versatz_h`, `zeitraum`
 `stunden.csv.gz` bleibt die Sicht je Auslesung.
 
 Die Kennzahlen der eigenen Auswertungen zählen nur Zeiten ohne Regen am Standort, in 10-Minuten-Schritten
-([wetter.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/wetter.md#regen-am-standort)). Dafür stehen zwei Spalten mehr da:
+([wetter.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/wetter.md#regen-am-standort)). Dafür stehen zwei Spalten mehr da:
 
 | Spalte | Inhalt |
 | --- | --- |
@@ -276,12 +276,12 @@ PDFs). 36 Auslesungen haben zusätzlich die **Richtung gehend** aufgezeichnet: d
 `kennzahlen.csv`, `tage.csv`, `luecken.csv`, `stunden.csv.gz`, `stunden/<standort_seite>.csv.gz`, `auswertungen-eigen-stunden.csv.gz`,
 `auswertungen-stadt-stunden.csv.gz`,
 `einschwingen.csv` und `einschwingen-schritte.csv`. Jede Auswertung, die mit den Dateien oben läuft, läuft so auch mit der Richtung gehend.
-Derselbe Radar misst beide Richtungen im selben Feld vor dem Display ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)).
+Derselbe Radar misst beide Richtungen im selben Feld vor dem Display ([dsd-format.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/dsd-format.md)).
 Bis Dezember 2026 hieß der Ordner `rueckseite/` und die Spalten `rueckseite` und `rueckseite_in_luecke`.
 
 - **Nie zusammenlegen.** Beide Richtungen sind verschiedene Verkehre an derselben Stelle (andere Fahrtrichtung; die eine sieht die
   Anzeige, die andere nicht). Die „Querschnitt“-Zeile der DataCollect-PDFs fasst beide zusammen; hier gibt es keine solche Zeile.
-- **Gleiche Grenzen.** Uhr, Abschnitte, Brüche, Bewegungen und Auswertungen kommen von der Richtung kommend ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)):
+- **Gleiche Grenzen.** Uhr, Abschnitte, Brüche, Bewegungen und Auswertungen kommen von der Richtung kommend ([dsd-format.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/dsd-format.md)):
   die IDs und Abschnittsnummern bedeuten dasselbe wie oben, `auslesungen.csv`, `abschnitte.csv`, `auswertungen-eigen.csv`,
   `auswertungen-stadt.csv`, `brueche.csv` und `bewegungen.csv` gelten für beide Richtungen und stehen nur einmal da.
 - **Eigene Schätzungen.** Rauschboden und Regenanteil sind für die Richtung gehend eigens geschätzt; die aufgezeichnete Zeit (`voll`,
@@ -355,25 +355,25 @@ Für ganze Auslesungen, Auswertungen, Abschnitte und die üblichen Zeiträume is
 - **Beide Richtungen getrennt.** Die Dateien im Hauptordner zählen nur Fahrzeuge, die auf das Display zufahren (Richtung kommend). Den
   Gegenverkehr (Richtung gehend) haben nur 36 Auslesungen aufgezeichnet; er steht unter `gehend/` und in den rohen CSV-Dateien (Spalte
   `richtung`). Die erste Zeile der DataCollect-PDFs („Querschnitt“) fasst bei diesen Geräten beide Richtungen zusammen
-  ([dsd-format.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/dsd-format.md)). Eintritts- und Austrittsgeschwindigkeit
+  ([dsd-format.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/dsd-format.md)). Eintritts- und Austrittsgeschwindigkeit
   (Vin, Vout in den PDFs) gibt es in keiner Datei; die Geräte haben sie nicht gespeichert.
 - **Keine Einzelfahrzeuge.** Zeitlücken zwischen Fahrzeugen, Pulks, minutengenaue Spitzen und die Nächte mit Fahrten ab doppeltem Tempolimit
   (`nacht_ereignisse` in der YAML) sind aus diesen Dateien nicht zu beantworten. Dafür gibt es die rohen CSV-Dateien im Release (mit den
   Einschränkungen oben) und die YAML.
 - **Statistischer Abzug.** Rauschboden und Regenanteil sind Schätzungen. Der Regenanteil gilt je Regenklasse und Geschwindigkeit für die ganze
   Datei und wird nach den beobachteten Fahrten auf die Stunden verteilt
-  ([rauschen.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/rauschen.md), Abschnitt „Verteilung des Regenabzugs auf Stunden“).
+  ([rauschen.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/rauschen.md), Abschnitt „Verteilung des Regenabzugs auf Stunden“).
   Einzelne Regenstunden sind deshalb weniger verlässlich als Tage, Zeiträume oder ganze Auslesungen: Der Abzug kann in einer Stunde zu viel oder
   zu wenig entfernen, über viele Stunden gleicht es sich aus. Alle Dateien (Stunden, Tage, Zeiträume, Abschnitte, ganze Auslesung) beruhen auf
   demselben Abzug und stimmen exakt überein (seit Oktober 2026; vorher wichen die Zeiträume bei Auslesungen mit Regenanteil ab).
 - **Lage.** Die Koordinaten sind eine Schätzung aus Straßenname, Hausnummer und Ortsangaben, kein Messprotokoll; `lage_unsicherheit_m` nennt die
-  Spanne (im Median einige hundert Meter, bei ganzen Straßen bis über 1 km; [standorte.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/standorte.md)).
+  Spanne (im Median einige hundert Meter, bei ganzen Straßen bis über 1 km; [standorte.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/standorte.md)).
 - **Zeitumstellung.** Datum und Stunde sind Ortszeit; `utc_versatz_h` macht sie eindeutig. Im Frühjahr (letzter Sonntag im März) gibt es die
   Stunde 2 nicht, im Herbst (letzter Sonntag im Oktober) kommt sie zweimal vor (Versatz 2 und 1). Wer nach `(datum, stunde)` allein sortiert oder
   gruppiert, wirft die beiden zusammen. Die UTC-Zeit je Fahrzeug ist eindeutig, weil die Geräteuhr UTC plus ein fester Versatz ist
   (`test_aggregat.py`, Klasse `Zeitumstellung`). `tage.csv` zählt Ortszeit-Tage (der Herbsttag hat 25, der Frühjahrstag 23 Stunden).
 - **Regenstunden.** Bei Regen erzeugen die Geräte Störungen, und jede sperrt das Gerät für einige Sekunden. In Regenstunden fehlen deshalb
-  Fahrzeuge, im Mittel etwa doppelt so viel wie die Sperrzeit der Störungen ([totzeit.md](https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/totzeit.md)).
+  Fahrzeuge, im Mittel etwa doppelt so viel wie die Sperrzeit der Störungen ([totzeit.md](https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/totzeit.md)).
   Die Daten sind darum nicht korrigiert. **Die Kennzahlen der eigenen Auswertungen** (`kennzahlen.csv` mit `bereich` = `eigen`) zählen deshalb
   nur Zeiten ohne Regen am Standort, in 10-Minuten-Schritten; die Stundendateien der Auswertungen enthalten alle Fahrzeuge und dazu
   `minuten_ohne_regen` und `anzahl_ohne_regen`. Die Zahlen der Verwaltung (`bereich` = `stadt`) und je Auslesung zählen alle Stunden; die

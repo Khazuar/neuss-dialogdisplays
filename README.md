@@ -133,7 +133,7 @@ erzeugt:
 - **Bereinigte Daten:** unter `daten/` auf der Seite (und im Release unter `bereinigt/`), erklärt im [Datenwörterbuch](DATEN.md):
   Kennzahlen je Auswertung, Auslesung, Abschnitt, Zeitraum und Tag als CSV sowie die Fahrzeuge je Tag, Stunde und km/h (gzip, rund 12 MB). Im
   Unterschied zu den rohen CSV-Dateien in Ortszeit, nur mit nutzbarer Uhr, ohne Rauschboden und nach Abschnitten geteilt.
-- **ZIP-Archiv:** unter [Releases](https://github.com/Khazuar/neuss-dialogdisplays/releases) gibt es zu
+- **ZIP-Archiv:** unter [Releases](https://github.com/Khazuar/neuss-verkehrsmessungen/releases) gibt es zu
   jedem Tag `v*` ein ZIP mit allen Ergebnissen inklusive der CSV-Dateien, zum Archivieren und Zitieren
   eines festen Stands.
 

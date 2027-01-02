@@ -42,7 +42,7 @@ from dsd2csv import WETTER_VARIANTEN, aufprall_kmh, aufprall_marke, eingehalten_
 import farbskala  # noqa: E402
 from uhr_belege import gesamturteil  # noqa: E402
 
-REPO = "https://github.com/Khazuar/neuss-dialogdisplays"
+REPO = "https://github.com/Khazuar/neuss-verkehrsmessungen"
 MIN_FAHRZEUGE_ABSCHNITT = 2000  # kleinere Uhr-Abschnitte werden zusammengefasst
 
 EINSTUFUNG = {

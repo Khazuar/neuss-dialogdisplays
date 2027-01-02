@@ -31,7 +31,7 @@ MIN_TAGE = 5  # so viele Werktage muss eine Stunde aufgezeichnet sein, um Spitze
 MAX_BLIND = 0.9  # Rechengrenze
 SCHWELLE = 25  # % fehlender Fahrzeuge in der Spitzenstunde (gerundet): ab hier steht der Hinweis auf der Seite
 TITEL = "Viele Fahrzeuge vermutlich nicht erfasst"
-DOKU = "https://github.com/Khazuar/neuss-dialogdisplays/blob/main/docs/totzeit.md#sättigung"
+DOKU = "https://github.com/Khazuar/neuss-verkehrsmessungen/blob/main/docs/totzeit.md#sättigung"
 SPALTEN = ("blindzeit_s", "verpasst_prozent", "spitzenstunde", "messungen_spitzenstunde", "verpasst_spitzenstunde_prozent", "stunden")
 
 
